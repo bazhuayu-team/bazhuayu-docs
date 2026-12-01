@@ -10,16 +10,16 @@ description: 先选择固定 Data App，再将该能力接入 WorkBuddy 并完�
 </Note>
 
 <Note>
-  WorkBuddy 已提供 DataHub 内置连接器。如果你希望直接通过连接器市场和 OAuth 接入完整的 DataHub 能力，不需要限制为固定 App，请改用 <a href="/zh/datahub/quick-start/agent-connection/workbuddy-connector" target="_blank" rel="noopener noreferrer">WorkBuddy：使用 DataHub 内置连接器</a>。本文继续保留给固定 App 和自定义工具集场景。
+  WorkBuddy 已提供 Data Hub 内置连接器。如果你希望直接通过连接器市场和 OAuth 接入完整的 Data Hub 能力，不需要限制为固定 App，请改用 <a href="/zh/datahub/quick-start/agent-connection/workbuddy-connector" target="_blank" rel="noopener noreferrer">WorkBuddy：使用 Data Hub 内置连接器</a>。本文继续保留给固定 App 和自定义工具集场景。
 </Note>
 
 <Note>
-  WorkBuddy 与 Codex 使用的是同一套 DataHub MCP 能力。不同之处只是 WorkBuddy 会通过连接器界面展示启用和信任状态，Data App 的能力并没有变化。
+  WorkBuddy 与 Codex 使用的是同一套 Data Hub MCP 能力。不同之处只是 WorkBuddy 会通过连接器界面展示启用和信任状态，Data App 的能力并没有变化。
 </Note>
 
 ## 完成后你能做什么
 
-完成本教程后，你可以直接在 WorkBuddy 中描述数据需求，让它调用 DataHub 的 Data App 获取结构化数据。本文同时说明单个 Data App 和多个 Data App 的连接方法。
+完成本教程后，你可以直接在 WorkBuddy 中描述数据需求，让它调用 Data Hub 的 Data App 获取结构化数据。本文同时说明单个 Data App 和多个 Data App 的连接方法。
 
 ## 开始前
 
@@ -69,19 +69,19 @@ description: 先选择固定 Data App，再将该能力接入 WorkBuddy 并完�
 
 <img src="/assets/datahub/getting-started/open-data-app-call-methods.png" alt="在 Data App 调用方式页面查看 MCP 配置" width="760" />
 
-<img src="/assets/datahub/getting-started/copy-agent-install-prompt.png" alt="复制 WorkBuddy 可使用的 DataHub MCP 安装提示词" width="760" />
+<img src="/assets/datahub/getting-started/copy-agent-install-prompt.png" alt="复制 WorkBuddy 可使用的 Data Hub MCP 安装提示词" width="760" />
 
 <Tip>
   第一次连接建议只选择一个 Data App。工具越少，WorkBuddy 越容易识别正确能力，排查问题也更简单。
 </Tip>
 
-## 第三步：创建 DataHub API Key
+## 第三步：创建 Data Hub API Key
 
 <Steps>
   <Step title="进入 API Key 管理页面">
     按照 <a href="/zh/mcp/quick-start/api-key" target="_blank" rel="noopener noreferrer">获取 API Key</a> 教程进入八爪鱼用户中心，创建新的 API Key。
 
-    <img src="/assets/datahub/getting-started/create-datahub-api-key.png" alt="在用户中心创建 DataHub API Key" width="760" />
+    <img src="/assets/datahub/getting-started/create-datahub-api-key.png" alt="在用户中心创建 Data Hub API Key" width="760" />
   </Step>
   <Step title="安全保存 API Key">
     Key 通常只在创建时完整显示。请暂时保存在可信密码管理工具中，不要保存到项目目录或普通共享文档。
@@ -96,15 +96,15 @@ description: 先选择固定 Data App，再将该能力接入 WorkBuddy 并完�
   <Step title="把安装提示词发送给 WorkBuddy">
     新建一个 WorkBuddy 对话，粘贴刚才复制的完整安装提示词并发送。WorkBuddy 会读取服务地址和配置要求，并在需要时请求 API Key。
 
-    <img src="/assets/datahub/getting-started/paste-install-prompt-into-agent.png" alt="向 WorkBuddy 发送 DataHub MCP 安装提示词" width="760" />
+    <img src="/assets/datahub/getting-started/paste-install-prompt-into-agent.png" alt="向 WorkBuddy 发送 Data Hub MCP 安装提示词" width="760" />
   </Step>
   <Step title="按提示提供 API Key">
     仅在可信的凭证输入环节或 WorkBuddy 明确请求时提供 API Key。确认连接地址来自 Data App 当前“调用方式”页面，不要使用来源不明的地址。
   </Step>
   <Step title="启用并信任连接器">
-    打开 WorkBuddy 的连接器管理界面，找到刚创建的 DataHub MCP 连接。核对名称和服务来源后，启用并信任该连接器。
+    打开 WorkBuddy 的连接器管理界面，找到刚创建的 Data Hub MCP 连接。核对名称和服务来源后，启用并信任该连接器。
 
-    <img src="/assets/datahub/getting-started/trust-workbuddy-connector.png" alt="在 WorkBuddy 中启用并信任 DataHub MCP 连接器" width="760" />
+    <img src="/assets/datahub/getting-started/trust-workbuddy-connector.png" alt="在 WorkBuddy 中启用并信任 Data Hub MCP 连接器" width="760" />
   </Step>
   <Step title="重新加载连接器">
     如果连接器启用后没有立即出现工具，请重新加载 WorkBuddy；找不到重新加载入口时，关闭并重新打开客户端。
@@ -116,15 +116,15 @@ description: 先选择固定 Data App，再将该能力接入 WorkBuddy 并完�
 使用清楚、具体的自然语言提出需求，最好包含平台、筛选条件和数量。例如：
 
 ```text
-请使用刚才连接的 DataHub 工具，查询与“AI Agent”相关的数据，先返回 5 条，并列出标题、来源、发布时间和链接。
+请使用刚才连接的 Data Hub 工具，查询与“AI Agent”相关的数据，先返回 5 条，并列出标题、来源、发布时间和链接。
 ```
 
 <Steps>
   <Step title="确认 WorkBuddy 调用了连接器">
-    观察对话中的工具调用或连接器记录。只有出现对应 DataHub 工具调用，才说明 WorkBuddy 真正访问了 Data App。
+    观察对话中的工具调用或连接器记录。只有出现对应 Data Hub 工具调用，才说明 WorkBuddy 真正访问了 Data App。
   </Step>
   <Step title="核对数据结果">
-    检查返回条数、核心字段和内容是否符合预期。如果只得到普通说明文字，可以明确要求“请调用刚连接的 DataHub 工具”。
+    检查返回条数、核心字段和内容是否符合预期。如果只得到普通说明文字，可以明确要求“请调用刚连接的 Data Hub 工具”。
 
     <img src="/assets/datahub/getting-started/verify-agent-data-result.png" alt="WorkBuddy 调用 Data App 并返回结构化结果" width="760" />
   </Step>
@@ -145,7 +145,7 @@ description: 先选择固定 Data App，再将该能力接入 WorkBuddy 并完�
   <Step title="添加需要的 Data App">
     只选择当前流程真正需要的应用。工具过多会增加 WorkBuddy 选择错误工具的概率。
 
-    <img src="/assets/datahub/getting-started/add-data-app-to-toolset.png" alt="向 DataHub 自定义工具集添加 Data App" width="780" />
+    <img src="/assets/datahub/getting-started/add-data-app-to-toolset.png" alt="向 Data Hub 自定义工具集添加 Data App" width="780" />
   </Step>
   <Step title="复制多 App 安装提示词">
     保存工具集后，复制页面当前生成的完整安装提示词。
@@ -169,7 +169,7 @@ description: 先选择固定 Data App，再将该能力接入 WorkBuddy 并完�
     确认 Key 没有缺字符、空格或换行，并检查它是否仍然有效。本篇使用指定 App 页面生成的 API Key 配置；如果需要 OAuth，请改用通用连接页面生成的配置。
   </Accordion>
   <Accordion title="WorkBuddy 没有调用工具，只给出普通回答">
-    在问题中明确写出“请使用刚连接的 DataHub 工具”，并给出 Data App 支持的参数。也可以先让 WorkBuddy 列出当前可用连接器和工具。
+    在问题中明确写出“请使用刚连接的 Data Hub 工具”，并给出 Data App 支持的参数。也可以先让 WorkBuddy 列出当前可用连接器和工具。
   </Accordion>
   <Accordion title="网页端成功，WorkBuddy 调用失败">
     使用网页端成功的同一组参数再次测试，逐项检查 API Key、连接地址、连接器信任状态和 WorkBuddy 日志。第一次请求保持数据量较小。
@@ -189,7 +189,7 @@ description: 先选择固定 Data App，再将该能力接入 WorkBuddy 并完�
 
 <CardGroup cols={2}>
   <Card title="WorkBuddy：内置连接器" href="/zh/datahub/quick-start/agent-connection/workbuddy-connector">
-    通过连接器市场和 OAuth 直接接入完整的 DataHub 发现与运行能力。
+    通过连接器市场和 OAuth 直接接入完整的 Data Hub 发现与运行能力。
   </Card>
   <Card title="通用连接" href="/zh/datahub/quick-start/agent-connection/general">
     不预选 App，连接后让 Agent 搜索并运行合适的数据能力。

@@ -719,7 +719,7 @@
                 ]
               },
               {
-                "group": "快速入门",
+                "group": "调用 Data App",
                 "pages": [
                   "zh/datahub/quick-start/client-use",
                   {
@@ -736,17 +736,30 @@
                         ]
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "group": "MCP 能力参考",
-                "pages": [
+                  },
                   "zh/datahub/mcp-capabilities"
                 ]
               },
               {
-                "group": "DataHub API",
+                "group": "开发与发布 Data App",
+                "pages": [
+                  "zh/datahub/developer/index",
+                  "zh/datahub/developer/onboarding",
+                  {
+                    "group": "发布流程",
+                    "pages": [
+                      "zh/datahub/developer/publish-code",
+                      "zh/datahub/developer/publish-api",
+                      "zh/datahub/developer/package"
+                    ]
+                  },
+                  "zh/datahub/developer/manage",
+                  "zh/datahub/developer/ai-assist",
+                  "zh/datahub/developer/faq"
+                ]
+              },
+              {
+                "group": "Data Hub API",
                 "pages": [
                   "zh/datahub/api/index",
                   "zh/datahub/api/reference/introduction",

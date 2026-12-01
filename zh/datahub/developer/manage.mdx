@@ -1,0 +1,78 @@
+---
+title: 发布后管理
+description: 调整开放范围、更新版本、查看调用与收益、健康探测，以及改名和停止维护。
+---
+
+## 先发「仅自己」，再开放
+
+新应用请先发布为<strong>仅自己</strong>，不要一上来就公开上架：
+
+- 「仅自己」无需审核，可以随时修改、反复测试，不影响别人。
+- 公开后所有人都能发现并调用，出问题会直接影响调用方和口碑。
+- 建议换不同输入多测几轮，确认返回完整、失败率和耗时正常后，再开放范围。
+
+## 调整开放范围
+
+1. 进入左侧「Data App 发布」→「<strong>Data Apps 管理</strong>」。
+2. 在目标应用卡片右下角点击「<strong>管理</strong>」，打开「<strong>开放范围设置</strong>」。
+3. 选择范围，当前生效的范围会标出「当前生效」：
+   - <strong>仅自己</strong>：仅你本人可用。
+   - <strong>授权可用</strong>：授权名单内的用户可以调用。
+   - <strong>公开</strong>：所有人可以在市场发现并调用。
+
+<img src="/assets/datahub/developer/visibility.png" alt="发布后设置开放范围" />
+
+改为「授权可用」或「公开」需要审核，审核通过后才对外生效。审核进度在「<strong>上架审核</strong>」中查看。
+
+## 更新版本
+
+修改代码或配置后，需要重新走<strong>构建 → 调试运行 → 发布</strong>，并填写更大的版本号。
+
+- 未发布的修改保存为草稿，「Data Apps 管理」会提示「有未发布修改 · 查看」。
+- 新版本发布后，调用方默认使用最新版本；进行中的运行不受影响。
+- 某个版本有问题时，可以<strong>撤回该版本</strong>：它不再接受新调用，调用方自动回到上一个可用版本。撤回可以恢复。
+
+## 调用与收益
+
+| 模块 | 看什么 |
+| --- | --- |
+| 调用分析 | 调用量、成功率、失败原因、耗时分布 |
+| 运行记录 | 每次调用的输入、状态和错误，用于排查具体问题 |
+| 收益与结算 | 按调用消耗计算的分成收入与结算记录 |
+
+## 健康探测
+
+平台每天用你的[调用示例](/zh/datahub/developer/package#调用示例)自动运行一次应用，检查它是否还能正常返回数据。结果分为：
+
+| 结果 | 含义 |
+| --- | --- |
+| 通过 | 正常返回记录 |
+| 无数据 | 运行成功但没有返回记录 |
+| 超时 | 超过超时时间未完成 |
+| 失败 | 运行出错 |
+
+上游接口变更、目标网站改版时，健康探测通常最先发现问题，请定期关注。
+
+## 改名与停止维护
+
+- <strong>改名</strong>：在「Data Apps 管理」中修改。改名后，按旧名称引用的调用会失效，不会自动跳转；按应用 ID 调用的不受影响。请提前通知你的调用方。
+- <strong>停止维护</strong>：应用退出市场搜索，不能再发布新版本，但已在使用的调用方仍可继续调用。之后可以恢复维护。
+
+## 用 API 管理
+
+以上操作也可以通过 Data Hub API 完成，适合批量管理或接入自己的工具：
+
+<CardGroup cols={2}>
+  <Card title="可见性与授权" href="/zh/datahub/api/reference/publishing/update-settings">
+    修改开放范围、添加或移除授权用户。
+  </Card>
+  <Card title="版本管理" href="/zh/datahub/api/reference/publishing/list-releases">
+    查看版本、撤回与恢复版本。
+  </Card>
+  <Card title="调用统计" href="/zh/datahub/api/reference/publishing/get-publisher-usage">
+    调用量、耗时分布与调用记录。
+  </Card>
+  <Card title="健康探测" href="/zh/datahub/api/reference/publishing/get-publisher-probes-latest">
+    每个应用的最新探测结果。
+  </Card>
+</CardGroup>

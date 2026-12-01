@@ -1,0 +1,72 @@
+---
+title: 开发者概览
+description: 把你的数据能力封装成 Data App，发布到 Data Hub，被用户和 AI Agent 按次调用并获得收益。
+---
+
+Data Hub 是八爪鱼的数据应用市场。开发者把数据能力封装成 <strong>Data App</strong> 发布上架，调用方按次调用并付费。
+
+<Note>
+本指南面向<strong>想发布 Data App 的开发者</strong>。只想调用 Data App 的用户无需成为开发者，请直接看 <a href="/zh/datahub/quick-start/client-use">调用 Data App</a>。
+</Note>
+
+## 你能获得什么
+
+<CardGroup cols={3}>
+  <Card title="上架市场" icon="store">
+    应用出现在 <a href="https://www.bazhuayu.com/data-hub" target="_blank" rel="noopener noreferrer">Data Hub 市场</a>，用户、业务系统和 AI Agent 都能搜索、体验和调用。
+  </Card>
+  <Card title="调用分析" icon="chart-line">
+    查看调用量、失败原因、耗时分布，持续优化应用质量。
+  </Card>
+  <Card title="收益结算" icon="coins">
+    按调用消耗参与收益分成，分成规则以开发者入驻条款为准。
+  </Card>
+</CardGroup>
+
+## 两种接入方式
+
+| 方式 | 适合 | 平台怎么运行 |
+| --- | --- | --- |
+| <strong>对接已有 API</strong> | 手上已有接口文档、curl 或 OpenAPI，包括已有数据库、数据集对外提供的查询接口 | 平台按你声明的契约直接调用上游接口 |
+| <strong>自定义模式（写代码）</strong> | 写代码采集网站，或在已有 API 上做过滤、合并、清洗 | 平台把代码构建成镜像，每次调用独立运行 |
+
+两种方式都不需要从零手写配置：页面会生成提示词，交给你的 AI 助手（Claude Code、Codex、WorkBuddy）生成 Data App 包，你上传、核对即可。
+
+## 从入驻到收益
+
+```
+开发者认证 → 创建 Data App → 构建并调试 → 提交发布 → 审核上架 → 被调用并产生收益
+```
+
+| 阶段 | 做什么 | 在哪里操作 |
+| --- | --- | --- |
+| 1. 成为开发者 | 完成开发者认证 | 开发者中心 |
+| 2. 创建 Data App | 用 AI 助手生成 Data App 包并上传，核对配置 | 发布向导第 1、2 步 |
+| 3. 构建并调试 | 平台构建，用真实输入跑通一次 | 发布向导第 3、4 步 |
+| 4. 提交发布 | 选择发布范围、填写版本号 | 发布向导第 5 步 |
+| 5. 审核上架 | 授权给指定用户或上架市场时需要审核 | 上架审核 |
+| 6. 调用与收益 | 查看调用量、失败原因、收益 | 调用分析、收益与结算 |
+
+<Note>
+必须<strong>先构建、再调试跑通</strong>，才能发布。修改配置后，构建和调试结果都会失效，需要重新来一遍。
+</Note>
+
+## 开始
+
+<CardGroup cols={2}>
+  <Card title="入驻与开发者中心" icon="id-card" href="/zh/datahub/developer/onboarding">
+    完成开发者认证，熟悉开发者中心各模块。
+  </Card>
+  <Card title="发布代码型 Data App" icon="code" href="/zh/datahub/developer/publish-code">
+    用 Python / JavaScript 写代码采集或加工数据，跟着发布向导上线。
+  </Card>
+  <Card title="发布 API 型 Data App" icon="plug" href="/zh/datahub/developer/publish-api">
+    已有接口文档、curl 或 OpenAPI，无需写代码直接对接。
+  </Card>
+  <Card title="Data App 包与配置" icon="box" href="/zh/datahub/developer/package">
+    了解包里每个文件和配置项的含义。
+  </Card>
+  <Card title="用 AI 助手开发" icon="robot" href="/zh/datahub/developer/ai-assist">
+    让 AI 助手生成、排错、对比和优化 Data App。
+  </Card>
+</CardGroup>

@@ -1,6 +1,6 @@
 ---
 title: 2026 年 9 月更新日志
-description: 2026 年 9 月八爪鱼文档更新，包含采集器 MCP 国内 Agent 连接器、DataHub API 与 SDK 文档、MCP 能力同步、导航调整和全站可读性治理。
+description: 2026 年 9 月八爪鱼文档更新，包含采集器 MCP 国内 Agent 连接器、Data Hub API 与 SDK 文档、MCP 能力同步、导航调整和全站可读性治理。
 ---
 
 # 文档格式与指定平台内容清理
@@ -58,13 +58,13 @@ description: 2026 年 9 月八爪鱼文档更新，包含采集器 MCP 国内 Ag
 
 > **文档同步日期：** 2026 年 9 月 17 日
 
-采集器接口文档的导航、页面标题和相关入口统一使用“OpenAPI”名称，便于与采集器 MCP、CLI 和 DataHub API 区分。本次仅调整文档命名，不改变接口地址、参数或认证方式。
+采集器接口文档的导航、页面标题和相关入口统一使用“OpenAPI”名称，便于与采集器 MCP、CLI 和 Data Hub API 区分。本次仅调整文档命名，不改变接口地址、参数或认证方式。
 
-# DataHub API 与 SDK 文档补充
+# Data Hub API 与 SDK 文档补充
 
 > **文档同步日期：** 2026 年 9 月 15 日
 
-八爪鱼 Data Hub 栏目新增完整的<a href="/zh/datahub/api/index" target="_blank" rel="noopener noreferrer">DataHub API 文档</a>，提供基于 `https://api-datahub.bazhuayu.com/v1` 的 REST 调用说明，明确 `Authorization: Bearer <API Key>` 认证方式，并补充公共约定、错误处理、分页规则与接口示例。
+八爪鱼 Data Hub 栏目新增完整的<a href="/zh/datahub/api/index" target="_blank" rel="noopener noreferrer">Data Hub API 文档</a>，提供基于 `https://api-datahub.bazhuayu.com/v1` 的 REST 调用说明，明确 `Authorization: Bearer <API Key>` 认证方式，并补充公共约定、错误处理、分页规则与接口示例。
 
 - 接口按发现 Data App、运行与结果、数据集、账户与账单、凭证密钥、发布与运营分组，覆盖搜索应用、启动和取消运行、读取结果与管理应用等操作。
 - 新增官方 `bazhuayu-client` 的<a href="/zh/datahub/api/clients/python" target="_blank" rel="noopener noreferrer">Python</a>和<a href="/zh/datahub/api/clients/javascript" target="_blank" rel="noopener noreferrer">JavaScript</a>客户端库使用说明，以及<a href="/assets/datahub/api/openapi.yaml.txt" target="_blank" rel="noopener noreferrer">OpenAPI 契约</a>，便于业务系统和开发工具接入。
@@ -72,11 +72,11 @@ description: 2026 年 9 月八爪鱼文档更新，包含采集器 MCP 国内 Ag
 
 文档站同步将采集器 MCP、OpenAPI 与 CLI 收拢至“八爪鱼采集器”顶部菜单；“八爪鱼 Data Hub”保留独立栏目，其概览、首页入口与 API 导航名称保持一致，避免将两套产品的接口混淆。
 
-# DataHub MCP 能力说明同步
+# Data Hub MCP 能力说明同步
 
 > **文档同步日期：** 2026 年 9 月 15 日
 
-<a href="/zh/datahub/mcp-capabilities" target="_blank" rel="noopener noreferrer">DataHub MCP 能力说明</a>同步为 7 个通用稳定工具，新增 `list_runs` 的说明，可按应用、状态、时间等条件查询账户运行记录，找回 `run_id` 并核对运行和费用信息。
+<a href="/zh/datahub/mcp-capabilities" target="_blank" rel="noopener noreferrer">Data Hub MCP 能力说明</a>同步为 7 个通用稳定工具，新增 `list_runs` 的说明，可按应用、状态、时间等条件查询账户运行记录，找回 `run_id` 并核对运行和费用信息。
 
 页面补充 `run_data_app` 的同步等待与异步运行规则、运行状态查询、结果分页、`handoff` 和取消运行说明，并明确以单次运行返回的计费信息为准。同时说明指定 App 的固定工具与通用工具的关系：固定工具是额外提供的应用入口，不替代通用 MCP 工具。
 

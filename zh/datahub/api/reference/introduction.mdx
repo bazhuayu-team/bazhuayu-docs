@@ -1,9 +1,9 @@
 ---
 title: "通用约定"
-description: "DataHub REST API 的地址、认证、响应结构、分页、错误、时间参数与 App 引用约定，以及按资源分组的端点索引。"
+description: "Data Hub REST API 的地址、认证、响应结构、分页、错误、时间参数与 App 引用约定，以及按资源分组的端点索引。"
 ---
 
-本页汇总 DataHub 公开 REST API 的共用约定：基础地址、认证、响应结构、分页、错误、时间参数与 App 引用方式。各资源的具体端点见下方分组页面。
+本页汇总 Data Hub 公开 REST API 的共用约定：基础地址、认证、响应结构、分页、错误、时间参数与 App 引用方式。各资源的具体端点见下方分组页面。
 
 ## 基础地址
 
@@ -22,7 +22,7 @@ BaseURL: `https://api-datahub.bazhuayu.com`
 
 ## 认证
 
-需要身份的端点使用标准 Bearer 认证，把 DataHub API Key 放在 `Authorization` 请求头中：
+需要身份的端点使用标准 Bearer 认证，把 Data Hub API Key 放在 `Authorization` 请求头中：
 
 ```http
 Authorization: Bearer <你的 API Key>
@@ -40,7 +40,7 @@ API Key 在八爪鱼账户中心创建，步骤见<a href="/zh/mcp/quick-start/a
 | 仅 App 作者 | 必须带凭证，且只有该 App 的发布者能调用；其他人得到 `404`         |
 
 <Warning>
-  DataHub API 只认 `Authorization: Bearer`，不支持把凭证放在 URL 查询参数里。它与「八爪鱼采集器 → MCP 服务」中采集器 MCP 使用的 `x-api-key` 请求头不是同一套约定，不要混用。API Key 相当于账号凭证，不要提交到代码仓库、共享配置或公开截图。
+  Data Hub API 只认 `Authorization: Bearer`，不支持把凭证放在 URL 查询参数里。它与「八爪鱼采集器 → MCP 服务」中采集器 MCP 使用的 `x-api-key` 请求头不是同一套约定，不要混用。API Key 相当于账号凭证，不要提交到代码仓库、共享配置或公开截图。
 </Warning>
 
 ## 响应结构

@@ -3,7 +3,7 @@ title: "JavaScript 客户端库"
 description: "官方 JavaScript SDK bazhuayu-client 的安装、初始化、方法与端点对照、错误处理。"
 ---
 
-`bazhuayu-client` 是 DataHub 的官方 JavaScript 客户端库：只封装公开 `/v1` REST API，零第三方运行时依赖，基于内置 `fetch`。方法与端点一一对应，参数名按语言习惯改为驼峰（例如 `created_from` 对应 `createdFrom`），返回的就是响应里 `data` 部分的原样内容。当前版本 0.2.9，Node.js 20.17 及以上，附带 TypeScript 类型。
+`bazhuayu-client` 是 Data Hub 的官方 JavaScript 客户端库：只封装公开 `/v1` REST API，零第三方运行时依赖，基于内置 `fetch`。方法与端点一一对应，参数名按语言习惯改为驼峰（例如 `created_from` 对应 `createdFrom`），返回的就是响应里 `data` 部分的原样内容。当前版本 0.2.9，Node.js 20.17 及以上，附带 TypeScript 类型。
 
 ## 安装
 
@@ -21,7 +21,7 @@ const client = new Client({ apiKey: "<你的 API Key>" });
 
 | 选项        | 说明                                                                                  |
 | --------- | ----------------------------------------------------------------------------------- |
-| `apiKey`  | DataHub API Key。省略时读取环境变量 `BAZHUAYU_API_KEY`；再没有则匿名，只能调用可匿名的端点。                        |
+| `apiKey`  | Data Hub API Key。省略时读取环境变量 `BAZHUAYU_API_KEY`；再没有则匿名，只能调用可匿名的端点。                        |
 | `baseUrl` | 服务地址。省略时读取 `BAZHUAYU_BASE_URL`，缺省为 `https://api-datahub.bazhuayu.com`。本地或预发环境显式传入。 |
 | `timeout` | 单次 HTTP 请求超时，毫秒。                                                                    |
 

@@ -1,0 +1,77 @@
+---
+title: 用 AI 助手开发
+description: 用 Claude Code、Codex、WorkBuddy 生成、排错和优化 Data App，以及对标现有产品复刻的进阶玩法。
+---
+
+开发 Data App 的大部分工作都可以交给 AI 助手（Claude Code、Codex、WorkBuddy）：生成代码包、修复构建和运行错误、对比优化。
+
+## 安装 Data App Skill
+
+发布向导里的提示词已经包含开发规范。如果想让 AI 助手长期掌握 Data App 的写法，可以安装官方 Skill：
+
+```bash
+curl -L -o dataapp-contract-json.zip \
+  "https://api-datahub.bazhuayu.com/v1/skills/dataapp-contract-json.zip"
+```
+
+解压到对应目录：Claude Code 放在 `.claude/skills/`，Codex 放在 `.codex/skills/`，其他助手放在项目根目录。
+
+## 常见用法
+
+| 场景 | 交给 AI 助手的内容 |
+| --- | --- |
+| 生成代码包 | 向导里的提示词 + 你要的能力，例如「输入关键词，返回某网站的搜索结果」 |
+| 构建失败 | 构建日志（点日志右上角「复制」）+ 现象 |
+| 调试失败或结果不对 | 调试输入 + 报错信息 + 返回结果 |
+| 对接已有 API | 接口文档、curl 示例或 OpenAPI |
+
+修复后重新上传、重新构建、重新调试。如果问题不在代码里，让 AI 助手给出处理建议。
+
+## 进阶：对标现有产品，复刻、测试、优化
+
+找一个能力单一、输入输出清晰的现有数据产品（例如 Apify Store 里的某个 Actor）作为参照，让 AI 助手做出同等能力的 Data App，再自己测、自己比、自己改。
+
+<Steps>
+  <Step title="复刻">
+    ```
+    这是一个 Apify Actor：<Actor 页面链接>
+    请先阅读它的功能说明、输入参数和输出字段，然后使用 Data Hub 的 Skill，
+    生成一个能力相同的 Data App 包（自定义模式，Python 或 JavaScript 均可，先告诉我你选哪个）。
+    输入输出字段尽量和 Actor 保持一致。生成后先在本地用 3 组输入实际测试，并告诉我结果。
+    ```
+  </Step>
+  <Step title="发布并对比">
+    按 [发布代码型 Data App](/zh/datahub/developer/publish-code) 上传、构建、调试，发布范围选「只有我自己」。然后：
+
+    ```
+    我的 Data App 已经发布（仅自己可用）。请用同一批输入（至少 5 组），
+    分别调用 Apify Actor 和我的 Data App，对比：
+    耗时、返回条数、字段完整率、失败次数、重复数据。
+    用表格列出结果，并指出我的 Data App 落后的地方。
+    ```
+  </Step>
+  <Step title="优化">
+    ```
+    根据刚才的对比结果优化我的 Data App 代码，目标是缩小耗时和完整性上的差距。
+    改完后重新打包，说明改了什么、预期有什么提升。
+    ```
+
+    每一轮优化后都要重新构建、重新调试，才能再次发布。
+  </Step>
+</Steps>
+
+对比时关注以下维度：
+
+| 维度 | 看什么 |
+| --- | --- |
+| 速度 | 同一输入的总耗时，多跑几次取平均 |
+| 完整性 | 返回条数、字段是否齐全、空值比例 |
+| 准确性 | 抽样核对字段内容是否与源网站一致 |
+| 稳定性 | 连续多次调用的失败率、超时次数 |
+| 成本 | 单条数据的调用成本 |
+
+<Warning>
+- 对比必须用<strong>同一批输入</strong>，并多次运行取平均。
+- 不要把任何密钥贴进对话或写进代码，放到 [上游凭证](/zh/datahub/developer/package#凭证与环境变量) 中。
+- 此玩法用于学习和内部验证。上架市场前请确认目标网站的使用条款，不要照搬他人的代码或内容。
+</Warning>

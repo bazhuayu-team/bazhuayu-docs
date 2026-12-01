@@ -15,7 +15,7 @@ description: 先选择固定 Data App，再将该能力接入 Codex 并完成真
 
 ## 完成后你能做什么
 
-完成本教程后，你可以直接在 Codex 中描述数据需求，由 Codex 调用 DataHub 的 Data App，并返回结构化结果。整个过程不需要手写 MCP 配置。
+完成本教程后，你可以直接在 Codex 中描述数据需求，由 Codex 调用 Data Hub 的 Data App，并返回结构化结果。整个过程不需要手写 MCP 配置。
 
 ## 开始前
 
@@ -69,13 +69,13 @@ description: 先选择固定 Data App，再将该能力接入 Codex 并完成真
   只需要一项能力时，优先连接单个 Data App。这样 Codex 更容易选对工具，也更方便排查问题。
 </Tip>
 
-## 第三步：创建 DataHub API Key
+## 第三步：创建 Data Hub API Key
 
 <Steps>
   <Step title="进入 API Key 管理页面">
     按照 <a href="/zh/mcp/quick-start/api-key" target="_blank" rel="noopener noreferrer">获取 API Key</a> 教程进入八爪鱼用户中心并创建 Key。
 
-    <img src="/assets/datahub/getting-started/create-datahub-api-key.png" alt="在用户中心创建 DataHub API Key" width="760" />
+    <img src="/assets/datahub/getting-started/create-datahub-api-key.png" alt="在用户中心创建 Data Hub API Key" width="760" />
   </Step>
   <Step title="暂时保存新创建的 Key">
     Key 通常只在创建时完整显示。请将它保存在可信的密码管理工具中，完成配置后不要继续保留在普通文本文件里。
@@ -90,7 +90,7 @@ description: 先选择固定 Data App，再将该能力接入 Codex 并完成真
   <Step title="把安装提示词发送给 Codex">
     新建一个 Codex 对话，粘贴刚才复制的完整安装提示词并发送。Codex 会读取服务地址和配置要求，然后说明下一步需要什么。
 
-    <img src="/assets/datahub/agent-connection/codex/paste-install-prompt.jpeg" alt="在 Codex 中发送 DataHub 安装提示词" width="820" />
+    <img src="/assets/datahub/agent-connection/codex/paste-install-prompt.jpeg" alt="在 Codex 中发送 Data Hub 安装提示词" width="820" />
   </Step>
   <Step title="按提示提供 API Key">
     只有当 Codex 明确请求凭证时，再提供刚创建的 API Key。确认 Codex 修改的是当前用户的 MCP 配置，而不是项目中的共享文件。
@@ -98,7 +98,7 @@ description: 先选择固定 Data App，再将该能力接入 Codex 并完成真
   <Step title="确认配置结果">
     Codex 完成后会说明写入了哪个配置文件，以及新服务的名称。正常情况下，它会修改用户级 `config.toml`，并提示重新加载 MCP 或重启 Codex。
 
-    <img src="/assets/datahub/agent-connection/codex/confirm-mcp-config.jpeg" alt="Codex 确认 DataHub MCP 配置已完成" width="760" />
+    <img src="/assets/datahub/agent-connection/codex/confirm-mcp-config.jpeg" alt="Codex 确认 Data Hub MCP 配置已完成" width="760" />
   </Step>
   <Step title="重新加载 Codex">
     按 Codex 的提示重新加载 MCP；如果界面中没有重新加载入口，关闭并重新打开 Codex。重新打开后，再继续下一步验证。
@@ -115,7 +115,7 @@ description: 先选择固定 Data App，再将该能力接入 Codex 并完成真
 
 <Steps>
   <Step title="确认 Codex 调用了 Data App">
-    观察对话中的工具调用记录。只有出现对应 DataHub 工具调用，才说明 Codex 真正使用了 Data App，而不是根据已有知识直接回答。
+    观察对话中的工具调用记录。只有出现对应 Data Hub 工具调用，才说明 Codex 真正使用了 Data App，而不是根据已有知识直接回答。
   </Step>
   <Step title="核对返回结果">
     检查返回条数、字段和内容是否与网页端试跑结果一致。字段为空不一定代表失败，应先确认该条数据源本身是否提供该字段。
@@ -165,7 +165,7 @@ description: 先选择固定 Data App，再将该能力接入 Codex 并完成真
     确认 Key 没有缺字符、空格或换行，并检查它是否仍然有效。本篇使用指定 App 页面生成的 API Key 配置；如果需要 OAuth，请改用通用连接页面生成的配置。
   </Accordion>
   <Accordion title="Codex 没有调用工具，直接给了文字答案">
-    在问题中明确写出“请使用刚连接的 DataHub 工具”，并给出该 App 支持的参数。还可以先让 Codex 列出当前可用工具，确认服务已加载。
+    在问题中明确写出“请使用刚连接的 Data Hub 工具”，并给出该 App 支持的参数。还可以先让 Codex 列出当前可用工具，确认服务已加载。
   </Accordion>
   <Accordion title="网页端有结果，Codex 调用却失败">
     对照网页端成功参数，逐项检查服务地址、API Key、参数格式和 Codex 日志。第一次验证时保持请求范围小，避免把超时误认为连接失败。
@@ -180,7 +180,7 @@ description: 先选择固定 Data App，再将该能力接入 Codex 并完成真
 - 已在网页端用少量数据成功试跑 Data App。
 - 已从 Data App 当前“调用方式”页面复制安装提示词。
 - API Key 只保存在可信的本地配置或凭证工具中。
-- Codex 已重新加载 MCP，并出现对应 DataHub 工具。
+- Codex 已重新加载 MCP，并出现对应 Data Hub 工具。
 - 已完成一次真实工具调用，并核对返回条数和关键字段。
 
 <CardGroup cols={2}>

@@ -1,0 +1,43 @@
+---
+title: 发布 API 型 Data App
+description: 对接已有 API 的操作手册：已有接口文档、curl 或 OpenAPI 时，无需写代码，平台按契约直接调用上游接口。
+---
+
+如果你的数据能力已经通过 HTTP 接口对外提供（包括已有数据库、数据集的查询接口），可以选择<strong>对接已有 API</strong>。平台按你声明的契约直接调用上游，不需要写代码，也不需要构建镜像。
+
+## 与自定义模式的区别
+
+| | 对接已有 API | 自定义模式 |
+| --- | --- | --- |
+| 需要准备 | 接口文档、curl 示例或 OpenAPI | Python / JavaScript 代码 |
+| 构建 | 立即完成，无需构建镜像 | 平台构建镜像，首次较慢 |
+| 执行方式 | 同步或异步，按上游接口特点选择 | 固定异步 |
+| 能做的事 | 透传、映射上游返回 | 任意逻辑：采集、过滤、合并、清洗 |
+
+需要在接口返回上做较复杂的过滤、合并或清洗时，选择自定义模式。
+
+## 发布流程
+
+流程和 [发布代码型 Data App](/zh/datahub/developer/publish-code) 一致，差异只在第 1 步：
+
+1. 接入类型选择<strong>对接已有 API</strong>。
+2. 把接口文档、curl 示例或 OpenAPI 连同页面生成的提示词交给你的 AI 助手，让它生成契约文件，然后上传。
+3. 核对五个配置子页，构建（立即完成），调试运行，发布。
+
+## 契约能描述什么
+
+平台用契约描述「怎么调用你的接口」，常见能力如下：
+
+| 能力 | 说明 |
+| --- | --- |
+| 请求模板 | 请求方法（GET / POST）、URL、查询参数、请求头、请求体，用占位符引用调用方的输入 |
+| 认证 | Bearer、API Key、Basic，可放在请求头或查询参数中；密钥值来自 [上游凭证](/zh/datahub/developer/package#凭证与环境变量) |
+| 异步任务 | 支持「提交 → 轮询状态 → 取结果」的接口，可声明完成和失败条件、轮询间隔、取消请求 |
+| 分页 | 按页码、偏移量或游标翻页，可设置最大页数 |
+| 结果映射 | 从上游响应中取出记录列表，映射到你声明的输出字段 |
+
+可用的占位符可通过 <a href="/zh/datahub/api/reference/discovery/get-template-variables" target="_blank" rel="noopener noreferrer">获取模板变量</a> 查询，完整字段以 <a href="/zh/datahub/api/reference/discovery/get-manifest-schema" target="_blank" rel="noopener noreferrer">manifest 规范</a> 为准。
+
+<Tip>
+不用手写契约。把接口文档交给 AI 助手生成后，用 <a href="/zh/datahub/api/reference/publishing/assemble-contract" target="_blank" rel="noopener noreferrer">组装契约</a> 接口自检，`issues` 为空即可上传。
+</Tip>

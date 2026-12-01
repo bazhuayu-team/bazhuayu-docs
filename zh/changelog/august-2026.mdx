@@ -1,6 +1,6 @@
 ---
 title: 2026 年 8 月更新日志
-description: 2026 年 8 月八爪鱼文档更新，包含 DataHub 产品介绍与新手教程、CLI v0.1.33 与 OpenAPI API Key 认证说明。
+description: 2026 年 8 月八爪鱼文档更新，包含 Data Hub 产品介绍与新手教程、CLI v0.1.33 与 OpenAPI API Key 认证说明。
 ---
 
 # 采集学院：网页空白排错
@@ -9,11 +9,11 @@ description: 2026 年 8 月八爪鱼文档更新，包含 DataHub 产品介绍�
 
 “采集学院 → 操作指南 → 规则排错与优化 → 流程优化”新增<a href="/zh/academy/troubleshooting/blank-page-troubleshooting" target="_blank" rel="noopener noreferrer">网页空白的排错方法</a>，位于“自动重试”之后。页面说明详情页出现 `about:blank` 的常见原因、Ajax 加载设置方式，以及无法返回列表页时添加“返回上一级网页”步骤的解决方法。
 
-# DataHub MCP 能力说明
+# Data Hub MCP 能力说明
 
 > **文档同步日期：** 2026 年 8 月 28 日
 
-DataHub 栏目新增 <a href="/zh/datahub/mcp-capabilities" target="_blank" rel="noopener noreferrer">DataHub MCP 能力说明</a>，梳理通用 MCP 的 6 个稳定工具、同步与异步运行、结果分页、`handoff` 大结果处理和取消任务规则。Data App 会随市场更新，实际使用时应通过 `search_data_apps` 与 App 详情实时确认。
+Data Hub 栏目新增 <a href="/zh/datahub/mcp-capabilities" target="_blank" rel="noopener noreferrer">Data Hub MCP 能力说明</a>，梳理通用 MCP 的 6 个稳定工具、同步与异步运行、结果分页、`handoff` 大结果处理和取消任务规则。Data App 会随市场更新，实际使用时应通过 `search_data_apps` 与 App 详情实时确认。
 
 # 八爪鱼采集器 MCP 工具与工作流同步
 
@@ -23,25 +23,25 @@ DataHub 栏目新增 <a href="/zh/datahub/mcp-capabilities" target="_blank" rel=
 
 同步修正了模板搜索的 `query` 参数和 `sourceTree` 选项规则、导出的 `taskId + lotNo + page/pageSize` 契约，以及 Temu / TikTok Shop 从任务提交、结果集描述到查询的流程。客户端验证、Coze / Dify 提示词、速率限制与故障排查不再将 `validateOnly`、MCP Tasks 或旧导出字段描述为当前接口。
 
-# DataHub 通用 MCP 连接与选 App 模式
+# Data Hub 通用 MCP 连接与选 App 模式
 
 > **文档同步日期：** 2026 年 8 月 28 日
 
-DataHub“Agent 连接”新增 <a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接：在 Agent 中选择 App</a>。通用模式不需要预先选择 Data App：用户先连接 DataHub MCP，再由 Agent 搜索市场、查看 App 详情、确认参数并运行。页面完整说明 API Key 与 OAuth 两种认证方式、WorkBuddy 授权、搜索提示词、异步结果查询和常见问题。
+Data Hub“Agent 连接”新增 <a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接：在 Agent 中选择 App</a>。通用模式不需要预先选择 Data App：用户先连接 Data Hub MCP，再由 Agent 搜索市场、查看 App 详情、确认参数并运行。页面完整说明 API Key 与 OAuth 两种认证方式、WorkBuddy 授权、搜索提示词、异步结果查询和常见问题。
 
-原有两篇教程同步明确为“先选 App，再连接”的固定能力模式，并分别更名为 <a href="/zh/datahub/quick-start/agent-connection/codex" target="_blank" rel="noopener noreferrer">Codex：连接指定 App</a> 与 <a href="/zh/datahub/quick-start/agent-connection/workbuddy" target="_blank" rel="noopener noreferrer">WorkBuddy：连接指定 App</a>。用户现在可以根据需求选择“先连接后搜索”或“先选 App 后连接”，两种方式调用的都是 DataHub Data App。
+原有两篇教程同步明确为“先选 App，再连接”的固定能力模式，并分别更名为 <a href="/zh/datahub/quick-start/agent-connection/codex" target="_blank" rel="noopener noreferrer">Codex：连接指定 App</a> 与 <a href="/zh/datahub/quick-start/agent-connection/workbuddy" target="_blank" rel="noopener noreferrer">WorkBuddy：连接指定 App</a>。用户现在可以根据需求选择“先连接后搜索”或“先选 App 后连接”，两种方式调用的都是 Data Hub Data App。
 
-# DataHub 新手入门教程
+# Data Hub 新手入门教程
 
 > **文档同步日期：** 2026 年 8 月 26 日
 
-DataHub 栏目新增新手入门教程，完整说明登录市场、在线体验 Data App，以及通过 MCP 将 Data App 接入 AI Agent 的流程。当前内容包括 <a href="/zh/datahub/quick-start/client-use" target="_blank" rel="noopener noreferrer">网页端直接使用</a>、<a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接</a>、<a href="/zh/datahub/quick-start/agent-connection/codex" target="_blank" rel="noopener noreferrer">Codex：连接指定 App</a>和<a href="/zh/datahub/quick-start/agent-connection/workbuddy" target="_blank" rel="noopener noreferrer">WorkBuddy：连接指定 App</a>。
+Data Hub 栏目新增新手入门教程，完整说明登录市场、在线体验 Data App，以及通过 MCP 将 Data App 接入 AI Agent 的流程。当前内容包括 <a href="/zh/datahub/quick-start/client-use" target="_blank" rel="noopener noreferrer">网页端直接使用</a>、<a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接</a>、<a href="/zh/datahub/quick-start/agent-connection/codex" target="_blank" rel="noopener noreferrer">Codex：连接指定 App</a>和<a href="/zh/datahub/quick-start/agent-connection/workbuddy" target="_blank" rel="noopener noreferrer">WorkBuddy：连接指定 App</a>。
 
-# DataHub 产品介绍
+# Data Hub 产品介绍
 
 > **文档同步日期：** 2026 年 8 月 25 日
 
-文档站顶部导航新增 **DataHub** 栏目，位于“采集学院”和“MCP 服务”之间。首发页面介绍 DataHub 如何将采集模板、存量数据、第三方接口和数据处理能力统一封装为 Data App，供 Agent、业务系统和用户通过网站门户、API、MCP 或 SDK 使用。
+文档站顶部导航新增 **Data Hub** 栏目，位于“采集学院”和“MCP 服务”之间。首发页面介绍 Data Hub 如何将采集模板、存量数据、第三方接口和数据处理能力统一封装为 Data App，供 Agent、业务系统和用户通过网站门户、API、MCP 或 SDK 使用。
 
 页面同步说明了 Data App 的机器可读描述、输入输出、在线体验、按量计费和发布者/应用名标识，并补充价格监测、内容趋势、招投标、招聘研究、周期报表和 AI 取数等典型场景。当前可从 <a href="https://www.bazhuayu.com/data-hub" target="_blank" rel="noopener noreferrer">Data Hub 市场</a>浏览已上线能力，并通过 <a href="/zh/datahub/quick-start/client-use" target="_blank" rel="noopener noreferrer">网页端直接使用</a>、<a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接</a>或指定 App 教程了解在线体验与 MCP 接入流程。
 

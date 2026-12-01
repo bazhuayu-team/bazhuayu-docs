@@ -1,9 +1,9 @@
 ---
-title: "DataHub MCP 能力说明"
-description: "了解 DataHub 通用 MCP 的七个稳定工具、钉选 App 专用工具，以及搜索、运行、等待、取回结果与核对费用的标准流程。"
+title: "Data Hub MCP 能力说明"
+description: "了解 Data Hub 通用 MCP 的七个稳定工具、钉选 App 专用工具，以及搜索、运行、等待、取回结果与核对费用的标准流程。"
 ---
 
-这页介绍的是 **DataHub 通用 MCP**：它先帮助 Agent 发现合适的 Data App，再读取 App 的实时契约并运行。它和“先选择一个指定 App 再连接”的教程使用同一套 DataHub 能力，区别只是选 App 的时间不同。
+这页介绍的是 **Data Hub 通用 MCP**：它先帮助 Agent 发现合适的 Data App，再读取 App 的实时契约并运行。它和“先选择一个指定 App 再连接”的教程使用同一套 Data Hub 能力，区别只是选 App 的时间不同。
 
 <Note>
   Data App 的数量、名称、发布者、价格和输入输出会持续更新；MCP 协议工具则相对稳定。因此，本页重点说明工具契约和通用流程，不把某次市场目录当成长期清单。
@@ -149,14 +149,14 @@ search_data_apps
 
 ## Data App 的使用原则
 
-Data App 是 DataHub 中具体的数据能力。它们会随市场更新，因此不维护静态目录；使用前直接用 `search_data_apps` 搜索，再用 `get_data_app_details` 确认当前的输入、输出、价格和边界即可。
+Data App 是 Data Hub 中具体的数据能力。它们会随市场更新，因此不维护静态目录；使用前直接用 `search_data_apps` 搜索，再用 `get_data_app_details` 确认当前的输入、输出、价格和边界即可。
 
 ## 连接与使用建议
 
-* **尚未确定 App**：按<a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接：在 Agent 中选择 App</a>先连接 DataHub MCP，再搜索、比较和确认。
+* **尚未确定 App**：按<a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接：在 Agent 中选择 App</a>先连接 Data Hub MCP，再搜索、比较和确认。
 * **长期固定使用某个 App**：使用<a href="/zh/datahub/quick-start/agent-connection/codex" target="_blank" rel="noopener noreferrer">Codex：连接指定 App</a>或<a href="/zh/datahub/quick-start/agent-connection/workbuddy" target="_blank" rel="noopener noreferrer">WorkBuddy：连接指定 App</a>，缩小工具范围。
 * **涉及费用或大批量数据**：先调用详情工具核对 `pricing` 和 `examples`，用较小的 `max_records` 试跑；如需大量结果，优先处理 `handoff`。
 
 <Note>
-  DataHub MCP 的通用服务以 `https://mcp-v2.bazhuayu.com` 为基础，采用 Streamable HTTP 传输，支持 API Key 或 OAuth；连接配置和当前参数以 DataHub 开放平台生成的内容为准。它不同于「八爪鱼采集器 → <a href="/zh/mcp/index" target="_blank" rel="noopener noreferrer">MCP 服务</a>」中的采集器 MCP，二者不要混用地址、认证和工具名。
+  Data Hub MCP 的通用服务以 `https://mcp-v2.bazhuayu.com` 为基础，采用 Streamable HTTP 传输，支持 API Key 或 OAuth；连接配置和当前参数以 Data Hub 开放平台生成的内容为准。它不同于「八爪鱼采集器 → <a href="/zh/mcp/index" target="_blank" rel="noopener noreferrer">MCP 服务</a>」中的采集器 MCP，二者不要混用地址、认证和工具名。
 </Note>
