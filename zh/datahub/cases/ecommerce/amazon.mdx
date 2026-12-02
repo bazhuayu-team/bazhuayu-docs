@@ -1,0 +1,289 @@
+---
+title: "给 WorkBuddy、Codex 接上亚马逊数据，9 个现成模板直接用"
+sidebarTitle: Amazon
+description: "介绍 9 款亚马逊 Data App，并通过英国站耳机案例展示商品比较与买家反馈分析。"
+---
+
+做亚马逊运营，都想用 WorkBuddy、Codex 等 Agent 帮忙找竞品、比价格、看差评、写卖点。让这些每天都要做的事，少一点手动操作。
+
+但往往接入真实数据这一步就卡住了。让 Agent 写采集代码，反复调试到崩溃；想接 API，又贵又不能完全覆盖想要的数据。怎么办？
+
+**用八爪鱼 Data Hub，几分钟连接 WorkBuddy、Codex 之后，就能秒级调用现成的亚马逊模板，一键获取商品列表、详情和评论！**
+
+数据来自 Amazon 真实的公开网页，按实际拿到的数据条数计费。例如**非日本站商品列表一次获取 100 条，平均每条只要 0.00021 元。**
+
+![八爪鱼Data Hub亚马逊相关App列表截图，展示商品列表、商品详情、站点评论和历史数据等模板入口；本文从中介绍9款App。](/assets/datahub/cases/amazon/01.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Data Hub 的亚马逊相关数据模板，可按任务选择调用</p>
+
+## 一、列表、详情、评论，选好模板直接取数
+
+Codex 连接八爪鱼 Data Hub 后，可以调用 App 获取数据，再接着分析。以下为 Amazon 具体模板介绍，Agent 可以按任务组合调用。
+
+### 1. Amazon 非日本站关键词列表采集
+
+给一条 Amazon 搜索结果页链接，返回商品编号、标题、当前售价、评分、评分数量和广告标记。一批候选一次看完，不用逐个打开商品页抄价格。美国、英国、德国等非日本站都适用。
+
+输入示例：
+
+- 搜索结果页：`https://www.amazon.com/s?k=ipad+mini`
+- 期望采集数量：1 条
+
+返回的关键字段：
+
+> 商品编号：B0DK3W6TV6-US\
+> 商品标题：iPad mini (A17 Pro) 128GB Wi-Fi Space Gray\
+> 当前售价：\$569.00\
+> 商品评分：4.7\
+> 评分数量：3.3K\
+> 广告标记：否
+
+另有原价、近期购买、库存信息、配送说明、配送费用、免邮说明、商品图片、搜索关键词和采集时间等字段。
+
+[查看并使用：Amazon 非日本站关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list)
+
+### 2. Amazon 日本站关键词列表采集
+
+给一条日本站搜索结果页链接，返回商品编号、日文标题、日元售价、评分和评分数量。一批商品一起看，不用在站内逐条点开再记价格。
+
+输入示例：
+
+- 搜索结果页：`https://www.amazon.co.jp/s?k=ipad+mini`
+- 期望采集数量：1 条
+
+返回的关键字段：
+
+> 商品编号：B0BKPXSKNQ-JP\
+> 商品标题：【翻新产品】Apple iPad mini (第6代)Wi-Fi + Cellular 64GB 太空灰\
+> 当前售价：JP¥56,566\
+> 商品评分：3.8\
+> 评分数量：193\
+> 广告标记：否
+
+另有原价、近期购买、库存信息、配送说明、配送费用、免邮说明、商品图片、搜索关键词、采集时间等字段。
+
+[查看并使用：Amazon 日本站关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list-jp)
+
+### 3. Amazon 商品详情（非日本站）
+
+有了带站点后缀的商品 ASIN，返回标题、品牌名称、评分、库存状态和末级类目。核对款式和库存，不用再逐个打开商品页翻参数。
+
+输入示例：
+
+- 商品清单：`B0DJVKP82L-US`
+
+返回的关键字段：
+
+> 查询商品：B0DJVKP82L-US\
+> 商品标题：Sam Edelman Women's Gala Flat Sandal\
+> 品牌名称：Sam Edelman Store\
+> 评分：4.3\
+> 库存状态：无货
+
+另有优选文案、品牌编号、品牌链接、末级类目、末级类名、类目路径、类目名称链、站点国家、采集时间等字段。
+
+[查看并使用：Amazon 商品详情（非日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info)
+
+### 4. Amazon 日本站商品详情
+
+有了带 -JP 后缀的商品 ASIN，返回日文标题、品牌名称、评分、库存状态和类目路径。日本站商品的规格按原文核对，不用先翻译再整理。
+
+输入示例：
+
+- 商品清单：`B0DJVKP82L-JP`
+
+返回的关键字段：
+
+> 查询商品：B0DJVKP82L-JP\
+> 商品标题：Sam Edelman レディース ガラフラットサンダル\
+> 品牌名称：Sam Edelman\
+> 评分：2.0\
+> 库存状态：有货
+
+另有优选文案、品牌编号、品牌链接、末级类目、末级类名、类目路径、类目名称链、站点国家、采集时间等字段。
+
+[查看并使用：Amazon 日本站商品详情](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info-jp)
+
+### 5. Amazon 美国站评论
+
+给一个美国站商品 ASIN 和期望条数，返回评论编号、星级、标题、正文和发布时间。好评差评按原文一次取回，不用逐条复制评论页。
+
+输入示例：
+
+- 商品 ASIN：`B0DJVKP82L`
+- 期望评论数量：1 条
+
+返回的关键字段：
+
+> 评论编号：RFJZH3REQNB1G\
+> 商品SKU：B0DJVKP82L\
+> 评论评分：2\
+> 评论标题：No support\
+> 评论正文：This hurts your feet so badly. Not worth it.\
+> 发布时间：2025-12-06T00:00:00
+
+另有评论数、评论国家、评论类型、国家代码、采集时间、有用信息、图片列表、原评论号、原始SKU等字段。
+
+[查看并使用：Amazon 美国站评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-us)
+
+### 6. Amazon 日本站评论
+
+给一个日本站商品 ASIN 和期望条数，返回评论编号、星级、日文正文、购买验证和发布时间。日文原评直接留存，不用翻译后再判断。
+
+输入示例：
+
+- 商品 ASIN：`B0DJVKP82L`
+- 期望评论数量：1 条
+
+返回的关键字段：
+
+> 评论编号：RFJZH3REQNB1G\
+> 商品 ASIN：B0DJVKP82L\
+> 评论评分：2\
+> 评论正文：This hurts your feet so badly. Not worth it.\
+> 验证购买：是\
+> 发布时间：2025-12-06T00:00:00
+
+另有评论计数、评论国家、评论类型、国家代码、采集时间、有用反馈、评论图片、原评论编号、原商品编号等字段。
+
+[查看并使用：Amazon 日本站评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-jp)
+
+### 7. Amazon 评论(非日本,美国站)
+
+给一个商品 ASIN 和站点，返回评论编号、星级、标题、正文和站点国家。英国、德国、加拿大、澳大利亚等站共用一套字段，不用为每个站点另找模板。
+
+输入示例：
+
+- 商品 ASIN：`B0DJVKP82L`
+- 站点：英国（`UK`）；期望评论数量：1 条
+
+返回的关键字段：
+
+> 评论编号：RFJZH3REQNB1G\
+> 商品 SKU：B0DJVKP82L\
+> 站点国家：UK\
+> 评论评分：2\
+> 评论标题：No support\
+> 评论正文：This hurts your feet so badly. Not worth it.
+
+另有评论数、评论国家、评论类型、国家代码、采集时间、有用反馈、评论图片、验证购买、原评论编号等字段。
+
+[查看并使用：Amazon 评论(非日本,美国站)](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other)
+
+### 8. Amazon 商品详情历史数据
+
+给一个 ASIN 和站点，按结果页码翻取已收录的历史记录，返回评分、库存状态、价格信息和采集时间。竞品什么时候降价、什么时候缺货，按时间线排开看，不用翻旧截图。
+
+输入示例：
+
+- 商品 ASIN：`B0FP4TX51N`；站点：德国（`DE`）
+- 结果页码：1；单页条数：2
+
+返回的关键字段：
+
+> ASIN：B0FP4TX51N\
+> 站点：DE\
+> 评分：4.3\
+> 库存状态：有货\
+> 价格信息：€101.77，配送费 €22.74\
+> 采集时间：2026-06-01T18:31:55
+
+另有优选文案、品牌编号、品牌名称、品牌链接、末级类目、末级类名、类目路径、类目名称链、高清图片等字段。
+
+[查看并使用：Amazon 商品详情历史数据](https://www.bazhuayu.com/apps/mona_kk/amazon-detail-history)
+
+### 9. Amazon 评论历史数据拉取
+
+给一个 ASIN，按结果页码翻取已收录的历史评论，返回编号、星级、标题和发布时间。一个问题最近才出现还是一直被投诉，顺着时间看下去就能分清。
+
+输入示例：
+
+- 商品 ASIN：`B00024QEMC`
+- 结果页码：1；每页条数：2
+
+返回的关键字段：
+
+> 评论编号：R105D8B1RM8J97\
+> 商品 SKU：B00024QEMC\
+> 评论评分：5.0\
+> 评论标题：Great pair of Boots\
+> 发布时间：2014-06-10T00:00:00
+
+另有评论数、评论国家、评论正文、评论类型、国家代码、采集时间、有用反馈、评论图片、验证购买等字段。
+
+[查看并使用：Amazon 评论历史数据拉取](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-history)
+
+## 二、说出需求，让 Codex 调用 App 并完成分析
+
+以下以 Amazon 英国站真无线降噪耳机为例，展示 Agent 如何从候选商品比较，推进到产品改进与卖点研究。数据采集于2026-11-30与2026-12-02，包含16条列表、10条详情和200条评论，最终费用0.271元。
+
+### 任务1：取商品列表和详情，比较耳机价格与配置
+
+**需求：** 为英国站真无线降噪耳机定位研究建立候选比较组，明确先比较谁、核查哪些配置；通过样本内价格与配置分析，形成后续对标和测试清单。
+
+> 用 Data Hub 查 Amazon 英国站的真无线降噪耳机，搜索 wireless noise cancelling earbuds，期望20条，按搜索返回顺序取前10条详情。比较价格、降噪、续航和防水，区分同型号变体与非降噪商品，给出产品定位研究建议。
+
+**取数：** 先取得16条列表，再获取搜索前10条详情，最终费用 **0.067元**。各次调用的采集耗时如下。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [Amazon 非日本站关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list) | 搜索英国站 wireless noise cancelling earbuds，期望20条 | 16条 | 0.005元 | 约28秒 |
+| [Amazon 商品详情（非日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info) | 批量查询候选商品的价格与配置 | 5条 | 0.031元 | 约69秒 |
+| [Amazon 商品详情（非日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info) | 批量查询候选商品的价格与配置 | 5条 | 0.031元 | 约90秒 |
+
+![英国站搜索列表，展示商品名称、商品编号、价格、评分、近期购买量和广告标记，支持通过商品编号建立候选范围](/assets/datahub/cases/amazon/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>亚马逊英国站商品列表：展示全部16条记录的关键字段，前10条进入详情研究</p>
+
+![搜索前10条与详情通过ASIN关联；包含P30i两种颜色及非ANC的WF-C510，支撑型号与品类筛选](/assets/datahub/cases/amazon/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>搜索前10条商品详情：全量展示ASIN、价格日期、ANC处理及降噪防水字段</p>
+
+**结果：** 先按同日列表价建立比较组：P30i与P31i作较低价格参照，P40i、JBL Tune Beam 2与Liberty 4 NC作邻近价位比较，P42i、Sony WF-C710N与Bose作较高价格参照。
+
+![8个ANC型号按同日列表价形成比较组，单位为英镑](/assets/datahub/cases/amazon/04.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>8个ANC型号按同日列表价形成比较组，单位为英镑</p>
+
+降噪先按室内、通勤和风噪场景核查；续航按单次、含盒与ANC模式比较；防水以IP等级及适用对象作为进一步比较依据。
+
+![9个型号的单次与含盒续航，按常规模式和ANC开启条件分别展示](/assets/datahub/cases/amazon/05.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>9个型号的单次与含盒续航，按常规模式和ANC开启条件分别展示</p>
+
+### 任务2：复用商品信息，获取评论并分析买家反馈
+
+**需求：** 为产品改进与卖点研究找到有评论原文依据的体验线索；通过具体评论形成场景核查项和卖点验证方向。选择P30i黑色、Liberty 4 NC、Sony WF-C710N与Bose QuietComfort，覆盖列表价£22.79、£45.59、£68.99、£99.00及不同品牌，四款均通过ASIN关联任务1的前10条详情。
+
+> 从前面的候选中选择P30i黑色、Liberty 4 NC、Sony WF-C710N与Bose QuietComfort，各取50条英国站最新评论，全部星级、当前变体。分析好评与差评，给出改进建议和卖点验证方向，附评论原文。
+
+**取数：** 复用商品编号，获取四款各50条评论，共200条，最终费用 **0.204元**。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [Amazon 评论(非日本,美国站)](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other) | 获取soundcore Liberty 4 NC的英国站最新评论 | 50条 | 0.051元 | 约50秒 |
+| [Amazon 评论(非日本,美国站)](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other) | 获取Sony WF-C710N的英国站最新评论 | 50条 | 0.051元 | 约83秒 |
+| [Amazon 评论(非日本,美国站)](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other) | 获取Bose QuietComfort的英国站最新评论 | 50条 | 0.051元 | 约119秒 |
+| [Amazon 评论(非日本,美国站)](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other) | 获取soundcore P30i 黑色的英国站最新评论 | 50条 | 0.051元 | 约50秒 |
+
+![四款共200条评论，展示星级计数、日期范围和16条评论编号与全文，支持核查样本结构](/assets/datahub/cases/amazon/06.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>4款耳机各50条评论的统计，并交错展示16条完整评论原文</p>
+
+**结果：** 把风噪、续航条件、佩戴稳定性、汗湿触控、连接与充电列为产品验证项，把室内降噪、音质和App调音保留为卖点研究方向。
+
+P30i同时出现室内降噪认可与室外风噪负评；Liberty有佩戴不稳个案，也有App调音好评。卖点文案结合自身产品验证结果，写清使用场景与续航条件。
+
+![P30i、Liberty、Sony、Bose的高星占比分别为72%、76%、48%、54%，分别标注日期范围，呈现各款评论样本的星级构成](/assets/datahub/cases/amazon/07.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>4款耳机的评论星级分布，每款50条样本，各自发布日期范围不同</p>
+
+![四款耳机的正反体验线索及对应验证方向，含可回查的评论编号](/assets/datahub/cases/amazon/08.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>四款耳机的正反体验线索及对应验证方向，含可回查的评论编号</p>
+
+## 现在就拿几款商品试试
+
+打开 WorkBuddy 或 Codex，花几分钟按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词发过去，就能开始取数。
+
+从几款正在关注的商品开始，让 Agent 帮你比竞品、查差评、找卖点。少花时间搬数据，多花时间做判断！
