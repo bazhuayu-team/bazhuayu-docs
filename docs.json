@@ -868,7 +868,27 @@
                   {
                     "group": "电商运营",
                     "pages": [
-                      "zh/datahub/cases/ecommerce/amazon"
+                      "zh/datahub/cases/ecommerce/amazon",
+                      "zh/datahub/cases/ecommerce/tiktok-shop",
+                      "zh/datahub/cases/ecommerce/lazada"
+                    ]
+                  },
+                  {
+                    "group": "社媒运营",
+                    "pages": [
+                      "zh/datahub/cases/social-media/instagram"
+                    ]
+                  },
+                  {
+                    "group": "SEO 与 GEO",
+                    "pages": [
+                      "zh/datahub/cases/seo-geo/ai-visibility"
+                    ]
+                  },
+                  {
+                    "group": "舆情分析",
+                    "pages": [
+                      "zh/datahub/cases/public-opinion/news"
                     ]
                   }
                 ]

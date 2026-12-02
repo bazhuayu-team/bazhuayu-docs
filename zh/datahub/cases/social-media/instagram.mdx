@@ -1,0 +1,154 @@
+---
+title: "给 WorkBuddy、Codex 接上 Instagram，账号、Reels 和评论直接取"
+sidebarTitle: "Instagram"
+description: "通过家居好物达人案例，关联 Instagram 账号、Reels、帖子详情与评论，整理导购文案和内容选题。"
+---
+
+研究 Instagram 带货达人，要看账号定位、商品文案和评论反馈。来回打开主页和帖子，复制完还要再把评论对回那条内容。
+
+**给 WorkBuddy、Codex 接上八爪鱼 Data Hub，就能调用现成App取得账号、Reels和评论。** 账号ID连到列表，Reel短码连到详情与评论，Agent拿到数据后继续做关联和分析。
+
+这次由Codex研究两位家居好物达人，取得20条Reels及详情、108条评论；含前期3个账号筛选，最终采集费用0.280元。
+
+## 一、四款App，从账号资料取到评论原文
+
+
+
+### 1. Instagram 账号信息采集
+
+给一个 Instagram 用户名，返回账号编号、展示名称、个人简介、粉丝数和认证账号。筛达人时不用再逐个点开主页抄简介和粉丝数。
+
+输入示例：
+
+- 用户名：`brookes_buys`
+
+返回的关键字段：
+
+> 账号编号：56570975669\
+> 展示名称：Brooke JuLyn\
+> 个人简介：Home Finds • Organization • Cleaning Tips  📧 brookejulyn@thedigitaldept.com ⬇️ LINKS TO SHOP\
+> 粉丝数：889064\
+> 关注数：248\
+> 认证账号：是
+
+另有平台标识、采集用户名、主页地址、头像地址、高清头像、商业账号、私密账号、含邮箱、含 YouTube等字段。
+
+[查看并使用：Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info)
+
+### 2. Instagram Reel列表采集
+
+有了账号 ID 和期望条数，返回 Reel 编号、Reel 短码、账号 ID 和发布时间（本批未返回）。拿到短码就能交给详情 App 补文案和互动数据，不用在账号主页逐条翻视频。
+
+输入示例：
+
+- 账号ID：`56570975669`
+- 期望数量：10条
+
+返回的关键字段：
+
+> Reel 编号：3664975996584032124\
+> Reel 短码：DLcnEBCuXd8\
+> 账号 ID：56570975669\
+> 发布时间：未返回
+
+另有采集关键词、关键词类型等字段。
+
+[查看并使用：Instagram Reel列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list)
+
+### 3. Instagram 帖子详情实时采集
+
+有了 Reel 列表里的帖子短码，可批量提交，返回帖子正文、发布时间、点赞数、评论数和账号名称。文案和互动数与列表逐条对应，不用再逐个打开帖子记录。
+
+输入示例：
+
+- 帖子短码：`DgKzUTeB9xQ`
+
+返回的关键字段：
+
+> 帖子短码：DgKzUTeB9xQ\
+> 账号名称：brookes_buys\
+> 帖子正文：Comment: DETAILS and keep your microwave clean! These 2-in-1 silicone lids are a total kitchen must-have! 🤍 Th…（节选）\
+> 发布时间：2026-11-25T23:00:04\
+> 点赞数：915\
+> 评论数：138
+
+另有内容标识、帖子地址、采集时间、内容更新时间、媒体类型、图片地址、视频地址、音频地址、账号标识等字段。
+
+[查看并使用：Instagram 帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail)
+
+### 4. Instagram 评论采集
+
+给一个帖子短码和期望条数，返回评论编号、评论正文、发布时间和点赞数，回复数本批未返回。评论和帖子文案一起读，能分清哪些是索要链接、哪些在讨论具体产品，不用逐条翻评论区。
+
+输入示例：
+
+- 帖子短码：`DgKzUTeB9xQ`
+- 期望数量：30条
+
+返回的关键字段：
+
+> 评论编号：18111563446960381\
+> 评论正文：DETAILS\
+> 内容短码：DgKzUTeB9xQ\
+> 发布时间：2026-11-30T06:14:24\
+> 点赞数：0\
+> 回复数：未返回
+
+另有评论类型、评论链接、作者头像、作者编号、作者用户名、内容编号、采集时间、认证账号、帖子 shortcode等字段。
+
+[查看并使用：Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment)
+
+## 二、从业务需求到分析结果
+
+本任务由Codex通过Data Hub完成，以账号资料、Reels文案与评论为研究依据，按账号ID和Reel短码关联，形成家居好物导购文案与场景选题。采集日期为2026-12-01。
+
+Reels是Instagram的短视频；短码用于识别具体帖子。文案会请用户在评论区回复指定关键词来获取商品链接。
+
+### 任务1：研究家居好物文案，明确商品链接获取方式与后续内容主题
+
+**需求：** 为家居好物内容写清商品用途、获取链接的方法，并确定接下来介绍哪些使用场景。3个候选账号中，选择简介聚焦家居收纳清洁的Brooke’s Buys与家居生活方式的Top Online Finds；各取10条Reels后，各选2条覆盖厨房清洁、桌下保暖、浴室收纳与秋季聚会的内容，观察文案引导词与评论回应如何对应。
+
+> 研究 brookes_buys 和 toponlinefinds 的家居好物内容：取得账号资料，各取10条Reels及详情；按场景相关性各选2条内容，每条取最多30条评论。把文案卖点、领取链接的评论关键词和评论按短码关联，区分获取商品链接、产品问题、使用反馈与场景兴趣，输出可复用的导购文案结构和有原文依据的后续选题。
+
+**取数：** Codex核验3个账号，选择其中2个各取10条Reels并获取20条详情，再取4条内容的108条评论。含账号筛选，合计0.280元，整体采集约7分11秒。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info) | 3个候选账号 | 3条 | 0.019元 | 0分42秒 |
+| [Instagram Reel列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list) | Brooke Reels列表 | 10条 | 0.013元 | 0分42秒 |
+| [Instagram Reel列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list) | Top Online Finds Reels列表 | 10条 | 0.013元 | 0分52秒 |
+| [Instagram 帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail) | 20条Reels详情 | 20条 | 0.121元 | 0分58秒 |
+| [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 硅胶碗盖评论，各期望30条 | 30条 | 0.031元 | 0分42秒 |
+| [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 暖腿器评论，各期望30条 | 29条 | 0.031元 | 0分31秒 |
+| [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 浴室托盘评论，各期望30条 | 30条 | 0.031元 | 1分11秒 |
+| [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 饮料桶评论，各期望30条 | 19条 | 0.021元 | 0分57秒 |
+
+![Instagram账号与选定内容：上方3个候选账号，下方4条Reels的账号、商品与评论数量。来源工作表为账号概况、选定Reels文案，保留字段与原行号，支持按编号核查业务结论](/assets/datahub/cases/instagram/01.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Instagram账号与选定内容：上方3个候选账号，下方4条Reels的账号、商品与评论数量</p>
+
+![家居好物Reels概览：展示前20条短码、日期、互动与引导词，共20条。来源工作表为Reels概览，保留字段与原行号，支持按编号核查业务结论](/assets/datahub/cases/instagram/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>家居好物Reels概览：展示前20条短码、日期、互动与引导词，共20条</p>
+
+![家居Reels评论分类：展示前27条原文、评论ID与分类，共108条。来源工作表为评论分类，保留字段与原行号，支持按编号核查业务结论](/assets/datahub/cases/instagram/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>家居Reels评论分类：展示前27条原文、评论ID与分类，共108条</p>
+
+**结果：** 采用“具体使用场景＋商品用途＋评论关键词领链接”的文案结构，分别观察用户对商品的兴趣和获取链接的意愿。四条内容覆盖厨房清洁、桌下保暖、浴室收纳与秋季聚会，引导词分别为DETAILS、WARM、TRAY、PUMPKIN；108条返回评论中98条与对应引导词匹配，占90.7%，说明样本中多数评论按文案提示回复了关键词。C026提到微波炉抽屉，适合作为厨房收纳与微波炉使用安排的选题线索；C095提到秋季聚会苹果酒与装饰用途，适合作为饮料台布置的场景选题。
+
+![Instagram达人研究的108条评论分类图；98条为对应文案关键词，支持先区分获取商品链接的评论互动再讨论产品反馈，分母是本次返回样本](/assets/datahub/cases/instagram/04.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>4条家居 Reels 的108条评论分类，包含获取商品链接的评论互动、场景兴趣与普通赞美</p>
+
+![Instagram达人研究的C026和C095原文；分别提到微波炉抽屉和秋季聚会，支撑两条后续选题建议，未声称观众实际使用或购买](/assets/datahub/cases/instagram/05.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>两条家居产品评论原文及选题建议，涉及微波炉抽屉和秋季聚会饮料台</p>
+
+![Instagram任务1的业务结论与后续行动，按来源编号回查证据。从实际分析结果明确内容、比较或验证的下一步用途](/assets/datahub/cases/instagram/06.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Instagram任务1的业务结论与后续行动，按来源编号回查证据</p>
+
+## 从正在研究的对象开始
+
+按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词发给 WorkBuddy 或 Codex，就能从取数继续做到整理与分析。先用一组明确的对象和数量，拿到自己的第一份数据表。
