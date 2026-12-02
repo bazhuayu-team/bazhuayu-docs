@@ -1,0 +1,147 @@
+---
+title: "在 WorkBuddy、Codex 里查 TikTok Shop 商品，列表、详情和评论直接拿"
+sidebarTitle: "TikTok Shop"
+description: "通过 TikTok Shop 美国站充电宝案例，串联商品列表、详情与评论，比较价格配置并整理买家反馈。"
+---
+
+做 TikTok Shop，选品、比配置、看差评，每天都要翻商品页。想让 Agent 接手，第一关就卡在数据上：自己写采集脚本要反复调试，找 API 又贵又不覆盖需要的字段。
+
+**用八爪鱼 Data Hub，几分钟连接 WorkBuddy、Codex，就能直接调用现成的 TikTok Shop 模板。** 关键词搜一批商品，按商品 ID 补齐详情，再取评论，三步都在对话里完成。
+
+本文的研究范围定在**美国站**。做跨境选品，把一个站点看透比十几个站点都扫一遍更有用。我们用「power bank」跑了一遍：28 条列表、5 款详情、177 条评论，**合计 210 条，费用 0.206 元**。通过商品ID把列表、详情和评论关联起来，形成价格与配置比较组，再把买家反馈转为卖点研究方向和实测清单。
+
+## 一、TikTok Shop 三款模板，覆盖列表、详情、评论
+
+### 1. TikTok Shop 关键词搜索
+
+给一个品类词和期望条数，返回匹配的商品名称、价格、销量、店铺和商品 ID。一批竞品一起看，不用逐个抄。一次任务支持 1 个关键词、1—300 条，按每页 30 条翻取。
+
+输入示例：
+
+- 搜索关键词：`power bank`
+- 期望采集数量：`20`
+
+返回的关键字段：
+
+> 商品编号：1732280256843780176\
+> 商品标题：Anker 3-in-1 Ultimate Charging Bundle (Multi-Options) | 165W 25,000mAh Laptop Power Bank + 140W 4-Port/45w Sma…（节选）\
+> 商品价格：179.99\
+> 销量：8971\
+> 品牌名称：ANKER\
+> 店铺名称：Anker charging
+
+另有采集时间戳、采集时间、商品图片链接、命中关键词、结果页码、搜索排名、评价数量、店铺编号等字段。
+
+[查看并使用：TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list)
+
+### 2. TikTok Shop 商品详情
+
+有了商品 ID，一次提交 1—200 个，批量拿标题、价格、已售数量、SKU、规格、卖家和配送时效。核对配置和定价，不用再手动翻页。
+
+输入示例：
+
+- 商品 ID/SPU 清单：`1730436551858622544`（可填多个）
+
+返回的关键字段：
+
+> 商品编号：1730436551858622544\
+> 商品标题：【Power Bank】Anker 165W 25,000mAh Laptop Power Bank, Portable Charger with Built-In Retractable USB-C Cable, 4-…（节选）\
+> 价格信息：155.99 USD（售价）\
+> 已售数量：22708\
+> 默认 SKU 编号：1730436745171079248\
+> 规格列表：品牌：ANKER；Battery capacity：25000mAh；Number of ports：4（节选）
+
+另有采集时间、商品图片列表、商品描述详情、销售属性、卖家信息、物流信息、SKU 列表、SPU 编号、更新时间原文等字段。
+
+[查看并使用：TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail)
+
+### 3. TikTok Shop 商品评论
+
+给一个商品 ID 和期望条数，返回公开评论的评分、正文、发布时间、SKU 规格和用户信息。一次任务 1—4500 条，按每页 30 条翻取。
+
+输入示例：
+
+- 商品 ID/SPU：`1730436551858622544`
+- 期望采集评论条数：`60`
+
+返回的关键字段：
+
+> 评论编号：7710900384134366990\
+> 评分：1\
+> 评论正文：El cable principal no genera carga\
+> 发布时间：2026-11-22T15:52:42\
+> SKU 规格：Anker Special Bundle\
+> 用户昵称：T**Z
+
+另有用户头像、评论来源名称、评论来源类型、评论时间文本、评论类型、评论链接、采集时间、评论图片、是否匿名等字段。
+
+[查看并使用：TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment)
+
+## 二、说出需求，让 WorkBuddy 调用 App 并完成分析
+
+以下为2026-12-01通过WorkBuddy执行的美国站充电宝研究，先建立候选比较组，再用评论核查使用体验。耗时统计采集过程。
+
+### 任务1：按价格与使用场景选择竞品，建立充电宝配置基线
+
+**需求：** 为美国站充电宝新品研究确定价格比较组与配置基线。先看28条搜索结果，再选择覆盖笔记本多设备、手机磁吸、多接口、户外与钥匙扣随身充形态的5款，明确每款服务的使用场景。
+
+> 用 Data Hub 搜索 TikTok Shop 美国站充电宝 power bank，期望20条。从返回商品中选覆盖不同价格和使用场景的5款获取详情，说明选择理由，并用商品ID关联列表。比较价格、容量、功率与SKU差异，给出新品定位研究的候选组和配置核查清单。
+
+**取数：** WorkBuddy先获取28条列表，再按商品ID取得5款详情，合计0.095元，整体采集约2分42秒。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) | 搜索power bank，期望20条 | 28条 | 0.019元 | 约55秒 |
+| [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) | 取搜索第18、4、23、27、11条的5款详情 | 5条 | 0.076元 | 约85秒 |
+
+![TikTok Shop美国站充电宝列表：展示前14条完整记录，本次共返回28条。保留商品ID、价格和搜索序号，支撑候选范围。](/assets/datahub/cases/tiktok-shop/01.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>TikTok Shop美国站充电宝列表：展示前14条完整记录，本次共返回28条</p>
+![5款候选详情：列表关联与容量功率依据，下半屏保留卖家规格原值和核查备注。5款详情与列表关联，按SKU核对配置。](/assets/datahub/cases/tiktok-shop/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5款候选详情：列表关联与容量功率依据，下半屏保留卖家规格原值和核查备注</p>
+
+**结果：** 先以20至低于50美元的10条商品建立价格主比较组，再按使用场景细分候选：XMWUS看低价磁吸补电，RORRY看手机与手表随身充，GOODaaa看户外照明与补充供电，Digiera看磁吸与多接口，Anker看笔记本和多设备充电。配置比较按具体SKU展开：Anker标题标注25000mAh与165W，Digiera描述标注20W有线与15W无线；RORRY按5000/10000mAh区分，GOODaaa太阳能作为补充、常规回充使用有线输入，XMWUS以日常补电场景定位。
+
+![28条充电宝列表的售价分布，20至低于50美元区间有10条。据此建立样本内的价格主比较组。](/assets/datahub/cases/tiktok-shop/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>28条充电宝列表的售价分布，20至低于50美元区间有10条</p>
+![5款候选的使用场景、容量功率依据与配置核查项。按笔记本、磁吸、户外与随身充场景确定比较项。](/assets/datahub/cases/tiktok-shop/04.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5款候选的使用场景、容量功率依据与配置核查项</p>
+
+### 任务2：从三款竞品评论提炼卖点方向与实测清单
+
+**需求：** 为新品梳理充电体验与便携性的卖点方向、实测项目和履约改进项。从5款详情中选已售数量最高的XMWUS、RORRY、Anker，兼顾13.99、25.99、155.99美元三个价位与不同使用场景。
+
+> 从这5款充电宝中选已售数量最高的3款，各取最多60条评论。结合具体SKU，整理充电体验与便携性的正反反馈，附原文，形成卖点研究方向、实测清单和履约改进项。
+
+**取数：** WorkBuddy复用商品ID并行获取三款评论，共177条，合计0.111元，整体采集约2分8秒。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | Anker商品ID 1730436551858622544，期望60条 | 59条 | 0.037元 | 约63秒 |
+| [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | RORRY商品ID 1731219770220777953，期望60条 | 58条 | 0.037元 | 约44秒 |
+| [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | XMWUS商品ID 1732227736494117882，期望60条 | 60条 | 0.037元 | 约127秒 |
+
+![充电宝评论关键字段：交错展示24条完整文字评论，保留评论编号、星级、日期与SKU。保留正反反馈，支持按SKU回查体验。](/assets/datahub/cases/tiktok-shop/05.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>充电宝评论关键字段：交错展示24条完整文字评论，保留评论编号、星级、日期与SKU</p>
+
+**结果：** 把多设备出行、手机与手表随身充、低价日常补电作为卖点研究方向，把温升、磁吸稳定性、手表兼容性、携带重量与线材耐用性列入实测清单。Anker有多设备充电认可，也有偏重与伸缩线回弹反馈；RORRY有便携和随身充认可，5000与10000mAh两种SKU各有一条手表充电负评，分别核查兼容性与使用条件；XMWUS有出行补电认可，温升、磁吸和充电时长反馈用于安排同条件测试。Anker套装线材反馈按Anker Special Bundle核查，错发、少到与退款反馈另列履约售后动作。
+
+![3款充电宝的评论星级构成与日期范围，样本分别为59、58和60条。结合各自样本结构与评论原文安排验证。](/assets/datahub/cases/tiktok-shop/06.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>3款充电宝的评论星级构成与日期范围，样本分别为59、58和60条</p>
+![5条低星评论原文，保留星级、SKU与评论编号，分别定位产品体验和履约反馈。将产品体验与履约反馈对应到具体行动。](/assets/datahub/cases/tiktok-shop/07.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5条低星评论原文，保留星级、SKU与评论编号，分别定位产品体验和履约反馈</p>
+![3款充电宝的卖点研究方向与后续实测清单，履约问题另列流程动作。将买家反馈转为新品研究与测试方向。](/assets/datahub/cases/tiktok-shop/08.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>3款充电宝的卖点研究方向与后续实测清单，履约问题另列流程动作</p>
+
+## 现在就拿几款商品试试
+
+打开 WorkBuddy 或 Codex，花几分钟按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成连接和授权，把上面的提示词发过去，就能开始取数。
+
+从正在关注的商品开始，让 Agent 帮你列竞品、核配置、查差评。少花时间搬数据，多花时间做判断。

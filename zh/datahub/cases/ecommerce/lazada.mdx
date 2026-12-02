@@ -1,0 +1,154 @@
+---
+title: "给 WorkBuddy、Codex 接入 Lazada 数据，从同类商品找到买家反馈"
+sidebarTitle: "Lazada"
+description: "通过 Lazada 马来西亚站充电器案例，关联商品、SKU 与买家评价，比较款式价格并提炼核查方向。"
+---
+
+研究 Lazada 竞品，先搜商品、再比配置、最后翻评论，几个页面之间反复找编号和复制内容，往往比分析本身更琐碎。
+
+**给 WorkBuddy、Codex 接上八爪鱼 Data Hub，就能直接调用现成的 Lazada 模板。** 从类目页取一批商品，用商品编号补齐详情，再取评论，Agent拿到数据后继续整理和分析。
+
+本次由Codex实跑马来西亚站的GaN快充充电器：20条列表、5款详情、150条评论记录，最终采集费用0.185元。
+
+## 一、三款模板，覆盖商品列表、详情和评论
+
+
+
+### 1. Lazada 类目商品采集
+
+给一条类目列表页链接和期望条数，返回商品标题、商品价格、品牌名称、销量和店铺名称。候选清单一次拉齐，不用逐页点开商品记价格。
+
+输入示例：
+
+- 列表页：`https://www.lazada.com.my/catalog/?q=gan%20charger`
+- 期望数量：20条
+
+返回的关键字段：
+
+> 商品 SPU：2248031685\
+> 商品标题：UGREEN 100W GaN Fast Charger 3C1A 4 Ports Charger 65W GaN 2C1A compatible for Samsung S26 Ultra S25 Ultra,iPho…（节选）\
+> 品牌名称：UGREEN\
+> 商品价格：148.39\
+> 销量：40200\
+> 店铺名称：lzdmytest20
+
+另有类目编号、类目名称、采集时间戳、抓取时间、商品图片、类目列表 URL、列表页码、排名序号、评分数量等字段。
+
+[查看并使用：Lazada 类目商品采集](https://www.bazhuayu.com/apps/SpiderKing999/lazada-category)
+
+### 2. Lazada 商品详情
+
+有了列表里的商品编号和站点，返回商品标题、商品价格、颜色规格、商品评分和默认 SKU。不同规格的价格和款式一次看清，不用在详情页逐个切换。
+
+输入示例：
+
+- 站点：马来西亚
+- 商品编号：`4506215065`
+
+返回的关键字段：
+
+> SPU编号：4506215065\
+> 商品标题：【SIRIM Certificate】UGREEN 30W GaN Charger 3 Ports 2*USB C +USB A for iPhone 16 Pro Max iPhone 17 Pro Max iPhon…（节选）\
+> 商品价格：RM59.00\
+> 颜色规格：30W-Black\
+> 商品评分：5.0\
+> 默认SKU：25717969309
+
+另有品牌原文、品牌编号、品牌名称、类目编号、末级类目、类目路径、类目原文、采集时间、商品描述等字段。
+
+[查看并使用：Lazada 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-detail)
+
+### 3. Lazada 商品评论
+
+给一个商品编号和期望条数，返回评论正文、评论评分、颜色规格、发布时间和评论类型。原文、星级和款式一起留存，不用逐页翻评论，还能按记录类型分开看。
+
+输入示例：
+
+- 站点：马来西亚；商品编号：`3337655824`
+- 期望数量：50条
+
+返回的关键字段：
+
+> 评论编号：473860975755824\
+> 评论正文：Reliable and durable charger, Great for charging my iPad Pro 2021, Perfect for my iPhone 13 Pro Max,\
+> 评论评分：5\
+> 颜色规格：3 Ports+1M Cable\
+> 发布时间：2026-11-25T00:00:00\
+> 评论类型：1
+
+另有品牌名称、类目编号、类目名称、原始类目、评论翻译、商品配置、采集时间、情绪标签、评论图片等字段。
+
+[查看并使用：Lazada 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-comment)
+
+## 二、从业务需求到分析结果
+
+Codex通过Data Hub完成马来西亚站GaN充电器研究：先形成按SKU核查的候选比较组，再从三款商品的买家评价提炼展示方向与实测项目。采集日期为2026-12-01。
+
+这里用SPU识别商品，用SKU识别同一商品的具体款式，例如功率、颜色或插头不同的版本。
+
+### 任务1：按功率与套装比较充电器，核对每种款式的价格
+
+**需求：** 为马来西亚站GaN充电器选品整理可供比较的配置与价格。从20条列表中选5个不同SPU：UGREEN 30W系列作为手机充电参照，UGREEN 65W与Vention 65W作为跨品牌多设备候选，UGREEN Uno作为不同外观系列的候选商品，Vention 100W作为更高功率参照。通过SPU回查列表，再按SKU对应价格、接口、插头和带线条件。
+
+> 用 Data Hub 研究 Lazada 马来西亚站的 GaN 充电器，以 gan charger 获取20条商品列表。选择覆盖手机充电、多设备充电和更高功率场景的5款详情，说明选样理由；按商品SPU关联列表，再按SKU整理功率、接口、插头、带线条件和价格，形成候选比较组与配置核查清单。
+
+**取数：** Codex取得20条列表（19个不同SPU），选择其中5款详情，展开34条SKU价格；合计0.122元，整体采集5分42秒。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [Lazada 类目商品采集](https://www.bazhuayu.com/apps/SpiderKing999/lazada-category) | 马来西亚站搜索 gan charger | 20条列表，19个不同商品编号 | 0.021元 | 0分34秒 |
+| [Lazada 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-detail) | 复用5个商品编号 | 5款详情，展开34条SKU价格 | 0.101元 | 4分48秒 |
+
+![Lazada马来西亚站列表：展示前15条完整记录，共20条、19个SPU。来源工作表为商品列表，保留字段与原行号，支持按编号核查业务结论](/assets/datahub/cases/lazada/01.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Lazada马来西亚站列表：展示前15条完整记录，共20条、19个SPU</p>
+
+![5款充电器详情与款式价格：上方展示5款商品，下方每款选2条SKU明细，共10条，按商品SPU关联。来源工作表为商品详情、SKU价格明细，保留字段与原行号，支持按编号核查业务结论](/assets/datahub/cases/lazada/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5款充电器详情与款式价格：上方展示5款商品，下方每款选2条SKU明细，共10条，按商品SPU关联</p>
+
+**结果：** 先建立手机充电、多设备与更高功率三个比较方向，再按具体SKU核对价格。手机充电可对照UGREEN的20W、30W与45W选项，折后价分别为RM23.90、RM36.90、RM64.90；多设备研究保留UGREEN 65W、Vention 65W及Uno三个系列，继续核对接口、插头与套装。Uno默认Purple-30W-US Plug为RM70.75，按30W美规款核查；Vention默认100W为RM106.70，作为更高功率参照。
+
+![Lazada 5款充电器的列表展示价与默认SKU折后价对照，单位MYR；UGREEN 30W系列分别为23.90和36.90，UGREEN 65W系列为76.84和139.45；两列来自不同款式口径，支撑本段先核对配置再比较价格的结论，体现Codex将Data Hub返回数据转为可核查商品比较结果](/assets/datahub/cases/lazada/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5款充电器的列表价与默认SKU折后价对照，单位为马来西亚林吉特</p>
+
+![Lazada任务1的业务结论与后续行动，按来源编号回查证据。从实际分析结果明确内容、比较或验证的下一步用途](/assets/datahub/cases/lazada/04.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Lazada任务1的业务结论与后续行动，按来源编号回查证据</p>
+
+### 任务2：从三款候选的买家评价提炼便携卖点与测试清单
+
+**需求：** 为多设备快充与日常携带方案寻找展示重点和实测项目。选择任务1中的UGREEN 65W、UGREEN Uno和Vention 65W：覆盖两个品牌，并观察同品牌常规系列与Uno系列的使用反馈；每个SPU的评论继续按具体款式核查。
+
+> 复用UGREEN 65W系列、UGREEN Uno系列和Vention 65W系列的商品编号，各取最多50条评论记录。区分买家评价和商家回复，保留星级、原文、日期与款式；整理便携、兼容、充电体验和包装物流反馈，形成卖点展示方向与功率、温升等实测清单。
+
+**取数：** 三款各返回50条记录，共150条，其中76条买家评价、74条商家回复；合计0.063元，整体采集4分32秒。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [Lazada 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-comment) | UGREEN 65W 系列，每款期望50条 | 25条买家评价＋25条商家回复 | 0.021元 | 3分06秒 |
+| [Lazada 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-comment) | UGREEN Uno 系列，每款期望50条 | 25条买家评价＋25条商家回复 | 0.021元 | 2分15秒 |
+| [Lazada 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-comment) | Vention 65W 系列，每款期望50条 | 26条买家评价＋24条商家回复 | 0.021元 | 4分27秒 |
+
+![Lazada评论记录：展示前15条完整原文、款式及父评论编号，共150条。来源工作表为评论明细，保留字段与原行号，支持按编号核查业务结论](/assets/datahub/cases/lazada/05.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Lazada评论记录：展示前15条完整原文、款式及父评论编号，共150条</p>
+
+**结果：** 把可折叠插脚、日常携带与多设备兼容列为卖点展示方向，把充电功率与温升列为实测项目，把封签与防水包装列为发货与配送检查项。UGREEN买家对折叠插脚和多设备使用的描述支持便携与兼容展示；Vention Black-65W的五星原文提到充电偏慢，后续记录设备、线材、协议和并用端口进行验证。封签质疑对应4 Ports-100W，包裹淋雨对应White-65W，分别交给出库与物流流程核查。
+
+![Lazada三款商品各返回50条评论记录，分为25买家25回复、25买家25回复、26买家24回复；合计76条买家评价、74条商家回复，买家星级为75条五星1条二星；支撑本段150条记录不能视为150位买家反馈的统计口径，说明Codex对Data Hub返回内容分类后才进行评价分析](/assets/datahub/cases/lazada/06.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>3款充电器的评论记录构成与买家星级，共76条买家评价、74条商家回复</p>
+
+![Lazada买家反馈分析的6条可追溯证据，保留评论编号、星级、款式和原文，并对应下一步动作；五星原文仍有充电偏慢及包裹淋雨，二星封签质疑对应100W款，支撑本段不能只看星级、需要按原文和款式区分产品体验与物流售后的结论，体现Codex把Data Hub评论转为可执行核查线索](/assets/datahub/cases/lazada/07.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>6条充电器买家评价原文，包含星级、款式、评论编号和后续核查动作</p>
+
+![Lazada任务2的业务结论与后续行动，按来源编号回查证据。从实际分析结果明确内容、比较或验证的下一步用途](/assets/datahub/cases/lazada/08.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Lazada任务2的业务结论与后续行动，按来源编号回查证据</p>
+
+## 从正在研究的对象开始
+
+按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词发给 WorkBuddy 或 Codex，就能从取数继续做到整理与分析。先用一组明确的对象和数量，拿到自己的第一份数据表。

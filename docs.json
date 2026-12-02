@@ -861,6 +861,37 @@
                     ]
                   }
                 ]
+              },
+              {
+                "group": "Data Hub 实战案例",
+                "pages": [
+                  {
+                    "group": "电商运营",
+                    "pages": [
+                      "zh/datahub/cases/ecommerce/amazon",
+                      "zh/datahub/cases/ecommerce/tiktok-shop",
+                      "zh/datahub/cases/ecommerce/lazada"
+                    ]
+                  },
+                  {
+                    "group": "社媒运营",
+                    "pages": [
+                      "zh/datahub/cases/social-media/instagram"
+                    ]
+                  },
+                  {
+                    "group": "SEO 与 GEO",
+                    "pages": [
+                      "zh/datahub/cases/seo-geo/ai-visibility"
+                    ]
+                  },
+                  {
+                    "group": "舆情分析",
+                    "pages": [
+                      "zh/datahub/cases/public-opinion/news"
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -873,6 +904,7 @@
           {
             "tab": "更新日志",
             "pages": [
+              "zh/changelog/december-2026",
               "zh/changelog/october-2026",
               "zh/changelog/september-2026",
               "zh/changelog/august-2026",
@@ -901,7 +933,7 @@
     },
     {
       "source": "/zh/changelog",
-      "destination": "/zh/changelog/october-2026"
+      "destination": "/zh/changelog/december-2026"
     },
     {
       "source": "/zh/datahub/getting-started",
