@@ -1,0 +1,151 @@
+---
+title: "给 WorkBuddy、Codex 接上 Home Depot、Lowe’s 数据：查竞品、比配置、做选品"
+sidebarTitle: "Home Depot / Lowe’s"
+description: "通过无线电钻案例开展跨平台竞品调研，为产品组合与上架提供依据。"
+---
+
+正在做家居建材和工具类商品运营，想让 WorkBuddy、Codex 这类 Agent 帮忙研究 Home Depot、Lowe’s 上的竞品，比较价格与配置，为选品和上架准备资料。
+
+但两个平台的商品列表和详情需要分别获取，标题、型号与规格的写法也不完全一致。Agent 要批量取回商品数据，把价格和配置对应到具体型号，才能放在一起比较。
+
+用八爪鱼 Data Hub，连接 WorkBuddy、Codex 后，直接调用现成的 Home Depot、Lowe’s 采集模板（在 Data Hub 中叫 Data App），批量获取商品列表和详情，再由 Agent 比较价格与配置。
+
+本文实测了 Home Depot、Lowe’s 跨平台竞品调研任务（以美国站无线电钻为例），获取48条商品列表和6条详情，采集费用共0.189元。
+
+![Data Hub 的 Home Depot 应用：关键词搜索与商品详情](/assets/datahub/cases/home-depot-lowes/01.jpg)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Data Hub 的 Home Depot 应用：关键词搜索与商品详情</p>
+
+## 一、4个 Home Depot、Lowe’s 采集模板，批量获取商品列表和详情
+
+八爪鱼 Data Hub 已提供以下 Home Depot、Lowe’s 采集模板。把业务需求和品类关键词告诉 Agent，它会分别获取两个平台的商品列表，再用商品编号批量查询详情。多个关键词可分次搜索并汇总，列表与详情按各平台的商品编号对应。
+
+下面通过输入示例和一条返回记录，说明各模板的用法与数据字段。完整实测见第二部分。
+
+### 1. Home Depot 关键词搜索商品采集
+
+输入品类路径、关键词和期望条数，批量获取商品标题、价格、商品编号和评分。适用于 Home Depot 商品搜索。
+
+输入示例：
+
+- 品类路径：`5yc1vZc27fZ1z140i3`
+- 搜索关键词：`cordless drill`
+- 期望采集数量：15 条
+
+返回的关键字段：
+
+> 商品标题：(2-Pack) MICROTECH Electric Precision Screwdriver Kit w/ 50pc Bit Set, Tweezers, Pry Tool, USB-C Charging Cable, & Case\
+> 商品价格：69.94\
+> SPU 编号：345151401\
+> 评分：4.6726\
+
+另有规范路径、类目 ID、类目层级、类目名称、类目路径、类目链接等字段。
+
+[查看并使用：Home Depot 关键词搜索商品采集](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search)
+
+### 2. Home Depot 商品详情
+
+输入 Home Depot 商品编号清单，批量获取商品标题、型号、品牌、当前价格和原价。
+
+输入示例：
+
+- 商品编号清单：`325479354`、`317987598`、`322138372`
+
+返回的关键字段：
+
+> 商品标题：M18 18V Lithium-Ion Brushless Cordless 1/2 in. Compact Drill/Driver with One 2.0 Ah Battery, Charger and Tool Bag\
+> 型号：3601-21P\
+> 品牌名称：Milwaukee\
+> 商品价格：99.0\
+> 原价：199.0\
+
+另有批次编号、绑定商品、类目编号、类目编号路径、类目名称、采集时间等字段。
+
+[查看并使用：Home Depot 商品详情](https://www.bazhuayu.com/apps/mona_kk/homedepot-product-detail)
+
+### 3. Lowe's 关键词采集
+
+输入关键词和期望条数，批量获取商品标题、商品编号、品牌和型号。适用于 Lowe’s 商品搜索。
+
+输入示例：
+
+- 搜索关键词：`cordless drill`
+- 期望采集数量：15 条
+
+返回的关键字段：
+
+> 商品标题：20-volt Max 1/2-in Keyless Brushless Cordless Drill 1 -Battery and Charger Included\
+> SPU 编号：5014148635\
+> 品牌名称：DEWALT\
+> 型号编号：DCD793D1\
+
+另有备用图片链接、类目 ID、类目名称、采集时间、商品图片链接、商品项目编号等字段。
+
+[查看并使用：Lowe's 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords)
+
+### 4. Lowe's 商品详情
+
+输入 Lowe’s 商品编号清单，批量获取商品标题、型号、价格、折后价格和品牌。
+
+输入示例：
+
+- 商品编号清单：`5014148635`、`5015148677`、`5015148653`
+
+返回的关键字段：
+
+> 商品标题：DEWALT 20-volt Max 1/2-in Keyless Brushless Cordless Drill 1 -Battery and Charger Included\
+> 型号：DCD793D1\
+> 商品价格：99\
+> 折后价格：99\
+> 品牌名称：DEWALT\
+
+另有商品条码、品牌编号、是否可购买、类目编号、类目名称、采集时间等字段。
+
+[查看并使用：Lowe's 商品详情](https://www.bazhuayu.com/apps/mona_kk/lowes-product-detail)
+
+## 二、Home Depot、Lowe’s 跨平台竞品调研实测（以美国站无线电钻为例）
+
+以下实测了 Home Depot、Lowe’s 跨平台竞品调研任务（以美国站无线电钻为例），获取48条商品列表和6条详情，采集费用共0.189元。
+
+本次由 Codex 于2026-12-02完成。商品价格单位为美元，采集费用单位为人民币。
+
+### 任务1：Home Depot、Lowe’s 跨平台竞品调研，为产品组合与上架提供依据
+
+**需求：** 负责无线电钻商品线，需要研究Home Depot、Lowe’s上的同类商品，结合型号、价格和包装配置建立竞品比较，为调整产品组合、采购询价和上架说明准备依据。本次先比较含电池与充电器的基础套装，再查看同系列锤钻的裸机与套装。
+
+**提示词：**
+
+> 连接 Data Hub，帮我做一次 Home Depot、Lowe’s 跨平台竞品调研，以美国渠道无线电钻为例。搜索 cordless drill，各获取15条候选，再选择基础套装及 DEWALT DCD1007 同系列裸机、套装查看详情。按型号、用途和包装内容建立比较，整理价格与配置差异，说明调整产品组合时需要核对什么，以及采购询价和商品页说明可以怎样使用这些结果。
+
+**取数：** Codex 先分别调用两个平台的列表 App，获取48条候选记录，再选择6款商品，按各平台的商品编号批量调用详情 App，补齐型号、价格和包装配置。本次共取得54条记录，最终费用 **0.189元**。表中耗时为有结果调用的运行时长，费用包含全部调用。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [Home Depot 关键词搜索商品采集](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search) | cordless drill；期望15条；按类别搜索 | 24条 | 0.021元 | 约113秒 |
+| [Lowe's 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords) | cordless drill；期望15条；默认排序 | 24条 | 0.061元 | 约37秒 |
+| [Home Depot 商品详情](https://www.bazhuayu.com/apps/mona_kk/homedepot-product-detail) | 取列表内3款入门套装详情 | 3条 | 0.061元 | 约121秒 |
+| [Lowe's 商品详情](https://www.bazhuayu.com/apps/mona_kk/lowes-product-detail) | 取列表内基础套装及XR套装、裸机详情 | 3条 | 0.046元 | 约45秒 |
+
+![6款电钻的型号、商品编号、价格与包装配置，下半屏展示详情价格原值](/assets/datahub/cases/home-depot-lowes/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>6款电钻的型号、商品编号、价格与包装配置，下半屏展示详情价格原值</p>
+
+**结果：** Codex 将两个平台的候选商品按用途和包装内容整理为基础套装、同系列裸机与套装两组比较，帮助商品负责人评估产品组合。4款含电池与充电器的基础套装，样本报价为59美元和99美元；DCD1007裸机249美元、套装269美元，采集时页面价差20美元，可作为包装配置比较的参考。
+
+![4款含电池和充电器的入门套装价格，单位美元](/assets/datahub/cases/home-depot-lowes/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>4款含电池和充电器的入门套装价格，单位美元</p>
+
+
+
+采购可据此分别询问机身、电池和充电器的供货报价，再确定自家组合。运营准备上架时，重点写清是否含电池和充电器、适配哪一电池系列，以及基础钻孔与锤钻的用途。
+
+![DEWALT DCD1007裸机与套装的价格、配件及配置评审用途](/assets/datahub/cases/home-depot-lowes/04.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>DEWALT DCD1007裸机与套装的价格、配件及配置评审用途</p>
+
+## 从正在关注的 Home Depot、Lowe’s 商品开始，试一次跨平台竞品调研
+
+打开 WorkBuddy 或 Codex，按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词发过去，就能比较 Home Depot、Lowe’s 的竞品价格与配置，为选品和上架做准备。
+
+从准备调整的商品组合开始，让 Agent 帮你比较竞品价格与配置，再带着清单向供应商询价、准备上架说明。
