@@ -1,0 +1,141 @@
+---
+title: "给 WorkBuddy、Codex 接上 eBay 数据：比竞品、看反馈、找改进方向"
+sidebarTitle: "eBay"
+description: "通过扫地机器人案例开展竞品对标研究，确定本品验证与改进方向。"
+---
+
+正在做 eBay 运营，想让 WorkBuddy、Codex 这类 Agent 帮忙研究竞品、比较报价、分析买家反馈、检查店铺服务问题。
+
+但商品详情、商品评论和店铺反馈分散在不同页面，同类商品的卖家、套装和运费条件也可能不同。Agent 需要批量获取这些数据，保留商品与卖家的对应关系，才能继续比较价格、分析体验和服务。
+
+用八爪鱼 Data Hub，连接 WorkBuddy、Codex 后，直接调用现成的 eBay 采集模板（在 Data Hub 中叫 Data App），批量获取商品详情、商品评论和店铺反馈，再由 Agent 继续分析。
+
+本文实测了 eBay 竞品对标研究任务（以美国站扫地机器人为例），获取6条商品详情、26条商品评论和25条店铺反馈，采集费用共0.119元。
+
+![Data Hub 的 eBay 应用：商品详情、商品评论和店铺评论](/assets/datahub/cases/ebay/01.jpg)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Data Hub 的 eBay 应用：商品详情、商品评论和店铺评论</p>
+
+
+## 一、3个 eBay 采集模板，批量获取商品详情、评论和店铺反馈
+
+八爪鱼 Data Hub 已提供以下 eBay 采集模板。把业务需求、商品或店铺清单告诉 Agent，它会组合获取商品详情、商品评论和店铺反馈。详情支持批量提交商品；多个商品或店铺的评论可分次调用并汇总，保留对应商品与卖家信息。
+
+下面通过输入示例和一条返回记录，说明各模板的用法与数据字段。完整实测见第二部分。
+
+### 1. eBay 商品详情
+
+输入带站点后缀的 eBay 商品编号清单，批量获取商品标题、标价、卖家和商品属性。一次可提交1—200项。
+
+输入示例：
+
+- 商品编号清单：`147036884130-US`、`146638894018-US`
+
+返回的关键字段：
+
+> 商品 SKU：147036884130-US\
+> 商品标题：roborock Qrevo S Robot Vacuum and Mop, Self-Drying, Auto Mop Washing,\
+> 价格文本：US $900.00\
+> 卖家名称：24SevenDeals\
+> 商品属性：\{"Bagged/Bagless": "Bagged", "Battery Capacity": "5200mAh", "Brand": "Roborock", "Color": "Black", "Condition": "New: A brand-new, unused, unopened, undamaged item in its original （节选）\
+
+另有站点国家、采集时间、ePID、图片链接等字段。
+
+[查看并使用：eBay 商品详情](https://www.bazhuayu.com/apps/rookieyao/ebay-product-detail)
+
+### 2. eBay 商品评论
+
+输入商品编号、站点、期望评论条数和排序方式，批量获取评论编号、评分、正文、实际交易商品和卖家。支持设置1—100条。
+
+输入示例：
+
+- 商品编号及站点：`146638894018-US`
+- 期望评论数量：30 条
+- 排序方式：最新
+
+返回的关键字段：
+
+> 评论编号：10000000321888860\
+> 评分：5\
+> 评论正文：Our dog is a shedder. This does a good job vacuuming the hair and mopping the floor.\
+> 商品编号：176633514691\
+> 卖家名称：pilatespirate\
+
+另有产品编号、发布时间、是否购买验证、评论站点等字段。
+
+[查看并使用：eBay 商品评论](https://www.bazhuayu.com/apps/rookieyao/ebay-product-comment)
+
+### 3. eBay 店铺评论
+
+输入店铺名称、期望条数和排序方式，批量获取反馈编号、对应商品、反馈正文和时间描述。结果按每25条一批返回。
+
+输入示例：
+
+- 店铺名称：`dreameinnovation`
+- 期望反馈数量：25 条
+- 排序方式：最新
+
+返回的关键字段：
+
+> 店铺编号：dreameinnovation\
+> 评论编号：2489275070023\
+> 评论标题：【Refurbished】DREAME Aqua10 Roller White Robot Vacuum 30kPa AquaRoll Mop（编号：358628831122）\
+> 评论正文：订单按时送达，未出现问题\
+> 原始时间描述：过去 1 个月\
+
+另有商品编号、商品价格、采集时间等字段。
+
+[查看并使用：eBay 店铺评论](https://www.bazhuayu.com/apps/rookieyao/ebay-shop-comment)
+
+## 二、eBay 竞品对标研究实测（以美国站扫地机器人为例）
+
+以下实测了 eBay 竞品对标研究任务（以美国站扫地机器人为例），获取6条商品详情、26条商品评论和25条店铺反馈，采集费用共0.119元。
+
+本次由 Codex 于2026-12-03完成，以 Roborock Qrevo S 为本品进行研究演示。商品价格单位为美元，采集费用单位为人民币。
+
+### 任务1：eBay 竞品对标研究，确定本品验证与改进方向
+
+**需求：** 准备做扫地机器人竞品对标，需要结合本品与竞品的配置、价格和买家反馈，确定本品应重点验证的体验，以及商品展示和客服说明可改进的地方。本案例采用Roborock负责人的研究视角，以Qrevo S为本品，对照X10 Pro Omni和L10s Ultra，Gen 2单列为升级配置参考。
+
+**提示词：**
+
+> 连接 Data Hub，帮我做一次 eBay 竞品对标研究，以 Roborock Qrevo S 为本品，对照美国站带自动清洁基站的同类产品。结合商品详情、商品评论和店铺反馈，比较配置、价格与使用体验；价格保留卖家、套装和运费条件。围绕本品整理值得研究的卖点、需要验证的体验差距，以及商品页和客服说明可以改进的地方，保留对应型号与原文依据。
+
+**取数：** Codex 先批量获取商品详情，再调用商品评论与店铺评论 App，按型号、卖家和交易商品整理反馈。本次取得6条详情、26条商品评论和25条店铺反馈，共57条记录，最终费用 **0.119元**，包含4次无返回调用的费用0.004元。整体任务历时约9.8分钟，各次运行存在重叠。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [eBay 商品详情](https://www.bazhuayu.com/apps/rookieyao/ebay-product-detail) | 批量获取6条商品链接的详情 | 6条 | 0.061元 | 约303秒 |
+| [eBay 商品评论](https://www.bazhuayu.com/apps/rookieyao/ebay-product-comment) | 5组商品评论，均期望30条，最新排序 | 26条；其中2次调用返回0条 | 0.045元 | 单次约32—480秒 |
+| [eBay 店铺评论](https://www.bazhuayu.com/apps/rookieyao/ebay-shop-comment) | 3家店铺，各期望25条，最新排序 | 25条；其中2次调用返回0条 | 0.013元 | 单次约57—256秒 |
+
+![扫地机器人字段证据：6条商品报价与4个型号的配置整理，直接读取Excel](/assets/datahub/cases/ebay/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>扫地机器人字段证据：6条商品报价与4个型号的配置整理，直接读取Excel</p>
+
+![扫地机器人评论证据：7条完整原文及对应行动建议，评论编号可回查](/assets/datahub/cases/ebay/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>扫地机器人评论证据：7条完整原文及对应行动建议，评论编号可回查</p>
+
+
+**结果：** Codex 将本品与竞品的配置、报价条件和买家反馈整理在一起，帮助团队确定本品需要验证的体验，以及商品展示和服务说明的改进重点。产品测试优先关注宠物毛发、滚刷缠毛、小物件避障和回站集尘噪声，这些线索来自竞品买家反馈，可用相同条件检查本品表现。
+
+商品页可围绕Qrevo S的木地板清洁、基站自动处理和日常维护准备展示，结合本品测试结果确定卖点。运营与客服可补齐套装、基站兼容、清洁剂和退换说明；价格比较保留卖家、套装与运费条件，避免把不同销售条件混在一起。
+
+![本品验证安排：从竞品买家反馈确定宠物毛发、避障和集尘噪声的测试重点](/assets/datahub/cases/ebay/04.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>本品验证安排：从竞品买家反馈确定宠物毛发、避障和集尘噪声的测试重点</p>
+
+![运营与客服行动：把清洁体验、基站兼容和首次使用问题写成具体说明](/assets/datahub/cases/ebay/05.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>运营与客服行动：把清洁体验、基站兼容和首次使用问题写成具体说明</p>
+
+![扫地机器人报价样本：全新商品标价，币种为美元，运费与套装条件单列](/assets/datahub/cases/ebay/06.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>扫地机器人报价样本：全新商品标价，币种为美元，运费与套装条件单列</p>
+
+## 从正在关注的 eBay 商品开始，试一次竞品对标研究
+
+打开 WorkBuddy 或 Codex，按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词发过去，就能开展 eBay 竞品对标研究，确定产品测试和运营改进方向。
+
+从本品和几款竞品开始，让 Agent 帮你比较配置、报价与使用反馈，再确定测试、商品展示和客服说明的重点。

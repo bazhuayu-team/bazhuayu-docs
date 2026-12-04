@@ -1,0 +1,130 @@
+---
+title: "给 WorkBuddy、Codex 接上 Target、BestBuy 评论：看口碑、找问题、改服务"
+sidebarTitle: "Target / BestBuy"
+description: "通过降噪耳机买家反馈，确定产品与服务改进方向。"
+---
+
+正在研究 Target、BestBuy 上的商品，想让 WorkBuddy、Codex 这类 Agent 帮忙了解买家评价、发现产品问题、提炼卖点、完善客服说明。
+
+但买家反馈分散在不同商品页和评论区，还可能混有品牌回复。Agent 需要批量获取评论正文、评分、时间和记录类型，并与对应商品关联，才能继续整理使用体验和改进建议。
+
+用八爪鱼 Data Hub，连接 WorkBuddy、Codex 后，直接调用现成的 Target、BestBuy 采集模板（在 Data Hub 中叫 Data App），批量获取商品详情和评论，再由 Agent 整理反馈与建议。
+
+本文实测了 Target、BestBuy 买家反馈分析任务（以头戴式降噪耳机为例），获取1条商品详情和220条评论记录，采集费用共0.601元。
+
+![Data Hub 的 Target 应用：商品详情与商品评论](/assets/datahub/cases/target-bestbuy/01.jpg)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Data Hub 的 Target 应用：商品详情与商品评论</p>
+
+## 一、3个 Target、BestBuy 采集模板，获取商品详情与买家评论
+
+八爪鱼 Data Hub 已提供以下 Target、BestBuy 采集模板。把业务需求和商品清单告诉 Agent，它会批量获取 Target 商品详情，并调用相应平台的评论 App。多个商品的评论可分次获取并汇总，保留对应商品与记录类型，继续分析买家体验和品牌回复。
+
+下面通过输入示例和一条返回记录，说明各模板的用法与数据字段。完整实测见第二部分。
+
+### 1. Target 商品详情
+
+输入 Target 商品编号清单，批量获取商品标题、款式编号、价格和品牌名称。
+
+输入示例：
+
+- 商品编号清单：`86314264`、`88914380`
+
+返回的关键字段：
+
+> 商品标题：Sony WH-1000XM5 Bluetooth Wireless Noise-Canceling Headphones - Black\
+> SKU 编号：86314264\
+> 价格信息："$399.99"\
+> 品牌名称：Sony\
+
+另有品牌编号、品牌链接、类目明细、类目编号、类目名称、采集时间等字段。
+
+[查看并使用：Target 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/target-product-detail)
+
+### 2. Target 商品评论
+
+输入 Target 商品编号、期望评论条数和排序方式，批量获取评论编号、评分、正文、发布时间和款式编号。返回记录包含评论类型。
+
+输入示例：
+
+- 商品编号：`86314264`
+- 期望评论数量：50 条
+- 排序方式：最新
+
+返回的关键字段：
+
+> 评论编号：1440b84f-86e2-4851-b8b2-8b5ca94dc684\
+> 评分：4\
+> 评论正文：Sound cancelling is good I miss the voice telling me what mode im in. Apart from that they're great\
+> 发布时间：2026-11-17T18:44:09\
+> SKU编号：86314264\
+
+另有评论参数、评论标题、评论类型、评论图片、是否推荐、商品主图等字段。
+
+[查看并使用：Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment)
+
+### 3. BestBuy 美国站评论
+
+输入 BestBuy 美国站商品链接、期望评论条数和排序方式，批量获取评论编号、评分、正文、评论时间和评论类型。买家评价与品牌回复会一起返回。
+
+输入示例：
+
+- 商品链接：`https://www.bestbuy.com/site/6505727.p?skuId=6505727`
+- 期望评论数量：50 条
+- 排序方式：最新
+
+返回的关键字段：
+
+> 评论编号：7270c928-9290-31ed-9be8-4ac81e57adf9\
+> 评分：5\
+> 评论正文：great sound, customizable sound setting, comfortable fit, great ANC feature\
+> 评论时间：2026/12/02 00:58:52\
+> 评论类型：1\
+
+另有评论来源地、评论标题、评论链接、采集时间、评论图片、商品图片等字段。
+
+[查看并使用：BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment)
+
+## 二、Target、BestBuy 买家反馈分析实测（以头戴式降噪耳机为例）
+
+以下实测了 Target、BestBuy 买家反馈分析任务（以头戴式降噪耳机为例），获取1条商品详情和220条评论记录，采集费用共0.601元。
+
+本次由 Codex 于2026-12-02完成，研究 Sony WH-1000XM5 和 Bose QuietComfort。评论记录中包含165条买家评价、55条品牌回复，分析时分别整理。
+
+### 任务1：Target、BestBuy 买家反馈分析，确定产品与服务改进方向
+
+**需求：** 负责耳机产品和运营，需要从买家反馈中了解受到认可的体验和实际使用问题，为自家产品测试、商品展示与客服说明确定改进方向。本次以Sony WH-1000XM5和Bose QuietComfort为例，整理Target、BestBuy两个平台的买家评价，并将品牌回复单独保留。
+
+**提示词：**
+
+> 连接 Data Hub，帮我做一次 Target、BestBuy 买家反馈分析，以 Sony WH-1000XM5 和 Bose QuietComfort 为例。先核对 Sony WH-1000XM5 的 Target 商品信息，再获取两款耳机在两个平台的最新评论，每款在每个平台期望50条。区分买家评价与品牌回复，归纳受到认可的体验和使用问题，保留对应原文，并整理产品测试、商品展示和客服说明的改进建议。
+
+**取数：** Codex 先调用详情 App 核对商品信息，再分别获取两款耳机在Target、BestBuy的评论，按型号和记录类型整理。本次取得1条详情和220条评论记录，最终费用 **0.601元**；评论中包含165条买家评价、55条品牌回复。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [Target 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/target-product-detail) | 核对Sony WH-1000XM5商品信息 | 1条 | 0.027元 | 约31秒 |
+| [Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment) | Sony、Bose各期望50条，最新排序 | 100条 | 0.452元 | 单次约31—32秒 |
+| [BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment) | Sony、Bose各期望50条，最新排序 | 120条 | 0.122元 | 单次约52—114秒 |
+
+![四组商品页评论的样本构成与完整买家原文，评分统计采用买家评价](/assets/datahub/cases/target-bestbuy/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>四组商品页评论的样本构成与完整买家原文，评分统计采用买家评价</p>
+
+**结果：** Codex 将165条买家评价中的正向体验和使用问题整理到一起，再按产品测试、商品展示与客服说明归纳建议，帮助团队确定产品与服务的改进方向。产品测试优先关注佩戴适配、连接稳定性和耐用性：Sony评论提供了转轴、触控与耳罩清洁的线索，Bose评论涉及小头围贴合、音频中断和开机充电。
+
+商品页可围绕通勤降噪、长时间佩戴、通话和设备切换等获得认可的体验准备演示，再结合自家产品测试结果确定表达。客服可补充清洁、佩戴调节、连接和充电排查说明；相关建议保留评论编号与原文，方便团队继续讨论和验证。
+
+![两款耳机评论提供的产品验证主题，按通勤、佩戴和耐用整理](/assets/datahub/cases/target-bestbuy/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>两款耳机评论提供的产品验证主题，按通勤、佩戴和耐用整理</p>
+
+![耳机竞品研究形成的产品验证、商品页演示与客服说明安排](/assets/datahub/cases/target-bestbuy/04.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>耳机竞品研究形成的产品验证、商品页演示与客服说明安排</p>
+
+## 从正在关注的 Target、BestBuy 商品开始，试一次买家反馈分析
+
+打开 WorkBuddy 或 Codex，按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词发过去，就能分析 Target、BestBuy 的买家反馈，梳理产品测试与客服改进重点。
+
+从几款正在关注的商品开始，让 Agent 帮你整理买家反馈，再交给产品、运营和客服安排测试、演示与说明更新。

@@ -871,7 +871,11 @@
                     "pages": [
                       "zh/datahub/cases/ecommerce/amazon",
                       "zh/datahub/cases/ecommerce/tiktok-shop",
-                      "zh/datahub/cases/ecommerce/lazada"
+                      "zh/datahub/cases/ecommerce/lazada",
+                      "zh/datahub/cases/ecommerce/ebay",
+                      "zh/datahub/cases/ecommerce/rakuten",
+                      "zh/datahub/cases/ecommerce/home-depot-lowes",
+                      "zh/datahub/cases/ecommerce/target-bestbuy"
                     ]
                   },
                   {
