@@ -1,0 +1,186 @@
+---
+title: "给 WorkBuddy、Codex 接上 Facebook 数据，完成品牌社区运营研究"
+sidebarTitle: "Facebook"
+description: "结合主页帖子与评论，整理品牌社区内容选题和客服跟进事项。"
+---
+
+做 Facebook 品牌运营，想让 WorkBuddy、Codex 帮忙研究主页内容、查看讨论，找出下一批选题和需要回应的用户问题。
+
+主页帖子、关键词搜索和评论在不同页面。仅把热门帖标题抄下来，还难以分清品牌发布、渠道促销和真实使用反馈，也容易漏掉藏在普通帖子下的具体投诉。
+
+八爪鱼 Data Hub 提供账号、帖子与评论采集模板，在平台中叫 Data App。Agent 可以先找账号和帖子，再沿帖子编号补充评论，把内容线索与客服事项一起整理出来。
+
+本文实测 Facebook 品牌社区运营研究，整理下一轮内容建议和需要客服跟进的用户反馈（以 Roborock 官方全球主页为例）。取得20条主页帖、5条帖子详情和11条评论，连同账号资料与关键词探索累计47条记录，费用0.1680元。
+
+![Facebook相关 Data App：官方应用目录截图，展示本主题相关采集模板及搜索入口](/assets/datahub/cases/facebook/01.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook相关 Data App：官方应用目录截图</p>
+
+## 一、5个 Facebook 模板，串起账号、帖子和评论
+
+账号模板用于核实主页，关键词模板用于探索相关讨论；账号帖子与详情模板负责取得发布内容，评论模板继续读取帖下反馈。Agent 按账号、帖子编号关联这些材料，归类内容主题、活动参与和具体使用问题。
+
+下面列出输入示例与同一条实跑记录的关键字段。批量示例展示部分对象，完整参数与结果保留在实跑总结和数据表中。
+
+### 1. Facebook 账户信息采集
+
+输入 Facebook 账号名清单，批量取得主页名称、编号、受众规模与主页链接，供后续账号和内容研究使用。
+
+输入示例：
+
+- Facebook 账号清单：`RoborockGlobal`、`ulanzi.studio`
+
+第二项采用 App 手册的输入示例，用于说明批量提交方式。
+
+返回的关键字段：
+
+> 账号名称：Roborock\
+> 账号编号：100066457299200\
+> 粉丝数：670000\
+> 关注数：未返回\
+> 账号主页链接：https://www.facebook.com/RoborockGlobal\
+> 网站：http://amazon.com/stores/page/69ADA24D-41D1-454D-9AAC-68D2B6252352\
+
+另有广告状态、地址、地址链接、分类集合、主要分类、封面图片链接等字段。
+
+[查看并使用：Facebook 账户信息采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-info)
+
+### 2. Facebook 关键词帖子采集
+
+输入关键词，返回 Facebook 公开帖子中的正文、发布账号、发布时间和链接。
+
+输入示例：
+
+- 采集关键词：`Roborock Qrevo`
+- 期望采集数量：`10`
+
+返回的关键字段：
+
+> 账号名称：Kim Anh\
+> 帖子编号：29311690565187602\
+> 帖子正文：🔥 ROBOROCK QREVO S PRO – NHÀ SẠCH TINH TƯƠM, THẢNH THƠI TẬN HƯỞNG! 🔥  Không cần tốn hàng giờ quét dọn, đã có Roborock Qrevo S Pro lo việc nhà giúp bạn…（节选）\
+> 发布时间：2026-11-06T13:05:44\
+> 评论数：0\
+> 帖子链接：https://www.facebook.com/story.php?story_fbid=29311690565187602&id=100003201416799\
+
+另有账号编号、采集时间、账号主页、账号身份、附加内容、联合创作者等字段。
+
+[查看并使用：Facebook 关键词帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-keyword-posts)
+
+### 3. Facebook 账号帖子采集
+
+输入 Facebook 账号编号和期望帖子数量，获取主页帖子的正文、链接、发布时间及互动字段，适合整理账号发布内容。
+
+输入示例：
+
+- Facebook 账号编号：`100066457299200`
+- 期望采集数量：`20`
+
+返回的关键字段：
+
+> 账号名称：Roborock\
+> 帖子编号：1530502622508300\
+> 帖子正文：For the ones who turn every little idea into their next big project. 🎨🎁  Give the DIY hero in your life more time to create and less time to clean wit…（节选）\
+> 发布时间：2026-12-08T05:33:04\
+> 评论数：1\
+> 帖子链接：https://www.facebook.com/story.php?story_fbid=1530502622508300&id=100066457299200\
+
+另有账号编号、账号主页、账号身份标识、附加内容、联合创作者、帖子类型等字段。
+
+[查看并使用：Facebook 账号帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-post-list)
+
+### 4. Facebook 帖子详情采集
+
+提交 Facebook 帖子链接，返回发布账号、正文、发布时间和采集时间等帖子详情。
+
+输入示例：
+
+- 帖子链接清单：`https://www.facebook.com/100066457299200/posts/1527801196111776`、`https://www.facebook.com/100066457299200/posts/1520193500205879`
+
+返回的关键字段：
+
+> 账号名称：Roborock\
+> 帖子编号：1527801196111776\
+> 帖子正文：🎉 GIVEAWAY ALERT: Roborock Wrapped 2026! 🎧🧼  Your year in clean was anything but low-key!  You cleaned. Rocky cleaned. And together? You made a lot of…（节选）\
+> 发布时间：2026-12-05T22:50:15\
+> 点赞数：20\
+> 评论数：10\
+
+另有账号主页、账号编号、账号身份、附加内容、联合创作者、帖子类型等字段。
+
+[查看并使用：Facebook 帖子详情采集](https://www.bazhuayu.com/apps/mona_kk/facebook-post-detail)
+
+### 5. Facebook 帖子评论采集
+
+输入 Facebook 帖子 ID，返回该帖评论的内容、用户与发布时间。
+
+输入示例：
+
+- 帖子 ID：`1525788612979701`
+- 帖子唯一标识（从帖子结果复用）：`pfbid0jBD23ku2VNE9SQpdGx9awG6UDFyMFTmmX2JmZNQZdi1QicJwBYgn12YA98APnK57l`
+- 评论排序方式：全部评论（`All comments`）
+
+评论模板使用帖子编号与唯一标识定位；期望条数是本次任务的需求，模板本身未提供数量参数。
+
+返回的关键字段：
+
+> 评论编号：1100978509630445\
+> 帖子编号：1525788612979701\
+> 评论内容：The “after” is much better!\
+> 发布时间：2026-12-04T21:06:17\
+> 点赞数：0\
+> 评论链接：https://www.facebook.com/reel/1922485005585548/?comment_id=1100978509630445\
+
+另有作者编号、评论类型、评论用户编号、评论用户、评论视频、反馈编号等字段。
+
+[查看并使用：Facebook 帖子评论采集](https://www.bazhuayu.com/apps/mona_kk/facebook-comment-collector)
+
+## 二、Facebook 社区运营实测（以 Roborock 全球主页为例）
+
+下面以 Codex 为例。本次整理与分析于2026-12-08完成，数据范围和费用如下。
+
+### 任务1：Facebook 社区研究，确定内容选题与评论处理事项
+
+**需求：** 品牌社区运营准备安排下一轮内容，也想把需要客服跟进的评论及时找出来。本次研究 Roborock 官方全球主页，查看近期发布内容，再从抽奖、产品场景、创作者等帖子中选择评论样本，交付内容建议和评论处理清单。
+
+**提示词：**
+
+> 核实Roborock的官方Facebook主页，整理20条主页帖和10条品牌关键词结果。选最多5个具有不同场景和评论线索的帖子补评论，每帖最多20条。区分品牌发布、经销商广告、用户使用反馈和活动参与，给出内容与客服行动，保留帖子、评论编号和原文。
+
+**取数：** Codex 先核实主页，取得20条主页帖和10条关键词探索结果，再复用帖子编号与链接查询5条详情及相应评论。连同1条账号资料，共返回47条记录，费用 **0.1680元**。5个选样帖中4个取得评论，共11条；另一个超时。关键词结果主要为经销商促销，已与用户反馈分开。
+
+| App | 操作 | 实际返回 | 最终费用 | 采集耗时 |
+|---|---|---:|---:|---:|
+| [Facebook 账户信息采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-info) | 核实 RoborockGlobal 账号资料 | 1条 | 0.0090元 | 约51.5秒 |
+| [Facebook 关键词帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-keyword-posts) | 搜索 Roborock Qrevo，最多10条 | 10条 | 0.0410元 | 约78.8秒 |
+| [Facebook 账号帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-post-list) | 按官方账号编号读取20条帖子 | 20条 | 0.0710元 | 约80.5秒 |
+| [Facebook 帖子详情采集](https://www.bazhuayu.com/apps/mona_kk/facebook-post-detail) | 复用5个帖子链接，批量取得详情 | 5条 | 0.0010元 | 约120.2秒 |
+| [Facebook 帖子评论采集](https://www.bazhuayu.com/apps/mona_kk/facebook-comment-collector) | 按5个帖子编号分别取评论；抽奖帖超时后重试，共6次运行 | 11条 | 0.0460元 | 单次约60.6—85.5秒（6次） |
+
+采集耗时按单次执行时间列示，不含排队与后续分析。
+
+![Facebook 社区运营实测（以 Roborock 全球主页为例）的表格证据；Facebook评论原文：展示3条不同类别的记录，完整证据编号可回查，可按对应原始记录核对](/assets/datahub/cases/facebook/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook评论原文：展示3条不同类别的记录，完整证据编号可回查</p>
+
+![Facebook 社区运营实测（以 Roborock 全球主页为例）的表格证据；Facebook运营行动表：展示4项工作、证据范围和接手事项，可按对应原始记录核对](/assets/datahub/cases/facebook/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook运营行动表：展示4项工作、证据范围和接手事项</p>
+
+**结果：** Codex 将主页内容整理成主题表，给内容团队列出聚会清洁流程、干湿污渍与工具选择、售后信息准备三项建议。前两项可沿已有场景补充说明书和实拍；售后主题则由客服先确认联系入口与所需信息。
+
+![Facebook分析图：主页20条样本的主题初分，用于核对本次分析的样本范围与分组](/assets/datahub/cases/facebook/04.svg)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook分析图：主页20条样本的主题初分</p>
+
+评论整理同时找出一项优先处理的线索：一位用户自述机器漏水、售后超过10天未解决。Codex 保留了评论原文和编号，便于客服与产品团队核对型号、地区、保修及工单。这是尚待核实的单条用户陈述。抽奖参与和简短互动已另行分类，社区团队可以按事项处理。
+
+![Facebook 社区运营实测（以 Roborock 全球主页为例）的后续工作分配；Facebook分析图：内容与评论处理的接手顺序](/assets/datahub/cases/facebook/05.svg)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook分析图：内容与评论处理的接手顺序</p>
+
+## 从一个正在运营的 Facebook 主页开始
+
+打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，就可以把上面的任务提示词交给 Agent。
+
+把主页、关注的产品和想解决的问题告诉 Agent，先整理发布内容与评论，再把选题和客服事项交给相应同事。

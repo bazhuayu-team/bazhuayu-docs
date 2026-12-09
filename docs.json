@@ -875,25 +875,64 @@
                       "zh/datahub/cases/ecommerce/ebay",
                       "zh/datahub/cases/ecommerce/rakuten",
                       "zh/datahub/cases/ecommerce/home-depot-lowes",
-                      "zh/datahub/cases/ecommerce/target-bestbuy"
+                      "zh/datahub/cases/ecommerce/target-bestbuy",
+                      "zh/datahub/cases/ecommerce/coupang",
+                      "zh/datahub/cases/ecommerce/aliexpress"
                     ]
                   },
                   {
                     "group": "社媒运营",
                     "pages": [
-                      "zh/datahub/cases/social-media/instagram"
+                      "zh/datahub/cases/social-media/instagram",
+                      "zh/datahub/cases/social-media/reddit",
+                      "zh/datahub/cases/social-media/tiktok",
+                      "zh/datahub/cases/social-media/youtube",
+                      "zh/datahub/cases/social-media/x",
+                      "zh/datahub/cases/social-media/facebook",
+                      "zh/datahub/cases/social-media/zhihu"
                     ]
                   },
                   {
                     "group": "SEO 与 GEO",
                     "pages": [
-                      "zh/datahub/cases/seo-geo/ai-visibility"
+                      "zh/datahub/cases/seo-geo/ai-visibility",
+                      "zh/datahub/cases/seo-geo/google-bing"
                     ]
                   },
                   {
                     "group": "舆情分析",
                     "pages": [
                       "zh/datahub/cases/public-opinion/news"
+                    ]
+                  },
+                  {
+                    "group": "企业与招聘研究",
+                    "pages": [
+                      "zh/datahub/cases/recruiting/linkedin-indeed"
+                    ]
+                  },
+                  {
+                    "group": "商家拓客",
+                    "pages": [
+                      "zh/datahub/cases/lead-generation/google-yahoo-maps"
+                    ]
+                  },
+                  {
+                    "group": "酒店比价",
+                    "pages": [
+                      "zh/datahub/cases/travel/google-hotels"
+                    ]
+                  },
+                  {
+                    "group": "房产研究",
+                    "pages": [
+                      "zh/datahub/cases/real-estate/zillow"
+                    ]
+                  },
+                  {
+                    "group": "用户口碑分析",
+                    "pages": [
+                      "zh/datahub/cases/customer-feedback/google-play-trustpilot"
                     ]
                   }
                 ]

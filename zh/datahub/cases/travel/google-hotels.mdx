@@ -1,0 +1,108 @@
+---
+title: "给 WorkBuddy、Codex 接上 Google Hotels 数据，建设差旅酒店备选库"
+sidebarTitle: "Google Hotels"
+description: "按目的地取得酒店列表，准备企业差旅住宿候选与询价清单。"
+---
+
+安排海外差旅，想让 WorkBuddy、Codex 帮忙找酒店、整理价格和位置，准备一份能继续询价的住宿备选。
+
+不同城市和日期要分别搜索，价格、评分、地址与设施散在页面里。汇总后还要检查入住条件，才能交给行政同事询价和报批。
+
+八爪鱼 Data Hub 提供 Google Hotels 采集模板，在平台中叫 Data App。Agent 可以按目的地或搜索页链接取得酒店列表，再结合官网地址整理住宿候选和报价前需要确认的事项。
+
+本文实测企业差旅酒店备选库建设，为行政准备住宿候选与询价清单（以巴塞罗那、柏林和巴黎三种独立行程为例）。累计采集180条，其中补采的90条进入候选库，费用0.0360元；最终每城选出3家已核官网地址的候选，供行政继续询价。
+
+![Google Hotels相关 Data App：官方应用目录截图，展示本主题相关采集模板及搜索入口](/assets/datahub/cases/google-hotels/01.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Google Hotels相关 Data App：官方应用目录截图</p>
+
+## 一、2个 Google Hotels 模板，按目的地或搜索页取得酒店列表
+
+目的地模板接收城市与日期，搜索页模板接收带查询条件的完整链接。Agent 取得酒店名称、价格、评分和设施等信息后，再核对页面日期与入住条件，结合官网地址筛选候选。
+
+下面列出输入示例与同一条实跑记录的关键字段。批量示例展示部分对象，完整参数与结果保留在实跑总结和数据表中。
+
+### 1. 谷歌酒店采集器（按目的地与日期）
+
+按目的地和入住日期采集 Google 酒店搜索结果，输出酒店名称、详情链接、价格、评分与房型设施信息，适合酒店比价、住宿选品与旅游市场调研。
+
+输入示例：
+
+- 目的地：`Barcelona`、`Berlin`
+- 开始时间：`2027-01-12`
+- 结束时间：`2027-01-16`
+- 最多采集数量：`30`
+
+该模板手册说明：结束时间按前一天作为页面展示退房日；上例参数对应1月15日退房。日期与地点以实际返回页核验。
+
+返回的关键字段：
+
+> 酒店名称：Cheery, Peaceful Water Front Cabin on Winery Grounds\
+> 价格：US\$219\
+> 评分：4.9 星（最高 5 星），根据 371 条评价得出\
+> 房型与设施：客舱 入住 4 晚 2 间卧室 1 个洗手间 3 张床 空调 阳台 适合携儿童入住 壁炉\
+> 详情链接：https://www.google.com/travel/search?q=Barcelona&ved=0CBcQyvcEahcKEwiY77D_mMOYAxUAAAAAHQAAAAAQew&ts=CAESCgoCCAMKAggDEAAaIAoCGgASGhIUCgcI6w8QARgMEgcI6w8QARgNGAEyAggBKgkKBToDVVNEGgA&qs=CAEgACgAMidDaGtRMU82MHVhYnAzc002R2cwdlp5OHhNV3RxTlc0MWREVTFFQUk4DUgA&ictx=3&ap=MAE\
+
+这条来自首次查询；该批城市或日期条件未通过本次差旅筛选，实际候选采用后续搜索页补采结果。
+
+[查看并使用：谷歌酒店采集器（按目的地与日期）](https://www.bazhuayu.com/apps/SpiderNexus/google-hotels-barcelona)
+
+### 2. 谷歌酒店搜索采集
+
+输入谷歌酒店搜索页链接，采集搜索结果中的酒店列表（名称、价格、评分、标签、优惠、服务设施、图片等）。
+
+输入示例：
+
+- 谷歌酒店搜索页链接：`https://www.google.com/travel/search?q=hotels%20in%20Barcelona%20Spain&hl=en&ts=CAEaNwoZEhUKCC9tLzAxZjYyOglCYXJjZWxvbmEaABIaEhQKBwjrDxABGAwSBwjrDxABGA8YAzICCAEqCQoFOgNVU0QaAA&qs=CAE4DQ&ap=MAE`
+- 最多采集数量：`30`
+
+返回的关键字段：
+
+> 酒店名称：Hotel 1898\
+> 价格：\$124\
+> 评分：4.6 out of 5 stars from 3,588 reviews\
+> 服务设施：4-star hotel Breakfast (\$) Free Wi-Fi Parking (\$) Outdoor pool Hot tub Air conditioning Fitness center Spa\
+> 酒店详情链接：https://www.google.com/travel/hotels/entity/ChgInb-W8vGlzs-3ARoLL2cvMTIwempwbmMQAQ\
+
+另有搜索页链接、筛选标签、结果总数、入住日期、退房日期、标签1等字段。
+
+[查看并使用：谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search)
+
+## 二、Google Hotels 差旅备选实测（以巴塞罗那、柏林、巴黎为例）
+
+下面以 Codex 为例。本次整理与分析于2026-12-08完成，数据范围和费用如下。
+
+### 任务1：Google Hotels 差旅研究，准备酒店候选与询价清单
+
+**需求：** 行政团队需要分别为巴塞罗那、柏林、巴黎三种独立行程准备住宿备选。日期均为2027-01-12至01-15，每城3间单人房，每房每晚预算200欧元，业务地点分别为 Fira Gran Via、Messe Berlin 和 Paris Expo Porte de Versailles。先建立候选库，再确认报价与交通。
+
+**提示词：**
+
+> 为三种独立差旅行程整理巴塞罗那、柏林、巴黎的酒店备选，日期均为2027-01-12至01-15，每城最多30条。目标为3间单人房，每房每晚200欧元以内。先核对实际城市、日期、币种及房量条件，再查候选酒店官网地址，整理行政人员下一步确认报价、交通和取消条款的清单。
+
+**取数：** Codex 先按目的地查询，再用浏览器核验后的搜索页链接补采。两批各90条，累计180条，费用 **0.0360元**；初次结果因城市或日期条件问题退出比较，候选库采用补采结果。页面价格为美元、默认2人入住，后续需按3间单人房取得含税欧元报价。
+
+| App | 操作 | 实际返回 | 最终费用 | 采集耗时 |
+|---|---|---:|---:|---:|
+| [谷歌酒店采集器（按目的地与日期）](https://www.bazhuayu.com/apps/SpiderNexus/google-hotels-barcelona) | 三城首次查询，各30条；错误城市或日期条件单列 | 90条 | 0.0180元 | 单次约77.5—109.3秒（3次） |
+| [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search) | 以浏览器核验后的三城搜索链接补采，各最多30条 | 90条 | 0.0180元 | 单次约55.8—74.4秒（3次） |
+
+采集耗时按单次执行时间列示，不含排队与后续分析。
+
+![Google Hotels 差旅备选实测（以巴塞罗那、柏林、巴黎为例）的表格证据；差旅酒店候选表：展示6条候选的页面价格、官网地址与位置核查事项，可按对应原始记录核对](/assets/datahub/cases/google-hotels/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>差旅酒店候选表：展示6条候选的页面价格、官网地址与位置核查事项</p>
+
+**结果：** Codex 整理出每城3家、共9家已核官网地址的酒店候选。行政可以拿着名称、页面价格与地址继续询价，同时按实际业务地点核对交通：巴塞罗那区分 Gran Via 与 Montjuïc 会场，柏林核对活动入口，巴黎核对至 Porte de Versailles 的路线。
+
+备选表也保留了会影响报批的问题：Potsdam 酒店与柏林候选分开，Quinzerie 的停车条件单列。接下来确认房量、含税价格与取消条款，再与200欧元预算比较，形成可提交审批的住宿方案。
+
+![Google Hotels 差旅备选实测（以巴塞罗那、柏林、巴黎为例）的后续工作分配；Google Hotels分析图：从住宿列表到企业可用报价](/assets/datahub/cases/google-hotels/03.svg)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Google Hotels分析图：从住宿列表到企业可用报价</p>
+
+## 从下一次出差的目的地和日期开始
+
+打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，就可以把上面的任务提示词交给 Agent。
+
+把城市、入住日期、房间需求和预算告诉 Agent，先整理住宿备选与询价问题，再由行政确认预订条件。

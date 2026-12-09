@@ -1,0 +1,132 @@
+---
+title: "给 WorkBuddy、Codex 接上 Google、Bing 数据，完成 SEO 内容规划"
+sidebarTitle: "Google / Bing"
+description: "研究搜索结果和用户问题，为官网 SEO 内容规划确定更新顺序。"
+---
+
+做 SEO 内容规划，想让 WorkBuddy、Codex 看看用户搜索的问题、结果页上的内容，以及自家网站该补什么、改什么。
+
+多个关键词分别搜索后，标题、摘要、链接和排名还要重新整理。再回查官网已有页面，才能把需要更新的内容与值得新写的选题分开。
+
+八爪鱼 Data Hub 提供 Google、Bing 搜索采集模板，在平台中叫 Data App。Agent 可以按关键词取得结果列表，再结合页面内容整理主题、写作方向与更新优先级。
+
+本文实测 SEO 内容规划，确定官网页面的更新重点与内容优先级（以 Anker 美国站充电宝内容为例）。围绕8个关键词采集并回查官网，形成6项建议，累计返回149条，费用0.1917元；本次 Bing 结果异常，分析依据 Google 有效结果与官网页面。
+
+![Google 搜索相关 Data App：官方应用目录截图，展示本主题相关采集模板及搜索入口](/assets/datahub/cases/google-bing/01.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Google 搜索相关 Data App：官方应用目录截图</p>
+
+## 一、Google、Bing 搜索模板，把结果页整理成内容研究材料
+
+把关键词、目标地区和数量告诉 Agent，搜索模板返回标题、链接、摘要等信息。Agent 可以分开自然结果与广告，按页面内容判断搜索需求，再回查品牌网站，把研究结果转成内容计划。不同模板的地区与分页参数见各自输入示例。
+
+下面列出输入示例与同一条实跑记录的关键字段。批量示例展示部分对象，完整参数与结果保留在实跑总结和数据表中。
+
+### 1. Google 搜索结果采集
+
+输入关键词和搜索条件，返回 Google 搜索结果及其排名、摘要、链接与搜索增强信息。
+
+输入示例：
+
+- 搜索关键词：`Anker power bank 10000`
+- 期望采集数量：`10`
+- 搜索地区：`United States`
+- 搜索结果语言：`English`
+- 界面语言：`English`
+- 翻页次数：`1`
+- 每页结果数：`10`
+
+返回的关键字段：
+
+> 搜索关键词：Anker power bank 10000\
+> 结果标题：10000mAh Power Banks for Everyday Portable Charging - Anker US\
+> 结果摘要：Shop Anker 10000mAh power banks with compact designs, fast charging, and reliable battery power for phones, travel, commuting, and everyday use.\
+> 结果类型：自然结果（organic）\
+> 结果排名：1\
+> 展示网址：www.anker.com › collections › 10000-m...\
+
+另有AI 摘要、AI 来源标题、AI 来源说明、AI 来源链接、必须词、任意词等字段。
+
+[查看并使用：Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results)
+
+### 2. 必应(bing)-搜索结果采集
+
+输入关键词清单和检索地区，返回必应搜索结果，含标题、链接、摘要、来源站点、排名与结果总数。
+
+输入示例：
+
+- 搜索关键词：`Anker power bank 10000`、`Anker power bank 20000`
+- 检索地区：美国（英语）（`United States - English`）
+- 翻页次数：`1`
+- 最多采集数量：`10`
+
+返回的关键字段：
+
+> 搜索关键词：Anker power bank 10000\
+> 结果标题：Anker - 首页 - 安克创新\
+> 结果摘要：1 day ago · 品牌归一，承诺不变：安克创新亮相 IFA 2026 安克宣布开设德国首家直营门店，同时发布多款新品：包括家庭本地AI中 …Read more\
+> 总排名：1\
+> 结果链接：https://www.anker.com.cn/\
+> 国家代码：us\
+
+本批结果未匹配目标搜索条件，未用于美国英语内容判断。
+
+另有展示链接、主域名、完整域名、结果类型、自然结果排名、页码等字段。
+
+[查看并使用：必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search)
+
+### 3. Bing关键词搜索采集
+
+输入关键词，获取 Bing 搜索结果（标题、详情链接）。
+
+输入示例：
+
+- 搜索关键词：`"power bank" laptop`
+- 翻页次数：`1`
+- 最多采集数量：`10`
+
+返回的关键字段：
+
+本次未取得有效记录。手册列出的字段包括：关键词、页面网址、标题、详情链接；暂不展示字段值样本。
+
+[查看并使用：Bing关键词搜索采集](https://www.bazhuayu.com/apps/SpiderByte/bing-keyword-search)
+
+## 二、Google、Bing 内容规划实测（以 Anker 美国站充电宝为例）
+
+下面以 Codex 为例。本次整理与分析于2026-12-08完成，数据范围和费用如下。
+
+### 任务1：Google、Bing 搜索研究，确定官网内容更新顺序
+
+**需求：** 内容团队准备规划美国站充电宝页面，希望知道用户如何比较容量、怎样为笔记本和旅行选产品，以及哪些使用疑问值得回答。研究需要同时查看搜索结果和官网已有内容，明确优先更新什么、哪些主题另行准备。
+
+**提示词：**
+
+> 围绕Anker充电宝设计8个美国英语关键词，用Google和Bing每词最多取10条结果。分开自然结果、广告和异常记录，分类页面意图，回查最多10个相关页面。先核实官网已有内容，再安排更新或待核新选题，保留证据和使用边界。
+
+**取数：** Codex 围绕8个关键词调用 Google 与 Bing 模板，再回查相关官网页面。Google 返回70条、Bing 返回79条，累计费用 **0.1917元**。Bing 结果与目标搜索不符，补采也未取得有效结果，已退出内容判断；更新计划依据 Google 有效结果与官网核查形成。
+
+| App | 操作 | 实际返回 | 最终费用 | 采集耗时 |
+|---|---|---:|---:|---:|
+| [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) | 8个关键词，美国英语；每词最多10条 | 70条 | 0.1600元 | 单次约21.3—48.0秒（8次） |
+| [必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search) | 同一组8个关键词，美国英语参数；每词最多10条 | 79条 | 0.0317元 | 单次约18.4—21.2秒（8次） |
+| [Bing关键词搜索采集](https://www.bazhuayu.com/apps/SpiderByte/bing-keyword-search) | 使用另一Bing模板补采1词，最多10条；上游超时失败 | 0条 | 0.0000元 | 约608.6秒 |
+
+采集耗时按单次执行时间列示，不含排队与后续分析。
+
+![Google、Bing 内容规划实测（以 Anker 美国站充电宝为例）的表格证据；SEO内容排期表：展示6项主题、动作、依据和前置材料，可按对应原始记录核对](/assets/datahub/cases/google-bing/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>SEO内容排期表：展示6项主题、动作、依据和前置材料</p>
+
+**结果：** Codex 给出的首批工作是更新已有页面：额定容量支持页补强入口，容量集合页完善取舍说明，笔记本场景页补齐机型和端口使用条件。回查发现官网已有容量比较 FAQ 和额定容量解释，内容团队可以直接围绕这些页面安排修改。
+
+慢充、磁吸与有线、旅行补电列为第二批讨论主题。每项已对应搜索来源、提纲和产品资料要求，编辑先盘点站内内容，再与产品同事核对适用条件，决定扩充页面还是新写文章。
+
+![Google、Bing 内容规划实测（以 Anker 美国站充电宝为例）的后续工作分配；Google、Bing分析图：先用好官网已有内容](/assets/datahub/cases/google-bing/03.svg)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Google、Bing分析图：先用好官网已有内容</p>
+
+## 从正在规划的一组关键词开始，确定更新顺序
+
+打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，就可以把上面的任务提示词交给 Agent。
+
+把关键词、目标市场和品牌网站交给 Agent，先看结果页，再核对已有内容，把下一批工作落实到具体页面。
