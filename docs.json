@@ -1052,6 +1052,12 @@
     "css": "style.css"
   },
   "seo": {
+    "organization": {
+      "id": "https://www.bazhuayu.com/#organization",
+      "name": "深圳数阔信息技术有限公司",
+      "legalName": "深圳数阔信息技术有限公司",
+      "url": "https://www.bazhuayu.com/"
+    },
     "metatags": {
       "og:image": "https://bazhuayu.mintlify.app/assets/og-image.png",
       "twitter:image": "https://bazhuayu.mintlify.app/assets/og-image.png",
