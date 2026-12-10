@@ -1,0 +1,112 @@
+---
+title: "给 WorkBuddy、Codex 接上 Google Play、Trustpilot 数据，完成产品与服务口碑研究"
+sidebarTitle: "Google Play / Trustpilot"
+description: "结合应用与服务评论，研究用户口碑并整理产品与服务改进事项。"
+---
+
+做产品与客服复盘，想让 WorkBuddy、Codex 帮忙读用户评论，找出使用问题、服务体验和下一步该处理的事项。
+
+应用商店和评价网站各有一套页面，星级、原文、回复与时间需要一起保留。只摘几条差评，容易漏掉问题已经解决的后续，也难以交给对应团队。
+
+八爪鱼 Data Hub 提供 Google Play、Trustpilot 评论采集模板，在平台中叫 Data App。Agent 可以取得应用评价与商家评论，保留原文，再把产品复现和客服核查事项分开整理。
+
+本文实测产品与服务口碑研究，整理产品复现与客服核查事项（以 Canva 为例）。Google Play、Trustpilot 各取得100条评论，费用0.2210元；按时间、语言和内容筛选后，各有91条进入分析，形成5项后续工作及对应证据。
+
+![Google Play相关 Data App：官方应用目录截图，展示本主题相关采集模板及搜索入口](/assets/datahub/cases/google-play-trustpilot/01.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Google Play相关 Data App：官方应用目录截图</p>
+
+## 一、应用与商家评论模板，分别看产品使用和服务体验
+
+Google Play 模板接收应用页链接，取得星级、评论与开发者回复；Trustpilot 模板按商家域名取得评价和回复。Agent 按来源整理，结合原文区分使用问题、服务处理和正向体验，生成可回查的复盘清单。
+
+下面列出输入示例与同一条实跑记录的关键字段。批量示例展示部分对象，完整参数与结果保留在实跑总结和数据表中。
+
+### 1. Google Play 应用评价采集(英语版）
+
+输入 Google Play 应用页链接，采集该应用的用户评价（星级、评论文本、评论者、开发者回复等）。
+
+输入示例：
+
+- 应用页链接：`https://play.google.com/store/apps/details?id=com.canva.editor&hl=en&gl=US`
+- 网页滚动次数：`5`
+- 最多采集数量：`100`
+
+返回的关键字段：
+
+> 应用名称：Canva: AI Photo & Video Editor\
+> 评价时间：2026-12-07 03:55:08\
+> 星级评分：2\
+> 评价内容：I continue to try to work with this app because it is the only one that has all of the features I want to create longer videos. With that being said e…（节选）\
+> 开发者回复：Hi Heather, sounds like several parts of the app aren’t working as we'd expect. First make sure you’re using the latest version of the Canva app. Then…（节选）\
+> 评价链接：https://play.google.com/store/apps/details?id=com.canva.editor&hl=en&gl=US\
+
+另有开发者名称、评论者、回复时间等字段。
+
+[查看并使用：Google Play 应用评价采集(英语版）](https://www.bazhuayu.com/apps/SpiderByte/google-play-reviews)
+
+### 2. Trustpilot 商家评论采集
+
+输入 Trustpilot 商家域名，返回用户评论、评分、回复与验证信息。
+
+输入示例：
+
+- 商家域名：`canva.com`
+- 最多采集条数：`100`
+- 评论排序：最新评论在前（`DESC`）
+
+返回的关键字段：
+
+> 评论编号：6b176fe8e90e494747ee8ce1\
+> 评分：1\
+> 评论标题：Canva made it near impossible to cancel…\
+> 评论正文：Canva made it near impossible to cancel a subscription that I never used and then refused to refund the money. GG Canva I will make sure to tell every…（节选）\
+> 发布时间：2026-12-08T04:48:08\
+> 商家回复：未返回\
+
+另有评论人编号、评论人姓名、评论人国家、商家域名、语言、被评商家名等字段。
+
+[查看并使用：Trustpilot 商家评论采集](https://www.bazhuayu.com/apps/SpiderKing999/trustpilot-reviews)
+
+## 二、Google Play、Trustpilot 口碑研究实测（以 Canva 为例）
+
+下面以 Codex 为例。本次整理与分析于2026-12-08完成，数据范围和费用如下。
+
+### 任务1：Google Play、Trustpilot 口碑研究，整理产品与客服工作
+
+**需求：** 产品与客服团队准备复盘 Canva 的使用和服务体验，希望从两平台评论中找出值得处理的问题，同时保留用户认可的体验。研究按2026-09-08至2026-12-08核对时间，输出具体证据和后续核查动作。
+
+**提示词：**
+
+> 帮我获取Canva在Google Play的100条应用评论和Trustpilot的100条最新评论，保留评分、时间、原文和回复。按2026-09-08至2026-12-08的时间范围核对，其他语言和信息不足记录单列。分别整理产品使用与服务体验，保留正向反馈，给出可回查证据的改进清单。
+
+**取数：** Codex 分别取得100条 Google Play 评论和100条 Trustpilot 评论，费用 **0.2210元**。保留评分、时间、原文与回复后，按时间、语言和内容逐条筛选，两来源各有91条进入分析，再将产品问题与服务处理情况分开整理。
+
+| App | 操作 | 实际返回 | 最终费用 | 采集耗时 |
+|---|---|---:|---:|---:|
+| [Google Play 应用评价采集(英语版）](https://www.bazhuayu.com/apps/SpiderByte/google-play-reviews) | Canva 应用页，滚动5次，最多取100条评价 | 100条 | 0.0210元 | 约22.7秒 |
+| [Trustpilot 商家评论采集](https://www.bazhuayu.com/apps/SpiderKing999/trustpilot-reviews) | canva.com，按最新评论在前，最多取100条 | 100条 | 0.2000元 | 约104.1秒 |
+
+采集耗时按单次执行时间列示，不含排队与后续分析。
+
+![Google Play、Trustpilot 口碑研究实测（以 Canva 为例）的表格证据；Canva评论原文：展示4条代表记录及其来源与评分，可按对应原始记录核对](/assets/datahub/cases/google-play-trustpilot/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Canva评论原文：展示4条代表记录及其来源与评分</p>
+
+![Google Play、Trustpilot 口碑研究实测（以 Canva 为例）的表格证据；Canva口碑改进清单：展示5项工作、证据编号、建议动作与验收方式，可按对应原始记录核对](/assets/datahub/cases/google-play-trustpilot/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Canva口碑改进清单：展示5项工作、证据编号、建议动作与验收方式</p>
+
+**结果：** Codex 将评论整理成产品与客服各自能接手的工作清单：产品团队优先复现保存、项目文件夹和下载问题；客服团队核查取消订阅、退款进度及复杂工单转交。每项都附证据编号、建议动作和验收方式，方便团队继续追踪。
+
+回复与正向反馈也影响处理方式。Trustpilot 纳入样本中6条提到取消或退款，其中也有用户表示已收到退款、跨购买渠道的问题得到解决。客服可按购买渠道和处理阶段复盘；Google Play 中的保存与下载反馈，则补齐机型、版本和操作步骤后交给产品复现。
+
+![Google Play、Trustpilot 口碑研究实测（以 Canva 为例）的后续工作分配；Google Play 与 Trustpilot分析图：从评论证据到后续核查](/assets/datahub/cases/google-play-trustpilot/04.svg)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Google Play 与 Trustpilot分析图：从评论证据到后续核查</p>
+
+## 从自己的应用和商家主页开始，整理复盘清单
+
+打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，就可以把上面的任务提示词交给 Agent。
+
+把应用链接、商家域名和关注时间告诉 Agent，让评论原文跟着每项问题进入产品与客服的后续工作。

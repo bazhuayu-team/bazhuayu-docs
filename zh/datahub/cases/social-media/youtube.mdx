@@ -1,0 +1,220 @@
+---
+title: "给 WorkBuddy、Codex 接上 YouTube 数据：研究竞品评测，准备新品测试与演示"
+sidebarTitle: "YouTube"
+description: "结合视频、转写和评论研究竞品评测，准备新品测试与演示。"
+---
+
+正在做产品市场或品牌内容，想让 WorkBuddy、Codex 这类 Agent 帮忙研究竞品评测、了解用户疑问、找内容方向、准备产品演示。
+
+但到了获取真实数据这一步，搜索结果、视频简介、语音内容和评论分散在不同位置。批量研究时，既要找到相关视频，也要取得能分析的原文，再把作者观点与观众问题对应起来。只有几个标题和摘要，很难看清一款产品到底因为什么获得认可，又在哪些使用条件下出现分歧。
+
+用八爪鱼 Data Hub，连接 WorkBuddy、Codex 后，直接调用现成的 YouTube 采集模板（在 Data Hub 中叫 Data App），获取视频列表、详情、评论、频道信息和转写文本，再由 Agent 比较、整理。列表、详情和评论按调用次数及返回数量计费，转写按调用次数与视频总时长计费。
+
+本文实测了 YouTube 竞品评测研究，以两款头戴式降噪耳机为例，获取30条搜索结果、6条视频详情、6份转写和146条评论，整理新品测试与官方演示方向，采集费用共8.389元。
+
+![Data Hub 中的7款 YouTube 模板：搜索、详情、评论、转写及频道数据](/assets/datahub/cases/youtube/01.jpg)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Data Hub 中的7款 YouTube 模板：搜索、详情、评论、转写及频道数据</p>
+
+## 一、YouTube 数据模板：从发现视频到取得评测原文
+
+以下是八爪鱼 Data Hub 中已有的7款 YouTube 模板。说清楚要研究的产品、品牌或频道，Agent 会按需组合调用：先找视频，再通过链接获取详情、转写和评论，也能进一步整理频道资料与公开视频。详情和转写支持批量提交视频；搜索、评论和频道列表支持批量返回记录，多个关键词、视频或频道可分次调用并汇总。
+
+以下输入示例用于说明调用方式；搜索、详情、转写和评论展示本次返回的一条记录。其余3款未在本次调用，按官方说明介绍输入和返回字段。
+
+### 1. YouTube 关键词列表采集
+
+输入搜索关键词和采集数量，批量获取视频编号、标题、频道、发布时间、时长和观看次数。单次处理一个关键词，可选择时间范围与结果优先级。
+
+输入示例：
+
+关键词：Sony WH-1000XM6 review；数量15；时间范围toyear；优先级relevance。
+
+返回的关键字段：
+
+> 内容编号：SkjXk3jR3qU\
+> 内容标题：Sony WH-1000XM6 Review One Year Later: Still Worth It?\
+> 频道名称：Cruz\
+> 时长文本：8:11\
+> 观看次数：3587\
+
+另有内容摘要、视频链接、频道链接、采集时间等字段。
+
+[查看并使用：YouTube 关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-keyword-list)
+
+### 2. YouTube 视频详情采集
+
+输入视频链接，批量获取标题、简介、频道、播放量、点赞数和评论数。单次可提交最多200条视频链接。
+
+输入示例：
+
+视频链接：
+
+- https://www.youtube.com/watch?v=SkjXk3jR3qU
+- https://www.youtube.com/watch?v=ORbaKZhb1iE
+
+返回的关键字段：
+
+> 视频编号：ORbaKZhb1iE\
+> 视频标题：Sony WH-1000XM6 Review: 365 Days Later...\
+> 频道名称：RecordingNOW\
+> 播放量：94464\
+> 评论数：197\
+
+另有发布时间、频道主页、简介链接、评论关闭标记、采集时间等字段。
+
+[查看并使用：YouTube 视频详情采集](https://www.bazhuayu.com/apps/mona_kk/youtube-detail-fetch)
+
+### 3. YouTube ASR 解析
+
+输入视频链接与输出语言，批量获取语音或可用字幕的转写文本、识别状态、语言和视频时长。单次支持1—200条视频，受限或无可用字幕的视频可能没有文本。
+
+输入示例：
+
+批量解析以下视频，输出语言均为en：
+
+- https://www.youtube.com/watch?v=SkjXk3jR3qU
+- https://www.youtube.com/watch?v=ORbaKZhb1iE
+
+返回的关键字段：
+
+> 视频编号：SkjXk3jR3qU\
+> 转写文本：All around there's noise.（开头节选）\
+> 输出语言：en\
+> 视频时长：491000毫秒（8分11秒）\
+> 识别状态：有效\
+
+另有输入语言、识别说明、内容链接、更新时间等字段。
+
+[查看并使用：YouTube ASR 解析](https://www.bazhuayu.com/apps/mona_kk/youtube-asr)
+
+### 4. YouTube 视频评论采集
+
+输入视频链接和采集数量，批量获取评论正文、作者、发布时间、点赞数与回复关系。单次处理一条视频，最多请求1000条评论；多个视频由 Agent 分次调用并汇总。
+
+输入示例：
+
+视频链接：https://www.youtube.com/watch?v=ORbaKZhb1iE；期望30条评论。
+
+返回的关键字段：
+
+> 视频编号：ORbaKZhb1iE\
+> 评论编号：UgxMY9qJ_ri1-chonnF4AaABAg\
+> 评论正文：What about the ANC when wearing Shades? ARe the XM6 cushions, thick enough?\
+> 点赞数：0\
+> 频道主作者：否\
+
+另有父评论编号、发布时间、回复数、创作者爱心、采集时间等字段。
+
+[查看并使用：YouTube 视频评论采集](https://www.bazhuayu.com/apps/mona_kk/youtube-video-comments)
+
+### 5. YouTube 账号信息采集
+
+输入账号名称、@handle或频道链接，获取名称、粉丝数、内容数、国家地区和关联链接。单次查询一个账号，多账号由 Agent 分次调用并汇总。
+
+输入示例：
+
+账号：@DHRME。
+
+返回的关键字段：
+
+> 账号ID：YouTube 频道唯一标识，以 UC 开头\
+> 账号名称：频道展示名称\
+> 主页链接：YouTube 频道主页地址\
+> 粉丝数：频道粉丝总数\
+> 内容数：已发布内容条数\
+
+另有国家地区、加入时间、累计观看数、关联链接、更新时间等字段。
+
+[查看并使用：YouTube 账号信息采集](https://www.bazhuayu.com/apps/mona_kk/youtube-account-info)
+
+### 6. YouTube 账号列表采集
+
+输入账号或频道标识和期望数量，批量获取公开视频编号、标题、正文、链接及关联账号信息。单次处理一个频道，最多请求1000条。
+
+输入示例：
+
+账号：DHRME；期望20条公开内容。
+
+返回的关键字段：
+
+> 内容编号：YouTube 公开内容的唯一标识\
+> 内容标题：公开内容的标题\
+> 内容正文：公开内容附带的正文文本\
+> 内容链接：公开内容的访问链接\
+> 账号名称：账号对外展示的名称\
+
+另有发布时间、封面、频道头像、共创信息、采集时间等字段。
+
+[查看并使用：YouTube 账号列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-account-list)
+
+### 7. YouTube Shorts 列表采集
+
+输入账号名称和期望数量，批量获取 Shorts 编号、标题、正文、时长、观看数和发布时间。单次处理一个账号，最多请求1000条。
+
+输入示例：
+
+账号：UlanziJapan（官方输入示例中的账号）；期望20条 Shorts。
+
+返回的关键字段：
+
+> 内容编号：Shorts 内容的稳定唯一编号\
+> 内容标题：Shorts 展示标题\
+> 账号名称：发布该 Shorts 的账号名称\
+> 展示时长：页面展示的视频时长，例如 0:37\
+> 观看数：视频观看次数的原始数值，接口以字符串返回\
+
+另有内容链接、发布时间、认证标记、合作标记、采集时间等字段。
+
+[查看并使用：YouTube Shorts 列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-shorts-list)
+
+## 二、YouTube 竞品评测研究实测（以头戴式降噪耳机为例）
+
+以下完成一次 YouTube 竞品评测研究：以 Sony WH-1000XM6 和 Bose QuietComfort Ultra Headphones 2nd Gen 为例，比较不同作者的评测与观众反馈，整理3组新品测试和演示安排，采集费用共8.389元。
+
+本次由 Codex 于2026-12-07完成采集。两款耳机各选3位作者，入选视频发表于2025-12-11至2026-09-15，转写总时长80分3秒。涉及固件变化的评价按视频发布时的描述理解。
+
+### 任务1：YouTube 竞品评测研究，安排新品测试与演示
+
+**需求：** 负责耳机新品的产品市场和测试工作，需要了解竞品在哪些体验上获得认可、哪些地方意见不一，安排自家新品的测试和官方演示。本次选择同为头戴式降噪耳机的 Sony WH-1000XM6 与 Bose QuietComfort Ultra Headphones 2nd Gen，各研究3位作者的评测，再结合对应评论补充观众最想问清楚的问题。
+
+**提示词：**
+
+> 连接 Data Hub，帮我们做一次 YouTube 竞品评测研究。我们正在准备头戴式降噪耳机新品，请比较 Sony WH-1000XM6 和 Bose QuietComfort Ultra Headphones 2nd Gen 的评测与观众反馈。覆盖不同作者，先总结两款产品的评价重点、共同看法和分歧，再整理自家新品应优先测试的体验与官方演示方向，保留视频、原文和可用的时间位置。
+
+**取数：** Codex 先按型号搜索，再从30条结果中选出6条评测，批量获取详情和英语转写，并读取对应评论。最终返回146条评论，按视频编号核对后，130条与入选视频匹配；其余16条保留原始记录并排除出分析。
+
+| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| --- | --- | --- | --- | --- |
+| [YouTube 关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-keyword-list) | 搜索两款型号，各取15条 | 30条 | 0.032元 | 单次约42—52秒 |
+| [YouTube 视频详情采集](https://www.bazhuayu.com/apps/mona_kk/youtube-detail-fetch) | 批量提交6条入选视频链接 | 6条 | 0.061元 | 约33秒 |
+| [YouTube ASR 解析](https://www.bazhuayu.com/apps/mona_kk/youtube-asr) | 批量解析6条视频，输出英语转写 | 6条 | 8.140元 | 约64秒 |
+| [YouTube 视频评论采集](https://www.bazhuayu.com/apps/mona_kk/youtube-video-comments) | 6条视频各取最多30条评论 | 146条 | 0.156元 | 单次约48—157秒 |
+
+本次10次调用均已结算。搜索与评论每次启动费0.001元，记录费每20条0.015元，按单位向上取整；详情启动费0.001元，每条0.01元。转写启动费0.04元，按总视频时长每分钟0.1元计费：80分3秒向上计为81分钟，转写费用8.14元。
+
+![YouTube 搜索与评测样本：展示4条搜索结果，以及6条入选视频的作者、时长和匹配评论数](/assets/datahub/cases/youtube/02.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>YouTube 搜索与评测样本：展示4条搜索结果，以及6条入选视频的作者、时长和匹配评论数</p>
+
+![YouTube 原文证据：展示6条评测转写摘录和2条观众评论，原文与中文解读分列](/assets/datahub/cases/youtube/03.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>YouTube 原文证据：展示6条评测转写摘录和2条观众评论，原文与中文解读分列</p>
+
+**结果：** Codex 将6位作者的评测与对应评论放在一起，先整理了两款产品的整体评价：Sony 的降噪、轻量和折叠便携获得肯定，佩戴感、默认音色和触控响应则有不同意见；Bose 的舒适度得到3位作者认可，但对低音的喜好、底噪表现，以及固件更新后的操作方式，评价并不一致。
+
+![两款头戴式降噪耳机的 YouTube 评测对照：共同认可、分歧与使用条件](/assets/datahub/cases/youtube/04.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>两款头戴式降噪耳机的 YouTube 评测对照：共同认可、分歧与使用条件</p>
+
+据此，新品可以先安排3组工作：测试长时间佩戴与降噪，覆盖不同耳形、头围和眼镜；对照默认与调音后的声音，说明适合哪些内容和听音习惯；再检查办公通话、有线麦克风、多设备切换和电量查看。产品市场同事可结合自家测试结果，准备试戴、调音和办公连接的演示，讲清适用条件。每项建议都保留对应原文，方便测试、产品和内容同事一起讨论。
+
+![根据 YouTube 评测与观众疑问整理的3组新品测试和官方演示安排](/assets/datahub/cases/youtube/05.png)
+
+<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>根据 YouTube 评测与观众疑问整理的3组新品测试和官方演示安排</p>
+
+## 从正在准备的新品开始，做一次 YouTube 竞品评测研究
+
+打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词换成自己的产品与竞品，就能开始研究。
+
+让 Agent 帮忙找评测、读原文、整理用户疑问，再结合自家产品测试，确定值得重点介绍的体验和演示内容。
