@@ -1571,6 +1571,27 @@
             ]
           },
           {
+            "tab": "博客",
+            "groups": [
+              {
+                "group": "公司新闻",
+                "pages": [
+                  "zh/blogs/zzsm",
+                  "zh/blogs/数阔-2025：不负信任，共赴下一场数智山海",
+                  "zh/blogs/rpaai",
+                  "zh/blogs/20231123shengming",
+                  "zh/blogs/bazhuayu2021",
+                  "zh/blogs/20211105",
+                  "zh/blogs/20210915",
+                  "zh/blogs/20200519",
+                  "zh/blogs/20190826-1",
+                  "zh/blogs/20190805-5",
+                  "zh/blogs/20190603"
+                ]
+              }
+            ]
+          },
+          {
             "tab": "更新日志",
             "pages": [
               "zh/changelog/december-2026",
