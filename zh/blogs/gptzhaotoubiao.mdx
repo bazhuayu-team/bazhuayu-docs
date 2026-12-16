@@ -1,0 +1,106 @@
+---
+title: "如何用八爪鱼采集与ChatGPT分析招投标数据？"
+sidebarTitle: "如何用八爪鱼采集与ChatGPT分析招投标数据？"
+---
+
+<p>八爪鱼作为一家技术起家的公司，有新技术出来那必须是第一时间用上，比如最近大火的 ChatGPT。</p>
+
+<img src="/assets/blogs/95ca7eb0ee3a226c52d2.png" alt="" />
+
+<p>今天小八就从常见的采集应用——<strong>招投标数据</strong>入手，看看当八爪鱼采集器与ChatGPT结合在一起，会擦出怎样的火花？</p>
+
+<p>招投标网站成百上千，平台上的招投标公告的数据格式更是五花八样。</p>
+
+<div className="blog-quote"><p><em>以中国政府采招网为例，平台上汇集了从中央到地方的所有招投标相关文件，包括不限于公开招标、中标公告、询价公告、竞争性谈判等等，发布单位不同，格式也不一样。</em></p></div>
+
+<p>对于需要招投标数据的企业来说，最重要的信息如项目编号、采购单位、招标金额、截止时间等等…都<strong>包含在公告详情中。</strong></p>
+
+<img src="/assets/blogs/a856ca42ffa27a61c6d1.png" alt="" />
+
+<p>某招投标信息聚合网站页面，重要信息需充会员查看</p>
+
+<p>不同于表格式网页有固定的位置，招投标公告中的信息虽然齐全，但都聚合在正文内部，<strong>难以通过简单采集来辨别剥离</strong>。</p>
+
+<img src="/assets/blogs/570f5f92dea5d33b61f4.png" alt="" /><figcaption>表格式数据</figcaption>
+
+<img src="/assets/blogs/302a230bb1c40db69697.png" alt="" /><figcaption>文章式数据</figcaption>
+
+<p>以往想要提取出关键信息，必须要通过<strong>正则表达式多次处理</strong>实现，使用特定字符串来描述、匹配一系列符合某个规则的字符串，从而从文本中筛选出想要的信息。</p>
+
+<img src="/assets/blogs/dca3860b210d04ac0127.jpg" alt="" /><figcaption>正则表达式应用示例</figcaption>
+
+<p>但这种方法不仅难掌握还容易出错，甚至网页稍微有变动，都会影响正则表达式的再准确性。</p>
+
+<img src="/assets/blogs/96c808f4a65b7cd1e83d.png" alt="" /><figcaption>利用正则表达式提取出的关键信息</figcaption>
+
+<p>如今有了ChatGPT，只需<strong>通过简单对话即可提取出关键信息</strong>，信息提取和数据清洗效率大大提升。</p>
+
+<h2>运用ChatGPT可以提取哪些信息？</h2>
+
+<img src="/assets/blogs/738a3070ee4da4270bb5.png" alt="" />
+
+<p>参考ChatGPT的回答，招投标项目中的<strong>规模、金额、时间、资格要求、保证金及退还方式、项目联系人</strong>等信息更为重要，这也是我们后续信息提取的方向。</p>
+
+<h2>如何利用ChatGPT提取信息？</h2>
+
+<p>1</p>
+
+<h3>采购公告信息提取</h3>
+
+<p>我们招投标网站中随机选取一个招标公告，并提供给ChatGPT：</p>
+
+<img src="/assets/blogs/fd12947cc4fb1141d82e.png" alt="" />
+
+<img src="/assets/blogs/6e2d7b853870fd704349.png" alt="" />
+
+<p>从ChatGPT的回答来看，信息的提取比较准确直接，甚至还可以进一步调整回答的格式：</p>
+
+<img src="/assets/blogs/08bad723d040b0fa5648.png" alt="" />
+
+<p>要求ChatGPT以表格的形式反馈结果</p>
+
+<p>2</p>
+
+<h3>中标公告信息提取</h3>
+
+<img src="/assets/blogs/1391b819c6ebbf5b02ff.png" alt="" />
+
+<img src="/assets/blogs/25ef0a705902337d59b2.png" alt="" />
+
+<p>轻松提取出公告中的关键信息如名称、金额、代理机构名称等信息。</p>
+
+<p>当然，这个只是单个招投标公告信息的提取，如果想批量完成提取，不妨考虑使用<strong>自动化办公机器人–八爪鱼rpa。</strong>仅需要在工作台上配置好业务流程步骤，就可以7&#42;24小时无限制重复运行，从枯燥无趣的工作中解脱出来！</p>
+
+<p>近期RPA也成功接入ChatGPT，已支持对话式生成应用指令。点此体验：</p>
+
+<div> https://rpa.bazhuayu.com/ </div>
+
+<img src="/assets/blogs/9ea357d47377fd52070f.png" alt="" />
+
+<p><strong>八爪鱼采集器×ChatGPT×八爪鱼RPA</strong>，多个工具叠加使用助力招投标数据的采集和清洗，轻松获取关键信息辅助分析。</p>
+
+<img src="/assets/blogs/fec713eef74a9e1eae6a.png" alt="" />
+
+<p>关于<strong>招投标数据采集</strong>的任何问题也欢迎咨询小助手哦&#126;</p>
+
+<img src="/assets/blogs/744fc01e2d3218294fbd.jpg" alt="" />
+
+<p>对于具体的分析方式，ChatGPT也给出了一些参考视角：</p>
+
+<img src="/assets/blogs/813e11faa4767591fb09.png" alt="" />
+
+<p>招标公告分析：分析招标公告的<strong>发布时间、地区、行业、招标类型、中标金额</strong>等关键信息，以便企业了解市场情况和竞争对手。</p>
+
+<p>比如<a href="http://mp.weixin.qq.com/s?&#95;&#95;biz=MzAxMTU2MjI1OA==&amp;mid=2460075217&amp;idx=1&amp;sn=0ea6e11b6a4a2ae2d5dba68072934ad8&amp;chksm=8cea58acbb9dd1ba169786968f3c4ac573ee99c418310780778c604334fd2a34634938e2f8c4&amp;scene=21#wechat&#95;redirect">与chatGPT对话 &#124; 如何利用八爪鱼采集招投标数据进行竞争情报分析</a></p>
+
+<div className="blog-quote"><p>中标企业分析：分析中标企业的<strong>规模、资质、项目经验</strong>等关键信息，以便企业了解竞争对手的实力和优劣势。</p>  <p>投标企业分析：分析投标企业的<strong>规模、资质、投标经验</strong>等关键信息，以便企业了解自身在市场中的定位和竞争优劣势。</p>  <p>中标金额分析：分析中标<strong>金额的分布情况、行业趋势</strong>等，以便企业了解市场价格水平和行业发展趋势。</p>  <p>中标范围分析：分析中标企业的<strong>中标范围、服务内容</strong>等关键信息，以便企业了解市场需求和竞争对手的服务能力。</p>  <p>招标评标方式分析：分析<strong>招标评标方式的规则、评标标准</strong>等关键信息，以便企业了解自身在评标过程中的优劣势和风险。</p>  <p>招标项目实施情况分析：分析<strong>招标项目的实施情况、进度、质量</strong>等关键信息，以便企业了解市场风险和机会。</p></div>
+
+<p><strong>– 文末福利 –</strong></p>
+
+<p><strong>填写表单领取1000个招投标数据源网站 </strong></p>
+
+<div> https://ytcem.cn/research/answer?id=2489c36cc3aa468fa75dbfbb17b2b0e9&amp;domain=bazhuayu </div>
+
+<img src="/assets/blogs/0ec1e5a56f527138e32e.png" alt="" />
+
+<img src="/assets/blogs/0ec1e5a56f527138e32e.png" alt="此图片的alt属性为空；文件名为%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE&#95;20230419100134.png" /><figcaption>数据示例</figcaption>

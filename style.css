@@ -1050,3 +1050,21 @@ h2.m-0.font-normal button span::after {
 .dark .tutorial-animation {
   border-color: #2d4664;
 }
+
+.blog-quote {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid #b6d1ff;
+  background: #f1f7ff;
+  border-radius: 8px;
+}
+.dark .blog-quote { background: #11213a; border-color: #315480; }
+.blog-quote > p { margin: 0 !important; }
+.blog-poster { margin: 1.5rem 0; }
+.blog-poster :is(img, p, picture, div, span, figure, button) {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  line-height: 0;
+}
+.blog-poster img { display: block; width: 100%; height: auto; }
