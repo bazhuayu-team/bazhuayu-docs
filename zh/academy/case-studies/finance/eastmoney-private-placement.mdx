@@ -62,7 +62,7 @@ source: "https://www.bazhuayu.com/helpcenter/docs/WXAzqs"
 特别说明：
 
 - a. 打开网页后，如果开始开始【自动识别】，请点击【不再自动识别】或【取消识别】将其关掉。因为本文不适合使用【自动识别】。
-- b. 【自动识别】适用于自动识别网页上的列表、滚动和翻页，识别成功后直接启动采集即可获取数据。详情点击查看 [【自动识别】教程](../tutorial8/81zdypz)
+- b. 【自动识别】适用于自动识别网页上的列表、滚动和翻页，识别成功后直接启动采集即可获取数据。详情点击查看 [【自动识别】教程](/zh/academy/quick-start/three-minute-quick-start/auto-recognize-collection)
 
 
 
@@ -99,7 +99,7 @@ source: "https://www.bazhuayu.com/helpcenter/docs/WXAzqs"
 特别说明：
 
 - a. 经过以上连续4步，【循环-提取数据】创建完成。【循环】中的项，对应着页面上所有行，【提取数据】中的字段，对应着每行的每个字段。启动采集以后，八爪鱼就会按照循环中的顺序依次提取每行表格中的字段。
-- b. 为何通过以上4步，可建立【循环-提取数据】？详情点击查看 [采集表格数据](../tutorial8/81xsrm5) 。
+- b. 为何通过以上4步，可建立【循环-提取数据】？详情点击查看 [采集表格数据](/zh/academy/basic-collection/beginner/table-collection) 。
 
 
 
@@ -127,8 +127,8 @@ source: "https://www.bazhuayu.com/helpcenter/docs/WXAzqs"
 特别说明：
 
 - a. 以上是创建循环翻页的一种方法，也可在页面中找到并选中【下一页】按钮，然后在黄色提示框中点击【循环点击下一页】，以创建【循环翻页】步骤。
-- b. 创建【循环翻页】后，八爪鱼会自动点击翻页按钮进行翻页，从第1页，第2页......直到最后1页。如果只需采集特定页的数据，可在八爪鱼中设置循环翻页的次数，详情点击查看 [翻页以采集多页数据教程](../tutorial8/81xsrm7) 。
-- c. 什么是Ajax ？点击查看教程 [ajax网页采集方法](../tutorial8/81ajax) 。
+- b. 创建【循环翻页】后，八爪鱼会自动点击翻页按钮进行翻页，从第1页，第2页......直到最后1页。如果只需采集特定页的数据，可在八爪鱼中设置循环翻页的次数，详情点击查看 [翻页以采集多页数据教程](/zh/academy/basic-collection/pagination/next-page-button) 。
+- c. 什么是Ajax ？点击查看教程 [ajax网页采集方法](/zh/academy/troubleshooting/ajax-web-scraping) 。
 
 
 
@@ -175,7 +175,7 @@ source: "https://www.bazhuayu.com/helpcenter/docs/WXAzqs"
 
 特别说明：
 
-- a. 为什么会不结束翻页？这是因为【循环翻页】默认生成的XPath，在最后1页时，仍然能定位到【下一页】按钮，这就会导致其一直点击【下一页】按钮，不结束翻页。为了解决这个问题，我们需要手动写一条XPath，使之在当前页为非最后一页时，都能定位到【下一页】按钮，以实现不断点击【下一页】按钮进行翻页。同时在当前页为最后一页时，不定位到【下一页】按钮，以结束翻页。这里需要一定的XPath知识。点击查看 [XPath学习与实例教程](../tutorial8/81xpath) 。
+- a. 为什么会不结束翻页？这是因为【循环翻页】默认生成的XPath，在最后1页时，仍然能定位到【下一页】按钮，这就会导致其一直点击【下一页】按钮，不结束翻页。为了解决这个问题，我们需要手动写一条XPath，使之在当前页为非最后一页时，都能定位到【下一页】按钮，以实现不断点击【下一页】按钮进行翻页。同时在当前页为最后一页时，不定位到【下一页】按钮，以结束翻页。这里需要一定的XPath知识。点击查看 [修改循环翻页 XPath](/zh/academy/xpath/modify-element/modify-loop-pagination) 。
 
 
 
@@ -200,7 +200,7 @@ source: "https://www.bazhuayu.com/helpcenter/docs/WXAzqs"
 
 特别说明：
 
-- a. 【本地采集】是使用自己的电脑进行采集，【云采集】是使用八爪鱼提供的云服务器采集，点击查看 [本地采集与云采集详解](../tutorial8/81xsrm8)。
+- a. 【本地采集】是使用自己的电脑进行采集，【云采集】是使用八爪鱼提供的云服务器采集，点击查看 [本地采集与云采集详解](/zh/academy/data-export/start-and-export)。
 
 
 
