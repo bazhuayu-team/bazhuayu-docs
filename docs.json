@@ -1571,6 +1571,166 @@
             ]
           },
           {
+            "tab": "博客",
+            "groups": [
+              {
+                "group": "博客目录",
+                "pages": [
+                  "zh/blogs/index"
+                ]
+              },
+              {
+                "group": "解决方案",
+                "pages": [
+                  "zh/blogs/八爪鱼年度狂欢季：拒绝套路，直接击穿底价！",
+                  "zh/blogs/3分钟采1000条院校-专业录取信息，9款模板帮你搞定高",
+                  "zh/blogs/招投标旺季来袭，建筑-医疗-金融行业如何获取一手",
+                  "zh/blogs/【模板赠送】如何利用八爪鱼kimi快速生成奥运会每",
+                  "zh/blogs/采集全球新闻，实现产业研究-内容聚合分发-情报采",
+                  "zh/blogs/20240321",
+                  "zh/blogs/yiyao",
+                  "zh/blogs/生意参谋-订单自动催评自动化【八爪鱼rpa】",
+                  "zh/blogs/生意参谋-店铺日报数据自动化统计【八爪鱼rpa】",
+                  "zh/blogs/excel-工作表自动拆分【应用场景vol-16】",
+                  "zh/blogs/【八爪鱼rpa】电商-天猫竞品店铺数据采集自动化",
+                  "zh/blogs/【八爪鱼rpa】电商-旺店通erp退换货流程处理自动化",
+                  "zh/blogs/【八爪鱼rpa】电商-多平台自动比价",
+                  "zh/blogs/890",
+                  "zh/blogs/shangyedichan",
+                  "zh/blogs/sociallistening-voc"
+                ]
+              },
+              {
+                "group": "采集攻略",
+                "pages": [
+                  "zh/blogs/赶紧收藏！招投标行业114个数据源合集",
+                  "zh/blogs/ai自动化革新招投标采集：八爪鱼kimi组合cp带你抢占市",
+                  "zh/blogs/一个能爬关键词信息的好工具，不用代码爬微博数",
+                  "zh/blogs/rpacaiji",
+                  "zh/blogs/zhiboxpath",
+                  "zh/blogs/gptshujucaiji",
+                  "zh/blogs/gaokao",
+                  "zh/blogs/lunwen",
+                  "zh/blogs/zhaotoubiaogpt",
+                  "zh/blogs/gptzhaotoubiao",
+                  "zh/blogs/20230330",
+                  "zh/blogs/20230228-1"
+                ]
+              },
+              {
+                "group": "功能更新",
+                "pages": [
+                  "zh/blogs/八爪鱼mcp上线：轻松增强agent采集能力，0代码实现ai数",
+                  "zh/blogs/aixlc3",
+                  "zh/blogs/行业首发！八爪鱼rpa「ai写流程」重磅上线，token免费送",
+                  "zh/blogs/百套高级模板，免费试用上线，开箱即用！",
+                  "zh/blogs/hr招聘-boss直聘一键自动批量筛选简历并打招呼",
+                  "zh/blogs/电商-旺店通erp待处理订单分类流转自动化【应用场",
+                  "zh/blogs/bazhuayu8-6-2"
+                ]
+              },
+              {
+                "group": "八爪鱼RPA",
+                "pages": [
+                  "zh/blogs/大厂hr都在用的人才招聘自动化神器，轻松应对金三",
+                  "zh/blogs/价值20w的reddit自动化监控神器，免费领！",
+                  "zh/blogs/全网性价比最高的pod批量出图工具就是它！",
+                  "zh/blogs/ai赋能跨境，如何借势掘金品牌出海新机遇？诚邀您",
+                  "zh/blogs/开年爆火！deepseek＋八爪鱼rpa，2025招投标信息自动化指南",
+                  "zh/blogs/8000块，半年赚130万，用八爪鱼rpa，自动开发亚马逊",
+                  "zh/blogs/用八爪鱼rpa紫鸟浏览器，实现跨境电商200人效增长",
+                  "zh/blogs/领英rpa应用上新，7款自动化神器免费用！",
+                  "zh/blogs/rpa项目：rpa工作原理及其应用领域",
+                  "zh/blogs/rpa是如何为企业创造价值的",
+                  "zh/blogs/如何理解rpa的技术架构与原理",
+                  "zh/blogs/深入解析rpa：概念、应用和前景一网打尽",
+                  "zh/blogs/深入了解rpa：主要厂商和概念解析",
+                  "zh/blogs/rpa是什么？rpa产品和工具大揭秘",
+                  "zh/blogs/rpa原理：简单了解rpa发展及相关知识",
+                  "zh/blogs/rpa技术实操指南：企业降本增效全攻略",
+                  "zh/blogs/rpa和bpm：优势与特点详解",
+                  "zh/blogs/rpa的基本概念：全面解析rpa技术的工作原理和应用场",
+                  "zh/blogs/rpa技术简介：rpa概念、应用场景和行业发展趋势",
+                  "zh/blogs/深度解析rpa的特点、优势及其与ai的结合",
+                  "zh/blogs/2024科技新趋势：rpa工具及其应用场景",
+                  "zh/blogs/rpa技术：基本概念和应用场景的全面指南",
+                  "zh/blogs/rpa行业发展前景：2023-2026年5大预测",
+                  "zh/blogs/rpa机器人流程自动化的5个必知关键点",
+                  "zh/blogs/国产rpa软件的优势：企业数字化转型中的关键作用",
+                  "zh/blogs/rpa实施的四大阶段：一步步的详细指南",
+                  "zh/blogs/rpa的九大主要特征：全面优化业务流程的利器",
+                  "zh/blogs/案例分享-八爪鱼rpa在社区医疗流程自动化系统中的",
+                  "zh/blogs/每个moka招聘系统用户都需要一套八爪鱼rpa",
+                  "zh/blogs/采集升级！rpa如何辅助八爪鱼采集？",
+                  "zh/blogs/京东电商自动化运营，4款rpa机器人免费用",
+                  "zh/blogs/zhaopinrpa",
+                  "zh/blogs/财务-支付宝日账单自动下载",
+                  "zh/blogs/mokarpa"
+                ]
+              },
+              {
+                "group": "公司新闻",
+                "pages": [
+                  "zh/blogs/zzsm",
+                  "zh/blogs/数阔-2025：不负信任，共赴下一场数智山海",
+                  "zh/blogs/rpaai",
+                  "zh/blogs/20231123shengming"
+                ]
+              },
+              {
+                "group": "客户案例",
+                "pages": [
+                  "zh/blogs/跨境自动铺货神器上架：用rpaai-实现人效提升300（附赠l",
+                  "zh/blogs/两会3-15特辑-如何用八爪鱼把握15分钟舆情生死线（附d",
+                  "zh/blogs/一键搞定上百政务公告采集，助力企业精准把握政",
+                  "zh/blogs/zhengwugonggao",
+                  "zh/blogs/xinwencaiji",
+                  "zh/blogs/天猫-商品详情自动采集【八爪鱼rpa】",
+                  "zh/blogs/招聘平台-自动打招呼流程【八爪鱼rpa】",
+                  "zh/blogs/生意参谋-市场热词抓取自动化【八爪鱼rpa】",
+                  "zh/blogs/生意参谋-竞品监控自动化【八爪鱼rpa】",
+                  "zh/blogs/微信-通讯录一键导出自动化【八爪鱼rpa】",
+                  "zh/blogs/excel-多张工作表快速合并自动化流程【八爪鱼rpa】",
+                  "zh/blogs/excel-本地文件夹批量提取自动化【八爪鱼rpa】",
+                  "zh/blogs/crm-crm系统线索录入自动化【八爪鱼rpa】",
+                  "zh/blogs/【八爪鱼rpa】电商-千牛客服自动答复流程",
+                  "zh/blogs/rpa知乎-多平台文章搬运自动化",
+                  "zh/blogs/lingleishuju",
+                  "zh/blogs/ssyqal",
+                  "zh/blogs/kejiqingbao",
+                  "zh/blogs/chat-with-chagpt"
+                ]
+              },
+              {
+                "group": "其他文章",
+                "pages": [
+                  "zh/blogs/「全球舆情与品牌口碑分析」skill上架workbuddy，20分钟输出",
+                  "zh/blogs/八爪鱼入驻阿里-accio-work，接入跨境商家-ai-工作流",
+                  "zh/blogs/12-万条微博数据背后：八爪鱼助力厦理工科研团队",
+                  "zh/blogs/八爪鱼-data-hub：面向-ai-agent-的数据能力平台",
+                  "zh/blogs/数阔·八爪鱼现身云栖大会·千问办公展台，带来",
+                  "zh/blogs/用-codex-workbuddy-实现经营日报与月度对账自动交付",
+                  "zh/blogs/八爪鱼-data-hub-：让-agent-数据触手可及",
+                  "zh/blogs/八爪鱼全网新闻舆情数据库：让agent真正完成舆情检",
+                  "zh/blogs/ai-招投标自动化工作流：从公告采集到项目通知全",
+                  "zh/blogs/走进5亿级跨境卖家齐钧泽：agent进入经营场景，持续",
+                  "zh/blogs/亚马逊运营每天要盯的10商品异常，一张清单讲清",
+                  "zh/blogs/从人工巡检到异常主动找人：桑椹汽配实现上千asin",
+                  "zh/blogs/20八爪鱼技能上架-workbuddy，几分钟报告直出",
+                  "zh/blogs/workbuddy说说话，将海量亚马逊评论，变为可落地执行的",
+                  "zh/blogs/客户案例｜某头部时尚零售集团，月度对账从5天缩",
+                  "zh/blogs/rpaai-财务自动化：业财一体-自动对账-自动报税的企业",
+                  "zh/blogs/ai-组织最佳实践｜从零散自动化到-ai-native-电商组织",
+                  "zh/blogs/ai-选品：从机会发现到测款优化全链路自动化",
+                  "zh/blogs/八爪鱼推广激励升级，7月最高收益1w，奖励拿不停",
+                  "zh/blogs/联盟伙伴招募丨欢迎有影响力的你加入，只要分享",
+                  "zh/blogs/直播课上线！如何用八爪鱼rpa升级采集能力？",
+                  "zh/blogs/kyqbsjy"
+                ]
+              }
+            ]
+          },
+          {
             "tab": "更新日志",
             "pages": [
               "zh/changelog/december-2026",
