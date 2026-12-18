@@ -1,0 +1,5 @@
+# Local extraction scripts and review UI are not documentation assets.
+/scripts/extract-feishu-coze.js
+/scripts/extract-feishu-dify.js
+/scripts/extract-feishu-qclaw.js
+/tools/kb-review/app.js
