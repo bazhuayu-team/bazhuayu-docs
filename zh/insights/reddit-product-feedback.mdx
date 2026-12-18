@@ -1,0 +1,141 @@
+---
+title: "如何用 AI Agent 批量挖掘 Reddit 社区用户痛点与需求？883 条评论实测"
+description: "实测用 AI Agent 接入八爪鱼 Data Hub 串联 3 款 Reddit Data App，花费 2.67 元采集 30 篇热帖与 883 条评论，量化订阅涨价、多端同步等产品痛点以校准 PRD。"
+sidebarTitle: "Reddit 用户需求挖掘"
+---
+
+用 AI Agent 批量挖掘 Reddit 社区用户痛点与真实需求，直接用未登录浏览器访问 10 个页面实测全部遭遇安全拦截（返回 0 条内容）；让 Agent 接入 **AI 原生数据平台**——**八爪鱼 Data Hub**，串联 3 款 Reddit **Data App**，即可批量拉回热帖正文、嵌套评论原文与点赞数做量化归因。
+
+本文以 **Codex** 实测笔记与知识管理工具赛道 **30 篇**热帖、**883 条**评论为例（豆包工作、千问办公、WorkBuddy、Cursor 等主流 Agent 均可沿用）。在 **857 条**有效吐槽中，**订阅涨价（21.5%）**、**多端同步（18.1%）**与**离线本地存储（11.4%）**稳居痛点前三，直接给出下季度 PRD 排期的硬依据。
+
+| 实测维度 | 核心结果 |
+| :--- | :--- |
+| 数据规模 | 199 条搜索列表、30 篇高相关帖子详情、883 条评论（去重剔除空/已删后保留 857 条有效评论），合计 1,112 条原始记录 |
+| 成本与耗时 | 分阶段提交 70 次任务（部分并行），采集耗时 **16.83 分钟**，接口结算 **2.67 元**（不含大模型费用） |
+
+## 一、Reddit 取数对比：浏览器 vs Data Hub
+
+2026 年 12 月 16 日针对同一组笔记软件英文检索词，两种取数路径的实测对比如下：
+
+| 对比维度 | 未登录直接访问公开网页 | Codex 接入八爪鱼 Data Hub（MCP） |
+| :--- | :--- | :--- |
+| 可用数据与字段 | 测试 10 页全部返回 HTTP 4xx/5xx，明确提示网络安全拦截；0 篇（无法进入详情页） | 无需个人 Reddit 账号，直接返回结构化数据；199 条搜索结果筛选出 30 篇高相关帖子完整详情（18 个有值字段） |
+| 耗时与接口成本 | 0.67 分钟（仅探测即被拦截）；0 元 | 16.83 分钟（70 次任务分阶段并行完成）；2.67 元人民币 |
+| 长期复跑维护 | 需持续应对网络封锁与登录态 | 页面规则适配由 Data App 维护，每季度换词即可复跑 |
+
+## 二、3 款 Reddit Data App 串联与成本
+
+Codex 按三步串联 3 款 Reddit Data App：先用 5 组英文词限定过去一年检索（实测发现按 `Top` 排序会混入无关热帖，补查 `Relevance` 排序后精准筛出标题或链接命中笔记软件的 30 篇高相关帖子）；再逐篇拉取帖子正文与互动数；最后对这 30 篇帖子批量采集 883 条评论。
+
+| 调用的 Data App | 调用方式与次数 | 返回条数 | 单次耗时（分钟） | 结算费用 |
+| :--- | :--- | :--- | :--- | :--- |
+| [Reddit 关键词列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-keyword-list) | 5 组词分别按 Top 与 Relevance 检索（10 次） | 199 条 | 0.69–1.30 | 0.81 元 |
+| [Reddit 帖子详情采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-detail) | 精选 30 篇笔记软件高相关帖拉正文（30 次） | 30 条 | 0.37–1.07 | 0.63 元 |
+| [Reddit 评论采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-comment) | 对 30 篇帖子逐篇拉取评论（30 次） | 883 条 | 0.35–2.37 | 1.23 元 |
+| **合计** | **70 次调用（0 失败）** | **1,112 条** | **整体 16.83 分钟** | **2.67 元** |
+
+> **实操避坑**：Reddit 关键词搜索优先使用 **Relevance（相关性）** 排序而非 `Top` 排序，可大幅减少无关板块噪音，节省下游帖子详情与评论的采集费用。
+
+## 三、热帖正文与嵌套评论真实返回样例
+
+**1. 帖子详情（`Reddit 帖子详情采集`）**：拿齐完整吐槽正文、发帖时间、作者、评论数与点赞数，用来锁定高价值社区讨论（30 篇中节选 3 篇）：
+
+| 帖子编号（点击看原帖） | 所属板块 | 帖子标题 | 发帖作者 | 发布日期 |
+| :--- | :--- | :--- | :--- | :--- |
+| [t3_1ye4mu1](https://www.reddit.com/r/Notion/comments/1ye4mu1/i_used_to_recommend_notion_to_everyone_this_week/) | `r/Notion` | I used to recommend Notion to everyone. This week I stopped. | `Stv_L` | 2026-12-06 |
+| [t3_1ws0mbj](https://www.reddit.com/r/Notion/comments/1ws0mbj/the_3_biggest_frustrations_with_notion_right_now/) | `r/Notion` | The 3 Biggest frustrations with Notion right now | `pelotonwifehusband` | 2026-09-28 |
+| [t3_1y62r5p](https://www.reddit.com/r/Evernote/comments/1y62r5p/alternative_to_evernote/) | `r/Evernote` | Alternative to evernote | `Vegetable_Stay_1511` | 2026-11-26 |
+
+<Accordion title={"展开「Reddit 帖子详情采集」全部 18 个有值字段"}>
+
+
+账号头像链接、账号编号、账号名称、业务标识、评论数、帖子编号、帖子正文、帖子标题、帖子链接、采集时间、图片链接集合、采集目标、点赞数、内容类型、发布时间、标签集合、提交链接、是否无数据（列表采集另含 11 个检索定位字段）。
+
+
+</Accordion>
+
+**2. 评论原文（`Reddit 评论采集`）**：提取带父级编号、点赞数、发布时间与原评链接的真实讨论，直接做痛点聚类与竞品提及统计（883 条中节选 3 条）：
+
+| 评论编号（点击直达原评） | 所属帖子 | 发布日期 | 点赞数 | 评论原文摘录 |
+| :--- | :--- | :--- | :--- | :--- |
+| [t1_og903go](https://www.reddit.com/r/ObsidianMD/comments/1sgu0hb/comment/og903go/) | `t3_1sgu0hb` | 2026-04-15 | 1 | Should we wait for file duplication fix for iCloud on Windows? |
+| [t1_onfs6c0](https://www.reddit.com/r/ObsidianMD/comments/1sgu0hb/comment/onfs6c0/) | `t3_1sgu0hb` | 2026-05-23 | 2 | insane what they built with just 3 engineers |
+| [t1_ol1pxzo](https://www.reddit.com/r/ObsidianMD/comments/1sgu0hb/comment/ol1pxzo/) | `t3_1sgu0hb` | 2026-05-10 | 1 | A 33.33% increase in staff. Amazing growth opportunity. |
+
+<Accordion title={"展开「Reddit 评论采集」全部 19 个有值字段"}>
+
+
+业务标识、评论编号、评论正文、评论类型、评论链接、作者头像链接、作者编号、作者名称、帖子编号、采集时间、图片链接集合、是否删除、采集关键词、点赞数、父级编号、发布时间、提交链接、是否无数据、时区标记。
+
+
+</Accordion>
+
+## 四、857 条有效吐槽与 PRD 优先级结论
+
+筛选后的 30 篇核心帖子高度集中在 `r/Notion`（15 篇）、`r/ObsidianMD`（4 篇）、`r/Evernote`（2 篇）、`r/NoteTaking`（2 篇）、`r/noteapps`（2 篇）等垂类高活跃社区。剔除 26 条空文本或已删除记录与 2 条重复键后，对全部 **857 条有效评论**做多标签需求统计，结果直接给产品团队排出清晰优先级：
+
+### 高频吐槽与 PRD 排序
+
+| PRD 痛点 / 需求主题 | 提及评论数 | 占 857 条比例 | 下季度 PRD 校准动作 |
+| :--- | :--- | :--- | :--- |
+| **订阅涨价 / 付费墙 / 免费替代** | 184 | **21.5%** | 避免把基础多端访问或核心同步能力锁进高价付费墙，设计清晰友好的免费层 |
+| **多端同步 / iCloud 与移动端体验** | 155 | **18.1%** | 把 Windows/iOS/Android 跨端无冲突同步与移动端冷启动速度列为 P0 工程项 |
+| **离线可用 / 本地存储 / 数据主权** | 98 | **11.4%** | 支持标准 Markdown 导出与离线编辑，打消用户对云端锁死和停服的焦虑 |
+| **速度卡顿 / 臃肿与 AI 功能堆砌** | 15 | 1.8% | 警惕“AI Slop（强塞低质 AI 功能）”反感，优先做好核心数据库与基础体验打磨 |
+
+### 竞品心智迁徙
+
+统计全部 857 条评论中各笔记工具的真实提及频次，可以直观看到用户在吐槽旧工具时正在流向谁：
+- **核心被吐槽/对比主阵地**：`Notion`（**215 次**）、`Evernote`（**77 次**）——用户核心不满集中在基础功能欠债、订阅涨价与体验臃肿。
+- **承接流失用户的头部替代品**：`Obsidian`（**170 次**，遥遥领先）、`UpNote`（**37 次**）、`Joplin`（**25 次**）、`OneNote`（**23 次**）、`Anytype`（**23 次**）、`Apple Notes`（**15 次**）。这意味着产品如果要吃下 Notion/Evernote 的流失红利，**“本地/离线 + 丝滑多端同步 + 合理定价”** 是最容易打动海外用户的差异化切口。
+
+## 五、可复用 Agent 提示词与周期复跑方案
+
+### 可复用提示词
+
+<div className="agent-prompt">
+
+```text
+请调用八爪鱼 Data Hub 的 Reddit Data App，帮我做一轮海外笔记软件用户吐槽调研，用来校准下季度 PRD：
+1. 用 5 组英文词（如 note taking app alternative、Notion frustration、Evernote alternative）按 Relevance 相关性排序检索过去一年的帖子；
+2. 筛选 30 篇标题或板块强相关的讨论帖，拉取帖子详情正文与全部评论；
+3. 剔除空文本和已删除记录后，按“价格与付费墙”“多端同步与移动端”“离线与本地数据主权”“速度与功能臃肿”统计提及占比，同时统计各替代竞品的提及排行，输出附原帖与原评链接的 PRD 优先级建议。
+```
+
+</div>
+
+
+### 周期复跑建议
+
+由于每条帖子和评论均带有唯一的**帖子编号（`t3_`）与评论编号（`t1_`）**，每季度规划路线图或大版本发版前复跑同一组检索词，即可按编号去重追踪新增吐槽和竞品风向变化。
+如需查看本场景所涉各款 Data App 的完整字段说明、计费规则与更多业务用法，可继续阅读对应应用介绍：[AI Agent 接入 Reddit 帖子、评论与账号数据](/zh/datahub/cases/social-media/reddit)。
+
+## 六、Reddit 数据接入与复用常见问题
+
+**1. 批量采 30 篇 Reddit 帖子 + 近九百条评论大概要花多少钱？**
+
+本次 199 条列表 + 30 篇详情 + 883 条评论共执行 70 次任务，八爪鱼 Data Hub 实际结算 **2.67 元人民币**（不含大模型费用），平均每篇帖子（含详情与全部评论）约 **0.089 元**；如果检索阶段直接只用 Relevance 排序不跑 Top，费用还能再省约 0.4 元。
+
+**2. 为什么 Reddit 搜索建议用 Relevance 而不是 Top？**
+
+实测发现按 `Top` 排序会召回全站高赞但与品类无关的娱乐帖（如 `r/meirl`、`r/cats`）；改用 `Relevance` 相关性排序并限定时间窗，能直接命中 `r/Notion`、`r/ObsidianMD` 等精准垂类板块。
+
+**3. 评论里的“缺文本”或“已删除”记录会影响统计吗？**
+
+不会。本次 883 条原始评论中有 26 条缺文本或已删除记录，接口自带 `是否删除` 标记，让 Agent 清洗剔除后再按有效样本（857 条）算占比即可。
+
+**4. 如果只想看某 1 篇已知 Reddit 帖子的几条热评，还需要接 Data Hub 吗？**
+
+单看 1 篇帖子在已登录的浏览器里直接打开最快；但涉及多关键词扫盘、批量采集几十篇帖子近千条评论做需求量化与竞品迁徙统计时，直接访问极易触发 Reddit 网络安全拦截，交给 AI Agent 搭配八爪鱼 Data Hub 批量执行更稳。
+
+**5. 除了 Codex，其他 AI Agent 也能复用这套流程吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，**豆包工作、千问办公、WorkBuddy** 可通过内置连接器直接接入，**Claude Code、Cursor、Kimi Work、OpenClaw** 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用本文的 Data App 组合与提示词即可跑出同等结构化数据（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。
+
+## 相关推荐
+
+- [如何用 AI Agent 监测 Google Play 与 Trustpilot 竞品口碑？1,510 条评论实测](/zh/insights/app-review-analysis)
+
+- [如何用 AI Agent 批量做知乎蓝海选题与声量排查？330 条搜索热榜实测](/zh/insights/zhihu-topic-research)
+
+- [社媒运营 · 场景实战目录](/zh/insights/scenarios/social-media)

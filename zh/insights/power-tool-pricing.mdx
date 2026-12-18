@@ -1,0 +1,196 @@
+---
+title: "如何用 AI Agent 批量比价 Home Depot 与 Lowe's 商品与促销？239 条实测"
+description: "实测用 AI Agent 接入八爪鱼 Data Hub 串联 Home Depot 与 Lowe's 共 4 款 Data App，花费 1.173 元采集 239 条双站电钻列表与详情，对标裸机与套装报价规律。"
+sidebarTitle: "Home Depot & Lowe's 比价"
+---
+
+用 AI Agent 批量比价 Home Depot 与 Lowe's 商品与促销，直接访问两站公开网页实测 6 次全部返回 HTTP 403、解析出 0 条商品链接；给 Agent 接入 **AI 原生数据平台**——**八爪鱼 Data Hub**，串联 4 款北美商超 **Data App**，就能自动对齐双站原价、折扣率、库存与型号参数。
+
+下文以 **Codex** 实测双站 **239 条**电钻列表与详情为例（豆包工作、千问办公、WorkBuddy、Claude Code 等主流 Agent 均可直接套用）。对比显示，Home Depot 详情中位售价 **\$110.69** 且 **65.0%** 带 12%–65% 促销折扣，而 Lowe's 折后中位价高达 **\$169.00** 且仅 **22.2%** 挂出直降，两家商超的促销策略差异显著。
+
+| 实测维度 | 核心结果 |
+| :--- | :--- |
+| 数据规模 | 239 条结构化记录（Home Depot 关键词列表 100 条 / 去重 25 款 SPU + 详情 20 款；Lowe's 关键词列表 100 条 / 去重 86 款 SPU + 详情 19 款） |
+| 成本与耗时 | 共调用 8 次，结算费用 **1.173 元**（单款详情对标均价约 **0.030 元**），总耗时 **37.47 分钟** |
+
+## 一、北美双商超对比：直接访问 vs Data Hub
+
+北美头部建材零售商超站点普遍启用了严格的页面访问限制与动态价格渲染，让 Agent 直接读取网页往往在第一步就拿不到完整商品数据：
+
+| 对比维度 | 让 Agent 直接访问公开网页 | 接入八爪鱼 Data Hub（Data App） |
+| :--- | :--- | :--- |
+| 可用数据与字段 | 6 次公开页访问全部触发 HTTP 403，返回 0 条商品链接；无法提取价格、原价、折扣率、型号、库存及评论数 | 稳定覆盖 3 组核心电钻关键词双站搜索（200 条列表）及 39 款主力商品详情；直接返回品牌、型号、现价、原价/折后价、折扣率、库存、畅销标识、评分与评论数 |
+| 耗时与接口成本 | 0.07 分钟即因访问受限中断；本机未计费，但无可用产出 | 37.47 分钟完成双站关键词搜索与 39 款商品详情批量采集；1.173 元完成全套双站对标底表 |
+| 长期复跑维护 | 需持续自行适配页面访问限制与页面结构变动，稳定性难保障 | 无需维护采集脚本，按月或大促节点按相同关键词与 SPU 编号复查即可 |
+
+## 二、4 款 Home Depot 与 Lowe's App 串联与成本
+
+在北美电动工具出海定价与渠道报价对标中，仅靠搜索列表页无法拿到完整的原价、折扣力度、库存与具体型号，因此需要采用「**双站关键词扫描 → 按 SPU 编号批量下钻详情**」的两步串联流程：
+
+1. **双站关键词列表扫描**：分别用 `cordless drill`、`hammer drill`、`impact driver kit` 3 个核心品类词扫描 Home Depot 与 Lowe's，摸清双站品牌占有率与主流价位分布。
+2. **主力款详情下钻**：从双站列表提取 SPU 编号，批量拉取 39 款代表性电钻单机与套装的现价、原价/折后价、折扣率、型号、库存与评论数，形成可跨站比价的报价矩阵。
+
+| Data App | 调用次数 | 返回条数 | 单次耗时（分钟） | 结算费用（元） |
+| :--- | :--- | :--- | :--- | :--- |
+| [Home Depot 关键词搜索商品采集](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search) | 3 | 100 | 4.97–20.26 | 0.123 |
+| [Home Depot 商品详情](https://www.bazhuayu.com/apps/mona_kk/homedepot-product-detail) | 1 | 20 | 19.59 | 0.401 |
+| [Lowe's 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords) | 3 | 100 | 0.71–1.24 | 0.363 |
+| [Lowe's 商品详情](https://www.bazhuayu.com/apps/mona_kk/lowes-product-detail) | 1 | 19 | 4.31 | 0.286 |
+| **合计** | **8** | **239** | **总耗时 37.47** | **1.173** |
+
+*计费说明：按实际调用与返回条数结算，本次双站 239 条数据合计 1.173 元。*
+
+## 三、双站电钻报价与详情真实返回样例
+
+#### 1. Home Depot 关键词搜索商品采集
+
+用于快速摸清 Home Depot 电钻类目下的主力曝光款、价格带与评论热度，为后续详情下钻提供 SPU 编号清单。
+
+| SPU 编号 | 搜索关键词 | 商品标题（节选） | 商品价格（USD） | 评分 |
+| :--- | :--- | :--- | :--- | :--- |
+| [345151401](https://www.homedepot.com/p/345151401) | cordless drill | (2-Pack) MICROTECH Electric Precision Screwdriver Kit w/ 50pc Bit Set | 79.94 | 4.60 |
+| [341564727](https://www.homedepot.com/p/341564727) | impact driver kit | M18 FUEL 18V Lithium-Ion Brushless Cordless 1/4 in. Hex Impact Driver Kit | 199.00 | 4.67 |
+| [340681985](https://www.homedepot.com/p/340681985) | cordless drill | 18V NUKE SubCompact Brushless Cordless 1/2 in. Drill/Driver Kit | 89.00 | 4.93 |
+
+<Accordion title={"展开查看：Home Depot 关键词搜索商品采集全部 19 个有值字段"}>
+
+
+业务标识、类目 ID、类目层级、类目名称、类目路径、类目链接、采集时间、采集项、搜索关键词、商品价格、商品标题、商品链接、评分、评论数、来源创建时间、来源日期、SPU 编号、任务采集项、是否无数据。
+
+
+</Accordion>
+
+#### 2. Home Depot 商品详情
+
+用于核实每一款主力电钻的品牌、型号、原价、实时促销折扣率、库存余量与畅销标识，判断竞品的真实成交价与促销深度。
+
+| 商品编号 | 品牌 | 型号 | 商品价格（USD） | 原价（USD） |
+| :--- | :--- | :--- | :--- | :--- |
+| [322138372](https://www.homedepot.com/p/DEWALT-Atomic-20V-Lithium-Ion-Cordless-Compact-1-2-in-Drill-Driver-Kit-with-2-0Ah-Battery-and-Charger-DCD794D1/322138372) | DEWALT | DCD794D1 | 99.00 | 179.00 |
+| [317987598](https://www.homedepot.com/p/RYOBI-ONE-18V-Cordless-1-2-in-Drill-Driver-Kit-with-1-Compact-Battery-and-Charger-PCL206K1/317987598) | RYOBI | PCL206K1 | 59.00 | 89.00 |
+| [322364065](https://www.homedepot.com/p/DEWALT-ATOMIC-20V-MAX-Cordless-Brushless-Ultra-Compact-5-8-in-SDS-Hammer-Drill-with-6-0-Ah-and-4-0-Ah-Starter-Kit-DCH172BWCB2460C/322364065) | DEWALT | DCH172BWCB2460C | 199.00 | 568.00 |
+
+<Accordion title={"展开查看：Home Depot 商品详情全部 29 个有值字段"}>
+
+
+业务编号、品牌名称、类目编号、类目编号路径、类目名称、采集时间、货币代码、折扣率、库存数量、是否畅销、是否高评分、历史品牌名称、型号、最早时间原文、原价、商品价格、商品编号、商品标题、商品链接、评分、评论数量、SKU 类目、来源创建时间戳、来源写入时间戳、来源日期、门店 SKU、链接状态、查询商品、是否无数据。
+
+
+</Accordion>
+
+#### 3. Lowe's 关键词采集
+
+用于同步扫描 Lowe's 同口径电钻关键词下的在售品牌结构、型号与评论沉淀，筛选出值得对标的主力型号。
+
+| SPU 编号 | 品牌 | 型号编号 | 商品标题（节选） | 评分 |
+| :--- | :--- | :--- | :--- | :--- |
+| [5014148635](https://www.lowes.com/pd/DEWALT-20-volt-Max-Brushless-Drill-1-Battery-Included-Charger-Included-and-Soft-Bag-included/5014148635) | DEWALT | DCD793D1 | 20-volt Max 1/2-in Keyless Brushless Cordless Drill 1-Battery & Charger | 4.7 |
+| [50040962](https://www.lowes.com/pd/DEWALT-20-Volt-Max-1-2-in-Cordless-Drill-Charger-Included/50040962) | DEWALT | DCD771C2 | 20-volt Max 1/2-in Keyless Cordless Drill 2-Battery & Charger | 4.6 |
+| [5018700285](https://www.lowes.com/pd/CRAFTSMAN-20-volt-Max-1-2-in-Keyless-Cordless-Drill-1-Batteries-Included-and-Charger-Included/5018700285) | CRAFTSMAN | CMCD701C1 | V20 20-volt 1/2-in Keyless Cordless Drill 1-Battery & Charger | 4.6 |
+
+<Accordion title={"展开查看：Lowe's 关键词采集全部 18 个有值字段"}>
+
+
+备用图片链接、业务标识、品牌名称、类目 ID、类目名称、采集时间、商品图片链接、搜索关键词、型号编号、商品标题、商品链接、评分、评论数、SKU 编号、来源创建时间、SPU 编号、商品状态、供应商编号。
+
+
+</Accordion>
+
+#### 4. Lowe's 商品详情
+
+用于获取 Lowe's 主力电钻的日常标价、折后价格、条码、型号、营销卖点与评论量，与 Home Depot 的同级款做直接报价对标。
+
+| SPU 编号 | 品牌 | 型号 | 标价（USD） | 折后价（USD） |
+| :--- | :--- | :--- | :--- | :--- |
+| [50040962](https://www.lowes.com/pd/DEWALT-20-Volt-Max-1-2-in-Cordless-Drill-Charger-Included/50040962) | DEWALT | DCD771C2 | 179.00 | 129.00 |
+| [1001116600](https://www.lowes.com/pd/CRAFTSMAN-V20-4-Tool-20-Volt-Max-Power-Tool-Combo-Kit-Charger-Included-and-2-Batteries-Included/1001116600) | CRAFTSMAN | CMCK401D2 | 239.00 | 189.00 |
+| [5014148635](https://www.lowes.com/pd/DEWALT-20-volt-Max-Brushless-Drill-1-Battery-Included-Charger-Included-and-Soft-Bag-included/5014148635) | DEWALT | DCD793D1 | 99.00 | 99.00 |
+
+<Accordion title={"展开查看：Lowe's 商品详情全部 47 个有值字段"}>
+
+
+商品条码、业务编号、品牌编号、品牌名称、是否可购买、类目编号、类目名称、采集时间、货币代码、折后价格、能源之星、图片地址列表、内包装编码、内包装说明、内包装数量、商品编号、门店商品号、任务类型、历史描述、主图地址、营销卖点、最大购买量、型号、最小购买量、购买倍数、平台代码、商品价格、商品描述、商品标题、商品链接、是否已发布、评分、原始详情、评论数量、来源创建时间戳、来源创建日期、来源结束时间、来源最后修改、来源名称、来源开始时间、来源更新时间戳、SPU 编号、销售状态、任务商品、是否无数据、链接状态、供应商编号。
+
+
+</Accordion>
+
+## 四、239 条双商超定价与促销策略结论
+
+针对电动工具出海品牌或北美渠道采购团队在制定建议零售价（MSRP）与大促折扣方案时的真实需求，对两站全量详情样本（Home Depot 20 款、Lowe's 18 款有价商品）做统一口径的价格带、品牌与促销力度拆解。
+
+### 双站价格与促销对比
+
+| 对标维度 | Home Depot（20 款详情样本） | Lowe's（18 款有价详情样本） | 渠道定价洞察 |
+| :--- | :--- | :--- | :--- |
+| 成交价区间 | \$49.97–\$329.00 | \$79.00–\$249.00 | Home Depot 下探更低，上沿更宽 |
+| 成交价中位数 | **\$110.69**（均价 \$144.18） | **\$169.00**（标价中位 \$179.00） | 同品类主力成交中枢差约 **\$58** |
+| `<\$100` 入门带占比 | **45.0%（9 款）** | **16.7%（3 款）** | Home Depot 大量用 \$59–\$99 套装抢占入门流量 |
+| `\$100–\$199` 主流带占比 | **40.0%（8 款）** | **72.2%（13 款）** | Lowe's 主力 SKU 高度集中在 \$129–\$199 区间 |
+| 存在直降/折扣款占比 | **65.0%（13/20）**，折扣幅度 **12%–65%** | **22.2%（4/18）**，降幅 \$50–\$100 | Home Depot 偏向高标价+深折扣，Lowe's 偏向常态平价 |
+| 套装/组合包占比 | **70.0%（14/20）** | **36.8%（7/19）** | Home Depot 强推电池+配件大礼包拉高折扣观感 |
+| 主导品牌分布 | Milwaukee（8）、DEWALT（5）、RYOBI（3） | DEWALT（9）、CRAFTSMAN（4）、Bosch（3）、Kobalt（2） | 两站除 DEWALT 重叠外，自有/独家生态壁垒明显 |
+
+### 报价对标与预警规则
+
+| 规则类别 | 量化判定门槛 | 业务应对动作 |
+| :--- | :--- | :--- |
+| **破价狙击预警** | 竞品同电压/同配置主力款（如 20V 无刷单电钻套装）折后价击穿 **\$99**（如 DEWALT DCD794D1 / DCD793D1 均在 \$99） | 入门款若想走量，需将大促券后价锚定在 \$89–\$99，避免在 \$110–\$129 区间两头不靠 |
+| **高标价深折策略** | Home Depot 头部电池+工具组合包普遍采用「原价 \$499–\$568 → 折后 \$199（60%–65% off）」 | 切入 Home Depot 渠道时应留出套件组合与高折扣空间，而非单卖裸机硬拼底价 |
+| **缺货补位机会** | 详情页显示高评论款（如评论 >1,500）库存归零（如 Milwaukee 3650-21P、3601-21P） | 竞品断货窗口期加大同类目投放或渠道备货，承接溢出搜索流量 |
+| **跨站同款价差核查** | 锁定 DEWALT 等两站共有品牌，按型号精确匹配标价与折后价（如 DCD771C2 折后 \$129、DCK227D2 折后 \$149） | 作为经销商报价谈判与 MAP（最低广告价）合规巡检的直接依据 |
+
+### 核心发现
+
+1. **\$99 是北美双站无刷电钻入门套装的“生死价格线”**：Home Depot 的 DEWALT DCD794D1（原价 \$179 折后 \$99，6,170 条评论）、Milwaukee 3650-21P（原价 \$199 折后 \$99，1,956 条评论）与 Lowe's 的 DEWALT DCD793D1（\$99，881 条评论）共同把 20V/18V 头部品牌入门门槛钉死在 \$99；出海品牌若无电池生态优势，单机套装定价超过 \$99 将直接正面撞击大牌。
+2. **两站品牌货架几乎完全错位，选品需按渠道定制**：Lowe's 86 款去重列表商品中，DEWALT（25 款）、CRAFTSMAN（18 款）、Kobalt（10 款）占去 61.6%；而 Home Depot 详情样本则由 Milwaukee、RYOBI 与 DEWALT 主导。跨渠道铺货前必须按目标商超的独家品牌价格带重新切分 SKU 组合。
+3. **Home Depot 靠“套件扩容”制造 45%–65% 折扣观感**：Home Depot 样本中有 70.0% 是带电池、充电器或百件套配件的 Combo Kit，通过抬高组合原价再给深折扣吸引下单；对标时不能只看标价，必须拆解电池容量（Ah）与配件数量后的折后净价。
+
+## 五、可复用 Agent 提示词与周期复跑方案
+
+### 可直接复制的 Agent 提示词模板
+
+<div className="agent-prompt">
+
+```text
+请通过八爪鱼 Data Hub 的 Home Depot 与 Lowe's Data App，帮我做一轮北美电钻品类的双站报价对标：
+1. 在 Home Depot 与 Lowe's 分别搜索「cordless drill」「hammer drill」「impact driver kit」，各采集 100 条商品列表并按 SPU 编号去重；
+2. 从双站各选取 20 款高评论主力型号，调用商品详情接口拉取品牌、型号、现价、原价/折后价、折扣率、库存与评论数；
+3. 按「<$100 / $100–$199 / $200–$299 / ≥$300」拆解两站成交价分布与促销比例，列出折后价 ≤$99 的主力竞品及库存归零的高评论款，输出一份渠道定价与促销对标简报。
+```
+
+</div>
+
+### 周期复跑建议
+
+按月或在黑色星期五、阵亡将士纪念日、父亲节等北美工具大促前，只需保留固定的 **SPU 编号清单** 重新拉取双站商品详情，就能追踪各型号的价格波动、折扣切换与断货节奏，沉淀成长期的北美商超价格监测底表。
+如需查看本场景所涉各款 Data App 的完整字段说明、计费规则与更多业务用法，可继续阅读对应应用介绍：[AI Agent 接入 Home Depot、Lowe’s 商品、详情与评论数据](/zh/datahub/cases/ecommerce/home-depot-lowes)。
+
+## 六、北美商超数据接入与复用常见问题
+
+**Q1：如果把监测范围扩大到 100 款双站主力 SKU，接口费用大概是多少？**
+
+按本次实测单价推算，每款 Home Depot 详情约 0.020 元，每款 Lowe's 详情约 0.015 元，加上 3 组关键词扫描（共约 0.486 元），100 款双站 SKU 完整巡检一次的总费用约 **2.2–2.5 元**，适合做成月度或大促前固定监测流程。
+
+**Q2：为什么不能只采关键词搜索列表，还要多串联一步商品详情？**
+
+搜索列表页主要用于摸清类目大盘和品牌曝光，但往往缺少原价、折扣率、实时库存数量、完整型号（Model）以及促销折后价；尤其是 Lowe's 列表页不包含现价与折后价，必须通过详情接口才能准确核算真实成交价。
+
+**Q3：这套数据能直接反映线下门店的真实销量吗？**
+
+不能直接等同于门店出货量。公开页面返回的是线上标价、促销价、线上库存状态与累计评论数，适合用来判断价格带定位、促销策略与历史热度；如需评估单店动销，还需结合渠道经销数据或按固定周期追踪评论增量。
+
+**Q4：什么场景最适合接入 Data Hub，什么情况下直接手动看网页就行？**
+
+如果只是临时核对 3–5 款特定电钻的当前价格，人工打开网页查看即可；一旦涉及跨 Home Depot 与 Lowe's 双站对比几十上百款 SKU、统计价格带分布，或需要每逢大促定期复查调价与断货信号，接入 Data Hub 会比手工抄表或自建脚本省时且稳定得多。
+
+**Q5：除了 Codex，其他 AI Agent 也能复用这套流程吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，**豆包工作、千问办公、WorkBuddy** 可通过内置连接器直接接入，**Claude Code、Cursor、Kimi Work、OpenClaw** 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用本文的 Data App 组合与提示词即可跑出同等结构化数据（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。
+
+## 相关推荐
+
+- [如何用 AI Agent 批量巡检 eBay 多卖家乱价与大店口碑？994 条数据实测](/zh/insights/ebay-price-monitoring)
+
+- [如何用 AI Agent 做速卖通跨站选品与价格带对比？600 条商品实测](/zh/insights/aliexpress-price-analysis)
+
+- [电商运营 · 场景实战目录](/zh/insights/scenarios/ecommerce)

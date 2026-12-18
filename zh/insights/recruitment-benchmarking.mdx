@@ -1,0 +1,179 @@
+---
+title: "如何用 AI Agent 对标 LinkedIn 与 Indeed 海外薪资？168 条岗位实测"
+description: "实测用 AI Agent 接入八爪鱼 Data Hub 串联 LinkedIn 与 Indeed 共 4 款 Data App，花费 1.10 元采集 168 条美国薪资透明州岗位数据，摸清薪资中枢与核心技能门槛。"
+sidebarTitle: "海外岗位薪资对标"
+---
+
+用 AI Agent 对标海外岗位薪资与 JD，直接访问 LinkedIn 与 Indeed 公开招聘页实测 16 次有 13 页返回 HTTP 4xx/451、解析出 0 张职位卡片；让 Agent 接入 **AI 原生数据平台**——**八爪鱼 Data Hub**，串联 4 款招聘 **Data App**，即可稳定拉回年薪区间、完整 JD 正文与公司档案。
+
+以下实测以 **Codex** 扫描美国加州、纽约州与华盛顿州增长营销岗位 **168 条**数据为例（豆包工作、千问办公、WorkBuddy、Claude Code 等主流 Agent 均可复用）。样本显示，Indeed 三州岗位 **99.0%** 明确披露年薪，中位薪资中枢达 **\$150,447/年**，**52.5%** 落在 **\$120k–\$179k** 核心带，且 AI 增长工具（**22.7%**）已跻身高频硬门槛。
+
+| 实测维度 | 核心结果 |
+| :--- | :--- |
+| 数据规模 | 168 条结构化记录（Indeed 美西/美东薪资透明三州 100 份岗位 + LinkedIn 职位列表 30 份 + LinkedIn 职位详情 28 份 + 10 家头部 SaaS 公司档案） |
+| 成本与耗时 | 共调用 8 次，结算费用 **1.10 元**（单份完整对标岗位与企业底表均价不到 **0.01 元**），总耗时 **15.64 分钟** |
+
+## 一、海外招聘对比：直接访问 vs Data Hub
+
+海外头部招聘平台 LinkedIn 与 Indeed 对未登录采集与跨地区访问限制极严，直接让 Agent 打开招聘页往往直接触发 HTTP 451 或登录墙：
+
+| 对比维度 | 让 Agent 直接访问公开网页 | 接入八爪鱼 Data Hub（Data App） |
+| :--- | :--- | :--- |
+| 可用数据与字段 | 16 次页面测试中 13 页触发 HTTP 4xx/451，解析出 0 个有效岗位卡片；无法批量提取结构化年薪上下限、完整 JD 正文、经验层级与企业规模 | 稳定采集 Indeed 三州 100 份带薪岗位、LinkedIn 28 份完整 JD 及 10 家头部 SaaS 公司档案；直接返回结构化年薪（min/max/币种）、工作地点、完整 JD、福利、所属行业与公司员工规模 |
+| 耗时与接口成本 | 0.46 分钟即因访问受限中止；本机未计费，但无可用产出 | **15.64 分钟**完成双平台岗位薪资与企业背景库；**1.10 元**完成一整套季度海外招聘对标底表 |
+| 长期复跑维护 | 招聘平台页面与鉴权策略高频更新，脚本维护成本极高 | 无需维护采集脚本，每季度按目标岗位词与州别一键复跑即可 |
+
+## 二、4 款 LinkedIn 与 Indeed App 串联与成本
+
+出海企业招聘海外本土增长营销负责人时，最容易踩两个坑：**一是按国内薪资惯性定预算导致招不到人，二是 JD 要求陈旧漏掉最新 AI 增长与归因技能**。本实测锁定美国已实施薪资透明立法的三州（加州 CA、纽约州 NY、华盛顿州 WA），组合调用 4 个 Data App：
+
+1. **Indeed 薪资透明三州扫盘**：分别在 CA（40 份）、NY（30 份）、WA（30 份）采集 100 份 `Growth Marketing Manager` 岗位，直接拿到 99% 披露率的结构化年薪区间与完整 JD。
+2. **LinkedIn 岗位列表与详情下钻**：拉取 LinkedIn 30 条岗位列表并下钻 28 条完整详情，补齐软件开发/互联网行业分类、申请人数与资深程度要求。
+3. **头部标杆公司背景核验**：批量采集 HubSpot、Salesforce、Slack、Notion、Asana 等 10 家头部 SaaS 企业的员工规模、粉丝影响力与专长标签，作为组织体量对标参照。
+
+| Data App | 调用次数 | 返回条数 | 单次耗时（分钟） | 结算费用（元） |
+| :--- | :--- | :--- | :--- | :--- |
+| [Indeed 职位搜索采集](https://www.bazhuayu.com/apps/rookieyao/indeed-search) | 3 | 100 | 0.60–1.20 | 0.603 |
+| [领英职位搜索列表](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-list) | 3 | 30 | 2.87–15.33 | 0.039 |
+| [领英职位详情](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-detail) | 1 | 28 | 6.83 | 0.337 |
+| [领英公司详情](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-company-detail) | 1 | 10 | 2.41 | 0.121 |
+| **合计** | **8** | **168** | **总耗时 15.64** | **1.100** |
+
+*计费说明：按实际调用与返回条数结算，本次双平台 168 条招聘与企业数据合计 1.100 元。*
+
+## 三、薪资区间与 JD 正文真实返回样例
+
+#### 1. Indeed 职位搜索采集
+
+在加州、纽约州、华盛顿州等薪资透明立法区，Indeed 直接返回结构化年薪区间（`min`/`max`/`YEAR`）与完整 JD 正文，是核算海外薪酬预算的最核心数据来源。
+
+| 职位标识 | 职位名称 | 城市/州 | 年薪范围（USD） |
+| :--- | :--- | :--- | :--- |
+| [349beee52cf9ecf0](https://www.indeed.com/viewjob?jk=349beee52cf9ecf0) | Product Marketing Manager, Integrations and Partners for Claude Apps | San Francisco, CA | \$260,000–\$325,000 |
+| [3f1e8a5ffffc9d6a](https://www.indeed.com/viewjob?jk=3f1e8a5ffffc9d6a) | Growth Product Marketing Manager | San Francisco, CA | \$239,000–\$265,000 |
+| [27aeeab6567cc73f](https://www.indeed.com/viewjob?jk=27aeeab6567cc73f) | Growth Marketing Manager | San Francisco, CA | \$149,436–\$196,134 |
+
+<Accordion title={"展开查看：Indeed 职位搜索采集全部 24 个有值字段"}>
+
+
+职位标识、职位名称、详情页地址、访问链接、职位描述、职位类型、搜索关键词、语言代码、地点信息、企业信息、企业属性、薪资信息、福利信息、社会保险、职位属性、业务标识、发布时间、上架时间、是否失效、是否急聘、是否批量招聘、是否最新发布、投放标记、采集时间。
+
+
+</Accordion>
+
+#### 2. 领英职位搜索列表与职位详情
+
+用于补全 SaaS 与科技行业的精细岗位分类（如 PLG 增长、老客召回增长）、申请竞争热度和完整任职资格描述。
+
+| 职位 ID | 职位标题 | 公司名称 | 工作地点 | 所属行业 |
+| :--- | :--- | :--- | :--- | :--- |
+| [4493289983](https://www.linkedin.com/jobs/view/4493289983) | Growth Marketing Manager, Olo Network | Olo | New York, NY | Software Development |
+| [4494601038](https://www.linkedin.com/jobs/view/4494601038) | Manager, Growth Marketing (Reactivations) | HelloFresh | New York, NY | Consumer Services |
+| [4495449994](https://www.linkedin.com/jobs/view/4495449994) | Growth Marketing Manager - US | Wingify | New York City Area | Technology & Internet |
+
+<Accordion title={"展开查看：领英职位列表（12 个）与职位详情（23 个）全部有值字段"}>
+
+
+- **领英职位搜索列表（12 个）**：职位编号、职位名称、职位链接、公司名称、公司链接、搜索关键词、工作地点、发布时间、发布原文、采集时间、检索对象、是否无数据。
+- **领英职位详情（23 个）**：申请人数、申请方式、申请链接、公司 ID、公司名称、公司主页、采集时间、职位描述、职位描述 HTML、经验要求、所属行业、职位 ID、职位标题、工作类型、职位链接、工作地点、发布时间、原始发布时间、招聘者姓名、招聘者主页、薪资信息、任务项 ID、无数据标识。
+
+
+</Accordion>
+
+#### 3. 领英公司详情
+
+用于核实对标公司的真实人员规模、总部所在城市、行业赛道与雇主品牌粉丝量，避免拿万人大厂的薪酬包硬套初创团队。
+
+| 公司编号 | 公司名称 | 主要地点 | 所属行业 | 员工规模区间 |
+| :--- | :--- | :--- | :--- | :--- |
+| [3185](https://www.linkedin.com/company/salesforce) | Salesforce | San Francisco, CA | Software Development | 10,001+ |
+| [68529](https://www.linkedin.com/company/hubspot) | HubSpot | Cambridge, MA | Software Development | 5,001–10,000 |
+| [1612748](https://www.linkedin.com/company/tiny-spec-inc) | Slack | San Francisco, CA | Technology & Internet | 1,001–5,000 |
+
+<Accordion title={"展开查看：领英公司详情全部 21 个有值字段"}>
+
+
+公司简介、关联公司、公司头像链接、公司编号、公司名称、公司短标识、公司类型、公司主页链接、封面图片链接、采集时间、员工规模区间、关注者数量、所属行业、招聘页面链接、主要地点、地点集合、相似公司、专长集合、提交公司名称、是否无数据、公司网站。
+
+
+</Accordion>
+
+## 四、168 条美国三州岗位薪资对标结论
+
+对 Indeed 99 份披露年薪的岗位与双平台合计 128 份完整 JD（Indeed 100 份 + LinkedIn 28 份）执行全样本统计，为 HR 与用人部门提供可直接落地的定薪定级依据。
+
+### 三州年薪分档分布
+
+| 年薪中位档位（USD/年） | 岗位数量 | 占比 | 对应职级与企业画像 |
+| :--- | :--- | :--- | :--- |
+| `<\$120,000` | 19 | **19.2%** | 初中级执行岗、中小消费品公司或非核心都会区远程岗 |
+| `\$120,000–\$179,999` | **52** | **52.5%** | **主流核心薪资带**（全样本中位中枢 **\$150,447**，下限中位 \$126,000，上限中位 \$175,000） |
+| `\$180,000–\$239,999` | 21 | **21.2%** | 资深增长经理（Senior GMM）、中型 SaaS 核心增长负责人 |
+| `≥\$240,000` | 7 | **7.1%** | 湾区头部 AI 公司（如 Claude Apps PMM \$260k–\$325k）与大厂高阶岗，全样本最高达 \$380,000 |
+
+### JD 核心技能词频
+
+| 能力维度 | 命中 JD 份数 | 占全部 JD 比例 | JD 撰写与面试考察重点 |
+| :--- | :--- | :--- | :--- |
+| **付费投放 / Paid Social / SEM** | **34** | **26.6%** | Meta/Google/TikTok Ads 实操、CAC 控制与放量经验 |
+| **SEO / PLG / 生命周期留存** | **34** | **26.6%** | 产品驱动增长（PLG）、CRM 邮件触达与老客召回（Reactivation） |
+| **跨部门协作与预算管理** | **31** | **24.2%** | 独立操盘年度投放预算、跨产品与销售团队对齐归因口径 |
+| **SQL / 数据分析 / 归因工具** | **29** | **22.7%** | 熟练使用 SQL、GA4、Mixpanel、Amplitude、Looker 做漏斗归因 |
+| **AI 工具 / AI 产品增长经验** | **29** | **22.7%** | 运用 AI 工作流提效素材/实验，或具备 AI SaaS 冷启动增长背景 |
+| **A/B 测试与转化率优化（CRO）** | **27** | **21.1%** | 独立设计着陆页、定价页与新手引导 A/B 实验 |
+
+### 核心发现
+
+1. **做美国薪资调研必须锁定薪资透明立法州（CA/NY/WA）**：本次 Indeed 样本在加州、纽约州与华盛顿州的年薪披露率高达 **99.0%（99/100）**，直接给出精确的 Base Salary 上下限；反观未限定立法州的泛样本，薪资披露率往往不足 20%。
+2. **\$126,000–\$175,000 是美国主流增长营销经理的真实市场报价**：超过一半（52.5%）的岗位中枢落在 \$120k–\$179k 区间；若出海企业目标招募具备 AI SaaS 背景的湾区人才，预算需直接对标 \$180k–\$260k 档位，否则简历转化率会明显偏低。
+3. **“AI 增长能力”已从加分项变成硬指标**：在 128 份完整 JD 中，明确提及 AI/LLM/自动化增长的岗位占比达 **22.7%**，已经与传统数据硬技能 SQL/Attribution（22.7%）持平。校准自家 JD 时，应把“用 AI 工具做内容实验与投放提效”写入必选职责。
+
+## 五、可复用 Agent 提示词与周期复跑方案
+
+### 可直接复制的 Agent 提示词模板
+
+<div className="agent-prompt">
+
+```text
+请通过八爪鱼 Data Hub 的 Indeed 与 LinkedIn 系列 Data App，帮我做一轮美国海外招聘岗位（Growth Marketing Manager）的薪资与 JD 校准：
+1. 在 Indeed 上按加州（CA）、纽约州（NY）、华盛顿州（WA）三个薪资透明州采集 100 份目标岗位，提取结构化年薪区间与完整 JD；
+2. 在 LinkedIn 采集 30 条目标岗位列表并下钻完整职位详情，同时拉取 10 家对标 SaaS 公司的规模与行业信息；
+3. 计算年薪下限/上限/中枢中位数与分档占比，对全部完整 JD 做核心技能词频统计，输出一份海外薪酬预算建议与可直接发布的英文 JD 模板。
+```
+
+</div>
+
+### 周期复跑建议
+
+出海企业 HR 与招聘团队可在每季度校薪或开启新海外岗位 HC 前，替换目标职类（如 Product Manager、Solutions Architect、Enterprise AE）一键复跑，持续跟踪北美各州薪酬水位与技能演进。
+如需查看本场景所涉各款 Data App 的完整字段说明、计费规则与更多业务用法，可继续阅读对应应用介绍：[AI Agent 接入 LinkedIn、Indeed 招聘数据](/zh/datahub/cases/recruiting/linkedin-indeed)。
+
+## 六、海外招聘数据接入与复用常见问题
+
+**Q1：如果每季度同时对标 3 个海外核心岗位（每个岗位采 100 份带薪 JD），总费用大概是多少？**
+
+按本次单岗位 168 条双平台数据花费 **1.10 元** 推算，每季度对标 3 个核心岗位的总接口成本约 **3.3 元**，远低于购买商业薪酬调研报告动辄数万元的支出。
+
+**Q2：为什么不能只采 Indeed，还要配合 LinkedIn 职位详情和公司详情？**
+
+Indeed 在薪资透明立法州的年薪结构化披露率极高（99%），最适合算薪酬中位数；而 LinkedIn 聚集了更多头部 SaaS 与科技企业的细分岗位（如 PLG Growth、Reactivation）及公司规模/组织体量数据，双平台结合能避免把大厂薪酬与中小团队混为一谈。
+
+**Q3：Indeed 披露的年薪包含股票期权（Equity）和年终奖吗？**
+
+美国加州、纽约州与华盛顿州法律强制披露的是基本年薪区间（Base Salary Range），通常不包含股票期权、签约奖（Sign-on Bonus）或绩效奖金。做 Total Comp 预算时，需按公司阶段在 Base 基础上叠加相应期权或奖金系数。
+
+**Q4：除了出海招人，这套双平台流程还能用在什么业务场景？**
+
+同样非常适合**竞争对手战略侦察**——通过定期监测头部竞品在 LinkedIn 与 Indeed 上新放出的岗位方向（例如突然批量招聘 AI Agent 工程师、某区域大客户销售或某细分行业解决方案架构师），可以提前 1–2 个季度预判竞品的新业务布局。
+
+**Q5：除了 Codex，其他 AI Agent 也能复用这套流程吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，**豆包工作、千问办公、WorkBuddy** 可通过内置连接器直接接入，**Claude Code、Cursor、Kimi Work、OpenClaw** 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用本文的 Data App 组合与提示词即可跑出同等结构化数据（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。
+
+## 相关推荐
+
+- [如何用 AI Agent 交叉 Google 与 Yahoo 地图批量拓客建库？564 条门店实测](/zh/insights/japan-store-prospecting)
+
+- [如何用 AI Agent 扫描 Bing 商业词做 SEO 意图质检？48 词 470 条实测](/zh/insights/bing-seo-audit)
+
+- [企业与招聘研究 · 场景实战目录](/zh/insights/scenarios/recruiting)

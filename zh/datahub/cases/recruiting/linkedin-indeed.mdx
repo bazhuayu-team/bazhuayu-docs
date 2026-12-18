@@ -1,133 +1,196 @@
 ---
-title: "给 WorkBuddy、Codex 接上 LinkedIn、Indeed 数据，完成招聘岗位对标研究"
-sidebarTitle: "LinkedIn / Indeed"
-description: "对比同类招聘岗位，起草职责说明与面试验证清单。"
+title: "为 AI Agent 接入 LinkedIn、Indeed 招聘岗位数据"
+description: "本文围绕海外招聘数据接入提供两部分内容：一是 3 款 LinkedIn、Indeed Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认列表与详情编号串联方式；二是 LinkedIn、Indeed 招聘岗位对标研究实测（以新加坡电商运营为例）（共获取 19 条 。"
+sidebarTitle: "LinkedIn & Indeed"
 ---
 
-准备招聘或调整岗位职责，想让 WorkBuddy、Codex 帮忙看同类公司怎么写职责、要哪些能力，再整理自己的招聘说明和面试问题。
+**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
 
-职位搜索页能找到不少岗位，完整职责却还在详情页。同名岗位的职责和经验要求也可能不同，逐条复制后还要重新分组。
+无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 LinkedIn 与 Indeed 的招聘职位列表、公开薪资范围与完整职责详情（JD）数据，按实际返回与调用规则以人民币透明计费。
 
-连接八爪鱼 Data Hub，Agent 可以调用 LinkedIn、Indeed 招聘采集模板，也就是 Data App，取得职位列表，再用职位编号补充详情，把同层级岗位放在一起比较。
+本文先介绍 **3 款 LinkedIn、Indeed Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以新加坡电商运营岗位为例，演示一次完整的招聘岗位对标研究（共获取 19 条 LinkedIn 列表、30 条 Indeed 列表与 12 条 LinkedIn 完整详情，总费用 **0.3710 元**），附可直接复制的提示词、原始数据样本与分析结论。
 
-本文实测招聘岗位对标，起草岗位职责与面试验证清单（以新加坡电商运营招聘为例）。取得19条 LinkedIn 列表、30条 Indeed 结果和12条 LinkedIn 详情，费用0.3710元。
+![LinkedIn、Indeed相关 Data App：官方应用目录截图](/assets/datahub/cases/linkedin-indeed/01.png)
 
-![LinkedIn、Indeed相关 Data App：官方应用目录截图，展示本主题相关采集模板及搜索入口](/assets/datahub/cases/linkedin-indeed/01.png)
+*图：八爪鱼 Data Hub 中的 LinkedIn 与 Indeed 招聘 Data App*
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>LinkedIn、Indeed相关 Data App：官方应用目录截图</p>
+## 一、招聘数据能力速览
 
-## 一、职位列表与详情模板，先找岗位，再比较工作内容
+| 关注项 | 能力说明 |
+| --- | --- |
+| **采集内容** | LinkedIn 职位搜索列表、Indeed 职位搜索结果（含薪资范围）、LinkedIn 职位完整详情（职责正文/经验要求/申请信息） |
+| **支持站点/范围** | LinkedIn 全球分国家/城市、Indeed 全球分国家站点公开职位 |
+| **可用应用** | 3 款官方 Data App（覆盖跨平台岗位发现与 LinkedIn 完整 JD 提取） |
+| **批量能力** | 列表 App 支持按期望条数批量返回；`领英职位详情` 支持批量提交多个职位编号一次获取完整职责 |
+| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
+| **本篇实测规模** | 19 条 LinkedIn 列表 + 30 条 Indeed 列表 + 12 条 LinkedIn 完整详情（核心样本覆盖 5 家企业） |
+| **本篇实测费用** | 0.3710 元（LinkedIn 列表 0.0250 元 + Indeed 0.2010 元 + LinkedIn 详情 0.1450 元） |
 
-LinkedIn 和 Indeed 列表模板按关键词与地区寻找职位；LinkedIn 详情模板接收列表中的职位编号，补充职责和任职要求。Agent 据此区分执行岗、管理岗与专项岗位，把可比内容整理到招聘草稿中。
+### 3 款 Data App 能力矩阵
 
-下面列出输入示例与同一条实跑记录的关键字段。批量示例展示部分对象，完整参数与结果保留在实跑总结和数据表中。
+| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| **岗位发现** | [领英职位搜索列表](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-list) | LinkedIn 全球 | 关键词 + 国家/城市 + 职位类型 + 期望条数 | 职位名称、公司名称、工作地点、职位编号、发布时间、职位链接 |
+| **岗位与薪资** | [Indeed 职位搜索采集](https://www.bazhuayu.com/apps/rookieyao/indeed-search) | Indeed 全球 | 职位关键词 + 国家站点 + 地点 + 期望条数 | 职位名称、公司名称、工作地点、薪资、职位标识、详情页地址 |
+| **职责深读** | [领英职位详情](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-detail) | LinkedIn 全球 | 职位编号清单（支持批量提交） | 职位标题、公司名称、经验要求、职位描述正文、申请人数 |
 
-### 1. 领英职位搜索列表
+## 二、Data App 选用指南
 
-按职位关键词及地区、公司等条件搜索领英职位，获取职位、公司、地点和发布时间信息。
+把招聘岗位名称、目标国家城市和职级要求告诉 Agent，它会自动串联以下 3 款 Data App：
 
-输入示例：
+1. **跨平台摸底岗位分布与薪资区间**：同时调用 **领英职位搜索列表** 与 **Indeed 职位搜索采集**，快速掌握目标城市同类岗位的在招数量、企业分布与市场公开薪资范围。
+2. **批量提取完整 JD 拆解职责与面试题**：从列表中筛选出同层级执行岗位的 `职位编号`，批量交给 **领英职位详情** 获取完整职责正文与经验要求，由 Agent 自动剔除管理岗或相邻岗位干扰，合并同类项生成招聘草稿。
 
-- 搜索关键词：`ecommerce executive`
-- 期望采集数量：`30`
-- 国家或地区：`Singapore`
-- 城市名称：`Singapore`
-- 职位类型：全职（`full time`）
+<Accordion title={"查看领英职位搜索列表 JSON 返回示例"}>
 
-返回的关键字段：
 
-> 职位名称：Ecommerce Sales & Marketing Executive\
-> 公司名称：Ksisters\
-> 工作地点：Bukit Batok, West Region, Singapore\
-> 职位编号：4492900725\
-> 发布时间：2026-11-24T14:11:47\
-> 职位链接：https://sg.linkedin.com/jobs/view/ecommerce-sales-marketing-executive-at-ksisters-4492900725?position=1&pageNum=0&refId=lXqQhuv2A0AUGwxuHdkY1Q%3D%3D&trackingId=fe1y3m%2BGMW2c8hf%2Bt7yosg%3D%3D\
+```json
+{
+  "职位名称": "Ecommerce Sales & Marketing Executive",
+  "公司名称": "Ksisters",
+  "工作地点": "Bukit Batok, West Region, Singapore",
+  "职位编号": "4492900725",
+  "发布时间": "2026-11-24T14:11:47"
+}
+```
 
-另有公司链接、发布原文、检索对象等字段。
 
-[查看并使用：领英职位搜索列表](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-list)
+</Accordion>
 
-### 2. Indeed 职位搜索采集
+<Accordion title={"查看 Indeed 职位搜索采集 JSON 返回示例"}>
 
-输入职位关键词、国家和地点，返回匹配的 Indeed 公开职位信息。
 
-输入示例：
+```json
+{
+  "职位名称": "E-Commerce Executive",
+  "公司名称": "HEH SUPPLIES AND SERVICES PTE. LTD.",
+  "工作地点": "Geylang, Singapore",
+  "薪资": "SGD 4000—7000 / 月",
+  "职位标识": "00d881354e115711"
+}
+```
 
-- 职位关键词：`ecommerce executive`
-- 国家站点：`Singapore`
-- 搜索地点：`Singapore`
-- 期望采集数量：`30`
 
-返回的关键字段：
+</Accordion>
 
-> 职位名称：E-Commerce Executive\
-> 公司名称：HEH SUPPLIES AND SERVICES PTE. LTD.\
-> 工作地点：Geylang, Singapore\
-> 薪资：SGD 4000—7000 / 月\
-> 职位标识：00d881354e115711\
-> 详情页地址：https://www.indeed.com/viewjob?jk=00d881354e115711\
+<Accordion title={"查看领英职位详情 JSON 返回示例"}>
 
-另有访问链接、职位描述、职位类型、语言代码、企业属性、福利信息等字段。
 
-[查看并使用：Indeed 职位搜索采集](https://www.bazhuayu.com/apps/rookieyao/indeed-search)
+```json
+{
+  "职位标题": "Ecommerce Sales & Marketing Executive",
+  "公司名称": "Ksisters",
+  "工作地点": "Bukit Batok, West Region, Singapore",
+  "经验要求": "Entry level",
+  "职位描述": "About The RoleThe E-commerce Executive runs our Shopee and TikTok Shop stores day to day. You will keep listings accurate, customers answered..."
+}
+```
 
-### 3. 领英职位详情
 
-批量输入 LinkedIn 职位编号，获取职位名称、公司、职责正文、经验要求和申请信息，适合对列表中的候选岗位继续研究。
+</Accordion>
 
-输入示例：
+## 三、实战演示：招聘岗位对标研究
 
-- 职位任务清单：`4492900725`、`4495315178`
+本节以**新加坡电商运营岗位**为例。本实战由 **Codex** 于 2026-12-08 执行完成，以消费品多平台卖家在新加坡招聘 `ecommerce executive` 执行岗为例，输出岗位职责草稿与面试验证清单。
 
-返回的关键字段：
+### 双平台岗位与职责对标
 
-> 职位标题：Ecommerce Sales & Marketing Executive\
-> 公司名称：Ksisters\
-> 工作地点：Bukit Batok, West Region, Singapore\
-> 经验要求：Entry level\
-> 职位描述：About The RoleThe E-commerce Executive runs our Shopee and TikTok Shop stores day to day. You will keep listings accurate, customers answered, promoti…（节选）\
-> 职位链接：https://www.linkedin.com/jobs/view/4492900725\
+**需求：** 准备招聘新加坡电商运营执行岗，需要看清同类公司通常要求哪些核心职责、哪些属于可选项，以及面试中应重点验证什么能力，交付给用人经理进一步敲定负责平台、排班与预算。
 
-另有申请人数、申请方式、申请链接、福利信息、公司 ID、公司主页等字段。
+**可复用的提示词：**
 
-[查看并使用：领英职位详情](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-detail)
+<div className="agent-prompt">
 
-## 二、LinkedIn、Indeed 招聘对标实测（以新加坡电商运营为例）
+```text
+比较新加坡 LinkedIn、Indeed 的 ecommerce executive 职位，每个平台最多 30 条。筛选执行层电商运营岗位，最多补 15 条详情，保留完整原文并区分管理岗、直播专项和相邻职责。按企业合并重复权重，给出本岗位职责、必备与可培养能力、面试问题和待确认事项。
+```
 
-下面以 Codex 为例。本次整理与分析于2026-12-08完成，数据范围和费用如下。
+</div>
 
-### 任务1：LinkedIn、Indeed 招聘对标，起草职责与面试问题
 
-**需求：** 以消费品多平台卖家招聘新加坡电商运营为演示，希望看清执行岗位通常负责哪些工作，哪些能力应在面试中验证。研究结果用于起草招聘说明，再由用人经理确定负责平台、排班与预算。
+**取数与费用：** Codex 先获取 19 条 LinkedIn 列表与 30 条 Indeed 列表，再批量提交 13 个 LinkedIn 职位编号获取 12 条完整详情（核心样本覆盖 5 家企业，另有 3 家相邻职责参照），总费用 **0.3710 元**。
 
-**提示词：**
+| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
+| --- | --- | --- | --- | --- |
+| [领英职位搜索列表](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-list) | 新加坡 `ecommerce executive` 列表，最多 30 条 | 19 条 | 0.0250 元 | 约 1.0 分钟 |
+| [Indeed 职位搜索采集](https://www.bazhuayu.com/apps/rookieyao/indeed-search) | 新加坡 `ecommerce executive` 列表，最多 30 条 | 30 条 | 0.2010 元 | 约 0.7 分钟 |
+| [领英职位详情](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-detail) | 提交 13 个职位编号补充完整职责 | 12 条 | 0.1450 元 | 约 5.1 分钟 |
 
-> 比较新加坡 LinkedIn、Indeed 的 ecommerce executive 职位，每个平台最多30条。筛选执行层电商运营岗位，最多补15条详情，保留完整原文并区分管理岗、直播专项和相邻职责。按企业合并重复权重，给出本岗位职责、必备与可培养能力、面试问题和待确认事项。
+**LinkedIn 职位列表原始数据样本（前 3 条，共返回 19 条）：**
 
-**取数：** Codex 在两平台搜索 ecommerce executive，先读取19条 LinkedIn 列表与30条 Indeed 结果，再提交13个 LinkedIn 职位编号补详情，取得12条。累计返回61条，费用 **0.3710元**。本次 Indeed 结果缺少完整职位正文，职责对标主要依据 LinkedIn 详情；核心样本覆盖5家企业，另有3家相邻职责参照。
+| 职位ID (`job_id`) | 职位名称 (`job_title`) | 公司名称 (`company_name`) | 工作地点 (`location`) | 发布时间 (`publish_time`) | 搜索词 (`keyword`) | 职位链接 (`job_url`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4492900725 | Ecommerce Sales & Marketing Executive | Ksisters | Bukit Batok, West Region, Singapore | 2026-11-24T14:11:47 | ecommerce executive | https://sg.linkedin.com/jobs/view/ecommerce… |
+| 4495315178 | E-commerce & Marketplace Operations Executi… | Angelhavensg | Singapore | 2026-12-01T14:11:47 | ecommerce executive | https://sg.linkedin.com/jobs/view/e-commerc… |
+| 4490315638 | eCommerce Executive / Specialist (US, AU &… | Reolink | Singapore | 2026-11-17T14:11:47 | ecommerce executive | https://sg.linkedin.com/jobs/view/ecommerce… |
 
-| App | 操作 | 实际返回 | 最终费用 | 采集耗时 |
-|---|---|---:|---:|---:|
-| [领英职位搜索列表](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-list) | 新加坡 ecommerce executive 执行岗位列表，最多30条 | 19条 | 0.0250元 | 约60.9秒 |
-| [Indeed 职位搜索采集](https://www.bazhuayu.com/apps/rookieyao/indeed-search) | 新加坡 ecommerce executive 职位列表，最多30条 | 30条 | 0.2010元 | 约41.2秒 |
-| [领英职位详情](https://www.bazhuayu.com/apps/SpiderKing999/linkedin-position-detail) | 提交13个列表职位编号，补充完整职责 | 12条 | 0.1450元 | 约305.4秒 |
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 12 个字段，另含 公司主页 (`company_url`) 等核心返回字段。*
 
-采集耗时按单次执行时间列示，不含排队与后续分析。
+**LinkedIn 职位详情原始数据样本（前 3 条，共返回 12 条）：**
 
-![LinkedIn、Indeed 招聘对标实测（以新加坡电商运营为例）的表格证据；岗位对照表：展示5个核心岗位的职责侧重、经验与比较边界，可按对应原始记录核对](/assets/datahub/cases/linkedin-indeed/02.png)
+| 职位ID (`job_id`) | 职位名称 (`job_title`) | 公司名称 (`company_name`) | 经验要求 (`experience_level`) | 工作类型 (`job_type`) | 所属行业 (`industry`) | 申请人数 (`application_count`) | 描述摘要 (`description`) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 4492900725 | Ecommerce Sales & Marketing Executive | Ksisters | Entry level | Full-time | Personal Care Product Manufacturing | Be among the first 25 applicants | About The RoleThe E-commerce Executive runs our Shopee and TikTok Shop… |
+| 4495315178 | E-commerce & Marketplace Operations Executi… | Angelhavensg | Entry level | Full-time | Retail | 79 applicants | About AngelhavenAngelhaven is a Singapore-based K-beauty distributor an… |
+| 4490315638 | eCommerce Executive / Specialist (US, AU &… | Reolink | Not Applicable | Full-time | Computers and Electronics Manufacturing | 58 applicants | Reolink, a leader in intelligent visual technology for homes and busine… |
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>岗位对照表：展示5个核心岗位的职责侧重、经验与比较边界</p>
+*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 26 个字段，另含 申请方式 (`application_type`)、申请链接 (`application_url`)、福利待遇 (`benefits`)、公司ID (`company_id`)、公司主页 (`company_url`)、职能类别 (`job_function`)、职位链接 (`job_url`)、搜索词 (`keyword`)、工作地点 (`location`)、发布时间 (`publish_time`) 等核心返回字段。*
 
-**结果：** Codex 将可比岗位整理成职责草稿：商品与价格维护、活动执行、库存履约协作、数据复盘四类工作构成主体；直播、联盟、本地化和利润分析作为按实际分工选择的要求。这样，用人经理可以直接讨论哪些工作由新岗位独立负责，哪些需要与其他团队协作。
+**Indeed 职位列表原始数据样本（前 3 条，共返回 30 条）：**
 
-面试清单以一次商品上线或促销活动为主线，追问候选人做过哪些配置、发现过什么异常、怎样协调以及如何复盘。平台经验与 Excel 或 Sheets 分析能力也有对应的验证任务，招聘团队可以据此细化问题和评价标准。
+| 职位标识 (`job_key`) | 职位名称 (`job_title`) | 雇主信息 (`employer_info`) | 地点信息 (`location_info`) | 基础薪资 (`base_salary_info`) | 雇佣类型 (`job_type_info`) | 搜索词 (`keyword`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 00d881354e115711 | E-Commerce Executive | \{"address": null, "briefDescription": null,… | \{"admin1Code": "S00", "admin2Code": null, "… | \{"currencyCode": "SGD", "max": 7000, "min":… | — | ecommerce executive |
+| 968b10fc2f338bb4 | E-commerce Executive | \{"address": null, "briefDescription": null,… | \{"admin1Code": "S00", "admin2Code": null, "… | \{"currencyCode": "SGD", "max": 3500, "min":… | — | ecommerce executive |
+| 96a1aafad6f02a0f | eCommerce Operations Executive | \{"address": null, "briefDescription": null,… | \{"admin1Code": "S00", "admin2Code": null, "… | \{"currencyCode": "SGD", "max": 3000, "min":… | — | ecommerce executive |
 
-![LinkedIn、Indeed 招聘对标实测（以新加坡电商运营为例）的后续工作分配；LinkedIn、Indeed分析图：招聘草稿交给谁继续完善](/assets/datahub/cases/linkedin-indeed/03.svg)
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 24 个字段，另含 职位详情链 (`job_detail_url`)、职位跳转链 (`job_click_url`)、岗位描述 (`job_description_info`)、语言代码 (`language_code`)、雇主属性 (`employer_attribute_info`)、福利信息 (`benefit_info`)、社保信息 (`social_insurance_info`)、属性标签 (`attribute_info`)、发布日期 (`date_published`)、发布时间 (`date_on_indeed`) 等核心返回字段。*
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>LinkedIn、Indeed分析图：招聘草稿交给谁继续完善</p>
+![岗位对照表：展示5个核心岗位的职责侧重、经验与比较边界](/assets/datahub/cases/linkedin-indeed/02.png)
 
-## 从一个准备招聘的岗位开始，写清职责与面试重点
+*图：新加坡电商运营 5 个核心样本岗位对照表*
 
-打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，就可以把上面的任务提示词交给 Agent。
+**分析结论与招聘草稿：** Codex 剔除管理岗与纯直播专项干扰，将核心执行岗职责拆解为“主体必备工作”与“按需选配模块”，并配套设计了场景化面试验证题：
 
-换成自己的地区、岗位名称和业务范围，让 Agent 整理同类职位，再与用人经理一起确定招聘要求。
+| 产出模块 | 核心内容与分类 | 用人经理与招聘团队交接重点 |
+| --- | --- | --- |
+| **主体职责草稿** | 商品与价格维护、活动执行、库存履约协作、数据复盘 | 直播、联盟营销、本地化与利润分析列为选配项，由用人经理按实际分工确认 |
+| **面试验证清单** | 以一次商品上线或大促为主线，追问配置细节、异常处理、跨团队协调与复盘方法 | 配套平台实操经验与 Excel/Sheets 数据处理验证任务，方便统一面试评价标准 |
+
+![LinkedIn、Indeed分析图：招聘草稿交给谁继续完善](/assets/datahub/cases/linkedin-indeed/03.svg)
+
+*图：招聘职责草稿与面试清单的团队交接路径*
+
+## 四、常见问题
+
+**1. 哪些 AI Agent 可以调用这些 LinkedIn 与 Indeed Data App？**
+
+八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
+
+**2. 调用招聘 Data App 的费用是多少？**
+
+按实际调用与返回条数透明计费。本次获取 49 条跨平台岗位列表与 12 条 LinkedIn 完整职责详情，总费用仅 **0.3710 元**。
+
+**3. 为什么不自己写脚本获取招聘网站数据，而要用 Data Hub？**
+
+LinkedIn 与 Indeed 对访问频率与登录态限制严格，且职位详情页面结构复杂。Data Hub 将其封装为标准接口，Agent 可直接批量传入职位编号提取完整 JD 正文与经验要求。
+
+**4. 同一家企业在平台重复发布多个相似职位会影响对标结论吗？**
+
+不会。Agent 在整理样本时会自动按企业名称合并重复权重，并将管理岗、纯直播岗或相邻职责分开标注，确保最终提炼的 JD 草稿贴合真实执行层需求。
+
+## 五、开始使用
+
+- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
+- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始海外岗位对标与 JD 起草。
+- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [X（Twitter）数据能力](/zh/datahub/cases/social-media/x)、[全网新闻与网页数据能力](/zh/datahub/cases/public-opinion/news)、[Google & Yahoo 地图数据能力](/zh/datahub/cases/lead-generation/google-yahoo-maps)。
+
+## 相关推荐
+
+- 场景实战 · [如何用 AI Agent 对标 LinkedIn 与 Indeed 海外薪资？168 条岗位实测](/zh/insights/recruitment-benchmarking)
+
+- [为 AI Agent 接入 Google、Yahoo 地图门店数据](/zh/datahub/cases/lead-generation/google-yahoo-maps)
+
+- [为 AI Agent 接入 Google、Bing 搜索与 AI 摘要数据](/zh/datahub/cases/seo-geo/google-bing)
+
+- [企业与招聘研究 · Data Hub 实战案例目录](/zh/datahub/cases/recruiting)

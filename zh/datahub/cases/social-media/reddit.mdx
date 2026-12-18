@@ -1,159 +1,219 @@
 ---
-title: "给 WorkBuddy、Codex 接上 Reddit 数据：了解用户需求，找产品改进方向"
+title: "为 AI Agent 接入 Reddit 帖子、评论与账号数据"
+description: "介绍4款Reddit Data App能力矩阵与选型，实测通勤耳机用户需求研究，获取21条列表、5条详情和79条评论回复，费用0.311元。"
 sidebarTitle: "Reddit"
-description: "关联帖子、详情与评论，了解用户需求并确定产品验证重点。"
 ---
 
-正在做产品和市场研究，想让 WorkBuddy、Codex 这类 Agent 帮忙看用户讨论、找使用场景、比较购买取舍、发现还没解决的需求。
+**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
 
-但到了获取真实数据这一步，往往要先处理分散的搜索结果、帖子正文和多层回复。只拿到标题或几段摘录，很容易漏掉用户的使用条件，也难以判断一条回复究竟在回应什么。批量研究还要保留帖子、评论和父级编号，把上下文关联起来。
+无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Reddit 公开社区的关键词帖子列表、帖子正文详情、多层评论回复与账号内容数据，按调用启动费与实际返回条数以人民币透明计费。
 
-用八爪鱼 Data Hub，连接 WorkBuddy、Codex 后，直接调用现成的 Reddit 采集模板（在 Data Hub 中叫 Data App），获取帖子列表、正文和评论，再由 Agent 整理用户需求与不同意见。数据来自 Reddit 公开页面，费用包含启动费，以及按实际返回数量计算的记录费。
+本文先介绍 **4 款 Reddit Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以通勤耳机为例，演示一次完整的用户需求挖掘与产品验证（共获取 21 条帖子列表、5 条详情与 79 条评论回复，总费用 **0.311 元**），附可直接复制的提示词、原始数据样本与分析结论。
 
-本文实测了 Reddit 用户需求研究任务（以通勤耳机为例），获取21条帖子列表、5条详情和79条评论、回复，找出值得改进的使用体验，以及需要进一步确认的用户需求，采集费用共0.311元。
+![Data Hub 中的4款 Reddit Data App：关键词列表、帖子详情、评论和账号列表](/assets/datahub/cases/reddit/01.jpg)
 
-![Data Hub 中的4款 Reddit 模板：关键词列表、帖子详情、评论和账号列表](/assets/datahub/cases/reddit/01.jpg)
+*图：八爪鱼 Data Hub 中的 4 款 Reddit Data App*
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Data Hub 中的4款 Reddit 模板：关键词列表、帖子详情、评论和账号列表</p>
+## 一、Reddit 数据能力速览
 
-## 一、Reddit 数据模板：从帖子发现到正文与评论
+| 关注项 | 能力说明 |
+| --- | --- |
+| **采集内容** | Reddit 关键词搜索帖子列表、帖子正文详情、多层评论与回复、账号公开内容列表 |
+| **支持站点/范围** | Reddit.com 公开社区（无需登录即可访问的公开帖子与讨论） |
+| **可用应用** | 4 款官方 Data App（覆盖关键词发现、正文读取、回复还原与账号盘点） |
+| **批量能力** | 关键词列表、评论与账号列表可批量返回记录；单次处理一个关键词/帖子/账号，多对象由 Agent 分次调用并汇总 |
+| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
+| **本篇实测规模** | 21 条帖子列表 + 5 条帖子详情 + 79 条评论与回复（78 条正文可读） |
+| **本篇实测费用** | 0.311 元（含每次 0.001 元启动费及按返回条数计费） |
 
-说清楚要研究的品类、品牌或用户问题，Agent 就能按需组合下面的模板：用关键词或账号列表发现讨论，再根据帖子链接读取正文与评论。本组 App 每次处理一个关键词、帖子链接或账号；多个对象由 Agent 分次调用并汇总，列表和评论可批量返回记录。
+### 4 款 Data App 能力矩阵
 
-以下输入示例说明调用方式，返回字段展示其中一条记录；本次实测结果见第二部分。账号列表使用官方页面示例。
-
-### 1. Reddit 关键词列表采集
-
-输入搜索关键词、期望条数、排序方式和时间范围，批量获取帖子编号、标题、作者、链接和发布时间。适用于 Reddit 公开可搜索的帖子。
-
-输入示例：
-
-- 搜索关键词：`earbuds commute`
-- 期望条数：20条；排序：相关性；时间范围：过去一年
-
-返回的关键字段：
-
-> 帖子编号：t3_1wxlbfz\
-> 帖子标题：[Reccomendation] Earbuds for work\
-> 作者：Polesel\
-> 帖子链接：https://www.reddit.com/r/Earbuds/comments/1wxlbfz/reccomendation_earbuds_for_work/\
-> 发布时间：2026-10-04T17:28:24
-
-另有命中关键词、采集时间、来源页码、搜索结果页链接、业务标识、内容类型、是否无数据等字段。
-
-[查看并使用：Reddit 关键词列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-keyword-list)
-
-### 2. Reddit 帖子详情采集
-
-输入帖子链接，获取帖子编号、标题、完整正文、作者和评论数。适用于无需登录即可访问的公开帖子；多个帖子由 Agent 分次读取并汇总。
-
-输入示例：
-
-- 帖子链接：https://www.reddit.com/r/Earbuds/comments/1xzmvjp/earbuds_recommandation_for_work_meetings/
-
-返回的关键字段：
-
-> 帖子编号：t3_1xzmvjp\
-> 帖子标题：Earbuds recommandation for work meetings\
-> 作者：Spiritual_Addendum28\
-> 评论数：19\
-> 帖子正文（节选）：My main use will be work meetings, so mic quality and noise cancellation are my top priorities.
-
-另有帖子链接、发布时间、点赞数、采集时间、账号编号、图片链接集合、视频链接集合、标签集合等字段。
-
-[查看并使用：Reddit 帖子详情采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-detail)
-
-### 3. Reddit 评论采集
-
-输入帖子链接和期望条数，批量获取评论正文、作者、评论编号、父级编号和发布时间。适用于公开评论与多层回复，便于还原讨论上下文。
-
-输入示例：
-
-- 帖子链接：https://www.reddit.com/r/Earbuds/comments/1w1o3iq/best_noise_cancelling_earbuds_for_crowded_train/
-- 期望条数：20条，包含评论和回复
-
-返回的关键字段：
-
-> 评论编号：t1_p6qu7vt\
-> 所属帖子：t3_1w1o3iq\
-> 父级编号：t3_1w1o3iq\
-> 评论正文：If your budget can go upto 280 dollars as you wrote in your post, why not but the Airpods Pro 3s? Many reviews claim that its the best ANC buds in the market.\
-> 发布时间：2026-08-30T06:02:48
-
-另有作者名称、作者编号、评论链接、点赞数、采集时间、评论类型、是否删除、时区标记等字段。父级编号指向帖子或被回复的评论；实际返回量可能因整页和回复采集与期望量不同。
-
-[查看并使用：Reddit 评论采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-comment)
-
-### 4. Reddit 账号列表采集
-
-输入账号名和期望条数，批量获取公开内容编号、标题、关联账号、链接和发布时间。适用于账号公开内容盘点与主题研究。
-
-输入示例：
-
-- Reddit 账号名：`roboticLawnmowers`
-- 期望条数：25条；每次调用处理一个账号，多个账号可分次汇总
-
-返回的关键字段：
-
-以下为[官方页面](https://www.bazhuayu.com/apps/SpiderKing999/reddit-account-list)展示的一条记录，未计入本次实测。
-
-> 内容编号：t3_1w6qeky\
-> 关联账号名称：Roginator5\
-> 内容标题：Navimow H5 Pro details\
-> 发布时间：2026-09-04T01:27:17
-
-另有内容链接、社区来源、来源账号、采集关键词、来源页码、采集时间、是否无数据等字段。关联账号名称与提交的来源账号是两个字段，按原始结果分别保留。
-
-[查看并使用：Reddit 账号列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-account-list)
-
-## 二、Reddit 用户需求研究实测（以通勤耳机为例）
-
-以下完成了一次 Reddit 用户需求研究：以通勤耳机为例，获取21条帖子列表、5条详情和79条评论、回复，采集费用共0.311元。
-
-本次由 Codex 于2026-12-04完成采集，按相关性搜索过去一年的讨论，再选择不同使用场景的帖子深入研究。入选帖子发表于2026-08-17至2026-11-18，评论中既有亲身体验，也有选购提问和转述，分析时分别保留。
-
-### 任务1：Reddit 用户需求研究，找产品改进方向
-
-**需求：** 负责耳机产品与市场研究，正在为新品梳理用户需求。需要了解通勤及工作衔接场景中的使用习惯、购买取舍和未满足需求，找出产品可以改进的地方，明确哪些问题需要向用户追问、哪些体验需要实际测试。本次选择列车降噪、工作会议、多场景兼用、长时佩戴和地铁开放式耳机5个讨论方向。
-
-**提示词：**
-
-> 连接 Data Hub，帮我做一轮 Reddit 用户需求研究，以通勤耳机为例。搜索 earbuds commute，按相关性获取过去一年的20条帖子结果，从中选择最多5个不同使用场景的讨论，读取帖子正文，并各获取20条评论和回复。先梳理用户在哪些场景使用、购买时在意什么，再分析他们怎样取舍、还有哪些需求没有解决，整理值得进一步访谈和产品测试的方向，保留原文、来源和回复关系。
-
-**取数：** Codex 先调用关键词列表 App 发现讨论，再复用帖子链接，读取5篇正文及其评论和回复，按编号关联上下文。本次实际取得21条列表、5条详情和79条评论、回复，最终费用 **0.311元**。
-
-| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| [Reddit 关键词列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-keyword-list) | 搜索 earbuds commute，按相关性筛选过去一年，期望20条 | 21条 | 0.081元 | 约42秒 |
-| [Reddit 帖子详情采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-detail) | 读取5个入选讨论的帖子正文 | 5条 | 0.105元 | 单次约25—35秒 |
-| [Reddit 评论采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-comment) | 获取5个讨论的评论和回复，每帖期望20条 | 79条 | 0.125元 | 单次约25—33秒 |
+| **讨论发现** | [Reddit 关键词列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-keyword-list) | Reddit 公开帖子 | 单个关键词 + 期望条数 + 排序（如相关性）+ 时间范围 | 帖子编号、帖子标题、作者、帖子链接、发布时间 |
+| **正文读取** | [Reddit 帖子详情采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-detail) | Reddit 公开帖子 | 单个帖子链接 | 帖子编号、帖子标题、完整正文、作者、评论数、点赞数 |
+| **上下文还原** | [Reddit 评论采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-comment) | Reddit 公开评论区 | 单个帖子链接 + 期望条数（含评论与回复） | 评论编号、所属帖子、父级编号、评论正文、发布时间 |
+| **账号盘点** | [Reddit 账号列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-account-list) | Reddit 公开账号 | 单个账号名 + 期望条数 | 内容编号、关联账号名称、内容标题、内容链接、发布时间 |
 
-搜索期望20条，实际返回21条；5帖各期望20条评论，实际分别返回11、18、11、25、14条，其中78条正文可读、1条正文为空。搜索按每6条0.02元、评论按每20条0.02元向上取整，详情每条0.02元，每次调用另有0.001元启动费，以上费用已全部结算。
+## 二、Data App 选用指南
+
+告诉 Agent 要调研的品类、品牌或用户问题，它会自动按“发现—深读—还原上下文”的链路组合调用：
+
+1. **按关键词或账号发现相关讨论**：用 **Reddit 关键词列表采集** 搜索特定主题并按时间/相关性筛选；若要跟踪特定 KOL 或品牌账号的发帖动态，则使用 **Reddit 账号列表采集**。
+2. **读取完整正文与多层嵌套回复**：选出代表性帖子后，用 **Reddit 帖子详情采集** 获取完整提问背景（避免被标题误导），再用 **Reddit 评论采集** 拉取评论与回复，依靠 `父级编号` 还原对话树。
+
+<Accordion title={"查看 Reddit 关键词列表采集 JSON 返回示例"}>
+
+
+```json
+{
+  "帖子编号": "t3_1wxlbfz",
+  "帖子标题": "[Reccomendation] Earbuds for work",
+  "作者": "Polesel",
+  "帖子链接": "https://www.reddit.com/r/Earbuds/comments/1wxlbfz/reccomendation_earbuds_for_work/",
+  "发布时间": "2026-10-04T17:28:24"
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 Reddit 帖子详情采集 JSON 返回示例"}>
+
+
+```json
+{
+  "帖子编号": "t3_1xzmvjp",
+  "帖子标题": "Earbuds recommandation for work meetings",
+  "作者": "Spiritual_Addendum28",
+  "评论数": 19,
+  "帖子正文": "My main use will be work meetings, so mic quality and noise cancellation are my top priorities."
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 Reddit 评论采集 JSON 返回示例"}>
+
+
+```json
+{
+  "评论编号": "t1_p6qu7vt",
+  "所属帖子": "t3_1w1o3iq",
+  "父级编号": "t3_1w1o3iq",
+  "评论正文": "If your budget can go upto 280 dollars as you wrote in your post, why not but the Airpods Pro 3s? Many reviews claim that its the best ANC buds in the market.",
+  "发布时间": "2026-08-30T06:02:48"
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 Reddit 账号列表采集 JSON 返回示例（来自官方页面示例）"}>
+
+
+```json
+{
+  "内容编号": "t3_1w6qeky",
+  "关联账号名称": "Roginator5",
+  "内容标题": "Navimow H5 Pro details",
+  "发布时间": "2026-09-04T01:27:17"
+}
+```
+
+
+</Accordion>
+
+## 三、实战演示：Reddit 用户需求研究
+
+本实战由 **Codex** 于 2026-12-04 执行完成，按相关性搜索过去一年（入选帖子发表于 2026-08-17 至 2026-11-18）的通勤耳机讨论，覆盖列车降噪、工作会议、多场景兼用、长时佩戴和地铁开放式耳机 5 个方向。
+
+### 社区讨论与需求挖掘
+
+**需求：** 负责耳机产品与市场研究，正在为新品梳理用户需求，需要了解通勤及工作衔接场景中的使用习惯、购买取舍与未满足需求，明确下一步访谈追问重点与产品测试方向。
+
+**可复用的提示词：**
+
+<div className="agent-prompt">
+
+```text
+连接 Data Hub，帮我做一轮 Reddit 用户需求研究，以通勤耳机为例。搜索 earbuds commute，按相关性获取过去一年的 20 条帖子结果，从中选择最多 5 个不同使用场景的讨论，读取帖子正文，并各获取 20 条评论和回复。先梳理用户在哪些场景使用、购买时在意什么，再分析他们怎样取舍、还有哪些需求没有解决，整理值得进一步访谈和产品测试的方向，保留原文、来源和回复关系。
+```
+
+</div>
+
+
+**取数与费用：** Codex 先搜索 21 条帖子，再精选 5 个不同场景的帖子读取正文与 79 条评论回复（78 条正文可读、1 条为空），总费用 **0.311 元**（搜索每 6 条 0.02 元、评论每 20 条 0.02 元向上取整，详情每条 0.02 元，每次调用另收 0.001 元启动费）。
+
+| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
+| --- | --- | --- | --- | --- |
+| [Reddit 关键词列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-keyword-list) | 搜索 `earbuds commute`，相关性排序，过去一年，期望 20 条 | 21 条 | 0.081 元 | 约 0.7 分钟 |
+| [Reddit 帖子详情采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-detail) | 读取 5 个入选讨论的帖子正文 | 5 条 | 0.105 元 | 约 0.4—0.6 分钟 |
+| [Reddit 评论采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-comment) | 获取 5 个讨论的评论与回复，每帖期望 20 条 | 79 条 | 0.125 元 | 约 0.4—0.6 分钟 |
+
+**Reddit 关键词搜索原始数据样本（前 3 条，共返回 21 条）：**
+
+| 内容ID (`content_id`) | 内容标题 (`content_title`) | 账号名称 (`account_name`) | 发布时间 (`publish_time`) | 内容类型 (`content_type`) | 搜索词 (`keyword`) | 内容链接 (`content_url`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| t3_1wxlbfz | [Reccomendation] Earbuds for work | Polesel | 2026-10-04T17:28:24 | — | earbuds commute | https://www.reddit.com/r/Earbuds/comments/1… |
+| t3_1v15qh3 | Headphone recommendations for commuting? | SunlightRoseSparkles | 2026-07-19T23:55:09 | — | earbuds commute | https://www.reddit.com/r/HeadphoneAdvice/co… |
+| t3_1v0zuad | How many of you commute with iems? | The_Big_Sad_1929 | 2026-07-19T19:41:00 | — | earbuds commute | https://www.reddit.com/r/iems/comments/1v0z… |
+
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 12 个字段，另含 页码 (`page_number`)、搜索链接 (`search_url`) 等核心返回字段。*
+
+**Reddit 帖子详情原始数据样本（前 3 条，共返回 5 条）：**
+
+| 内容ID (`content_id`) | 内容标题 (`content_title`) | 账号名称 (`account_name`) | 发布时间 (`publish_time`) | 点赞数 (`like_count`) | 评论数 (`comment_count`) | 正文内容 (`content_text`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| t3_1w1o3iq | Best noise cancelling earbuds for crowded train commutes without awful… | RoyalForsaken1112 | 2026-08-29T14:32:12 | 1 | 12 | After going through hundreds of threads on r/Earbuds and other audio co… |
+
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 20 个字段，另含 账号ID (`account_id`)、内容链接 (`content_url`)、搜索词 (`keyword`)、消息类型 (`message_type`)、标签列表 (`tag_list`)、视频链接 (`video_urls`) 等核心返回字段。*
+
+**Reddit 帖子评论原始数据样本（前 3 条，共返回 79 条）：**
+
+| 评论ID (`comment_id`) | 内容ID (`content_id`) | 评论用户名 (`comment_user_name`) | 发布时间 (`publish_time`) | 点赞数 (`like_count`) | 评论类型 (`comment_type`) | 评论正文 (`comment_text`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| t1_p6qu7vt | t3_1w1o3iq | ActiveTemporary2897 | 2026-08-30T06:02:48 | 1 | 1 | If your budget can go upto 280 dollars as you wrote in your post, why n… |
+| t1_p6pdjj4 | t3_1w1o3iq | Final_Letterhead_496 | 2026-08-30T00:06:30 | 1 | 1 | I have both the Bose quiet comfort and xm5. If you want top notch anc.… |
+| t1_p6mn47j | t3_1w1o3iq | [deleted] | 2026-08-29T15:53:00 | 2 | 1 | bose quietcomfort ultra, you can turn the touch controls off |
+
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 19 个字段，另含 评论链接 (`comment_url`)、评论用户ID (`comment_user_id`)、已删除标识 (`is_deleted`)、搜索词 (`keyword`)、父评论ID (`parent_comment_id`)、时区 (`timezone`) 等核心返回字段。*
 
 ![Reddit 搜索与选样：展示入选的5条搜索记录及其中3个场景的需求与验证方向](/assets/datahub/cases/reddit/02.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Reddit 搜索与选样：展示入选的5条搜索记录及其中3个场景的需求与验证方向</p>
+*图：入选的 5 条 Reddit 讨论及部分场景需求分析*
 
 ![Reddit 原文与回复：展示会议场景主帖，以及3条跨设备使用相关回复，保留评论编号和父级编号](/assets/datahub/cases/reddit/03.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Reddit 原文与回复：展示会议场景主帖，以及3条跨设备使用相关回复，保留评论编号和父级编号</p>
+*图：工作会议场景主帖及跨设备使用相关回复（保留评论与父级编号）*
 
-**结果：** Codex 将讨论按使用场景整理，帮产品团队明确了用户做选择时的不同侧重点：列车通勤要在听清播客和佩戴舒适之间取舍，工作会议更看重麦克风、续航和跨设备使用，兼顾办公室、公交与运动还要考虑体积和贴合。团队可以据此分场景访谈，进一步确认哪些需求值得优先满足。
+**分析结论与产品建议：** Codex 结合主帖背景与嵌套回复，整理出不同通勤场景的核心取舍与产品验证方向：
+
+| 讨论场景 | 用户核心诉求与取舍 | 下一步访谈与产品验证重点 |
+| --- | --- | --- |
+| **列车通勤与地铁场景** | 既要听清播客/音频，又要在意长时间佩戴舒适度；开放式耳机在地铁噪声下的体验存在分歧 | 结合耳形、型号与实际高噪环境测试开放式与入耳式降噪表现 |
+| **工作会议衔接** | 看重麦克风通话清晰度、续航与多设备无缝切换 | 针对跨设备切换痛点开展用户访谈，实测会议降噪拾音效果 |
+| **办公室、公交与运动多场景** | 兼顾不同环境，关注耳机体积、稳固贴合与防水 | 验证不同耳型下的长时佩戴贴合度，明确适用场景与兼容条件 |
 
 ![5个 Reddit 讨论场景中的用户需求与后续研究重点](/assets/datahub/cases/reddit/04.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5个 Reddit 讨论场景中的用户需求与后续研究重点</p>
-
-
-产品验证可先围绕持续佩戴、噪声环境中的听音、会议通话和跨设备使用展开。同款耳机的贴合评价有正有反，开放式耳机在地铁里的体验也存在分歧，需要结合耳形、型号和实际环境测试。每项判断保留对应原文与回复关系，方便产品、测试和内容同事回查；完成自家产品验证后，再把适用场景和兼容条件写清楚。
+*图：5 个 Reddit 讨论场景的用户需求与后续研究重点*
 
 ![Reddit 用户反馈对应的4项产品验证工作，证据编号可在报告中回查](/assets/datahub/cases/reddit/05.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Reddit 用户反馈对应的4项产品验证工作，证据编号可在报告中回查</p>
+*图：对应 Reddit 用户反馈的 4 项产品验证工作*
 
+## 四、常见问题
 
-## 从正在关注的品类开始，做一次 Reddit 用户需求研究
+**1. 哪些 AI Agent 可以调用这些 Reddit Data App？**
 
-打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词换成正在研究的品类或问题，就能开始 Reddit 用户需求研究。
+八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
 
-让 Agent 帮忙找讨论、读上下文、整理不同意见，再把用户的真实问题带进产品访谈、测试和内容准备。
+**2. 调用 Reddit Data App 如何计费？**
+
+费用由每次 0.001 元的启动费和按返回条数计算的记录费组成（如搜索每 6 条 0.02 元、评论每 20 条 0.02 元向上取整，详情每条 0.02 元）。本次获取 21 条列表、5 条详情和 79 条评论，合计仅 0.311 元。
+
+**3. 为什么不自己写脚本获取 Reddit 数据，而要用 Data Hub？**
+
+Reddit 社区讨论嵌套层级深，自研脚本不仅容易遇到访问限制，还需要自行处理评论树父级关联与字段清洗。Data Hub 直接返回结构化的 `评论编号` 与 `父级编号`，让 Agent 可以直接还原对话上下文。
+
+**4. 为什么期望采集 20 条，实际返回了 21 条或 11、25 条？**
+
+Reddit 列表与评论按整页及完整回复树返回，因此实际返回条数可能略高于或低于期望值（取决于该帖实际评论总数与分页边界），属于正常现象。
+
+## 五、开始使用
+
+- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
+- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始 Reddit 用户需求挖掘。
+- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [X（Twitter）数据能力](/zh/datahub/cases/social-media/x)、[知乎（Zhihu）内容搜索能力](/zh/datahub/cases/social-media/zhihu)、[Instagram 数据能力](/zh/datahub/cases/social-media/instagram)。
+
+## 相关推荐
+
+- 场景实战 · [如何用 AI Agent 批量挖掘 Reddit 社区用户痛点与需求？883 条评论实测](/zh/insights/reddit-product-feedback)
+
+- [为 AI Agent 接入 Google Play、Trustpilot 评论数据](/zh/datahub/cases/customer-feedback/google-play-trustpilot)
+
+- [为 AI Agent 接入知乎内容与讨论搜索数据](/zh/datahub/cases/social-media/zhihu)
+
+- [社媒运营 · Data Hub 实战案例目录](/zh/datahub/cases/social-media)

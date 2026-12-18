@@ -1,220 +1,236 @@
 ---
-title: "给 WorkBuddy、Codex 接上 YouTube 数据：研究竞品评测，准备新品测试与演示"
+title: "为 AI Agent 接入 YouTube 视频、转写与评论数据"
+description: "本文围绕 YouTube 数据接入提供两部分内容：一是 7 款 YouTube Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认批量上限与语音转写计费口径；二是 YouTube 竞品评测与观众反馈研究实测（以头戴式降噪耳机为例）（共获取 30 条列表、6 条详。"
 sidebarTitle: "YouTube"
-description: "结合视频、转写和评论研究竞品评测，准备新品测试与演示。"
 ---
 
-正在做产品市场或品牌内容，想让 WorkBuddy、Codex 这类 Agent 帮忙研究竞品评测、了解用户疑问、找内容方向、准备产品演示。
+**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
 
-但到了获取真实数据这一步，搜索结果、视频简介、语音内容和评论分散在不同位置。批量研究时，既要找到相关视频，也要取得能分析的原文，再把作者观点与观众问题对应起来。只有几个标题和摘要，很难看清一款产品到底因为什么获得认可，又在哪些使用条件下出现分歧。
+无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 YouTube 公开的关键词视频列表、视频详情、ASR 语音转写、视频评论、频道与 Shorts 列表数据，列表/详情/评论按返回条数计费、ASR 转写按视频总时长计费。
 
-用八爪鱼 Data Hub，连接 WorkBuddy、Codex 后，直接调用现成的 YouTube 采集模板（在 Data Hub 中叫 Data App），获取视频列表、详情、评论、频道信息和转写文本，再由 Agent 比较、整理。列表、详情和评论按调用次数及返回数量计费，转写按调用次数与视频总时长计费。
+本文先介绍 **7 款 YouTube Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以头戴式降噪耳机为例，演示一次完整的竞品评测与观众反馈研究（共获取 30 条列表、6 条详情、6 份英语转写与 146 条评论，总费用 **8.389 元**），附可直接复制的提示词、原始数据样本与分析结论。
 
-本文实测了 YouTube 竞品评测研究，以两款头戴式降噪耳机为例，获取30条搜索结果、6条视频详情、6份转写和146条评论，整理新品测试与官方演示方向，采集费用共8.389元。
+![Data Hub 中的7款 YouTube Data App：搜索、详情、评论、转写及频道数据](/assets/datahub/cases/youtube/01.jpg)
 
-![Data Hub 中的7款 YouTube 模板：搜索、详情、评论、转写及频道数据](/assets/datahub/cases/youtube/01.jpg)
+*图：八爪鱼 Data Hub 中的 7 款 YouTube Data App*
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Data Hub 中的7款 YouTube 模板：搜索、详情、评论、转写及频道数据</p>
+## 一、YouTube 数据能力速览
 
-## 一、YouTube 数据模板：从发现视频到取得评测原文
+| 关注项 | 能力说明 |
+| --- | --- |
+| **采集内容** | YouTube 关键词视频列表、视频详情、ASR 语音/字幕转写、视频评论、频道账号信息、频道视频列表、Shorts 列表 |
+| **支持站点/范围** | YouTube.com 公开视频、Shorts、公开评论区与频道主页 |
+| **可用应用** | 7 款官方 Data App（覆盖视频发现、详情、口播转写、评论与频道盘点） |
+| **批量能力** | 视频详情与 ASR 转写单次支持最多 200 条视频链接；搜索、评论（上限 1000 条）、频道列表与 Shorts 列表支持批量返回 |
+| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
+| **本篇实测规模** | 30 条搜索结果 + 6 条视频详情 + 6 份 ASR 英语转写（总时长约 80 分钟）+ 146 条评论（130 条匹配） |
+| **本篇实测费用** | 8.389 元（其中 ASR 转写 8.140 元，其余搜索/详情/评论合计 0.249 元） |
 
-以下是八爪鱼 Data Hub 中已有的7款 YouTube 模板。说清楚要研究的产品、品牌或频道，Agent 会按需组合调用：先找视频，再通过链接获取详情、转写和评论，也能进一步整理频道资料与公开视频。详情和转写支持批量提交视频；搜索、评论和频道列表支持批量返回记录，多个关键词、视频或频道可分次调用并汇总。
+### 7 款 Data App 能力矩阵
 
-以下输入示例用于说明调用方式；搜索、详情、转写和评论展示本次返回的一条记录。其余3款未在本次调用，按官方说明介绍输入和返回字段。
-
-### 1. YouTube 关键词列表采集
-
-输入搜索关键词和采集数量，批量获取视频编号、标题、频道、发布时间、时长和观看次数。单次处理一个关键词，可选择时间范围与结果优先级。
-
-输入示例：
-
-关键词：Sony WH-1000XM6 review；数量15；时间范围toyear；优先级relevance。
-
-返回的关键字段：
-
-> 内容编号：SkjXk3jR3qU\
-> 内容标题：Sony WH-1000XM6 Review One Year Later: Still Worth It?\
-> 频道名称：Cruz\
-> 时长文本：8:11\
-> 观看次数：3587\
-
-另有内容摘要、视频链接、频道链接、采集时间等字段。
-
-[查看并使用：YouTube 关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-keyword-list)
-
-### 2. YouTube 视频详情采集
-
-输入视频链接，批量获取标题、简介、频道、播放量、点赞数和评论数。单次可提交最多200条视频链接。
-
-输入示例：
-
-视频链接：
-
-- https://www.youtube.com/watch?v=SkjXk3jR3qU
-- https://www.youtube.com/watch?v=ORbaKZhb1iE
-
-返回的关键字段：
-
-> 视频编号：ORbaKZhb1iE\
-> 视频标题：Sony WH-1000XM6 Review: 365 Days Later...\
-> 频道名称：RecordingNOW\
-> 播放量：94464\
-> 评论数：197\
-
-另有发布时间、频道主页、简介链接、评论关闭标记、采集时间等字段。
-
-[查看并使用：YouTube 视频详情采集](https://www.bazhuayu.com/apps/mona_kk/youtube-detail-fetch)
-
-### 3. YouTube ASR 解析
-
-输入视频链接与输出语言，批量获取语音或可用字幕的转写文本、识别状态、语言和视频时长。单次支持1—200条视频，受限或无可用字幕的视频可能没有文本。
-
-输入示例：
-
-批量解析以下视频，输出语言均为en：
-
-- https://www.youtube.com/watch?v=SkjXk3jR3qU
-- https://www.youtube.com/watch?v=ORbaKZhb1iE
-
-返回的关键字段：
-
-> 视频编号：SkjXk3jR3qU\
-> 转写文本：All around there's noise.（开头节选）\
-> 输出语言：en\
-> 视频时长：491000毫秒（8分11秒）\
-> 识别状态：有效\
-
-另有输入语言、识别说明、内容链接、更新时间等字段。
-
-[查看并使用：YouTube ASR 解析](https://www.bazhuayu.com/apps/mona_kk/youtube-asr)
-
-### 4. YouTube 视频评论采集
-
-输入视频链接和采集数量，批量获取评论正文、作者、发布时间、点赞数与回复关系。单次处理一条视频，最多请求1000条评论；多个视频由 Agent 分次调用并汇总。
-
-输入示例：
-
-视频链接：https://www.youtube.com/watch?v=ORbaKZhb1iE；期望30条评论。
-
-返回的关键字段：
-
-> 视频编号：ORbaKZhb1iE\
-> 评论编号：UgxMY9qJ_ri1-chonnF4AaABAg\
-> 评论正文：What about the ANC when wearing Shades? ARe the XM6 cushions, thick enough?\
-> 点赞数：0\
-> 频道主作者：否\
-
-另有父评论编号、发布时间、回复数、创作者爱心、采集时间等字段。
-
-[查看并使用：YouTube 视频评论采集](https://www.bazhuayu.com/apps/mona_kk/youtube-video-comments)
-
-### 5. YouTube 账号信息采集
-
-输入账号名称、@handle或频道链接，获取名称、粉丝数、内容数、国家地区和关联链接。单次查询一个账号，多账号由 Agent 分次调用并汇总。
-
-输入示例：
-
-账号：@DHRME。
-
-返回的关键字段：
-
-> 账号ID：YouTube 频道唯一标识，以 UC 开头\
-> 账号名称：频道展示名称\
-> 主页链接：YouTube 频道主页地址\
-> 粉丝数：频道粉丝总数\
-> 内容数：已发布内容条数\
-
-另有国家地区、加入时间、累计观看数、关联链接、更新时间等字段。
-
-[查看并使用：YouTube 账号信息采集](https://www.bazhuayu.com/apps/mona_kk/youtube-account-info)
-
-### 6. YouTube 账号列表采集
-
-输入账号或频道标识和期望数量，批量获取公开视频编号、标题、正文、链接及关联账号信息。单次处理一个频道，最多请求1000条。
-
-输入示例：
-
-账号：DHRME；期望20条公开内容。
-
-返回的关键字段：
-
-> 内容编号：YouTube 公开内容的唯一标识\
-> 内容标题：公开内容的标题\
-> 内容正文：公开内容附带的正文文本\
-> 内容链接：公开内容的访问链接\
-> 账号名称：账号对外展示的名称\
-
-另有发布时间、封面、频道头像、共创信息、采集时间等字段。
-
-[查看并使用：YouTube 账号列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-account-list)
-
-### 7. YouTube Shorts 列表采集
-
-输入账号名称和期望数量，批量获取 Shorts 编号、标题、正文、时长、观看数和发布时间。单次处理一个账号，最多请求1000条。
-
-输入示例：
-
-账号：UlanziJapan（官方输入示例中的账号）；期望20条 Shorts。
-
-返回的关键字段：
-
-> 内容编号：Shorts 内容的稳定唯一编号\
-> 内容标题：Shorts 展示标题\
-> 账号名称：发布该 Shorts 的账号名称\
-> 展示时长：页面展示的视频时长，例如 0:37\
-> 观看数：视频观看次数的原始数值，接口以字符串返回\
-
-另有内容链接、发布时间、认证标记、合作标记、采集时间等字段。
-
-[查看并使用：YouTube Shorts 列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-shorts-list)
-
-## 二、YouTube 竞品评测研究实测（以头戴式降噪耳机为例）
-
-以下完成一次 YouTube 竞品评测研究：以 Sony WH-1000XM6 和 Bose QuietComfort Ultra Headphones 2nd Gen 为例，比较不同作者的评测与观众反馈，整理3组新品测试和演示安排，采集费用共8.389元。
-
-本次由 Codex 于2026-12-07完成采集。两款耳机各选3位作者，入选视频发表于2025-12-11至2026-09-15，转写总时长80分3秒。涉及固件变化的评价按视频发布时的描述理解。
-
-### 任务1：YouTube 竞品评测研究，安排新品测试与演示
-
-**需求：** 负责耳机新品的产品市场和测试工作，需要了解竞品在哪些体验上获得认可、哪些地方意见不一，安排自家新品的测试和官方演示。本次选择同为头戴式降噪耳机的 Sony WH-1000XM6 与 Bose QuietComfort Ultra Headphones 2nd Gen，各研究3位作者的评测，再结合对应评论补充观众最想问清楚的问题。
-
-**提示词：**
-
-> 连接 Data Hub，帮我们做一次 YouTube 竞品评测研究。我们正在准备头戴式降噪耳机新品，请比较 Sony WH-1000XM6 和 Bose QuietComfort Ultra Headphones 2nd Gen 的评测与观众反馈。覆盖不同作者，先总结两款产品的评价重点、共同看法和分歧，再整理自家新品应优先测试的体验与官方演示方向，保留视频、原文和可用的时间位置。
-
-**取数：** Codex 先按型号搜索，再从30条结果中选出6条评测，批量获取详情和英语转写，并读取对应评论。最终返回146条评论，按视频编号核对后，130条与入选视频匹配；其余16条保留原始记录并排除出分析。
-
-| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| [YouTube 关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-keyword-list) | 搜索两款型号，各取15条 | 30条 | 0.032元 | 单次约42—52秒 |
-| [YouTube 视频详情采集](https://www.bazhuayu.com/apps/mona_kk/youtube-detail-fetch) | 批量提交6条入选视频链接 | 6条 | 0.061元 | 约33秒 |
-| [YouTube ASR 解析](https://www.bazhuayu.com/apps/mona_kk/youtube-asr) | 批量解析6条视频，输出英语转写 | 6条 | 8.140元 | 约64秒 |
-| [YouTube 视频评论采集](https://www.bazhuayu.com/apps/mona_kk/youtube-video-comments) | 6条视频各取最多30条评论 | 146条 | 0.156元 | 单次约48—157秒 |
+| **视频发现** | [YouTube 关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-keyword-list) | YouTube 公开视频 | 单个关键词 + 数量 + 时间范围 + 优先级 | 内容编号、内容标题、频道名称、时长文本、观看次数 |
+| **详情核对** | [YouTube 视频详情采集](https://www.bazhuayu.com/apps/mona_kk/youtube-detail-fetch) | YouTube 公开视频 | 视频链接清单（单次最多 200 条） | 视频编号、视频标题、频道名称、播放量、评论数 |
+| **口播转写** | [YouTube ASR 解析](https://www.bazhuayu.com/apps/mona_kk/youtube-asr) | YouTube 公开视频 | 视频链接清单（1—200 条）+ 输出语言（如 `en`） | 视频编号、转写文本、输出语言、视频时长、识别状态 |
+| **观众反馈** | [YouTube 视频评论采集](https://www.bazhuayu.com/apps/mona_kk/youtube-video-comments) | YouTube 公开评论区 | 单个视频链接 + 期望条数（最多 1000 条） | 视频编号、评论编号、评论正文、点赞数、频道主作者 |
+| **频道背调** | [YouTube 账号信息采集](https://www.bazhuayu.com/apps/mona_kk/youtube-account-info) | YouTube 公开频道 | 单个账号名 / `@handle` / 频道链接 | 账号 ID、账号名称、主页链接、粉丝数、内容数 |
+| **频道盘点** | [YouTube 账号列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-account-list) | YouTube 公开频道 | 单个频道标识 + 期望条数（最多 1000 条） | 内容编号、内容标题、内容正文、内容链接、账号名称 |
+| **短视频盘点** | [YouTube Shorts 列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-shorts-list) | YouTube Shorts | 单个账号名 + 期望条数（最多 1000 条） | 内容编号、内容标题、账号名称、展示时长、观看数 |
 
-本次10次调用均已结算。搜索与评论每次启动费0.001元，记录费每20条0.015元，按单位向上取整；详情启动费0.001元，每条0.01元。转写启动费0.04元，按总视频时长每分钟0.1元计费：80分3秒向上计为81分钟，转写费用8.14元。
+## 二、Data App 选用指南
+
+告诉 Agent 要研究的产品型号或对标频道，它会自动组合以下链路：
+
+1. **深度对比多博主评测观点**：先用 **YouTube 关键词列表采集** 搜索产品评测，批量传入 **YouTube 视频详情采集** 筛选高播放样本，再批量调用 **YouTube ASR 解析** 拿到完整口播逐字稿，配合 **YouTube 视频评论采集** 提取观众高频疑问。
+2. **长期跟踪特定 KOL 或竞品官方频道**：用 **YouTube 账号信息采集** 获取频道体量，再通过 **YouTube 账号列表采集** 或 **YouTube Shorts 列表采集** 定期盘点其长视频与短视频发布动态。
+
+<Accordion title={"查看 YouTube 关键词列表采集 JSON 返回示例"}>
+
+
+```json
+{
+  "内容编号": "SkjXk3jR3qU",
+  "内容标题": "Sony WH-1000XM6 Review One Year Later: Still Worth It?",
+  "频道名称": "Cruz",
+  "时长文本": "8:11",
+  "观看次数": 3587
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 YouTube 视频详情采集 JSON 返回示例"}>
+
+
+```json
+{
+  "视频编号": "ORbaKZhb1iE",
+  "视频标题": "Sony WH-1000XM6 Review: 365 Days Later...",
+  "频道名称": "RecordingNOW",
+  "播放量": 94464,
+  "评论数": 197
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 YouTube ASR 解析 JSON 返回示例"}>
+
+
+```json
+{
+  "视频编号": "SkjXk3jR3qU",
+  "转写文本": "All around there's noise.（开头节选）",
+  "输出语言": "en",
+  "视频时长": "491000毫秒（8分11秒）",
+  "识别状态": "有效"
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 YouTube 视频评论采集 JSON 返回示例"}>
+
+
+```json
+{
+  "视频编号": "ORbaKZhb1iE",
+  "评论编号": "UgxMY9qJ_ri1-chonnF4AaABAg",
+  "评论正文": "What about the ANC when wearing Shades? ARe the XM6 cushions, thick enough?",
+  "点赞数": 0,
+  "频道主作者": "否"
+}
+```
+
+
+</Accordion>
+
+## 三、实战演示：YouTube 竞品评测研究
+
+本节以**头戴式降噪耳机**为例。本实战由 **Codex** 于 2026-12-07 执行完成，对比 **Sony WH-1000XM6** 与 **Bose QuietComfort Ultra Headphones 2nd Gen**，每款各选 3 位不同评测作者（视频发表于 2025-12-11 至 2026-09-15，转写总时长 80 分 3 秒）。
+
+### 评测转写与评论对比分析
+
+**需求：** 负责耳机新品的产品市场与测试工作，需要了解两款竞品在哪些体验上获得一致认可、哪些方面存在分歧，结合评论区观众提问，制定自家新品的优先测试项与官方演示方向。
+
+**可复用的提示词：**
+
+<div className="agent-prompt">
+
+```text
+连接 Data Hub，帮我们做一次 YouTube 竞品评测研究。我们正在准备头戴式降噪耳机新品，请比较 Sony WH-1000XM6 和 Bose QuietComfort Ultra Headphones 2nd Gen 的评测与观众反馈。覆盖不同作者，先总结两款产品的评价重点、共同看法和分歧，再整理自家新品应优先测试的体验与官方演示方向，保留视频、原文和可用的时间位置。
+```
+
+</div>
+
+
+**取数与费用：** Codex 先搜索 30 条结果并筛选出 6 条评测，随后批量获取详情、ASR 英语转写与评论（146 条中 130 条与入选视频匹配），总费用 **8.389 元**（ASR 转写按每分钟 0.1 元计费，80 分 3 秒向上计为 81 分钟，加 0.04 元启动费合计 8.140 元）。
+
+| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
+| --- | --- | --- | --- | --- |
+| [YouTube 关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-keyword-list) | 搜索两款型号，各取 15 条 | 30 条 | 0.032 元 | 约 0.7—0.9 分钟 |
+| [YouTube 视频详情采集](https://www.bazhuayu.com/apps/mona_kk/youtube-detail-fetch) | 批量提交 6 条入选视频链接 | 6 条 | 0.061 元 | 约 0.6 分钟 |
+| [YouTube ASR 解析](https://www.bazhuayu.com/apps/mona_kk/youtube-asr) | 批量解析 6 条视频，输出英语转写 | 6 条 | 8.140 元 | 约 1.1 分钟 |
+| [YouTube 视频评论采集](https://www.bazhuayu.com/apps/mona_kk/youtube-video-comments) | 6 条视频各取最多 30 条评论 | 146 条 | 0.156 元 | 约 0.8—2.6 分钟 |
+
+**YouTube 关键词列表原始数据样本（前 3 条，共返回 30 条）：**
+
+| 内容ID (`content_id`) | 内容标题 (`content_title`) | 频道名称 (`channel_name`) | 发布时间 (`publish_time_text`) | 视频时长 (`duration_text`) | 频道认证 (`is_channel_verified`) | 内容链接 (`content_url`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| EB6i4ChTWxU | Sony WH-1000X The Collexion vs. Sony WH-1000XM6: TESTED and Compared! | SoundGuys | 5mo ago | 10:50 | `true` | https://www.youtube.com/watch?v=EB6i4ChTWxU |
+| e3WkpKH7uz4 | Sony XM4C vs. XM5 vs. XM6: Which headphones should you buy? | SoundGuys | 4w ago | 11:29 | `true` | https://www.youtube.com/watch?v=e3WkpKH7uz4 |
+| H7fhhJi5mN0 | Sony WF-1000XM6 - This is a REAL UPGRADE! | Flossy Carter | 9mo ago | 45:39 | `true` | https://www.youtube.com/watch?v=H7fhhJi5mN0 |
+
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 38 个字段，另含 正文内容 (`content_text`)、内容类型 (`content_type`)、搜索词 (`keyword`)、关键词类型 (`keyword_type`)、频道ID (`channel_id`)、频道句柄 (`channel_handle`)、认证艺人 (`is_verified_artist`)、合作视频 (`is_collaboration`)、发布时间 (`publish_time`)、时长(毫秒) (`duration_milliseconds`) 等核心返回字段。*
+
+**YouTube 视频详情原始数据样本（前 3 条，共返回 6 条）：**
+
+| 内容ID (`content_id`) | 内容标题 (`content_title`) | 账号名称 (`account_name`) | 发布时间 (`publish_time`) | 播放量 (`play_count`) | 点赞数 (`like_count`) | 评论数 (`comment_count`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| SkjXk3jR3qU | Sony WH-1000XM6 Review One Year Later: Still Worth It? | Cruz | 2026-09-15T00:00:00 | 3589 | 42 | 10 |
+| ORbaKZhb1iE | Sony WH-1000XM6 Review: 365 Days Later... | RecordingNOW | 2026-05-15T00:00:00 | 94464 | 1361 | 197 |
+| b_fx4t8ESNc | Sony WH-1000XM6 in 2026 - Still Worth It? | Austin Davis | 2026-07-05T00:00:00 | 11346 | 118 | 37 |
+
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 31 个字段，另含 内容链接 (`content_url`)、正文内容 (`content_text`)、账号ID (`account_id`)、主页链接 (`account_home_url`)、频道ID (`channel_id`)、账号身份 (`account_identity`)、关闭评论 (`comments_turned_off`)、作者粉丝数 (`account_fans_count`)、文章类型 (`article_type`)、消息类型 (`message_type`) 等核心返回字段。*
+
+**YouTube 视频语音转写（ASR）原始数据样本（前 3 条，共返回 6 条）：**
+
+| 内容ID (`content_id`) | 源语言 (`input_language`) | 输出语言 (`output_language`) | 视频时长(毫秒) (`video_duration_ms`) | 转写状态 (`recognition_status`) | 语音转写正文 (`asr_text`) |
+| --- | --- | --- | --- | --- | --- |
+| SkjXk3jR3qU | en | en | 491000 | 有效 | "All around there's noise. I didn't know much about the XM6s before [mu… |
+| ORbaKZhb1iE | en | en | 1018000 | 有效 | "I have owned the Sony WH-1000XM6 since the first day of release, so th… |
+| b_fx4t8ESNc | en | en | 1097000 | 有效 | "Are the Sony WH-1000XM6s really the best headphones out on the market?… |
+
+*注：本表展示 6 个关键原始字段；该 Data App 完整返回共 13 个字段，另含 视频链接 (`video_url`)、内容链接 (`content_url`)、识别说明 (`recognition_message`)、文件链接 (`file_url`) 等核心返回字段。*
+
+**YouTube 视频评论原始数据样本（前 3 条，共返回 146 条）：**
+
+| 评论ID (`comment_id`) | 视频ID (`video_id`) | 频道名称 (`channel_name`) | 发布时间 (`published_at`) | 点赞数 (`like_count`) | 回复数 (`reply_count`) | 评论正文 (`comment_text`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ugx7GGND9mR3fJMfLPt4AaABAg | SkjXk3jR3qU | — | 2026-10-07T09:44:34 | 2 | 1 | Good vid brother us small tech youtubers need to stick togeather! |
+| Ugxj4piwh-KyeaoBDMx4AaABAg | SkjXk3jR3qU | — | 2026-10-07T09:44:34 | 0 | 0 | I am planning on buying new headphones. I used bose qc this week and i… |
+| UgwNkaL5nJMC3F8eVSl4AaABAg | SkjXk3jR3qU | — | 2026-11-07T09:44:34 | 0 | 0 | Where can i find the voice cue settings? |
+
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 16 个字段，另含 父评论ID (`parent_comment_id`)、作者ID (`author_id`)、相对时间 (`relative_published_time`)、评论类型 (`comment_type`)、频道主本人 (`is_channel_owner`)、作者点赞 (`has_creator_heart`)、视频链接 (`video_url`) 等核心返回字段。*
 
 ![YouTube 搜索与评测样本：展示4条搜索结果，以及6条入选视频的作者、时长和匹配评论数](/assets/datahub/cases/youtube/02.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>YouTube 搜索与评测样本：展示4条搜索结果，以及6条入选视频的作者、时长和匹配评论数</p>
+*图：入选的 6 条 YouTube 评测视频样本与匹配评论数*
 
 ![YouTube 原文证据：展示6条评测转写摘录和2条观众评论，原文与中文解读分列](/assets/datahub/cases/youtube/03.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>YouTube 原文证据：展示6条评测转写摘录和2条观众评论，原文与中文解读分列</p>
+*图：评测口播转写摘录与观众评论原文对照*
 
-**结果：** Codex 将6位作者的评测与对应评论放在一起，先整理了两款产品的整体评价：Sony 的降噪、轻量和折叠便携获得肯定，佩戴感、默认音色和触控响应则有不同意见；Bose 的舒适度得到3位作者认可，但对低音的喜好、底噪表现，以及固件更新后的操作方式，评价并不一致。
+**分析结论与新品安排：** Codex 将 6 位博主的口播观点与观众追问交叉整理，提炼出两款竞品的共识/分歧，并规划出 3 组新品测试与官方演示方向：
+
+| 竞品/工作项 | 评测共识与分歧摘要 | 自家新品测试与官方演示方向 |
+| --- | --- | --- |
+| **Sony WH-1000XM6** | 降噪、轻量与折叠便携获肯定；佩戴压迫感、默认音色与触控响应存在分歧 | 覆盖不同耳形、头围及戴眼镜场景下的长时佩戴与降噪表现测试 |
+| **Bose QC Ultra 2nd Gen** | 佩戴舒适度获一致认可；低音偏好、底噪及固件更新后的操作体验评价不一 | 对照默认与调音后的声音风格，明确适用听音偏好并准备对比演示 |
+| **办公与连接测试** | 评论区高频关注眼镜佩戴漏音、有线麦克风与多设备切换 | 重点测试办公通话、有线麦、多设备切换与电量查看，结合实测结果准备官方演示 |
 
 ![两款头戴式降噪耳机的 YouTube 评测对照：共同认可、分歧与使用条件](/assets/datahub/cases/youtube/04.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>两款头戴式降噪耳机的 YouTube 评测对照：共同认可、分歧与使用条件</p>
-
-据此，新品可以先安排3组工作：测试长时间佩戴与降噪，覆盖不同耳形、头围和眼镜；对照默认与调音后的声音，说明适合哪些内容和听音习惯；再检查办公通话、有线麦克风、多设备切换和电量查看。产品市场同事可结合自家测试结果，准备试戴、调音和办公连接的演示，讲清适用条件。每项建议都保留对应原文，方便测试、产品和内容同事一起讨论。
+*图：两款耳机在 YouTube 评测中的共识、分歧与使用条件*
 
 ![根据 YouTube 评测与观众疑问整理的3组新品测试和官方演示安排](/assets/datahub/cases/youtube/05.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>根据 YouTube 评测与观众疑问整理的3组新品测试和官方演示安排</p>
+*图：基于评测与评论整理的 3 组新品测试与演示安排*
 
-## 从正在准备的新品开始，做一次 YouTube 竞品评测研究
+## 四、常见问题
 
-打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词换成自己的产品与竞品，就能开始研究。
+**1. 哪些 AI Agent 可以调用这些 YouTube Data App？**
 
-让 Agent 帮忙找评测、读原文、整理用户疑问，再结合自家产品测试，确定值得重点介绍的体验和演示内容。
+八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
+
+**2. 调用 YouTube Data App 如何计费？为什么 ASR 转写费用相对较高？**
+
+搜索、详情和评论非常便宜（本次 3 项合计仅 0.249 元）；**YouTube ASR 解析** 涉及音视频语音识别转写，按视频总时长每分钟 0.1 元（不足 1 分钟向上取整）+ 0.04 元启动费计费，因此建议先通过详情筛选高价值视频再批量转写，以控制成本。
+
+**3. 为什么不自己写脚本获取 YouTube 数据，而要用 Data Hub？**
+
+YouTube 不仅需要分别获取视频元信息与分页评论，长视频语音转写更需要音频抽取与 ASR 模型推理链路。Data Hub 将搜索、详情、ASR 转写与评论封装为一体，Agent 一次可批量提交最多 200 条视频链接直接拿到结构化文本。
+
+**4. 如果视频本身受限或没有可用字幕，ASR 解析会返回什么？**
+
+`YouTube ASR 解析` 会通过 `识别状态` 字段明确返回是否有效，受限或无有效音轨/字幕的视频可能不返回转写文本，Agent 可据此自动剔除或替换样本。
+
+## 五、开始使用
+
+- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
+- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始 YouTube 竞品评测与内容研究。
+- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [TikTok 数据能力](/zh/datahub/cases/social-media/tiktok)、[Instagram 数据能力](/zh/datahub/cases/social-media/instagram)、[Reddit 数据能力](/zh/datahub/cases/social-media/reddit)。
+
+## 相关推荐
+
+- 场景实战 · [如何用 AI Agent 整理 YouTube 竞品评测与观众疑问？490 条视频热评实测](/zh/insights/youtube-review-research)
+
+- [为 AI Agent 接入 Instagram 账号、Reels 与评论数据](/zh/datahub/cases/social-media/instagram)
+
+- [为 AI Agent 接入 TikTok 视频、评论与账号数据](/zh/datahub/cases/social-media/tiktok)
+
+- [社媒运营 · Data Hub 实战案例目录](/zh/datahub/cases/social-media)

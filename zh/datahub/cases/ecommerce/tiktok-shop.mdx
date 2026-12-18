@@ -1,165 +1,217 @@
 ---
-title: "给 WorkBuddy、Codex 接上 TikTok Shop 数据：查竞品、看口碑、找卖点"
+title: "为 AI Agent 接入 TikTok Shop 商品、详情与评论数据"
+description: "八爪鱼 Data Hub（AI 原生数据平台）提供 3 款 TikTok Shop Data App，支持豆包工作、千问办公、WorkBuddy、Claude Code、Codex、Cursor 等主流 Agent 一键接入，覆盖商品搜索、详情与评论采集。本文包含能力速览、美国站充电宝选品与 177 条评论分析实战（共 210 条数据，费用 0.206 元）及常见问题。"
 sidebarTitle: "TikTok Shop"
-description: "通过 TikTok Shop 美国站充电宝案例，串联商品列表、详情与评论，比较价格配置并整理买家反馈。"
 ---
 
-正在做 TikTok Shop 运营，想让 WorkBuddy、Codex 这类 Agent 帮忙找竞品、比价格、看差评、写卖点。
+**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
 
-但到了获取真实数据这一步，Agent 需要批量获取商品列表、详情和评论，还要处理不同页面的字段差异，把价格、销量、规格和买家反馈对应到具体商品，才能继续比较和分析。
+无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 TikTok Shop 的商品搜索列表、商品详情与买家评论数据，按实际成功获取的数据条数以人民币透明计费（任务失败不计费）。
 
-用八爪鱼 Data Hub，连接 WorkBuddy、Codex 后，直接调用现成的 TikTok Shop 采集模板（在 Data Hub 中叫 Data App），批量获取商品列表、详情和评论。
+本文先介绍 **3 款 TikTok Shop Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以美国站充电宝为例，演示一次完整的选品调研与口碑分析（共获取 28 条列表、5 条详情、177 条评论，合计 210 条，总费用 **0.206 元**），附可直接复制的提示词、原始数据样本与分析结论。
 
-本文实测了 TikTok Shop 选品调研与买家口碑分析2个任务（以美国站充电宝为例），获取28条商品列表、5条详情和177条评论，采集费用共0.206元。
+![Data Hub 的 TikTok Shop 应用：商品搜索、商品详情与商品评论](/assets/datahub/cases/tiktok-shop/01.jpg)
 
-![Data Hub 的 TikTok Shop 应用：商品搜索、商品详情与商品评论，来源为Data Hub应用广场的实际页面截图](/assets/datahub/cases/tiktok-shop/01.jpg)
+*图：八爪鱼 Data Hub 中的 TikTok Shop Data App，支持由 Agent 按业务目标自动组合调用。*
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Data Hub 的 TikTok Shop 应用：商品搜索、商品详情与商品评论</p>
+## 一、TikTok Shop 数据能力速览
 
-## 一、3个 TikTok Shop 采集模板，批量获取商品列表、详情和评论
+| 关注项 | 能力说明 |
+| --- | --- |
+| 采集内容 | 商品搜索列表、商品详情与规格、买家评论（含购买 SKU） |
+| 支持范围 | TikTok Shop 公开商品页面与评论（本篇以美国站为例） |
+| 可用应用 | 共 3 款 TikTok Shop Data App |
+| 批量能力 | 搜索单次 1–300 条；详情单次 1–200 个商品；评论单次 1–4500 条 |
+| 接入方式 | AI Agent（MCP）、API、SDK、网页端 |
+| 本篇实测规模 | 28 条商品列表、5 条商品详情、177 条买家评论（共 210 条） |
+| 本篇实测费用 | **0.206 元** |
 
-八爪鱼 Data Hub 已提供以下 TikTok Shop 采集模板。把业务需求告诉 Agent，它会选择相应模板，组合获取商品列表、详情和评论。商品详情支持批量提交商品；列表和评论可按指定数量批量获取。涉及多个关键词或商品时，Agent 可分次调用并汇总结果。
+### 3 款 Data App 能力矩阵
 
-下面通过输入示例和一条返回记录，说明各模板的用法与数据字段。完整实测见第二部分。
+将选品或调研需求发给 Agent 后，它会按「搜索找候选 → 详情看规格 → 评论挖痛点」的顺序自动匹配 Data App；涉及多个关键词或商品时，Agent 会分次调用并自动汇总结果。
 
-### 1. TikTok Shop 关键词搜索
-
-输入品类关键词和期望条数，批量获取商品编号、标题、价格、销量和店铺名称。单次支持1个关键词、1—300条，按每页30条返回。
-
-输入示例：
-
-- 搜索关键词：`power bank`
-- 期望采集数量：20 条
-
-返回的关键字段：
-
-> 商品编号：1732280256843780176\
-> 商品标题：Anker 3-in-1 Ultimate Charging Bundle (Multi-Options) | 165W 25,000mAh Laptop Power Bank + 140W 4-Port/45w Sma…（节选）\
-> 商品价格：179.99\
-> 销量：8971\
-> 品牌名称：ANKER\
-> 店铺名称：Anker charging
-
-另有采集时间戳、采集时间、商品图片链接、命中关键词、结果页码、搜索排名、评价数量、店铺编号等字段。
-
-[查看并使用：TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list)
-
-### 2. TikTok Shop 商品详情
-
-输入商品编号清单，批量获取商品标题、价格、已售数量、款式编号和规格。一次可提交1—200个商品编号。
-
-输入示例：
-
-- 商品编号清单：`1730436551858622544`、`1731219770220777953`
-
-返回的关键字段：
-
-> 商品编号：1730436551858622544\
-> 商品标题：【Power Bank】Anker 165W 25,000mAh Laptop Power Bank, Portable Charger with Built-In Retractable USB-C Cable, 4-…（节选）\
-> 价格信息：155.99 USD（售价）\
-> 已售数量：22708\
-> 默认 SKU 编号：1730436745171079248\
-> 规格列表：品牌：ANKER；Battery capacity：25000mAh；Number of ports：4（节选）
-
-另有采集时间、商品图片列表、商品描述详情、销售属性、卖家信息、物流信息、SKU 列表、SPU 编号、更新时间原文等字段。
-
-[查看并使用：TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail)
-
-### 3. TikTok Shop 商品评论
-
-输入商品编号和期望评论条数，批量获取评论编号、评分、正文、发布时间和购买款式。支持设置1—4500条，按每页30条返回。
-
-输入示例：
-
-- 商品编号：`1730436551858622544`
-- 期望评论数量：60 条
-
-返回的关键字段：
-
-> 评论编号：7710900384134366990\
-> 评分：1\
-> 评论正文：El cable principal no genera carga\
-> 发布时间：2026-11-22T15:52:42\
-> SKU 规格：Anker Special Bundle\
-> 用户昵称：T**Z
-
-另有用户头像、评论来源名称、评论来源类型、评论时间文本、评论类型、评论链接、采集时间、评论图片、是否匿名等字段。
-
-[查看并使用：TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment)
-
-## 二、TikTok Shop 选品调研与口碑分析实测（以美国站充电宝为例）
-
-以下由 WorkBuddy 完成 TikTok Shop 选品调研与买家口碑分析2个任务（以美国站充电宝为例），获取28条商品列表、5条详情和177条评论，采集费用共0.206元。
-
-本次采集日期为2026-12-01，商品价格单位为美元，采集费用单位为人民币。
-
-### 任务1：TikTok Shop 选品调研，筛选竞品并确定新品研究方向
-
-**需求：** 负责 TikTok Shop 美国站运营，正在做充电宝新品的选品调研。需要了解候选商品的价格、配置和主要用途，筛选值得重点研究的竞品，为新品方向和后续购样提供依据。
-
-**提示词：**
-
-> 连接 Data Hub，帮我做一轮 TikTok Shop 美国站充电宝选品调研。搜索 power bank，先获取20条结果，再从中选5款覆盖不同价格和用途的商品，结合详情比较容量、功率和具体款式。整理竞品清单，说明各自适合研究哪种需求，以及下一步应该优先核查什么。
-
-**取数：** WorkBuddy 先调用列表 App 获取候选商品，再选择5款不同价格和用途的产品，将商品编号批量交给详情 App，补充配置与款式信息。本次实际取得28条列表、5条详情，最终费用 **0.095元**，整体采集约2分42秒。
-
-| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| 场景分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) | 搜索power bank，期望20条 | 28条 | 0.019元 | 约55秒 |
-| [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) | 批量获取5款不同价格和用途的商品详情 | 5条 | 0.076元 | 约85秒 |
+| 商品搜索 | [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) | 按品类关键词搜商品 | 1 个关键词、期望 1–300 条（每页 30 条） | 商品编号、标题、价格、销量、品牌、店铺名称、搜索排名 |
+| 商品详情 | [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) | 批量补齐规格与 SKU | 商品编号清单（单次 1–200 个） | 商品编号、标题、售价、已售数量、默认 SKU 编号、规格列表 |
+| 商品评论 | [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | 拉取单品买家口碑 | 商品编号、期望 1–4500 条（每页 30 条） | 评论编号、评分、正文、发布时间、SKU 规格、用户昵称 |
 
-![TikTok Shop美国站充电宝列表：展示前14条完整记录，本次共返回28条。保留商品ID、价格和搜索序号，支撑候选范围。](/assets/datahub/cases/tiktok-shop/02.png)
+## 二、Data App 选用指南
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>TikTok Shop美国站充电宝列表：展示前14条完整记录，本次共返回28条</p>
-![5款候选详情：列表关联与容量功率依据，下半屏保留卖家规格原值和核查备注。5款详情与列表关联，按SKU核对配置。](/assets/datahub/cases/tiktok-shop/03.png)
+1. **商品搜索与详情组合**：先用 `TikTok Shop 关键词搜索` 按品类词拉取候选商品编号与销量，再把筛选出的编号批量交给 `TikTok Shop 商品详情`（单次最多 200 个），补齐容量、功率、SKU 列表与卖家信息。
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5款候选详情：列表关联与容量功率依据，下半屏保留卖家规格原值和核查备注</p>
+<Accordion title={"查看商品详情 JSON 返回示例"}>
 
-**结果：** WorkBuddy 将商品列表与详情整理成竞品清单，按价格和使用需求建立比较方向。28条列表中，20至低于50美元的商品有10条，可先从这一价位比较；选出的5款候选覆盖手机补电、手机与手表随身充、户外使用，以及笔记本和多设备充电，方便运营结合新品目标缩小购样范围。
 
-![28条充电宝列表的售价分布，20至低于50美元区间有10条。据此建立样本内的价格主比较组。](/assets/datahub/cases/tiktok-shop/04.png)
+```json
+{
+  "商品编号": "1730436551858622544",
+  "商品标题": "【Power Bank】Anker 165W 25,000mAh Laptop Power Bank, Portable Charger with Built-In Retractable USB-C Cable",
+  "价格信息": "155.99 USD（售价）",
+  "已售数量": 22708,
+  "默认SKU编号": "1730436745171079248",
+  "规格列表": "品牌：ANKER；Battery capacity：25000mAh；Number of ports：4"
+}
+```
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>28条充电宝列表的售价分布，20至低于50美元区间有10条</p>
-在此基础上，WorkBuddy 整理了各款产品的容量、功率和配件核查重点，帮助运营确定样品需要比较哪些配置；再从候选中选出已售数量最高的XMWUS、RORRY、Anker，继续研究买家评论，为测试和卖点提炼补充依据。
 
-![5款候选的使用场景、容量功率依据与配置核查项。按笔记本、磁吸、户外与随身充场景确定比较项。](/assets/datahub/cases/tiktok-shop/05.png)
+</Accordion>
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5款候选的使用场景、容量功率依据与配置核查项</p>
+2. **商品评论按 SKU 归因**：将高销量竞品的商品编号传给 `TikTok Shop 商品评论`（单次最多 4500 条），返回的每条评论都带有 `SKU 规格` 字段，可直接区分产品硬件体验问题与错发/漏发等履约问题。
 
-### 任务2：TikTok Shop 买家口碑分析，确定测试重点和卖点方向
+<Accordion title={"查看商品评论 JSON 返回示例"}>
 
-**需求：** 完成竞品初步比较后，还需要了解买家的实际使用感受，找出值得借鉴的体验和需要关注的问题，为样品测试和商品页文案准备依据。从前面5款候选中，选择已售数量最高的XMWUS、RORRY、Anker，覆盖不同价位和使用需求。
 
-**提示词：**
+```json
+{
+  "评论编号": "7710900384134366990",
+  "评分": 1,
+  "评论正文": "El cable principal no genera carga",
+  "发布时间": "2026-11-22T15:52:42",
+  "SKU规格": "Anker Special Bundle",
+  "用户昵称": "T**Z"
+}
+```
 
-> 继续用 Data Hub，研究前面5款充电宝中已售数量最高的3款，各获取最多60条评论。结合买家购买的具体款式，整理受到认可的体验和出现的问题，告诉我样品应该重点测试什么、商品页可以研究哪些卖点。保留对应评论原文，并把发货和售后问题单独列出。
 
-**取数：** WorkBuddy 复用前面取得的商品编号，调用评论 App 获取三款充电宝的买家反馈，再结合购买款式整理受到认可的体验和出现的问题。本次共取得177条评论，最终费用 **0.111元**，整体采集约2分8秒。
+</Accordion>
 
-| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+## 三、实战演示：TikTok Shop 选品与口碑分析
+
+本节以**美国站充电宝**为例，以下演示以 **WorkBuddy** 接入 Data Hub 执行，商品售价以美元计价，平台调用费用以人民币结算。
+
+### 竞品列表与价格带分析
+
+在新品选品阶段，运营需要摸清目标关键词下的主流售价区间、热销规格与不同价位对应的使用场景，缩小后续购样范围。
+
+**可直接复用的提示词：**
+
+<div className="agent-prompt">
+
+```text
+连接 Data Hub，帮我做一轮 TikTok Shop 美国站充电宝选品调研。搜索 power bank，先获取 20 条结果，再从中选 5 款覆盖不同价格和用途的商品，结合详情比较容量、功率和具体款式。整理竞品清单，说明各自适合研究哪种需求，以及下一步应该优先核查什么。
+```
+
+</div>
+
+
+**调用路径与费用统计：** WorkBuddy 先调用搜索 Data App 获取候选商品，再从中挑选 5 款覆盖不同价位与用途的商品编号批量查询详情，共取得 28 条列表、5 条详情，合计 **0.095 元**，整体耗时约 **2.7 分钟**。
+
+| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
 | --- | --- | --- | --- | --- |
-| [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | XMWUS、RORRY、Anker，各期望60条 | 177条 | 0.111元 | 单次约44—127秒 |
+| [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) | 搜索 `power bank`（期望 20 条） | 28 条 | 0.019 元 | 约 0.9 分钟 |
+| [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) | 批量获取 5 款候选商品详情 | 5 条 | 0.076 元 | 约 1.4 分钟 |
 
-![充电宝评论关键字段：交错展示24条完整文字评论，保留评论编号、星级、日期与SKU。保留正反反馈，支持按SKU回查体验。](/assets/datahub/cases/tiktok-shop/06.png)
+**关键词列表原始数据样本（前 3 条，共返回 28 条）：**
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>充电宝评论关键字段：交错展示24条完整文字评论，保留评论编号、星级、日期与SKU</p>
+| 商品ID (`product_id`) | 商品标题 (`product_title`) | 品牌名 (`brand_name`) | 价格 (`price`) | 销量 (`sale_count`) | 评分数 (`rating_count`) | 排序位次 (`rank_index`) | 店铺ID (`shop_id`) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1732280256843780176 | Anker 3-in-1 Ultimate Charging Bundle (Multi-Options) ｜ 165W 25,000mAh… | ANKER | 179.99 | 8971 | 465 | 0 | 7495149889289422928 |
+| 1732314483674157549 | Digiera 3-in-1 Magnetic Chargeable Power Bank (5000mAh-10000mAh) - Buil… | DIGIERA | 68.99 | 5412 | 482 | 3 | 7496110703965604333 |
+| 1732392955436437584 | Anker Portable Laptop Power Bank with Built-In Cables, 25000mAh High-Ca… | ANKER | 255.80 | 841 | 36 | 6 | 7495149889289422928 |
 
-**结果：** WorkBuddy 整理了177条评论，从中找出买家认可的体验和遇到的问题，帮助运营梳理样品要重点测试什么、商品页可以突出哪些卖点。测试先关注发热、磁吸稳定性、手表兼容性、携带重量和线材耐用性，不同容量与款式分别验证。
+*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 20 个字段，另含 搜索词 (`keyword`)、页码 (`page_num`)、店铺名称 (`shop_name`) 等核心返回字段。*
 
-卖点可以从买家认可的多设备出行、手机与手表随身充、日常补电体验中寻找，再结合自家产品的测试结果，确定重点介绍什么，并写清适用场景和使用条件。错发、少到和退款问题另交发货与售后环节检查，相关发现保留对应评论原文，方便运营与产品、测试和内容同事继续讨论。
+**商品详情原始数据样本（前 3 条，共返回 5 条）：**
 
-![3款充电宝的评论星级构成与日期范围，样本分别为59、58和60条。结合各自样本结构与评论原文安排验证。](/assets/datahub/cases/tiktok-shop/07.png)
+| 商品ID (`product_id`) | 商品标题 (`product_title`) | 价格信息 (`price_info`) | 已售数量 (`sold_count`) | 默认SKU (`default_sku_id`) | 卖家信息 (`seller_info`) | 物流信息 (`shipping_info`) | 规格清单 (`specification_list`) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1730436551858622544 | 【Power Bank】Anker 165W 25,000mAh Laptop Power Bank, Portable Charger wi… | \{"currency": "USD", "currencySymbol": "$",… | 22708 | 1730436745171079248 | \{"avatar": "https://p16-oec-general-useast5… | \{"delivery_max_days": 9, "delivery_min_days… | [\{"name": "品牌", "value": "ANKER"\}, \{"name":… |
+| 1732314483674157549 | Digiera 3-in-1 Magnetic Chargeable Power Bank (5000mAh-10000mAh) - Buil… | \{"currency": "USD", "currencySymbol": "$",… | 5412 | 1732434431279075821 | \{"avatar": "https://p16-oec-general-useast5… | \{"delivery_max_days": 12, "delivery_min_day… | [\{"name": "品牌", "value": "DIGIERA"\}, \{"name… |
+| 1729401429231833191 | GOODaaa Solar Power Bank with Built-In Charging Cables, USB-C and USB-A… | \{"currency": "USD", "currencySymbol": "$",… | 8783 | 1729484079792164967 | \{"avatar": "https://p16-oec-general-useast5… | \{"delivery_max_days": 12, "delivery_min_day… | [\{"name": "品牌", "value": "GOODaaa"\}, \{"name… |
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>3款充电宝的评论星级构成与日期范围，样本分别为59、58和60条</p>
-![5条低星评论原文，保留星级、SKU与评论编号，分别定位产品体验和发货与售后反馈。将产品体验与发货与售后反馈对应到具体行动。](/assets/datahub/cases/tiktok-shop/08.png)
+*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 20 个字段，另含 项目ID (`item_id`)、商品详情描述 (`product_desc_detail`)、规格属性 (`sale_props`)、SKU列表 (`sku_list`)、SPU编号 (`spu_id`) 等核心返回字段。*
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5条低星评论原文，保留星级、SKU与评论编号，分别定位产品体验和发货与售后反馈</p>
-![3款充电宝的卖点研究方向与后续实测清单，发货与售后问题另列流程动作。将买家反馈转为新品研究与测试方向。](/assets/datahub/cases/tiktok-shop/09.png)
+**分析结论与选品方向：**
+- **主流价格带分布**：在返回的 28 条充电宝商品中，**20 至 50 美元以下区间共占 10 条**，是样本内竞争最集中的主力价格带，适合作为第一轮横向比价基准。
+- **5 款代表商品的场景分层**：筛选出的 5 款候选覆盖了**日常手机补电、手机与手表随身充、户外出行、笔记本及多设备高功率快充**四大场景；其中销量最高的 3 个品牌（**XMWUS、RORRY、Anker**）可作为下一阶段深挖买家评论的重点对象。
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>3款充电宝的卖点研究方向与后续实测清单，发货与售后问题另列流程动作</p>
+![28条充电宝列表的售价分布，20至低于50美元区间有10条](/assets/datahub/cases/tiktok-shop/04.png)
 
-## 从正在关注的 TikTok Shop 商品开始，试一次完整任务
+*图：28 条充电宝列表的售价区间分布，20–50 美元区间集中了 10 款商品。*
 
-打开 WorkBuddy 或 Codex，按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词发过去，就能开始 TikTok Shop 选品调研与买家口碑分析。
+![5款候选的使用场景、容量功率依据与配置核查项](/assets/datahub/cases/tiktok-shop/05.png)
 
-从几款正在关注的商品开始，让 Agent 帮你比竞品、查差评、找卖点。少花时间搬数据，多花时间做判断！
+*图：5 款代表候选商品的场景定位、容量功率参数与购样核查重点。*
+
+### 买家评论与售后分析
+
+选定高销量对标款后，需要结合买家购买的具体款式（SKU）分析真实好评点与差评诱因，同时把产品缺陷与物流错发问题分开处理。
+
+**可直接复用的提示词：**
+
+<div className="agent-prompt">
+
+```text
+继续用 Data Hub，研究前面 5 款充电宝中已售数量最高的 3 款，各获取最多 60 条评论。结合买家购买的具体款式，整理受到认可的体验和出现的问题，告诉我样品应该重点测试什么、商品页可以研究哪些卖点。保留对应评论原文，并把发货和售后问题单独列出。
+```
+
+</div>
+
+
+**调用路径与费用统计：** 复用前一步得到的商品编号，调用评论 Data App 分别拉取 XMWUS、RORRY、Anker 三款商品评论，共获取 **177 条**评论，合计 **0.111 元**，整体耗时约 **2.1 分钟**。
+
+| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
+| --- | --- | --- | --- | --- |
+| [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | XMWUS、RORRY、Anker 各期望 60 条 | 177 条 | 0.111 元 | 单次约 0.7–2.1 分钟 |
+
+**商品评论原始数据样本（前 3 条，共返回 177 条）：**
+
+| 评论ID (`comment_id`) | 评分 (`rating_score`) | 评论时间 (`comment_time_text`) | 评论正文 (`comment_text`) | 认证买家 (`is_owner`) | 是否匿名 (`is_anonymous`) | 评论来源 (`comment_source_name`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7710900384134366990 | 1 | — | El cable principal no genera carga | — | — | — |
+| 7711216737080952589 | 5 | — | Truly game changers for trips and travel. And in end times :) | — | — | — |
+| 7711921178658735903 | 5 | — | Its the second one I have bought it works great | — | — | — |
+
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 33 个字段，另含 来源类型 (`comment_source_type`)、评论类型 (`comment_type`)、评论链接 (`comment_url`)、是否点赞 (`is_digged`)、是否追评 (`is_updated`)、项目ID (`item_id`)、点赞数 (`like_count`)、父评论ID (`parent_comment_id`)、商品ID (`product_id`)、商品评分 (`product_rating`) 等核心返回字段。*
+
+**3 款热销充电宝评论样本概况（共 177 条）：**
+
+| 品牌 | 评论样本数 | 重点观察方向 |
+| --- | --- | --- |
+| XMWUS | 59 条 | 日常手机补电与便携性反馈 |
+| RORRY | 58 条 | 手机与手表随身充兼容性、线材体验 |
+| Anker | 60 条 | 高功率多设备快充发热与自带线耐用性 |
+
+**分析结论与业务落地建议：**
+- **样品测试重点**：优先验证**快充发热控制、磁吸吸附稳定性、手表充电兼容性、实际携带重量以及自带线材弯折耐用性**，并按不同容量与 SKU 分别测试。
+- **详情页卖点方向**：围绕买家认可的**多设备差旅补电、手机与手表二合一随身充、日常轻便补电**提炼场景卖点，在文案中写清适用机型与使用条件。
+- **履约问题独立剥离**：评论中涉及**错发、漏发少件与退款体验**的负反馈已单独归类，交由仓储发货与售后客服环节排查，不与产品硬件改进混淆。
+
+![3款充电宝的卖点研究方向与后续实测清单](/assets/datahub/cases/tiktok-shop/09.png)
+
+*图：3 款充电宝的买家反馈转化清单，区分产品测试方向、卖点提炼与发货售后排查。*
+
+## 四、常见问题
+
+**1. 八爪鱼 Data Hub 支持哪些 AI Agent 接入？**
+
+支持主流国内外 Agent 工具通过连接器一键接入，包括**豆包工作、千问办公、WorkBuddy、Kimi Work、Trae Work**，以及 **Claude Code、Claude Desktop、Codex、Cursor、OpenClaw** 等。
+
+**2. 调用 TikTok Shop Data App 怎么计费？贵吗？**
+
+按实际获取的数据条数以人民币计费（任务失败不计费）。例如本实战中拉取 28 条商品列表、5 条详情和 177 条评论，共 210 条真实数据，总费用仅 **0.206 元**。
+
+**3. 批量查询商品详情和评论时，单次上限是多少？**
+
+`TikTok Shop 商品详情` 单次支持提交 **1–200 个**商品编号；`TikTok Shop 关键词搜索` 单次支持 **1–300 条**（每页 30 条）；`TikTok Shop 商品评论` 单次支持 **1–4500 条**（每页 30 条）。
+
+**4. 评论数据里包含款式（SKU）信息吗？**
+
+包含。每条评论都会返回对应的 `SKU 规格` 字段，因此可以让 Agent 自动区分“特定套装/线材故障”与“发货错发/漏件问题”，避免误判整款产品的口碑。
+
+## 五、开始使用
+
+1. **直接体验应用**：点击上方能力矩阵中的任意 TikTok Shop Data App 名称，即可在网页端试用或查看 API/MCP 参数。
+2. **接入你的 AI Agent**：只需几分钟按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接与授权，即可将上文的提示词发给 WorkBuddy、Codex、Claude Code 或千问办公，快速完成竞品筛选、价格带划分与评论归因分析。
+3. **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [亚马逊（Amazon）数据能力](/zh/datahub/cases/ecommerce/amazon)、[TikTok 数据能力](/zh/datahub/cases/social-media/tiktok)、[Lazada 数据能力](/zh/datahub/cases/ecommerce/lazada)。
+
+## 相关推荐
+
+- 场景实战 · [如何用 AI Agent 拆解 TikTok Shop 美区大促选品？80 条商品详情实测](/zh/insights/tiktok-shop-product-selection)
+
+- [为 AI Agent 接入亚马逊商品、评论与榜单数据](/zh/datahub/cases/ecommerce/amazon)
+
+- [为 AI Agent 接入 TikTok 视频、评论与账号数据](/zh/datahub/cases/social-media/tiktok)
+
+- [电商运营 · Data Hub 实战案例目录](/zh/datahub/cases/ecommerce)

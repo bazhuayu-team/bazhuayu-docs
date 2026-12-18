@@ -1,186 +1,225 @@
 ---
-title: "给 WorkBuddy、Codex 接上 Facebook 数据，完成品牌社区运营研究"
+title: "为 AI Agent 接入 Facebook 主页、帖子与评论数据"
+description: "本文围绕 Facebook 数据接入提供两部分内容：一是 5 款 Facebook Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认主页盘点与评论提取的串联方式；二是 Facebook 品牌社区运营与评论研究实测（以 Roborock 全球官方主页为例）（共获。"
 sidebarTitle: "Facebook"
-description: "结合主页帖子与评论，整理品牌社区内容选题和客服跟进事项。"
 ---
 
-做 Facebook 品牌运营，想让 WorkBuddy、Codex 帮忙研究主页内容、查看讨论，找出下一批选题和需要回应的用户问题。
+**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
 
-主页帖子、关键词搜索和评论在不同页面。仅把热门帖标题抄下来，还难以分清品牌发布、渠道促销和真实使用反馈，也容易漏掉藏在普通帖子下的具体投诉。
+无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Facebook 公开的账户资料、主页帖子、关键词帖子、帖子详情与帖子评论数据，按实际返回与调用规则以人民币透明计费。
 
-八爪鱼 Data Hub 提供账号、帖子与评论采集模板，在平台中叫 Data App。Agent 可以先找账号和帖子，再沿帖子编号补充评论，把内容线索与客服事项一起整理出来。
+本文先介绍 **5 款 Facebook Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以Roborock 全球主页为例，演示一次完整的品牌社区运营与评论研究（共获取 1 条账号资料、10 条关键词帖、20 条主页帖、5 条详情与 11 条评论，合计 47 条，总费用 **0.1680 元**），附可直接复制的提示词、原始数据样本与分析结论。
 
-本文实测 Facebook 品牌社区运营研究，整理下一轮内容建议和需要客服跟进的用户反馈（以 Roborock 官方全球主页为例）。取得20条主页帖、5条帖子详情和11条评论，连同账号资料与关键词探索累计47条记录，费用0.1680元。
+![Facebook相关 Data App：官方应用目录截图](/assets/datahub/cases/facebook/01.png)
 
-![Facebook相关 Data App：官方应用目录截图，展示本主题相关采集模板及搜索入口](/assets/datahub/cases/facebook/01.png)
+*图：八爪鱼 Data Hub 中的 5 款 Facebook Data App*
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook相关 Data App：官方应用目录截图</p>
+## 一、Facebook 数据能力速览
 
-## 一、5个 Facebook 模板，串起账号、帖子和评论
+| 关注项 | 能力说明 |
+| --- | --- |
+| **采集内容** | Facebook 账户信息、关键词帖子、账号主页帖子、帖子详情、帖子评论 |
+| **支持站点/范围** | Facebook 公开主页、公开帖子与公开评论区 |
+| **可用应用** | 5 款官方 Data App（覆盖主页背调、关键词探索、发帖盘点与评论提取） |
+| **批量能力** | 账户信息与帖子详情支持提交清单批量获取；关键词帖子与账号帖子支持按期望条数返回；评论按帖子编号与唯一标识返回全部评论 |
+| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
+| **本篇实测规模** | 1 条账号资料 + 10 条关键词帖 + 20 条主页帖 + 5 条帖子详情 + 11 条评论（共 47 条记录） |
+| **本篇实测费用** | 0.1680 元 |
 
-账号模板用于核实主页，关键词模板用于探索相关讨论；账号帖子与详情模板负责取得发布内容，评论模板继续读取帖下反馈。Agent 按账号、帖子编号关联这些材料，归类内容主题、活动参与和具体使用问题。
+### 5 款 Data App 能力矩阵
 
-下面列出输入示例与同一条实跑记录的关键字段。批量示例展示部分对象，完整参数与结果保留在实跑总结和数据表中。
+| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| **主页核实** | [Facebook 账户信息采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-info) | Facebook 公开主页 | 账号名清单（支持批量提交） | 账号名称、账号编号、粉丝数、账号主页链接、网站 |
+| **品牌探索** | [Facebook 关键词帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-keyword-posts) | Facebook 公开帖子 | 关键词 + 期望数量（如 10 条） | 账号名称、帖子编号、帖子正文、发布时间、评论数、帖子链接 |
+| **主页盘点** | [Facebook 账号帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-post-list) | Facebook 公开主页 | 账号编号 + 期望数量（如 20 条） | 账号名称、帖子编号、帖子正文、发布时间、评论数、帖子链接 |
+| **详情补齐** | [Facebook 帖子详情采集](https://www.bazhuayu.com/apps/mona_kk/facebook-post-detail) | Facebook 公开帖子 | 帖子链接清单（支持批量提交） | 账号名称、帖子编号、帖子正文、发布时间、点赞数、评论数 |
+| **评论提取** | [Facebook 帖子评论采集](https://www.bazhuayu.com/apps/mona_kk/facebook-comment-collector) | Facebook 公开评论区 | 帖子 ID + 帖子唯一标识 + 排序（如 `All comments`） | 评论编号、帖子编号、评论内容、发布时间、点赞数、评论链接 |
 
-### 1. Facebook 账户信息采集
+## 二、Data App 选用指南
 
-输入 Facebook 账号名清单，批量取得主页名称、编号、受众规模与主页链接，供后续账号和内容研究使用。
+把要运营的主页或品牌关键词告诉 Agent，它会自动串联以下 5 款 Data App：
 
-输入示例：
+1. **主页盘点与外部舆情对照**：先用 **Facebook 账户信息采集** 取得官方主页编号与粉丝规模，再调用 **Facebook 账号帖子采集** 盘点近期发布内容；同时用 **Facebook 关键词帖子采集** 了解站外经销商与用户的自然讨论。
+2. **深读重点帖子与筛选评论区线索**：选出抽奖、新品或场景帖后，先用 **Facebook 帖子详情采集** 补齐互动数据，再把返回的帖子编号与唯一标识交给 **Facebook 帖子评论采集** 提取全部评论，区分活动参与与真实售后求助。
 
-- Facebook 账号清单：`RoborockGlobal`、`ulanzi.studio`
+<Accordion title={"查看 Facebook 账户信息采集 JSON 返回示例"}>
 
-第二项采用 App 手册的输入示例，用于说明批量提交方式。
 
-返回的关键字段：
+```json
+{
+  "账号名称": "Roborock",
+  "账号编号": "100066457299200",
+  "粉丝数": 670000,
+  "账号主页链接": "https://www.facebook.com/RoborockGlobal",
+  "网站": "http://amazon.com/stores/page/69ADA24D-41D1-454D-9AAC-68D2B6252352"
+}
+```
 
-> 账号名称：Roborock\
-> 账号编号：100066457299200\
-> 粉丝数：670000\
-> 关注数：未返回\
-> 账号主页链接：https://www.facebook.com/RoborockGlobal\
-> 网站：http://amazon.com/stores/page/69ADA24D-41D1-454D-9AAC-68D2B6252352\
 
-另有广告状态、地址、地址链接、分类集合、主要分类、封面图片链接等字段。
+</Accordion>
 
-[查看并使用：Facebook 账户信息采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-info)
+<Accordion title={"查看 Facebook 账号帖子采集 JSON 返回示例"}>
 
-### 2. Facebook 关键词帖子采集
 
-输入关键词，返回 Facebook 公开帖子中的正文、发布账号、发布时间和链接。
+```json
+{
+  "账号名称": "Roborock",
+  "帖子编号": "1530502622508300",
+  "帖子正文": "For the ones who turn every little idea into their next big project. 🎨🎁 Give the DIY hero in your life more time to create...",
+  "发布时间": "2026-12-08T05:33:04",
+  "评论数": 1,
+  "帖子链接": "https://www.facebook.com/story.php?story_fbid=1530502622508300&id=100066457299200"
+}
+```
 
-输入示例：
 
-- 采集关键词：`Roborock Qrevo`
-- 期望采集数量：`10`
+</Accordion>
 
-返回的关键字段：
+<Accordion title={"查看 Facebook 帖子详情采集 JSON 返回示例"}>
 
-> 账号名称：Kim Anh\
-> 帖子编号：29311690565187602\
-> 帖子正文：🔥 ROBOROCK QREVO S PRO – NHÀ SẠCH TINH TƯƠM, THẢNH THƠI TẬN HƯỞNG! 🔥  Không cần tốn hàng giờ quét dọn, đã có Roborock Qrevo S Pro lo việc nhà giúp bạn…（节选）\
-> 发布时间：2026-11-06T13:05:44\
-> 评论数：0\
-> 帖子链接：https://www.facebook.com/story.php?story_fbid=29311690565187602&id=100003201416799\
 
-另有账号编号、采集时间、账号主页、账号身份、附加内容、联合创作者等字段。
+```json
+{
+  "账号名称": "Roborock",
+  "帖子编号": "1527801196111776",
+  "帖子正文": "🎉 GIVEAWAY ALERT: Roborock Wrapped 2026! 🎧🧼 Your year in clean was anything but low-key!...",
+  "发布时间": "2026-12-05T22:50:15",
+  "点赞数": 20,
+  "评论数": 10
+}
+```
 
-[查看并使用：Facebook 关键词帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-keyword-posts)
 
-### 3. Facebook 账号帖子采集
+</Accordion>
 
-输入 Facebook 账号编号和期望帖子数量，获取主页帖子的正文、链接、发布时间及互动字段，适合整理账号发布内容。
+<Accordion title={"查看 Facebook 帖子评论采集 JSON 返回示例"}>
 
-输入示例：
 
-- Facebook 账号编号：`100066457299200`
-- 期望采集数量：`20`
+```json
+{
+  "评论编号": "1100978509630445",
+  "帖子编号": "1525788612979701",
+  "评论内容": "The “after” is much better!",
+  "发布时间": "2026-12-04T21:06:17",
+  "点赞数": 0,
+  "评论链接": "https://www.facebook.com/reel/1922485005585548/?comment_id=1100978509630445"
+}
+```
 
-返回的关键字段：
 
-> 账号名称：Roborock\
-> 帖子编号：1530502622508300\
-> 帖子正文：For the ones who turn every little idea into their next big project. 🎨🎁  Give the DIY hero in your life more time to create and less time to clean wit…（节选）\
-> 发布时间：2026-12-08T05:33:04\
-> 评论数：1\
-> 帖子链接：https://www.facebook.com/story.php?story_fbid=1530502622508300&id=100066457299200\
+</Accordion>
 
-另有账号编号、账号主页、账号身份标识、附加内容、联合创作者、帖子类型等字段。
+## 三、实战演示：Facebook 社区运营研究
 
-[查看并使用：Facebook 账号帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-post-list)
+本节以**Roborock 全球主页**为例。本实战由 **Codex** 于 2026-12-08 执行完成，研究对象为 **Roborock 全球官方主页**（`RoborockGlobal`）及关键词 `Roborock Qrevo` 的公开讨论。
 
-### 4. Facebook 帖子详情采集
+### 主页内容与评论盘点
 
-提交 Facebook 帖子链接，返回发布账号、正文、发布时间和采集时间等帖子详情。
+**需求：** 品牌社区运营准备安排下一轮内容选题，同时希望及时筛选出需要客服跟进的评论。需要区分品牌发布、经销商广告、用户使用反馈与活动参与，交付可回查编号的内容建议与客服处理清单。
 
-输入示例：
+**可复用的提示词：**
 
-- 帖子链接清单：`https://www.facebook.com/100066457299200/posts/1527801196111776`、`https://www.facebook.com/100066457299200/posts/1520193500205879`
+<div className="agent-prompt">
 
-返回的关键字段：
+```text
+核实 Roborock 的官方 Facebook 主页，整理 20 条主页帖和 10 条品牌关键词结果。选最多 5 个具有不同场景和评论线索的帖子补评论，每帖最多 20 条。区分品牌发布、经销商广告、用户使用反馈和活动参与，给出内容与客服行动，保留帖子、评论编号和原文。
+```
 
-> 账号名称：Roborock\
-> 帖子编号：1527801196111776\
-> 帖子正文：🎉 GIVEAWAY ALERT: Roborock Wrapped 2026! 🎧🧼  Your year in clean was anything but low-key!  You cleaned. Rocky cleaned. And together? You made a lot of…（节选）\
-> 发布时间：2026-12-05T22:50:15\
-> 点赞数：20\
-> 评论数：10\
+</div>
 
-另有账号主页、账号编号、账号身份、附加内容、联合创作者、帖子类型等字段。
 
-[查看并使用：Facebook 帖子详情采集](https://www.bazhuayu.com/apps/mona_kk/facebook-post-detail)
+**取数与费用：** Codex 先核实主页并取得 20 条主页帖、10 条关键词帖，再复用帖子编号与链接查询 5 条详情及 4 个选样帖的 11 条评论（共 47 条记录），总费用 **0.1680 元**。
 
-### 5. Facebook 帖子评论采集
+| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
+| --- | --- | --- | --- | --- |
+| [Facebook 账户信息采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-info) | 核实 `RoborockGlobal` 账号资料 | 1 条 | 0.0090 元 | 约 0.9 分钟 |
+| [Facebook 关键词帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-keyword-posts) | 搜索 `Roborock Qrevo`，最多 10 条 | 10 条 | 0.0410 元 | 约 1.3 分钟 |
+| [Facebook 账号帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-post-list) | 按官方账号编号读取 20 条帖子 | 20 条 | 0.0710 元 | 约 1.3 分钟 |
+| [Facebook 帖子详情采集](https://www.bazhuayu.com/apps/mona_kk/facebook-post-detail) | 批量取得 5 个选样帖详情 | 5 条 | 0.0010 元 | 约 2.0 分钟 |
+| [Facebook 帖子评论采集](https://www.bazhuayu.com/apps/mona_kk/facebook-comment-collector) | 按 5 个帖子编号分别取评论（含 1 次超时重试） | 11 条 | 0.0460 元 | 单次约 1.0—1.4 分钟 |
 
-输入 Facebook 帖子 ID，返回该帖评论的内容、用户与发布时间。
+**Facebook 主页信息原始数据样本（1 个主页）：**
 
-输入示例：
+| 账号ID (`account_id`) | 账号名称 (`account_name`) | 主类目 (`category`) | 粉丝数 (`fans_count`) | 关注数 (`follow_count`) | 创建日期 (`creation_date`) | 地址 (`address`) | 广告状态 (`ad_status`) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 100066457299200 | Roborock | Appliance Manufacturer | 670000 | — | — | — | — |
 
-- 帖子 ID：`1525788612979701`
-- 帖子唯一标识（从帖子结果复用）：`pfbid0jBD23ku2VNE9SQpdGx9awG6UDFyMFTmmX2JmZNQZdi1QicJwBYgn12YA98APnK57l`
-- 评论排序方式：全部评论（`All comments`）
+*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 32 个字段，另含 主页链接 (`account_home_url`)、地址链接 (`address_url`)、类目列表 (`categories`)、联系邮箱 (`email`)、补充信息 (`info`)、简介 (`intro`)、搜索词 (`keyword`)、总点赞数 (`likes_count`)、工作地点 (`location`)、即时通讯 (`messenger`) 等核心返回字段。*
 
-评论模板使用帖子编号与唯一标识定位；期望条数是本次任务的需求，模板本身未提供数量参数。
+**Facebook 帖子列表原始数据样本（前 3 条，共返回 35 条）：**
 
-返回的关键字段：
+| 内容ID (`content_id`) | 账号名称 (`account_name`) | 发布时间 (`publish_time`) | 内容类型 (`content_type`) | 评论数 (`comment_count`) | 正文内容 (`content_text`) | 内容链接 (`content_url`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1530502622508300 | Roborock | 2026-12-08T05:33:04 | 帖子 | 1 | For the ones who turn every little idea into their next big project. 🎨🎁… | https://www.facebook.com/story.php?story_fb… |
+| 1524726806419215 | Roborock | 2026-12-03T03:07:50 | 帖子 | 1 | Making holiday magic, one little detail at a time. 🎄✨ While @bonesandbu… | https://www.facebook.com/story.php?story_fb… |
+| 1527026486189247 | Roborock | 2026-12-05T06:34:08 | 帖子 | 1 | Holiday Magic meets A Season of Light. ✨🎬 This Christmas, we’re teaming… | https://www.facebook.com/story.php?story_fb… |
 
-> 评论编号：1100978509630445\
-> 帖子编号：1525788612979701\
-> 评论内容：The “after” is much better!\
-> 发布时间：2026-12-04T21:06:17\
-> 点赞数：0\
-> 评论链接：https://www.facebook.com/reel/1922485005585548/?comment_id=1100978509630445\
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 39 个字段，另含 账号ID (`account_id`)、主页链接 (`account_home_url`)、账号身份 (`account_identity`)、附带内容 (`attached_content`)、共创者信息 (`co_creator_info`)、外部链接 (`external_url`)、反馈ID (`feedback_id`)、转发数 (`forward_count`)、群组ID (`group_id`)、是否视频 (`is_video`) 等核心返回字段。*
 
-另有作者编号、评论类型、评论用户编号、评论用户、评论视频、反馈编号等字段。
+**Facebook 帖子评论原始数据样本（前 3 条，共返回 11 条）：**
 
-[查看并使用：Facebook 帖子评论采集](https://www.bazhuayu.com/apps/mona_kk/facebook-comment-collector)
+| 评论ID (`comment_id`) | 内容ID (`content_id`) | 评论用户名 (`comment_user_name`) | 评论类型 (`comment_type`) | 认证标识 (`is_verified`) | 评论正文 (`comment_text`) |
+| --- | --- | --- | --- | --- | --- |
+| 1177422858086837 | 1512488217643074 | Greg Minck | 1 | false | Always remember too start the dinner off with a conversation about poli… |
+| 29162845416710171 | 1512488217643074 | Maria Võ | 1 | false | Congratulations 🎊🎉🎈 |
+| 1133620209597275 | 1512488217643074 | Juana Bueno Bueno | 1 | false | Repent and born again because JESÚS Christ is coming soon and Read The… |
 
-## 二、Facebook 社区运营实测（以 Roborock 全球主页为例）
+*注：本表展示 6 个关键原始字段；该 Data App 完整返回共 30 个字段，另含 作者ID (`author_id`)、评论用户ID (`comment_user_id`)、评论视频 (`comment_videos`)、反馈ID (`feedback_id`)、性别 (`gender`)、搜索词 (`keyword`)、点赞数 (`like_count`)、消息类型 (`msg_type`)、父评论ID (`parent_comment_id`)、个人主页 (`profile_url`) 等核心返回字段。*
 
-下面以 Codex 为例。本次整理与分析于2026-12-08完成，数据范围和费用如下。
+![Facebook评论原文：展示3条不同类别的记录，完整证据编号可回查](/assets/datahub/cases/facebook/02.png)
 
-### 任务1：Facebook 社区研究，确定内容选题与评论处理事项
+*图：代表性 Facebook 评论原文与分类*
 
-**需求：** 品牌社区运营准备安排下一轮内容，也想把需要客服跟进的评论及时找出来。本次研究 Roborock 官方全球主页，查看近期发布内容，再从抽奖、产品场景、创作者等帖子中选择评论样本，交付内容建议和评论处理清单。
+![Facebook运营行动表：展示4项工作、证据范围和接手事项](/assets/datahub/cases/facebook/03.png)
 
-**提示词：**
+*图：Facebook 运营行动表与对应证据范围*
 
-> 核实Roborock的官方Facebook主页，整理20条主页帖和10条品牌关键词结果。选最多5个具有不同场景和评论线索的帖子补评论，每帖最多20条。区分品牌发布、经销商广告、用户使用反馈和活动参与，给出内容与客服行动，保留帖子、评论编号和原文。
+**分析结论与运营分工：** Codex 将关键词结果中的经销商促销与官方主页反馈分开，梳理出内容团队选题与客服优先排查事项：
 
-**取数：** Codex 先核实主页，取得20条主页帖和10条关键词探索结果，再复用帖子编号与链接查询5条详情及相应评论。连同1条账号资料，共返回47条记录，费用 **0.1680元**。5个选样帖中4个取得评论，共11条；另一个超时。关键词结果主要为经销商促销，已与用户反馈分开。
+| 协作团队 | 优先处理事项 | 具体依据与执行建议 |
+| --- | --- | --- |
+| **内容运营团队** | 聚会清洁流程、干湿污渍与工具选择、售后入口说明 | 结合主页 20 条样本主题分布，前两项补充实拍与使用说明，售后类内容需先与客服确认联系入口 |
+| **客服与产品团队** | 优先核查“机器漏水、售后超 10 天未解决”单条反馈 | 保留评论原文与编号，核对用户型号、地区、保修及工单进展；抽奖参与与普通互动单独归档 |
 
-| App | 操作 | 实际返回 | 最终费用 | 采集耗时 |
-|---|---|---:|---:|---:|
-| [Facebook 账户信息采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-info) | 核实 RoborockGlobal 账号资料 | 1条 | 0.0090元 | 约51.5秒 |
-| [Facebook 关键词帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-keyword-posts) | 搜索 Roborock Qrevo，最多10条 | 10条 | 0.0410元 | 约78.8秒 |
-| [Facebook 账号帖子采集](https://www.bazhuayu.com/apps/mona_kk/facebook-account-post-list) | 按官方账号编号读取20条帖子 | 20条 | 0.0710元 | 约80.5秒 |
-| [Facebook 帖子详情采集](https://www.bazhuayu.com/apps/mona_kk/facebook-post-detail) | 复用5个帖子链接，批量取得详情 | 5条 | 0.0010元 | 约120.2秒 |
-| [Facebook 帖子评论采集](https://www.bazhuayu.com/apps/mona_kk/facebook-comment-collector) | 按5个帖子编号分别取评论；抽奖帖超时后重试，共6次运行 | 11条 | 0.0460元 | 单次约60.6—85.5秒（6次） |
+![Facebook分析图：主页20条样本的主题初分](/assets/datahub/cases/facebook/04.svg)
 
-采集耗时按单次执行时间列示，不含排队与后续分析。
+*图：主页 20 条样本的主题分布统计*
 
-![Facebook 社区运营实测（以 Roborock 全球主页为例）的表格证据；Facebook评论原文：展示3条不同类别的记录，完整证据编号可回查，可按对应原始记录核对](/assets/datahub/cases/facebook/02.png)
+![Facebook分析图：内容与评论处理的接手顺序](/assets/datahub/cases/facebook/05.svg)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook评论原文：展示3条不同类别的记录，完整证据编号可回查</p>
+*图：内容选题与评论处理的团队接手顺序*
 
-![Facebook 社区运营实测（以 Roborock 全球主页为例）的表格证据；Facebook运营行动表：展示4项工作、证据范围和接手事项，可按对应原始记录核对](/assets/datahub/cases/facebook/03.png)
+## 四、常见问题
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook运营行动表：展示4项工作、证据范围和接手事项</p>
+**1. 哪些 AI Agent 可以调用这些 Facebook Data App？**
 
-**结果：** Codex 将主页内容整理成主题表，给内容团队列出聚会清洁流程、干湿污渍与工具选择、售后信息准备三项建议。前两项可沿已有场景补充说明书和实拍；售后主题则由客服先确认联系入口与所需信息。
+八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
 
-![Facebook分析图：主页20条样本的主题初分，用于核对本次分析的样本范围与分组](/assets/datahub/cases/facebook/04.svg)
+**2. 调用 Facebook Data App 如何计费？**
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook分析图：主页20条样本的主题初分</p>
+按各 Data App 的调用与实际返回记录计费。本次获取 1 条账号资料、10 条关键词帖、20 条主页帖、5 条详情和 11 条评论共 47 条记录，总费用仅 **0.1680 元**。
 
-评论整理同时找出一项优先处理的线索：一位用户自述机器漏水、售后超过10天未解决。Codex 保留了评论原文和编号，便于客服与产品团队核对型号、地区、保修及工单。这是尚待核实的单条用户陈述。抽奖参与和简短互动已另行分类，社区团队可以按事项处理。
+**3. 为什么不自己写脚本获取 Facebook 数据，而要用 Data Hub？**
 
-![Facebook 社区运营实测（以 Roborock 全球主页为例）的后续工作分配；Facebook分析图：内容与评论处理的接手顺序](/assets/datahub/cases/facebook/05.svg)
+Facebook 主页帖子与评论区结构复杂，且评论请求需要同时传入帖子 ID 与唯一标识（`pfbid`）。Data Hub 已将账户、关键词、主页帖子、详情和评论封装为标准 Data App，Agent 可自动提取并串联这些参数。
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Facebook分析图：内容与评论处理的接手顺序</p>
+**4. `Facebook 帖子评论采集` 可以设置期望采集条数吗？**
 
-## 从一个正在运营的 Facebook 主页开始
+该 Data App 本身不设条数上限参数，而是按帖子 ID、唯一标识和排序方式（如 `All comments`）返回该帖下的评论记录；若业务上只需要前 N 条样本，由 Agent 在拿到数据后按需筛选分析即可。
 
-打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，就可以把上面的任务提示词交给 Agent。
+## 五、开始使用
 
-把主页、关注的产品和想解决的问题告诉 Agent，先整理发布内容与评论，再把选题和客服事项交给相应同事。
+- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
+- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始 Facebook 主页运营与评论研究。
+- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [Instagram 数据能力](/zh/datahub/cases/social-media/instagram)、[X（Twitter）数据能力](/zh/datahub/cases/social-media/x)、[Reddit 数据能力](/zh/datahub/cases/social-media/reddit)。
+
+## 相关推荐
+
+- 场景实战 · [如何用 AI Agent 监测 Facebook 品牌舆情与用户群组反馈？237 条帖评实测](/zh/insights/facebook-community-planning)
+
+- [为 AI Agent 接入 X 帖子、评论与账号数据](/zh/datahub/cases/social-media/x)
+
+- [为 AI Agent 接入 Reddit 帖子、评论与账号数据](/zh/datahub/cases/social-media/reddit)
+
+- [社媒运营 · Data Hub 实战案例目录](/zh/datahub/cases/social-media)

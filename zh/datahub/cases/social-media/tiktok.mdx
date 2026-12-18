@@ -1,178 +1,239 @@
 ---
-title: "给 WorkBuddy、Codex 接上 TikTok 数据：看同行内容，定下一批选题"
+title: "为 AI Agent 接入 TikTok 视频、评论与账号数据"
+description: "本文围绕 TikTok 数据接入提供两部分内容：一是 5 款 TikTok Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认批量上限与国家/语言筛选字段；二是 TikTok 短视频内容策划与观众问答分析实测（以充电宝视频为例）（共获取 20 条搜索结果、20 。"
 sidebarTitle: "TikTok"
-description: "结合视频、账号与评论，研究同行内容并策划下一批短视频。"
 ---
 
-正在做品牌短视频运营，想让 WorkBuddy、Codex 这类 Agent 帮忙研究同行内容、看观众提问、找选题、写拍摄提纲。
+**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
 
-但到了获取真实数据这一步，搜索结果、视频详情、账号资料和评论分散在不同页面。只有几个链接或文案摘录，既难比较同类内容，也容易漏掉评论里的购买顾虑。批量研究时，还要把视频、账号和回复关联起来，才能看清观众在问哪款产品、哪种用法。
+无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 TikTok 公开的关键词视频列表、视频详情、视频评论、账号资料与用户视频列表数据，按调用启动费与实际返回条数以人民币透明计费。
 
-用八爪鱼 Data Hub，连接 WorkBuddy、Codex 后，直接调用现成的 TikTok 采集模板（在 Data Hub 中叫 Data App），获取视频列表、详情、评论和账号资料，再由 Agent 整理内容方向。数据来自 TikTok 公开页面，费用包含每次调用的启动费和按实际返回数量计算的记录费。
+本文先介绍 **5 款 TikTok Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以充电宝产品视频为例，演示一次完整的短视频内容策划与问答分析（共获取 20 条搜索结果、20 条详情、150 条评论与 3 条账号资料，总费用 **0.672 元**），附可直接复制的提示词、原始数据样本与分析结论。
 
-本文实测了 TikTok 短视频内容策划任务，以面向哥伦比亚西语受众的充电宝内容为例，获取20条搜索结果、20条视频详情、150条评论和3条账号资料，整理3条拍摄提纲，采集费用共0.672元。
+![Data Hub 中的5款 TikTok 社交媒体 Data App：搜索、详情、评论、账号信息和用户视频列表](/assets/datahub/cases/tiktok/01.jpg)
 
-![Data Hub 中的5款 TikTok 社交媒体模板：搜索、详情、评论、账号信息和用户视频列表](/assets/datahub/cases/tiktok/01.jpg)
+*图：八爪鱼 Data Hub 中的 5 款 TikTok Data App*
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Data Hub 中的5款 TikTok 社交媒体模板：搜索、详情、评论、账号信息和用户视频列表</p>
+## 一、TikTok 数据能力速览
 
-## 一、TikTok 数据模板：从发现视频到读懂观众问题
+| 关注项 | 能力说明 |
+| --- | --- |
+| **采集内容** | TikTok 关键词视频搜索、视频详情（文案/播放/互动）、视频评论与回复、账号资料、用户视频列表 |
+| **支持站点/范围** | TikTok 公开视频、公开评论与公开账号主页 |
+| **可用应用** | 5 款官方 Data App（覆盖搜视频、看详情、读评论、查账号全流程） |
+| **批量能力** | 视频详情单次支持最多 100 条链接；账号信息单次支持最多 200 个用户名；搜索、评论与用户视频列表支持按期望条数批量返回 |
+| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
+| **本篇实测规模** | 20 条视频搜索 + 20 条视频详情 + 150 条视频评论 + 3 条账号资料 |
+| **本篇实测费用** | 0.672 元（共 8 次调用，含每次 0.05 元启动费） |
 
-以下是八爪鱼 Data Hub 中已有的5款 TikTok 模板。说清楚要研究的品类、账号或内容主题，Agent 就能按需组合调用。视频详情和账号信息支持批量提交；搜索、评论和用户视频列表可批量返回记录，多个关键词、视频或账号可分次调用并汇总。
+### 5 款 Data App 能力矩阵
 
-以下输入示例说明调用方式，返回字段展示其中一条记录；实际采集结果见第二部分。用户视频列表未在本次调用，示例取自官方模板说明。
-
-### 1. TikTok 关键词视频搜索
-
-输入搜索关键词和采集数量，批量获取视频编号、链接、匹配关键词和采集时间。适用于发现相关公开视频，再交给详情与评论模板继续研究。
-
-输入示例：
-
-关键词：`power bank`；最多采集20条。
-
-返回的关键字段：
-
-> 视频编号：7669941731202305301\
-> 视频链接：https://www.tiktok.com/@lotharshop/video/7669941731202305301\
-> 匹配关键词：power bank\
-> 采集时间：2026-12-04T18:20:19.066\
-
-另有关键词类型、提交关键词、业务标识、无数据标记等字段。
-
-[查看并使用：TikTok 关键词视频搜索](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-keyword-search)
-
-### 2. TikTok 视频详情采集
-
-输入视频链接，批量获取视频文案、播放量、点赞数、评论数、作者信息和发布时间。单次支持最多100条链接，适用于公开视频。
-
-输入示例：
-
-批量提交搜索返回的20条视频链接，例如：
-
-https://www.tiktok.com/@smartjoys.live/video/7683576898101972231
-
-返回的关键字段：
-
-> 视频编号：7683576898101972231\
-> 视频正文：Powerbank- batería recargable de 20.000 mAh 🔥 llévala contigo, podrás cargar hasta 4 veces tus dispositivos. 😍 Ideal para viajes, apagones o una emergencia. ‼️ 2 puertos de carga tipo c y 1 tipo usb, pantalla con indicador de carga y linterna. 🔦  #powerbank #bateria #necesario #tips\
-> 播放量：56200\
-> 评论数：52\
-> 发布国家：Colombia\
-> 文案语言：es\
-
-另有分享数、收藏数、视频时长、封面、话题标签、广告标记、作者粉丝数等字段。
-
-[查看并使用：TikTok 视频详情采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-video-detail)
-
-### 3. TikTok 视频评论采集
-
-输入视频编号和采集数量，批量获取评论正文、评论人、点赞数、发布时间和回复关系。单次处理一条视频，多个视频由 Agent 分次调用并汇总。
-
-输入示例：
-
-视频编号：`7683576898101972231`；最多采集30条评论。
-
-返回的关键字段：
-
-> 视频编号：7683576898101972231\
-> 评论编号：7695075605554479879\
-> 评论正文：precio\
-> 父评论编号：0\
-> 发布时间：2026-10-11T00:23:34\
-
-另有评论人编号、昵称、根评论编号、作者点赞和置顶标记、采集时间等字段。
-
-[查看并使用：TikTok 视频评论采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-video-comments)
-
-### 4. TikTok 账号信息采集
-
-输入用户名，批量获取昵称、简介、粉丝数、获赞数、作品数和认证状态。单次支持最多200个用户名，适用于公开账号资料核对。
-
-输入示例：
-
-用户名：`lotharshop`、`smartjoys.live`、`multikevcucuta`。
-
-返回的关键字段：
-
-> 账号编号：6618101041723572230\
-> 昵称：Lotharshop\
-> 用户名：lotharshop\
-> 粉丝数：117768\
-> 语言：es\
-
-另有个性签名、主页外链、作品数、认证状态、地区和采集时间等字段。
-
-[查看并使用：TikTok 账号信息采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-account-info)
-
-### 5. TikTok 用户视频列表
-
-输入用户名和期望数量，批量获取公开视频编号、用户名、来源任务项和采集时间。适用于盘点账号内容；取得编号后可进一步读取视频详情。
-
-输入示例：
-
-用户名：`snaikseven`；期望35条。
-
-返回的关键字段：
-
-以下为官方字段示例，不计入本次实跑。来源任务项与返回的用户名分别保留。
-
-> 内容编号：7684177072012430612\
-> 采集时间：2026-09-21T12:03:12\
-> 用户名：Shokz\
-> 任务项：snaikseven\
-
-另有用户名类型、无数据标记等字段。
-
-[查看并使用：TikTok 用户视频列表](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-account-video-list)
-
-## 二、TikTok 短视频内容策划实测（以充电宝产品视频为例）
-
-以下完成了一次 TikTok 短视频内容策划：以充电宝产品视频为例，取得20条搜索结果、20条详情、150条评论和3条账号资料，整理下一批视频的选题与拍摄提纲，采集费用共0.672元。
-
-本次由 Codex 于2026-12-04完成采集。搜索 power bank 后，根据详情中的语言、地区和文案选出5条哥伦比亚西语视频，发布时间为2026-05-08至2026-09-10，分别研究品牌推荐、日常充电、随身充电、路由器备用供电和出行携带。
-
-### 任务1：TikTok 短视频内容策划，确定下一批拍什么
-
-**需求：** 负责充电配件品牌的短视频运营，要和拍摄团队安排下一批充电宝内容。需要比较同类视频的主题与观众提问，决定先拍什么、怎样把产品和购买信息讲清楚。本次以哥伦比亚西语内容为例，整理3条可供运营、产品和摄影同事讨论的拍摄提纲。
-
-**提示词：**
-
-> 连接 Data Hub，帮我们策划下一批充电宝 TikTok 视频。先搜索 power bank，获取20条视频并补齐详情，按地区、语言和内容选5条不同主题的视频，各取30条评论，再核对3个相关账号。先看这些内容都在讲什么、观众还在问什么，再整理最多3条拍摄提纲，说明要回答的问题、演示内容、需要准备的样品和拍摄前要核实的信息，保留对应原文和来源。
-
-**取数：** Codex 先获取视频链接，再批量读取20条详情，从中选出5条视频各取30条评论，并核对3个相关账号。按视频编号关联文案与评论，按账号编号核对作者信息，最终费用 **0.672元**。
-
-| 调用App | 怎么操作 | 实际返回 | 最终费用 | 采集耗时 |
+| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| [TikTok 关键词视频搜索](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-keyword-search) | 搜索 power bank，最多20条 | 20条 | 0.064元 | 约113秒 |
-| [TikTok 视频详情采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-video-detail) | 批量提交20条搜索结果链接 | 20条 | 0.190元 | 约77秒 |
-| [TikTok 视频评论采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-video-comments) | 读取5条视频的评论，每条最多30条 | 150条 | 0.350元 | 单次约69—129秒 |
-| [TikTok 账号信息采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-account-info) | 批量提交3个相关用户名 | 3条 | 0.068元 | 约35秒 |
+| **视频发现** | [TikTok 关键词视频搜索](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-keyword-search) | TikTok 公开视频 | 搜索关键词 + 最多采集条数（如 20 条） | 视频编号、视频链接、匹配关键词、采集时间 |
+| **视频详情** | [TikTok 视频详情采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-video-detail) | TikTok 公开视频 | 视频链接清单（单次最多 100 条） | 视频编号、视频正文、播放量、评论数、发布国家、文案语言 |
+| **观众反馈** | [TikTok 视频评论采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-video-comments) | TikTok 公开评论区 | 单个视频编号 + 最多采集条数（如 30 条） | 视频编号、评论编号、评论正文、父评论编号、发布时间 |
+| **账号背调** | [TikTok 账号信息采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-account-info) | TikTok 公开账号 | 用户名清单（单次最多 200 个） | 账号编号、昵称、用户名、粉丝数、语言、认证状态 |
+| **账号盘点** | [TikTok 用户视频列表](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-account-video-list) | TikTok 公开账号 | 单个用户名 + 期望条数 | 内容编号、采集时间、用户名、来源任务项 |
 
-本次共8次调用，均已结算。搜索每10条0.007元，详情每条0.007元，评论每20条0.01元，账号资料每条0.006元；每次调用另收0.05元启动费。搜索和评论按计费单位向上取整，5条视频各返回30条评论，评论采集共0.350元。
+## 二、Data App 选用指南
+
+把要研究的品类、目标市场或对标账号告诉 Agent，它会自动组合调用以下 Data App：
+
+1. **先找同行视频，再批量补齐数据**：先用 **TikTok 关键词视频搜索** 发现相关视频（或用 **TikTok 用户视频列表** 盘点指定对标账号），然后把拿到的链接一次性交给 **TikTok 视频详情采集**，按发布国家、语言、播放量筛选出高价值样本。
+2. **深挖观众购买顾虑与核对作者背景**：对筛选出的重点视频调用 **TikTok 视频评论采集**，提取高频提问（如价格、配送、设备兼容性）；同时用 **TikTok 账号信息采集** 批量核对创作者粉丝量级与地区定位。
+
+<Accordion title={"查看 TikTok 关键词视频搜索 JSON 返回示例"}>
+
+
+```json
+{
+  "视频编号": "7669941731202305301",
+  "视频链接": "https://www.tiktok.com/@lotharshop/video/7669941731202305301",
+  "匹配关键词": "power bank",
+  "采集时间": "2026-12-04T18:20:19.066"
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 TikTok 视频详情采集 JSON 返回示例"}>
+
+
+```json
+{
+  "视频编号": "7683576898101972231",
+  "视频正文": "Powerbank- batería recargable de 20.000 mAh 🔥 llévala contigo...",
+  "播放量": 56200,
+  "评论数": 52,
+  "发布国家": "Colombia",
+  "文案语言": "es"
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 TikTok 视频评论采集 JSON 返回示例"}>
+
+
+```json
+{
+  "视频编号": "7683576898101972231",
+  "评论编号": "7695075605554479879",
+  "评论正文": "precio",
+  "父评论编号": "0",
+  "发布时间": "2026-10-11T00:23:34"
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 TikTok 账号信息采集 JSON 返回示例"}>
+
+
+```json
+{
+  "账号编号": "6618101041723572230",
+  "昵称": "Lotharshop",
+  "用户名": "lotharshop",
+  "粉丝数": 117768,
+  "语言": "es"
+}
+```
+
+
+</Accordion>
+
+<Accordion title={"查看 TikTok 用户视频列表 JSON 返回示例（来自官方页面示例）"}>
+
+
+```json
+{
+  "内容编号": "7684177072012430612",
+  "采集时间": "2026-09-21T12:03:12",
+  "用户名": "Shokz",
+  "任务项": "snaikseven"
+}
+```
+
+
+</Accordion>
+
+## 三、实战演示：TikTok 短视频内容策划
+
+本节以**充电宝产品视频**为例。本实战由 **Codex** 于 2026-12-04 执行完成。Agent 搜索 `power bank` 后，依据详情中的语言、地区与文案筛选出 5 条哥伦比亚西语视频（发布于 2026-05-08 至 2026-09-10），覆盖品牌推荐、日常充电、随身充电、路由器备用供电与出行携带 5 个主题。
+
+### 竞品视频与评论提问分析
+
+**需求：** 负责充电配件品牌的海外短视频运营，需要对比同类视频主题与观众评论区的真实提问，确定下一批先拍什么、如何把产品适配与购买信息讲清楚，输出 3 条可供运营、产品和摄影同事讨论的拍摄提纲。
+
+**可复用的提示词：**
+
+<div className="agent-prompt">
+
+```text
+连接 Data Hub，帮我们策划下一批充电宝 TikTok 视频。先搜索 power bank，获取 20 条视频并补齐详情，按地区、语言和内容选 5 条不同主题的视频，各取 30 条评论，再核对 3 个相关账号。先看这些内容都在讲什么、观众还在问什么，再整理最多 3 条拍摄提纲，说明要回答的问题、演示内容、需要准备的样品和拍摄前要核实的信息，保留对应原文和来源。
+```
+
+</div>
+
+
+**取数与费用：** Codex 共完成 8 次调用，获取 20 条搜索结果、20 条视频详情、150 条评论和 3 条账号资料，总费用 **0.672 元**（搜索每 10 条 0.007 元、详情每条 0.007 元、评论每 20 条 0.01 元、账号资料每条 0.006 元，每次调用另收 0.05 元启动费）。
+
+| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
+| --- | --- | --- | --- | --- |
+| [TikTok 关键词视频搜索](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-keyword-search) | 搜索 `power bank`，最多 20 条 | 20 条 | 0.064 元 | 约 1.9 分钟 |
+| [TikTok 视频详情采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-video-detail) | 批量提交 20 条搜索结果链接 | 20 条 | 0.190 元 | 约 1.3 分钟 |
+| [TikTok 视频评论采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-video-comments) | 读取 5 条视频的评论，每条最多 30 条 | 150 条 | 0.350 元 | 约 1.2—2.2 分钟 |
+| [TikTok 账号信息采集](https://www.bazhuayu.com/apps/SpiderKing999/tiktok-account-info) | 批量提交 3 个相关用户名 | 3 条 | 0.068 元 | 约 0.6 分钟 |
+
+**TikTok 视频详情原始数据样本（前 3 条，共返回 20 条）：**
+
+| 内容ID (`content_id`) | 账号名称 (`account_name`) | 作者粉丝数 (`account_fans_count`) | 发布时间 (`publish_time`) | 播放量 (`play_count`) | 点赞数 (`like_count`) | 评论数 (`comment_count`) | 分享数 (`share_count`) | 正文内容 (`content_text`) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 7669941731202305301 | Lotharshop | 117800 | 2026-08-04T06:51:18 | 22000 | 244 | 5 | 12 | Respuesta a @Felipe borja ¿Cuál power bank recomiendo? 🔋 La respuesta n… |
+| 7637183120021654805 | menkian | 1200000 | 2026-05-08T00:11:05 | 97000 | 6071 | 65 | 146 | AMO Las Powerbanks de @ugreen_co ❤️ Son las mejores |
+| 7707068836591275271 | COOLIMPORTADORA | 176100 | 2026-11-12T08:03:37 | 43800 | 1440 | 45 | 178 | LA ÚLTIMA TE SORPRENDERÁ, estas son las 5 powerbanks que llegaron a COO… |
+
+*注：本表展示 9 个关键原始字段；该 Data App 完整返回共 27 个字段，另含 内容链接 (`content_url`)、收藏数 (`collect_count`)、账号ID (`account_id`)、认证标识 (`is_verified`)、账号简介 (`account_signature`)、视频时长 (`video_duration`)、视频封面 (`video_cover_url`)、话题标签 (`hashtags`)、发布国家 (`publish_country`)、国家代码 (`country_code`) 等核心返回字段。*
+
+**TikTok 视频评论原始数据样本（前 3 条，共返回 150 条）：**
+
+| 评论ID (`comment_id`) | 内容ID (`content_id`) | 评论用户名 (`comment_user_name`) | 发布时间 (`publish_time`) | 点赞数 (`like_count`) | 评论类型 (`comment_type`) | 评论正文 (`comment_text`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7637186230497493776 | 7637183120021654805 | Kevin | 2026-05-08T00:23:29 | 4 | 1 | Dónde tienen la tienda oficial? para hacer pedidos a ellas |
+| 7637189042833195796 | 7637183120021654805 | pipe | 2026-05-08T00:34:17 | 3 | 1 | yo tengo la de 130 y es lo mas genial que eh tenido el único problema f… |
+| 7637202676795015943 | 7637183120021654805 | Gerz Gun | 2026-05-08T01:27:04 | 0 | 1 | Este man solo sabe de tecnología |
+
+*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 24 个字段，另含 主评论ID (`root_comment_id`)、父评论ID (`parent_comment_id`)、评论用户ID (`comment_user_id`)、搜索词 (`keyword`)、提及详情 (`detailed_mentions`)、作者点赞 (`liked_by_author`)、提及账号 (`mentions`)、作者置顶 (`pinned_by_author`)、回复总数 (`reply_comment_total`) 等核心返回字段。*
+
+**TikTok 账号主页原始数据样本（3 个账号）：**
+
+| 账号ID (`account_id`) | 账号名称 (`account_name`) | 粉丝数 (`fans_count`) | 获赞总数 (`heart_count`) | 发布内容数 (`publish_content_count`) | 地区 (`region`) | 认证标识 (`is_verified`) | 账号简介 (`account_signature`) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 6618101041723572230 | Lotharshop | 117768 | 1386225 | 2644 | — | `false` | 📍3 Sedes en Villavicencio, colombia 🇨🇴 +57… |
+| 7593417117757211668 | Smartjoys Live | 94094 | 320293 | 82 | — | `false` | 📍llegamos a toda Colombia 🇨🇴 6 años de expe… |
+| 7400816151281026053 | MULTIKEV | 9488 | 26498 | 51 | — | `false` | 🛒 Tecnología ｜ Hogar ｜ Moda ｜ Belleza ｜ Más… |
+
+*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 21 个字段，另含 关联YouTube (`is_youtube`)、简介外链 (`bio_link`)、语言 (`language`)、工作地点 (`location`)、搜索词 (`keyword`)、简介 (`intro`)、商业账号信息 (`commerce_user_info`)、含邮箱 (`is_mail`) 等核心返回字段。*
 
 ![TikTok 详情与账号：展示3条入选视频的关键字段及对应账号信息](/assets/datahub/cases/tiktok/02.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>TikTok 详情与账号：展示3条入选视频的关键字段及对应账号信息</p>
+*图：入选 TikTok 视频详情及对应账号信息*
 
 ![TikTok 评论与回复：展示5条评论原文及中文解读，以及3个主题的内容策划方向](/assets/datahub/cases/tiktok/03.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>TikTok 评论与回复：展示5条评论原文及中文解读，以及3个主题的内容策划方向</p>
+*图：代表性评论原文、中文解读及内容策划方向*
 
-**结果：** Codex 将5条视频的文案和评论放在一起比较后，发现下一批内容可以先解决“买之前没看明白”的问题。日常充电、随身充电和路由器备用供电的视频下，都出现了价格、地址、配送或购买方式的追问；品牌推荐视频里，还能看到笔记本适配和线材问题；出行视频则引出了容量单位、携带数量和个人经历的讨论。
+**分析结论与拍摄提纲：** Codex 将 5 条视频文案与 150 条评论交叉比对后，发现观众大量追问“买之前没看明白”的信息，据此整理出 3 条优先拍摄提纲：
+
+| 拟拍选题方向 | 解决的观众核心疑问 | 拍摄演示与核实重点 |
+| --- | --- | --- |
+| **这款多少钱，适合谁，怎么买** | 评论区高频追问价格、门店地址、配送与购买入口 | 同屏讲清型号、价格条件与下单路径，减少评论区咨询流失 |
+| **手机和笔记本，应该怎么选充电宝** | 品牌推荐视频下频繁出现笔记本适配与线材疑问 | 用真实手机与笔记本电脑搭配线材现场演示供电兼容性 |
+| **出发前，先看懂充电宝上的参数** | 出行视频引发容量单位与登机携带数量讨论 | 给产品铭牌清晰特写解释参数，并提前核对目标航司携带规定 |
 
 ![5条 TikTok 视频的文案主题与本次评论中的观众问题](/assets/datahub/cases/tiktok/04.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>5条 TikTok 视频的文案主题与本次评论中的观众问题</p>
-
-据此，Codex 整理了3条拍摄提纲：先拍“这款多少钱，适合谁，怎么买”，把型号、价格条件和购买入口放在一起；再拍“手机和笔记本，应该怎么选充电宝”，用实际设备与线材展示适用范围；最后拍“出发前，先看懂充电宝上的参数”，结合清晰的铭牌特写解释参数，再核对相应航空公司的要求。每条提纲都列出样品、拍摄动作、需核实的信息和评论来源，运营与摄影可以据此排期，产品同事负责核对适配和测试结果。
+*图：5 条 TikTok 视频主题与评论区观众高频问题*
 
 ![根据 TikTok 文案与评论整理的3条拟拍选题、拍摄内容和准备材料](/assets/datahub/cases/tiktok/05.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>根据 TikTok 文案与评论整理的3条拟拍选题、拍摄内容和准备材料</p>
+*图：基于文案与评论整理的 3 条 TikTok 拍摄提纲与准备清单*
 
+## 四、常见问题
 
-## 从正在策划的品类开始，安排下一批 TikTok 视频
+**1. 哪些 AI Agent 可以调用这些 TikTok Data App？**
 
-打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，把上面的提示词换成自己的品类和目标受众，就能开始 TikTok 内容策划。
+八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
 
-让 Agent 帮忙找同类内容、读观众问题、整理选题，再由团队结合自家产品和真实测试，把拍摄计划落实下来。
+**2. 调用 TikTok Data App 如何计费？**
+
+费用由每次 0.05 元启动费与按实际返回数量计算的记录费组成（搜索每 10 条 0.007 元、详情每条 0.007 元、评论每 20 条 0.01 元、账号每条 0.006 元）。本次全流程 8 次调用共获取 193 条数据，合计 0.672 元。
+
+**3. 为什么不自己写脚本获取 TikTok 数据，而要用 Data Hub？**
+
+TikTok 视频详情、评论区与账号资料接口各异，且视频正文常包含多语种文本与话题标签。Data Hub 将其封装为标准化 Data App，支持单次最多 100 条视频链接和 200 个账号的批量查询，Agent 可直接筛选国家与语言并翻译评论。
+
+**4. 可以按国家或语言直接搜索 TikTok 视频吗？**
+
+建议先通过 **TikTok 关键词视频搜索** 批量获取候选视频链接，再批量传入 **TikTok 视频详情采集**。详情接口会返回准确的 `发布国家`（如 Colombia）与 `文案语言`（如 es）字段，方便 Agent 精准过滤目标市场内容。
+
+## 五、开始使用
+
+- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
+- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始 TikTok 同行研究与选题策划。
+- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [Instagram 数据能力](/zh/datahub/cases/social-media/instagram)、[YouTube 数据能力](/zh/datahub/cases/social-media/youtube)、[TikTok Shop 数据能力](/zh/datahub/cases/ecommerce/tiktok-shop)。
+
+## 相关推荐
+
+- 场景实战 · [如何用 AI Agent 批量拆解 TikTok 爆款短视频与评论？788 条数据实测](/zh/insights/tiktok-video-planning)
+
+- [为 AI Agent 接入 Instagram 账号、Reels 与评论数据](/zh/datahub/cases/social-media/instagram)
+
+- [为 AI Agent 接入 YouTube 视频、转写与评论数据](/zh/datahub/cases/social-media/youtube)
+
+- [社媒运营 · Data Hub 实战案例目录](/zh/datahub/cases/social-media)

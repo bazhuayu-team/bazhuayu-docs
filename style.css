@@ -1068,3 +1068,51 @@ h2.m-0.font-normal button span::after {
   line-height: 0;
 }
 .blog-poster img { display: block; width: 100%; height: auto; }
+
+/* 案例正文已包含导语。保留页面元描述和各级目录简介。 */
+#header:has(+ #content:is([data-page-href*="/zh/datahub/cases/"], [data-page-href*="/zh/insights/"]) h2[id="相关推荐"]) > .prose {
+  display: none;
+}
+
+/* 可复制的 Agent 提示词 */
+.agent-prompt pre, .agent-prompt pre code, .agent-prompt pre .line {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+}
+.agent-prompt pre code { line-height: 1.8; }
+.agent-prompt pre code, .agent-prompt pre code span {
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 100% !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+}
+
+.agent-prompt {
+  --prompt-bg: #eff6ff;
+  --prompt-border: #bfdbfe;
+  --prompt-text: #193655;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--prompt-border);
+  border-radius: 14px;
+  background: var(--prompt-bg);
+}
+.dark .agent-prompt {
+  --prompt-bg: #10263d;
+  --prompt-border: #315579;
+  --prompt-text: #dfedff;
+}
+.agent-prompt > :first-child {
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+.agent-prompt :is(div, pre, code, span):not(button *) {
+  background-color: transparent !important;
+}
+.agent-prompt pre code, .agent-prompt pre code span {
+  color: var(--prompt-text) !important;
+  font-family: system-ui, sans-serif !important;
+  font-size: 15px !important;
+  line-height: 1.85 !important;
+}

@@ -1,0 +1,155 @@
+---
+title: "如何用 AI Agent 批量做 Google Hotels 酒店比价与旺季溢价监测？371 条实测"
+description: "实测用 AI Agent 接入八爪鱼 Data Hub 仅用 3.29 分钟、花费 0.0742 元采集 5 城常规与展会窗口 371 条 Google Hotels 报价，量化展会溢价倍数并识别民宿混排坑。"
+sidebarTitle: "Google Hotels 酒店比价"
+---
+
+用 AI Agent 批量做 Google Hotels 酒店比价与旺季溢价监测，直接访问 Google Hotels 公开页首屏难以核验统一入住日期、税费与房源类型；给 Agent 接入 **AI 原生数据平台**——**八爪鱼 Data Hub**，串联 2 款 Google Hotels **Data App**，即可按精确入住/退房窗口批量导出报价、星级评分与房型设施。
+
+本文以 **Codex** 实测全球 5 个高频参展城市 **371 条**平季与展期报价为例（豆包工作、千问办公、WorkBuddy、OpenClaw 等主流 Agent 均可复用）。双窗口对比显示，慕尼黑展期中位价从平季 **\$79 飙升至 \$274（约 3.5 倍）**，拉斯维加斯 CES 期间上涨 **53.9%**，且 **55.1%** 的日期检索结果为公寓或民宿，订房前必须先剔除非标房源。
+
+| 实测维度 | 核心结果 |
+| :--- | :--- |
+| 数据规模 | 371 条房源报价（5 城各两组 2 晚入住窗口的指定日期报价 296 条 + 展馆周边酒店搜索 75 条） |
+| 成本与耗时 | 共调用 15 次，结算费用 **0.0742 元**（单城双窗口完整比价均价约 **0.015 元**），总耗时 **3.29 分钟** |
+
+## 一、酒店比价对比：直接访问 vs Data Hub
+
+出海企业行政采购与参展团队在展前 60 天、30 天做全球多城酒店巡价时，手工切换城市与日期极耗时，且直接采集公开页面容易拿错默认日期报价：
+
+| 对比维度 | 让 Agent 直接访问公开网页 | 接入八爪鱼 Data Hub（Data App） |
+| :--- | :--- | :--- |
+| 可用数据与字段 | 10 次页面测试虽可见首屏价格，但全部含登录/验证提示，无法确认统一入住窗口与独立条目；难以批量对齐酒店名、每晚价格、评价数、星级与完整设施清单 | 稳定覆盖全球 5 城、10 组精确入住/退房日期窗口共 296 条报价 + 75 条展馆商圈报价；结构化返回酒店名称、详情链接、价格、星级与评价数、房型/设施及优惠标签 |
+| 耗时与接口成本 | 0.68 分钟但未形成可核验的跨城比价表；本机未计费，需大量人工核对日期与汇率 | 3.29 分钟完成 5 城 10 组窗口全量比价底表；**0.0742 元**完成 5 城全球展会酒店巡价 |
+| 长期复跑维护 | Google 旅游页动态 DOM 变动频繁，自建脚本易失效 | 无需维护脚本，展前 60 天/30 天/14 天按固定日期窗口一键复查即可 |
+
+## 二、2 款 Google Hotels App 串联与成本
+
+国际大型展会期间（如拉斯维加斯 CES、慕尼黑 BAU、阿姆斯特丹 IBC 等），酒店普遍对企业协议价设置“不适用日（Blackout Dates）”，行政差旅团队必须提前锁定展期真实散客溢价曲线与可退订备选清单。本实测采用双入口互补方案：
+
+1. **按目的地与精确日期巡价**：针对 5 大展会城市，每城设置「展会高峰 2 晚」与「邻近平季 2 晚」两组对比窗口，拉取 296 条实时报价，精确量化各城展会溢价倍数。
+2. **展馆周边商圈补充搜索**：按展馆关键词额外检索 75 家周边酒店，补齐评分评价数、免费早餐、停车费与优惠标签，用于最终筛出性价比最高的参展团队落脚点。
+
+| Data App | 调用次数 | 返回条数 | 单次耗时（分钟） | 结算费用（元） |
+| :--- | :--- | :--- | :--- | :--- |
+| [谷歌酒店采集器（按目的地与日期）](https://www.bazhuayu.com/apps/SpiderNexus/google-hotels-barcelona) | 10 | 296 | 1.30–2.81 | 0.0592 |
+| [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search) | 5 | 75 | 1.56–2.24 | 0.0150 |
+| **合计** | **15** | **371** | **总耗时 3.29** | **0.0742** |
+
+*计费说明：按实际调用与返回条数结算，本次 371 条酒店报价合计仅 0.0742 元，折合每百条约 2 分钱。*
+
+## 三、双窗口酒店报价真实返回字段样例
+
+#### 1. 谷歌酒店采集器（按目的地与日期）
+
+用于锁定精确的入住/退房日期，批量拉取同一城市在不同日期窗口的实时房价、评分与房型结构，直接算清展会溢价。
+
+| 酒店/房源名称 | 价格（每晚） | 评分与评价数 | 房型与设施（节选） |
+| :--- | :--- | :--- | :--- |
+| [云霄酒店](https://www.google.com/travel/search?q=Las%20Vegas&ved=0CIYBEMr3BGoYChMI2Jvg0_TWmAMVAAAAAB0AAAAAEMgB&ts=CAESCgoCCAMKAggDEAAaZApGEkIKCC9tLzBjdjN3MiUweDgwYmViNzgyYTRmNTdkZDE6MHgzYWNjZDVlNmQ1YjM3OWEzOg_mi4nmlq_nu7TliqDmlq8aABIaEhQKBwjrDxABGAUSBwjrDxABGBYYETICCAEqCQoFOgNVU0QaAA&qs=CAEgACgAMiJDaFVJaDVEQ3J1S2p6TThiR2drdmJTOHdNek5pZG5jUUFROA1IAA&ictx=3&ap=MAE) | US\$100 | 4.0 星（64,531 条评价） | 4 星级酒店、早餐、免费 Wi-Fi、停车($)、室外泳池、健身中心 |
+| [Studio on Fremont](https://www.google.com/travel/search?q=Las%20Vegas&ved=0CBcQyvcEahgKEwjYm-DT9NaYAxUAAAAAHQAAAAAQyAE&ts=CAESCgoCCAMKAggDEAAaZApGEkIKCC9tLzBjdjN3MiUweDgwYmViNzgyYTRmNTdkZDE6MHgzYWNjZDVlNmQ1YjM3OWEzOg_mi4nmlq_nu7TliqDmlq8aABIaEhQKBwjrDxABGAUSBwjrDxABGBYYETICCAEqCQoFOgNVU0QaAA&qs=CAEgACgAMidDaGtRMGRpVjdjYjNqN3NWR2cwdlp5OHhNWHA2Y2pJMmVUUjJFQUk4DUgA&ictx=3&ap=MAE) | US\$69 | 5.0 星（7 条评价） | 房屋、1 间卧室、1 张床、空调、厨房 |
+| [Cozy Studio Loft \ | King Bed](https://www.google.com/travel/search?q=Las%20Vegas&ved=0CHAQyvcEahgKEwjYm-DT9NaYAxUAAAAAHQAAAAAQyAE&ts=CAESCgoCCAMKAggDEAAaZApGEkIKCC9tLzBjdjN3MiUweDgwYmViNzgyYTRmNTdkZDE6MHgzYWNjZDVlNmQ1YjM3OWEzOg_mi4nmlq_nu7TliqDmlq8aABIaEhQKBwjrDxABGAUSBwjrDxABGBYYETICCAEqCQoFOgNVU0QaAA&qs=CAEgACgAMihDaG9RdHJ6VGdLeTh2SXJ5QVJvTkwyY3ZNVEZ3TjJSalkzazFkeEFDOA1IAA&ictx=3&ap=MAE) | US\$99 | 4.5 星（50 条评价） |
+
+<Accordion title={"展开查看：谷歌酒店采集器（按目的地与日期）全部 5 个有值字段"}>
+
+
+酒店名称、详情链接、价格、评分、房型与设施。
+
+
+</Accordion>
+
+#### 2. 谷歌酒店搜索采集
+
+用于按展馆商圈精准检索正规星级酒店，重点核查免费早餐、免费 Wi-Fi、停车政策与“超值特惠”标识，辅助行政团队筛出合规可报销的差旅酒店。
+
+| 酒店名称 | 参考价（每晚） | 评分与评价数 | 服务设施（节选） |
+| :--- | :--- | :--- | :--- |
+| [云霄酒店](https://www.google.com/travel/hotels/entity/ChUIh5DCruKjzM8bGgkvbS8wMzNidncQAQ) | US\$61 | 4.0 星（64,531 条评价） | 4 星级酒店、早餐、免费 Wi-Fi、停车($)、室外泳池、健身中心 |
+| [韦斯特盖特拉斯维加斯赌场度假村](https://www.google.com/travel/hotels/entity/ChYIkfvssdPPhtPyARoJL20vMDFtdzhsEAE) | US\$646 | 4.1 星（30,722 条评价） | 4 星级酒店、早餐($)、Wi-Fi($)、免费停车、室外泳池、健身中心 |
+| [Circus Circus Hotel and Casino](https://www.google.com/travel/hotels/entity/ChUI9Mnkw8ePkvATGgkvbS8wMzVuZnMQAQ) | US\$65 | 3.8 星（79,420 条评价） | 3 星级酒店、早餐、免费 Wi-Fi、停车场、室外泳池、酒吧 |
+
+<Accordion title={"展开查看：谷歌酒店搜索采集全部 11 个有值字段"}>
+
+
+搜索页链接、筛选标签、结果总数、酒店名称、酒店详情链接、价格、评分、标签1、标签2、优惠信息、服务设施。
+
+
+</Accordion>
+
+## 四、5 城 371 条展会酒店溢价与排雷结论
+
+对 289 条带美元报价的指定日期房源做跨城跨窗口统计，直接量化全球 5 大热门出海展会城市的涨价烈度。
+
+### 5 城双窗口房价对比
+
+| 城市 | 窗口 A（展会/高频档） | 窗口 A 中位价 / 均价 / 最高价 | 窗口 B（对照档） | 窗口 B 中位价 / 均价 / 最高价 | 波动特征 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **慕尼黑** | 2027-01-11..13 | **\$274** / \$271 / \$599 | 2027-01-25..27 | **\$79** / \$84 / \$205 | **展期暴涨 3.5 倍（+246.8%）**，溢价最剧烈 |
+| **拉斯维加斯** | 2027-01-06..08 | \$90 / **\$197** / **\$1,029** | 2027-01-20..22 | \$99 / \$128 / \$639 | 均价贵 **53.9%**，头部展馆酒店冲破 \$1,000 |
+| **阿姆斯特丹** | 2027-09-09..11 | **\$220** / \$234 / \$508 | 2027-09-23..25 | **\$233** / \$277 / \$648 | 9 月整月持续高价，两档中位均超 \$220 |
+| **旧金山** | 2027-04-05..07 | \$104 / \$120 / \$261 | 2027-04-19..21 | **\$132** / \$132 / \$240 | 4 月下旬中位价高 **26.9%**，整体分布集中 |
+| **伦敦** | 2027-10-19..21 | \$98 / \$117 / \$291 | 2027-11-02..04 | **\$116** / \$153 / \$412 | 11 月初展期档中位高 **18.4%**，高端线拉升 |
+
+### 差旅订房筛选规则
+
+| 筛选维度 | 量化判定门槛 | 业务作用 |
+| :--- | :--- | :--- |
+| **剔除非合规民宿/公寓** | 在 `房型与设施` 中过滤含 `房屋`/`公寓`/`卧室` 的短租房源，仅保留含 `星级酒店` 的正规酒店 | 本次日期检索中 **55.1%（163/296）** 为短租公寓/房屋，先清洗再算均值才不失真 |
+| **口碑底线与样本量** | 评分 ≥4.0 星且评价数 ≥500 条 | 排除仅有 6–10 条评价的刷分小民宿，确保参展团队入住体验稳定 |
+| **提前锁房预警线** | 展会窗中位价较平季涨幅 ≥50%（如慕尼黑、拉斯维加斯） | 触发“展前 60 天锁可免费取消房源”指令，避免临近展会预算失控 |
+
+### 核心发现
+
+1. **慕尼黑是全球 5 城中展会溢价最猛的“预算黑洞”**：1 月中旬展期中位价飙升至 **\$274/晚**，是两周后平季（**\$79/晚**）的 **3.5 倍**；行政团队若按常规欧洲差旅标准批预算，临期订房必然大面积超标。
+2. **拉斯维加斯呈现极端“哑铃型”分化**：CES 窗口期中位价虽然只有 \$90，但均价高达 **\$197**、最高达 **\$1,029/晚**——说明外围老旧酒店与短租拉低了中位数，而紧邻展馆的核心酒店已成倍涨价，订房决策必须结合“展馆距离 + 星级筛选”一起看。
+3. **Google Hotels 按日期采集默认混入大量度假短租，必须先分类再做差旅对标**：296 条指定日期房源中，55.1% 为房屋/公寓，41.2% 为星级酒店。若直接拿全部房源算差旅预算，会把无法开具标准酒店发票、且无前台接待的短租房拉进均值，导致预算偏低。
+
+## 五、可复用 Agent 提示词与周期复跑方案
+
+### 可直接复制的 Agent 提示词模板
+
+<div className="agent-prompt">
+
+```text
+请通过八爪鱼 Data Hub 的 Google Hotels 系列 Data App，帮我做一轮海外展会季酒店动态比价：
+1. 针对「Las Vegas / Munich / San Francisco / Amsterdam / London」5 座城市，分别按展会高峰 2 晚与邻近平季 2 晚两组日期拉取实时报价；
+2. 同步检索各城展馆周边的星级酒店清单（含免费早餐、Wi-Fi、停车政策与评分）；
+3. 剔除房屋/公寓类短租，仅保留评分 ≥4.0 且评价数 ≥500 的正规酒店，计算各城展会期相对平季的溢价倍数，输出一份分城市的差旅预算红线与 Top 5 备选酒店表。
+```
+
+</div>
+
+### 周期复跑建议
+
+海外参展与商旅团队可在全年每场重点展会前 **90 天、60 天、30 天** 复用同一套脚本定时巡价，追踪房价起飞拐点并锁定最优免费取消房源。
+如需查看本场景所涉各款 Data App 的完整字段说明、计费规则与更多业务用法，可继续阅读对应应用介绍：[AI Agent 接入 Google Hotels 酒店与价格数据](/zh/datahub/cases/travel/google-hotels)。
+
+## 六、Google Hotels 接入与复用常见问题
+
+**Q1：全年追踪 10 场海外展会、每场展前巡价 3 次，总接口费用是多少？**
+
+按本次 5 城 10 组日期窗口仅花费 **0.0742 元** 估算，全年 10 场展会 × 3 轮巡价的总采集成本不到 **0.5 元**，几乎可以忽略不计。
+
+**Q2：为什么不能只用“谷歌酒店搜索采集”，还要配合“按目的地与日期”？**
+
+普通搜索采集适合快速摸清展馆周边的正规星级酒店池与设施政策，但不绑定特定入住/退房日期；只有配合“按目的地与日期”接口锁定展会精准日期，才能真实测出展期相对平季的动态涨价幅度。
+
+**Q3：采集的价格包含当地城市税、度假村费（Resort Fee）和免费取消政策吗？**
+
+Google Hotels 列表页展示的通常是基础每晚参考价（不含部分目的地如拉斯维加斯额外收取的 Resort Fee 与税费），具体含税总价与退改条款需在最终预订前点开详情链接核验。
+
+**Q4：这套数据能用来跟酒店直接谈企业协议价吗？**
+
+在国际大型展会高峰期，绝大多数酒店都会设置协议价不适用日（Blackout Dates），直接拿散客价谈展期协议价并不现实；这套数据最核心的业务价值是**提前 60–90 天摸清展期溢价幅度、制定准确差旅预算、筛选展馆外围地铁沿线的高性价比可退订房源**。
+
+**Q5：除了 Codex，其他 AI Agent 也能复用这套流程吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，**豆包工作、千问办公、WorkBuddy** 可通过内置连接器直接接入，**Claude Code、Cursor、Kimi Work、OpenClaw** 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用本文的 Data App 组合与提示词即可跑出同等结构化数据（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。
+
+## 相关推荐
+
+- [如何用 AI Agent 监测美国 Zillow 降价盘与学区行情？378 条房源实测](/zh/insights/zillow-price-tracking)
+
+- [如何用 AI Agent 交叉 Google 与 Yahoo 地图批量拓客建库？564 条门店实测](/zh/insights/japan-store-prospecting)
+
+- [酒店比价 · 场景实战目录](/zh/insights/scenarios/travel)

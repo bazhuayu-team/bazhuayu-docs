@@ -1,107 +1,173 @@
 ---
-title: "给 WorkBuddy、Codex 接上 Coupang 数据，研究买家口碑与产品改进方向"
+title: "为 AI Agent 接入 Coupang 商品详情与评论数据"
+description: "本文围绕 Coupang 数据接入提供两部分内容：一是 2 款 Coupang Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认批量详情与最新评论排序参数；二是 Coupang 商品与买家口碑研究实测（以 Galaxy Buds3 Pro 为例）（共获取 1 。"
 sidebarTitle: "Coupang"
-description: "通过 Galaxy Buds3 Pro 商品资料与评论，整理产品测试、商品页说明及服务改进重点。"
 ---
 
-做 Coupang 商品运营，想让 WorkBuddy、Codex 帮忙查商品资料、读买家评价，把用户认可的体验和遇到的问题整理出来，供产品、内容与客服同事讨论。
+**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
 
-商品详情与评论分散在不同页面。逐条阅读时，还要保留商品型号、评分、时间和原文，才能把反馈交给同事继续核实，而不是只留下几句印象。
+无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Coupang 韩国站的商品详情（在售状态、款式、总评价数）与韩文买家评论数据，按实际返回与调用规则以人民币透明计费。
 
-连接八爪鱼 Data Hub 后，Agent 可以调用现成的 Coupang 商品详情与评论采集模板，在平台中叫 Data App。先按商品链接取得资料，再关联买家反馈，就能把页面信息、评论证据和后续工作放在一起。
+本文先介绍 **2 款 Coupang Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以Galaxy Buds3 Pro为例，演示一次完整的商品与买家口碑研究（共获取 1 条详情与 50 条评论，其中 35 条含可读正文，总费用 **0.092 元**），附可直接复制的提示词、原始数据样本与分析结论。
 
-本文实测 Coupang 商品与买家口碑研究，整理产品测试、商品页说明及服务改进重点（以 Galaxy Buds3 Pro 为例）。取得1条商品详情和50条评论，其中35条有正文，相关采集费用0.092元。
+![Coupang相关 Data App：官方应用目录截图](/assets/datahub/cases/coupang/01.png)
 
-![Coupang相关 Data App：官方应用目录截图，依据保存的商品与评论原始记录整理](/assets/datahub/cases/coupang/01.png)
+*图：八爪鱼 Data Hub 中的 2 款 Coupang Data App*
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Coupang相关 Data App：官方应用目录截图</p>
+## 一、Coupang 数据能力速览
 
-## 一、商品资料与评论原文关联，找到值得核实的反馈
+| 关注项 | 能力说明 |
+| --- | --- |
+| **采集内容** | Coupang 商品详情（标题、编号、在售状态、款式清单、评价总数）、韩文商品评论（评分、标题、正文、时间） |
+| **支持站点/范围** | Coupang 韩国站（Coupang.com）公开商品页与评论区 |
+| **可用应用** | 2 款官方 Data App（分别负责商品资料核对与买家评论读取） |
+| **批量能力** | 商品详情支持批量提交多个商品链接；商品评论支持按期望评论数与排序方式批量返回 |
+| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
+| **本篇实测规模** | 1 条商品详情 + 50 条最新评论（其中 35 条包含可读正文，15 条为纯评分无正文） |
+| **本篇实测费用** | 0.092 元（详情 0.016 元 + 评论 0.076 元） |
 
-商品详情 App 取得商品标题、编号、款式和页面状态，评论 App 取得评分、正文与时间。把商品链接和期望评论数告诉 Agent，它便能分别调用两个模板，再按商品关联，整理反馈和后续工作。下面展示输入方式与同一条实跑记录的字段。
+### 2 款 Data App 能力矩阵
 
-### 1. Coupang 商品详情
+| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| **商品资料** | [Coupang 商品详情](https://www.bazhuayu.com/apps/mona_kk/coupang-detail) | Coupang 韩国站 | 商品详情页链接清单（支持批量提交） | 商品标题、商品编号、商品状态、页面评价总数、款式清单 |
+| **买家口碑** | [Coupang 商品评论采集](https://www.bazhuayu.com/apps/mona_kk/coupang-comment) | Coupang 韩国站 | 单个商品详情页链接 + 期望评论数 + 排序方式（如最新 `4`） | 商品标题、评论编号、评分、评论标题、评论正文、发布时间 |
 
-批量输入 Coupang 商品详情页链接，获取商品标题、编号、款式信息和页面状态，适合整理候选商品资料。
+## 二、Data App 选用指南
 
-输入示例：
+把 Coupang 商品链接和调研目标告诉 Agent，它会自动串联以下两款 Data App：
 
-- Coupang 商品详情页链接：`https://www.coupang.com/vp/products/8145200009?itemId=23156449802&vendorItemId=90189294280`、`https://www.coupang.com/vp/products/4337552642`
+1. **核对商品基础资料与在售状态**：调用 **Coupang 商品详情**，批量传入目标商品链接，确认商品编号、款式信息、页面总评价数与当前在售/售罄状态。
+2. **读取最新韩文评价并翻译归类**：将商品链接交给 **Coupang 商品评论采集**，按最新排序（参数 `4`）获取指定条数的评论。Agent 会自动过滤无正文的纯打分记录，对有正文的韩文评论进行中文概括与主题归类，并保留评论编号以便回查。
 
-第二项采用 App 手册的输入示例，用于说明批量提交方式。
+<Accordion title={"查看 Coupang 商品详情 JSON 返回示例"}>
 
-返回的关键字段：
 
-> 商品标题：삼성전자 갤럭시 버즈3 프로 블루투스 이어폰\
-> 商品编号：8145200009\
-> 商品状态：售罄\
-> 页面评价总数：22663\
-> 商品链接：https://www.coupang.com/vp/products/8145200009?itemId=23156449802&vendorItemId=90189294280\
+```json
+{
+  "商品标题": "삼성전자 갤럭시 버즈3 프로 블루투스 이어폰",
+  "商品编号": "8145200009",
+  "商品状态": "售罄",
+  "页面评价总数": 22663,
+  "商品链接": "https://www.coupang.com/vp/products/8145200009?itemId=23156449802&vendorItemId=90189294280"
+}
+```
 
-另有商品主图、款式清单、创建时间、更新时间等字段。
 
-[查看并使用：Coupang 商品详情](https://www.bazhuayu.com/apps/mona_kk/coupang-detail)
+</Accordion>
 
-### 2. Coupang 商品评论采集
+<Accordion title={"查看 Coupang 商品评论采集 JSON 返回示例"}>
 
-通过 Coupang 商品网页采集公开评论，返回评论内容、评分、时间及商品和用户展示信息。
 
-输入示例：
+```json
+{
+  "商品标题": "삼성전자 갤럭시 버즈3 프로 블루투스 이어폰, SM-R630N, 화이트",
+  "评论编号": "875373783",
+  "评分": 5,
+  "评论标题": "버즈3 블루투스 이어폰 후기",
+  "评论正文": "### **✍️ 총평** 기존의 강낭콩 디자인에서 '블레이드'가 있는 디자인으로 바뀌어서 고민했지만...",
+  "发布时间": "2026-04-13T19:36:33"
+}
+```
 
-- Coupang 商品详情页链接：`https://www.coupang.com/vp/products/8145200009?itemId=23156449802&vendorItemId=90189294280`
-- 期望采集评论数：`50`
-- 评论排序方式：最新排序（`4`）
 
-返回的关键字段：
+</Accordion>
 
-> 商品标题：삼성전자 갤럭시 버즈3 프로 블루투스 이어폰, SM-R630N, 화이트\
-> 评论编号：875373783\
-> 评分：5\
-> 评论标题：버즈3 블루투스 이어폰 후기\
-> 评论正文：###  **✍️ 총평** 기존의 강낭콩 디자인에서 '블레이드'가 있는 디자인으로 바뀌어서 고민했지만, 직접 써보니 역대 갤럭시 버즈 시리즈 중 완성도가 가장 높습니다. 특히 고음역대의 해상력과 착용감이 비약적으로 상승해서 갤럭시 유저라면 넘어오지 않을 이유가 없네요.…（节选）\
-> 发布时间：2026-04-13T19:36:33\
+## 三、实战演示：Coupang 口碑与改进研究
 
-另有评论时间、评论类型、评论链接、创建时间戳、评论图片、商品图片等字段。
+本实战由 **Codex** 执行完成，研究对象为 Coupang 韩国站 `Galaxy Buds3 Pro`（SM-R630N），共获取 1 条商品详情与 50 条最新评论，输出可分发给产品、内容、客服与仓配团队的核实清单。
 
-[查看并使用：Coupang 商品评论采集](https://www.bazhuayu.com/apps/mona_kk/coupang-comment)
+### 商品详情与韩文评论分析
 
-## 二、研究买家口碑，整理产品与服务改进重点（以 Galaxy Buds3 Pro 为例）
+**需求：** 耳机产品运营团队需要从韩国站买家评价中归纳受到认可的体验、具体使用问题以及售后与包装反馈，保留评论编号与发布时间，形成各协作团队可接手的改进清单。
 
-### 任务1：Coupang 商品与口碑研究，确定产品测试和服务改进重点
+**可复用的提示词：**
 
-**需求：** 以耳机产品运营的工作为演示，研究 Galaxy Buds3 Pro 在 Coupang 的商品资料和买家反馈，找出值得验证的使用体验、商品页应解释的条件，以及售后和包装需要关注的问题。结果交给产品、内容、客服与仓配同事，作为测试和改进讨论的依据。
+<div className="agent-prompt">
 
-**提示词：**
+```text
+连接 Data Hub，整理这款 Galaxy Buds3 Pro 在 Coupang 的商品详情和 50 条评论。结合商品型号与评论原文，归纳买家认可的体验、具体使用问题以及售后和包装反馈，保留对应评论编号与发布时间。给出产品测试重点、商品页需要解释的使用条件和服务改进事项，形成可以交给相关同事继续核实的清单。
+```
 
-> 连接 Data Hub，整理这款 Galaxy Buds3 Pro 在 Coupang 的商品详情和50条评论。结合商品型号与评论原文，归纳买家认可的体验、具体使用问题以及售后和包装反馈，保留对应评论编号与发布时间。给出产品测试重点、商品页需要解释的使用条件和服务改进事项，形成可以交给相关同事继续核实的清单。
+</div>
 
-**取数：** Codex 按同一商品链接读取详情与评论，保留型号、评分、时间和完整原文，再逐条整理反馈。现有材料共51条，Coupang 两次采集最终费用合计 **0.092元**。数据采集于2026-12-02，本次于2026-12-09复核并完成单平台分析；商品价格与库存按历史快照理解。
 
-| App | 操作 | 实际返回 | 最终费用 | 采集耗时 |
-|---|---|---:|---:|---:|
-| [Coupang 商品详情](https://www.bazhuayu.com/apps/mona_kk/coupang-detail) | 按商品链接获取详情 | 1条 | 0.016元 | 52.454秒 |
-| [Coupang 商品评论采集](https://www.bazhuayu.com/apps/mona_kk/coupang-comment) | 期望50条，按最新排序 | 50条 | 0.076元 | 175.190秒 |
+**取数与费用：** Codex 按同一商品链接读取 1 条详情与 50 条最新评论（其中 35 条包含可读正文），两次调用总费用 **0.092 元**。
 
-采集耗时为原始运行执行时长，不含排队与后续分析。
+| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
+| --- | --- | --- | --- | --- |
+| [Coupang 商品详情](https://www.bazhuayu.com/apps/mona_kk/coupang-detail) | 按商品链接获取详情 | 1 条 | 0.016 元 | 约 0.9 分钟 |
+| [Coupang 商品评论采集](https://www.bazhuayu.com/apps/mona_kk/coupang-comment) | 期望 50 条，按最新排序（`4`） | 50 条 | 0.076 元 | 约 2.9 分钟 |
 
-![Coupang评论核实表：展示6条代表评论的主题、中文概括与接手事项，依据保存的商品与评论原始记录整理](/assets/datahub/cases/coupang/02.png)
+**Coupang 商品详情原始数据样本（1 条）：**
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Coupang评论核实表：展示6条代表评论的主题、中文概括与接手事项</p>
+| 商品ID (`productId`) | SPU编号 (`spuId`) | 商品标题 (`productTitle`) | 总评论数 (`totalReviewCount`) | SKU列表 (`skuList`) | 商品链接 (`productUrl`) |
+| --- | --- | --- | --- | --- | --- |
+| 8145200009 | 8145200009 | 삼성전자 갤럭시 버즈3 프로 블루투스 이어폰 | 22663 | [\{"discount": "null", "images": ["https://i… | https://www.coupang.com/vp/products/8145200… |
 
-**结果：** Codex 从35条有正文的评论中，整理出产品测试、商品页说明、售后与包装方面的工作清单。买家对声音、降噪及 Galaxy 联动的认可，可用于安排体验验证；充电异常和不同手机的控制体验，则成为产品团队进一步测试的重点。6条代表评论保留编号、韩文原文与中文概括，便于回查。
+*注：本表已展示该 Data App 返回的全部 6 个核心业务字段（完整返回共 17 个字段）。*
 
-![Coupang评论样本：50条记录的正文完整性，依据保存的商品与评论原始记录整理](/assets/datahub/cases/coupang/03.svg)
+**Coupang 商品评论原始数据样本（前 4 条，共返回 50 条）：**
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Coupang评论样本：50条记录的正文完整性</p>
+| 评论ID (`comment_id`) | 款式规格 (`item_sale_prop`) | 评论标题 (`comment_title`) | 评论正文 (`comment_text`) | 评分/等级 (`level_name`) | 评论类型 (`comment_type`) |
+| --- | --- | --- | --- | --- | --- |
+| 875373783 | 삼성전자 갤럭시 버즈3 프로 블루투스 이어폰, SM-R630N, 화이트 | 버즈3 블루투스 이어폰 후기 | ### **✍️ 총평** 기존의 강낭콩 디자인에서 '블레이드'가 있는 디자인으로 바뀌어서 고민했지만, 직접 써보니 역대 갤럭시… | — | 1 |
+| 886856699 | 삼성전자 갤럭시 버즈3 프로 블루투스 이어폰, SM-R630N, 실버 | 정말 너무너무 좋아요 | 아이들은 아이폰을 쓰고 에어팟도 세트로 사주지만 정작 엄마 아빠는 저렴이를 쓰고 있었어요 그러다 남편 생일을 맞아 선물로 주려고… | — | 1 |
+| 893931128 | 삼성전자 갤럭시 버즈3 프로 블루투스 이어폰, SM-R630N, 실버 | 에어팟에서 버즈3프로 바꾸다 | 안녕하세요 리뷰하는고옴입니다. 이번에는 요즘 핫한 버즈3 프로를 직접 구매해서 사용해본 솔직한 내돈내산 후기를 남겨보겠습니다.… | — | 1 |
+| 674648714 | 삼성전자 갤럭시 버즈3 프로 블루투스 이어폰, SM-R630N, 실버 | 시끄러운 공장에서도 통화가능한 노이즈캔슬 버즈프로3 | ෆ협찬아니구 체험단아니구 사용하려고 직접 구매한 내돈내산 찐 후기입니다ෆ ⠀ 버즈프로2를 잃어버리는 바람에 버즈프로3를 구매하였… | — | 1 |
 
-商品页可以重点解释不同手机下的连接和控制功能：两条 iPhone 使用反馈存在差异，测试时需要把基础连接与功能控制分开。售后团队可据外观及换货反馈梳理验收和取证说明，仓配团队检查包装缓冲。上述事项已经整理成清单，具体性能、原因和改进效果由后续测试与核实确认。
+*注：本表展示 6 个关键原始字段；该 Data App 完整返回共 38 个字段，另含 评论链接 (`comment_url`)、父评论ID (`parent_comment_id`)、商品货号 (`product_no`)、商品标题 (`product_title`)、商品链接 (`product_url`)、发布时间 (`publish_time`)、评分 (`rating_score`)、销售属性 (`sale_prop`)、店铺ID (`shop_id`)、店铺名称 (`shop_name`) 等核心返回字段。*
 
-![Coupang反馈分析：产品、内容、售后与包装核实事项，依据保存的商品与评论原始记录整理](/assets/datahub/cases/coupang/04.svg)
+![Coupang评论核实表：展示6条代表评论的主题、中文概括与接手事项](/assets/datahub/cases/coupang/02.png)
 
-<p style={{textAlign: "center", color: "#607184", fontSize: "14px", margin: "8px 0 28px"}}>Coupang反馈分析：产品、内容、售后与包装核实事项</p>
+*图：Coupang 6 条代表性韩文评论的中文概括与团队接手事项*
 
-## 从一款正在运营的 Coupang 商品开始
+**分析结论与团队分工：** Codex 基于 35 条有正文的评论，为产品、内容、客服与仓配四个团队整理出明确的核实事项：
 
-打开 WorkBuddy 或 Codex，按[Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接和授权，就可以把上面的任务提示词交给 Agent。
+| 协作团队 | 重点核查与改进方向 | 来自评论的具体依据 |
+| --- | --- | --- |
+| **产品研发团队** | 充电异常与跨设备控制体验 | 重点测试充电稳定性，以及连接不同手机（尤其是 iPhone 与 Galaxy 设备）时的基础连接与功能控制差异 |
+| **内容运营团队** | 商品页使用条件说明 | 在详情页清晰解释不同手机系统下的兼容差异，并将音质、降噪与生态联动优势转化为实测演示 |
+| **售后与仓配团队** | 换货验收取证与包装缓冲 | 客服梳理外观瑕疵与换货取证流程，仓配团队检查外箱与内部缓冲防护 |
 
-把商品链接、想了解的问题和期望评论数量告诉 Agent，让它整理买家原文与工作清单，再与产品、内容和客服同事一起决定下一步。
+![Coupang评论样本：50条记录的正文完整性](/assets/datahub/cases/coupang/03.svg)
+
+*图：50 条 Coupang 评论样本的正文完整性分布（35 条有正文）*
+
+![Coupang反馈分析：产品、内容、售后与包装核实事项](/assets/datahub/cases/coupang/04.svg)
+
+*图：面向产品、内容、售后与仓配的四方核实分工*
+
+## 四、常见问题
+
+**1. 哪些 AI Agent 可以调用这些 Coupang Data App？**
+
+八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
+
+**2. 调用 Coupang Data App 的费用是多少？**
+
+按实际调用与返回记录透明计费。本次获取 1 条商品详情（0.016 元）与 50 条最新评论（0.076 元），合计仅 **0.092 元**。
+
+**3. 为什么不自己写脚本获取 Coupang 数据，而要用 Data Hub？**
+
+Coupang 韩国站对访问环境要求高，且商品详情款式参数与韩文评论接口结构复杂。Data Hub 已封装好免维护接口，Agent 可直接获取结构化字段并自动完成韩文评论的翻译与问题归纳。
+
+**4. 为什么 50 条评论里只有 35 条有正文？**
+
+Coupang 允许买家仅提交星级评分而不填写文字评论，因此部分最新记录仅包含评分与时间。Agent 在分析时会自动统计正文可读比例，并基于有效文本提炼改进重点。
+
+## 五、开始使用
+
+- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
+- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始 Coupang 韩国站商品与买家口碑研究。
+- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [日本乐天（Rakuten）数据能力](/zh/datahub/cases/ecommerce/rakuten)、[速卖通（AliExpress）数据能力](/zh/datahub/cases/ecommerce/aliexpress)、[TikTok Shop 数据能力](/zh/datahub/cases/ecommerce/tiktok-shop)。
+
+## 相关推荐
+
+- 场景实战 · [如何用 AI Agent 批量分析 Coupang 韩国站商品口碑与差评？642 条韩评实测](/zh/insights/coupang-product-reviews)
+
+- [为 AI Agent 接入亚马逊商品、评论与榜单数据](/zh/datahub/cases/ecommerce/amazon)
+
+- [为 AI Agent 接入 Target、BestBuy 商品与评论数据](/zh/datahub/cases/ecommerce/target-bestbuy)
+
+- [电商运营 · Data Hub 实战案例目录](/zh/datahub/cases/ecommerce)
