@@ -25,11 +25,20 @@
               {
                 "group": "概述",
                 "pages": [
-                  "zh/overview"
+                  "zh/overview",
+                  "zh/product/choose"
                 ]
               },
               {
-                "group": "产品介绍",
+                "group": "八爪鱼 Data Hub",
+                "pages": [
+                  "zh/product/datahub/overview",
+                  "zh/product/datahub/capabilities",
+                  "zh/product/datahub/usage"
+                ]
+              },
+              {
+                "group": "八爪鱼采集器",
                 "pages": [
                   "zh/product/intro/what-is-octoparse",
                   "zh/product/intro/features",
@@ -40,6 +49,7 @@
               {
                 "group": "产品计费",
                 "pages": [
+                  "zh/product/pricing/datahub",
                   "zh/product/pricing/overview",
                   "zh/product/pricing/plans",
                   "zh/product/pricing/template",

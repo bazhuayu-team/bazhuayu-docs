@@ -1,0 +1,45 @@
+---
+title: "Data Hub 的使用方式"
+description: "按工作习惯选择网页、Agent 内置连接器、手动配置 MCP 或 API。"
+---
+
+<div className="dh-guide bp-guide" aria-hidden="true" />
+
+第一次用，建议先在网页上跑一条数据。已经习惯在对话里工作，可以优先选 Agent 的内置连接器。
+
+## 在网页上试一次
+
+在 [Data Hub 市场](https://www.bazhuayu.com/data-hub)选择应用，点开「输出数据」和「价格」。确认后，在「立即运行」里填写参数。任务完成后查看结果、费用和导出选项。
+
+[跟着网页端教程查一条帖子记录](/zh/datahub/quick-start/client-use)
+
+## 在 Agent 中查询
+
+用八爪鱼账号完成授权后，就可以在对话里指定应用。不同 Agent 的入口名称略有区别。
+
+| 你用的 Agent | 从哪里连接 |
+| --- | --- |
+| [WorkBuddy](/zh/datahub/quick-start/agent-connection/workbuddy-connector) | 在连接器中找到八爪鱼 Data Hub。 |
+| [豆包工作](/zh/datahub/quick-start/agent-connection/doubao-connector) | 打开「插件」，搜索 DataHub，点击「连接」。 |
+| [千问办公](/zh/datahub/quick-start/agent-connection/qwen-office-connector) | 在连接器市场安装并启用八爪鱼 Data Hub。 |
+
+连接后可以先发这句话。
+
+> 帮我在八爪鱼 Data Hub 找能查 Amazon 日本站商品评论的应用。列出发布者、必填项、返回字段和查 10 条的预计费用。先别运行，等我确认。
+
+<picture>
+  <source media="(max-width: 600px)" srcSet="/assets/datahub/overview/agent-flow-mobile.svg" />
+  <img noZoom src="/assets/datahub/overview/agent-flow.svg" alt="先让 Agent 查应用和价格，确认后再提交任务并读取结果" />
+</picture>
+
+### 没找到内置连接器怎么办？
+
+如果 Agent 支持 MCP，可以按[通用连接教程](/zh/datahub/quick-start/agent-connection/general)手动接入。MCP 让 Agent 能查找应用、发起任务和读取结果。已经通过内置连接器接入，可以直接使用。
+
+知道具体应用时，在对话里写明发布者和应用名。查看 [Codex 示例](/zh/datahub/quick-start/agent-connection/codex)或 [WorkBuddy 示例](/zh/datahub/quick-start/agent-connection/workbuddy)。
+
+## 从程序调用
+
+需要让公司系统定期取数，可以通过 [Data Hub API](/zh/datahub/api/index)提交任务。保存返回的 `run_id`，后续用它查询进度和取回结果。任务还在运行时，重复提交可能产生新的费用。
+
+[Python 客户端库](/zh/datahub/api/clients/python) · [JavaScript 客户端库](/zh/datahub/api/clients/javascript) · [MCP 工具说明](/zh/datahub/mcp-capabilities)

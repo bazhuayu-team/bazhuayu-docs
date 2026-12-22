@@ -1,0 +1,33 @@
+---
+title: "什么是 Data Hub？"
+description: "在 Data Hub 里找到能完成查询的应用，看懂它要什么、会返回什么。"
+---
+
+<div className="dh-guide bp-guide" aria-hidden="true" />
+
+八爪鱼 Data Hub 是一个数据应用平台。比如你想知道一款商品的低分评价集中在哪些问题上，可以在这里找一个评论应用，用商品编号查询买家写下的评价。
+
+## Data App、任务和结果有什么区别？
+
+| 名称 | 用查商品评论来理解 |
+| --- | --- |
+| Data App（数据应用） | 能完成某项工作的工具，例如「Amazon 美国站评论」。同一个应用可以反复使用。 |
+| 任务 | 一次具体的运行。你指定一款商品，筛选两星评论，提交后会得到一个任务编号。 |
+| 结果 | 这次任务返回的记录。每条评论可以包含评分、标题、正文等字段。 |
+
+<picture>
+  <source media="(max-width: 600px)" srcSet="/assets/datahub/overview/platform-mobile.svg" />
+  <img noZoom src="/assets/datahub/overview/platform.svg" alt="开发者发布 Data App，用户、Agent 和业务系统从 Data Hub 调用应用" />
+</picture>
+
+## 怎么判断一个应用是否合适？
+
+例如，你想找的是「鞋子磨脚」这类具体原因。只有评分和评论数量还不够，需要在「输出数据」里找到**评论正文**。下图展示了评论标题和正文的区别。
+
+<img className="datahub-example-screen" src="/assets/datahub/overview/review-fields.png" alt="应用示例中的评论正文提到穿着脚疼，标题只写了缺少支撑" />
+
+示例能帮你判断字段够不够用。要查自己的商品，还需要核对「输入参数」接受的站点和商品编号，在「价格」里看清收费方式，再提交任务。
+
+## 从哪里试一次？
+
+用[查询商品低分原因的案例](/zh/datahub/index)熟悉整个过程。已经知道要用哪个应用，可以直接[选择接入方式](/zh/product/datahub/usage)。

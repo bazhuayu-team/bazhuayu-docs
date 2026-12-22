@@ -1,39 +1,41 @@
 ---
-title: "计费概述"
-description: "计费概述，介绍八爪鱼采集器相关计费规则、适用版本和注意事项。"
+title: "采集器计费概述"
+description: "先看套餐里包含哪些功能，再核对模板、验证码、代理 IP 和人工服务的费用。"
 keywords: ["价格", "收费", "计费", "费用", "套餐价格", "八爪鱼价格"]
 source: "https://www.bazhuayu.com/helpcenter/docs/AgjGy4"
 ---
 
-通过阅读本文，您可以快速了解八爪鱼采集器的计费项及其计费方式、计费组成、定价等主要计费信息。
+<div className="dh-guide bp-guide" aria-hidden="true" />
 
-***
+在客户端创建采集任务，先确认当前套餐能否使用所需功能。如果你在网页或 Agent 里运行的是 Data App，请查看 [Data Hub 计费说明](/zh/product/pricing/datahub)。
 
 ## 计费项及其计费方式
 
-|           |                         |          |                                                   |
-| --------- | ----------------------- | -------- | ------------------------------------------------- |
-| **资源类型**  | **计费说明**                | **计费方式** | **计费规则**                                          |
-| Saas产品订阅  | 不同版本包含不同的资源             | 包年包月     | <a href="/zh/product/pricing/plans" target="_blank" rel="noopener noreferrer">Sass版本计费</a>             |
-| 验证码       | 一次性消耗产品                 | 按量计费     | <a href="/zh/product/pricing/captcha" target="_blank" rel="noopener noreferrer">验证码计费</a>              |
-| 数据定制和模板定制 | 付费定制模板及数据定制             | 按需求计费    | <a href="/zh/product/pricing/custom-service" target="_blank" rel="noopener noreferrer">数据定制和模板定制收费</a> |
-| 一对一远程服务   | 提供一对一远程指导服务             | 按小时计费    | <a href="/zh/product/pricing/remote-service" target="_blank" rel="noopener noreferrer">一对一远程服务</a>     |
-| 模板        | 模板需要升级到对应版本使用，各别模板需额外计费 | 按量计费     | <a href="/zh/product/pricing/template" target="_blank" rel="noopener noreferrer">模板计费</a>              |
+| 费用 | 什么时候需要付费 |
+| --- | --- |
+| [采集器套餐](/zh/product/pricing/plans) | 根据任务数量、云采集和自动导出等需求选择版本。付费套餐可按购买页提供的周期订阅。 |
+| [模板采集](/zh/product/pricing/template) | 先看版本要求。个别模板在套餐之外，还会按采集量收费。 |
+| [验证码识别](/zh/product/pricing/captcha) | 使用自动识别时按个数收费。 |
+| [代理 IP](/zh/product/pricing/proxy-ip) | 按切换使用的 IP 个数收费。 |
+| [一对一远程服务](/zh/product/pricing/remote-service) | 需要工作人员远程指导时，按服务时长收费。 |
+| [模板或数据定制](/zh/product/pricing/custom-service) | 根据目标网站、字段、数据量和交付要求报价。 |
 
-***
+需要增加本地加速任务数或云节点时，先在[官网价格页](https://www.bazhuayu.com/plan)查看「增值包」支持的版本和购买单位。
 
-## 转换计费方式
+<span className="bp-anchor" id="转换计费方式" />
 
-在购买版本后，如果发现当前版本无法满足业务需求想要升级，您可以直接购买升级后的版本，升级后现有低版本自动折算延期。折算抵扣时长=(低版本价格/低版本周期天数)/(高版本价格/高版本周期天数)\*低版本剩余天数
+## 套餐还没到期，升级后怎么算？
 
-***
+升级时，原套餐剩余的使用时间会按新旧套餐的日均价格折算。先分别用套餐价格除以对应的周期天数，再计算折算时长。
+
+**折算天数 = 原套餐剩余天数 × 原套餐日均价格 ÷ 新套餐日均价格**
+
+例如，原套餐还剩 30 天，新套餐的日均价格是原来的 3 倍，折算后可以抵扣 10 天。实际到期时间以确认订单页为准。
 
 ## 查看费用账单
 
-前往官网-个人中心-费用中心，可查看账号相关费用账单
-
-***
+登录[八爪鱼官网](https://www.bazhuayu.com/)，打开「个人中心」→「费用中心」。查消费明细时，先确认账号和日期，再核对当时运行的任务及启用的付费功能。
 
 ## 支付与退款
 
-如需退款请联系人工，非软件问题无法退款，在官网电话联系人工客服退款。
+付款前核对版本、订阅周期和应付金额。遇到扣费或退款问题，请准备订单号、付款时间和问题截图，联系[官方客服](https://www.bazhuayu.com/contactus)。非软件问题无法退款，具体以购买时的服务条款为准。

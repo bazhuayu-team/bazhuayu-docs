@@ -1,13 +1,18 @@
 ---
 title: "验证码计费"
-description: "验证码计费，介绍八爪鱼采集器相关计费规则、适用版本和注意事项。"
+description: "区分手动输入和自动识别，按自动识别的验证码个数估算费用。"
 source: "https://www.bazhuayu.com/helpcenter/docs/lnAABN"
 ---
 
-对于部分网站的反爬验证码拦截，八爪鱼采集器的团队版和企业版提供了自动打码功能。
+<div className="dh-guide bp-guide" aria-hidden="true" />
 
-验证码是额外收费的，需要充值账户余额使用，收费标准：**每个验证码0.05元**，每使用一个验证码后在账户余额扣除0.05元。
+团队版和企业版可以使用自动识别验证码功能。自动识别需要另付费，按每个 **0.05 元**从账户余额扣除。
 
-具体教程说明：<a href="/zh/academy/premium-features/paid-features/auto-captcha" target="_blank" rel="noopener noreferrer">验证码自动识别</a>
+| 你想核对什么 | 计算方法 |
+| --- | --- |
+| 识别 20 个验证码要多少钱？ | 20 × 0.05 = 1 元。 |
+| 采集 100 条数据要付 5 元吗？ | 看实际使用的验证码个数。采集条数不能直接换算成验证码个数。 |
 
-![验证码计费](/assets/home/captcha/01-65363a751b54e.png)
+![采集器中验证码的计费提示](/assets/home/captcha/01-65363a751b54e.png)
+
+运行前请确认账号余额和客户端显示的单价。[查看验证码自动识别说明](/zh/academy/premium-features/paid-features/auto-captcha)

@@ -1,191 +1,125 @@
 ---
-title: 产品首页
-description: 八爪鱼产品文档首页，了解采集器、Data Hub、MCP 与开放集成能力，并找到适合自己的使用入口。
+title: "八爪鱼产品介绍"
+description: "八爪鱼是面向个人、Agent 和业务系统的数据平台。"
 ---
 
-## 什么是八爪鱼采集器
+<div className="dh-guide bp-guide" aria-hidden="true" />
 
-**八爪鱼采集器**是一款零代码网页数据提取平台，由深圳市数阔信息有限公司打造。无需编程基础，用户可以通过可视化操作快速搭建采集任务，将互联网上的公开数据转换为结构化数据资产。
+在 [Data Hub 市场](https://www.bazhuayu.com/data-hub)里，每个数据应用（Data App）都能完成一项具体的工作。比如，输入商品编号就能查评论，输入关键词就能搜新闻。如果没有合适的应用，可以用八爪鱼采集器自己选择网页字段、设置翻页规则。
 
-八爪鱼支持本地采集和云采集两种运行方式，可将结果导出为文件、数据库、云存储或下游系统，适用于数据挖掘、竞争情报、市场研究、内容监测、数据分析等场景。
+<div className="bp-map" role="group" aria-label="两种获取数据的方式">
+  <a className="bp-primary" href="/zh/product/datahub/overview">
+    <span className="bp-title">八爪鱼 Data Hub</span>
+    <span>用现成的数据应用</span>
+    <span className="bp-ends"><span>网页</span><span>Agent</span><span>API</span></span>
+  </a>
+  <a href="/zh/product/intro/what-is-octoparse">
+    <span className="bp-title">八爪鱼采集器</span>
+    <span>自己设置网页采集规则</span>
+    <span className="bp-ends"><span>本地采集</span><span>云采集</span></span>
+  </a>
+</div>
+
+<span className="bp-anchor" id="从这里开始" />
+
+## 你想怎么获取数据？
 
 <CardGroup cols={2}>
-  <Card title="什么是八爪鱼采集器？" href="/zh/product/intro/what-is-octoparse">
-    了解八爪鱼采集器的定位、核心用途，以及它如何把网页内容转换为结构化数据。
+  <Card title="在线运行 Data App" href="/zh/datahub/quick-start/client-use">
+    在网页上填入查询条件，查看结果并导出表格。
   </Card>
-
-  <Card title="优势和特点" href="/zh/product/intro/features">
-    查看智能识别、异构数据处理、定时采集、云节点加速、附件下载和企业服务能力。
+  <Card title="让 Agent 帮你查" href="/zh/product/datahub/usage#在-agent-中查询">
+    连接 WorkBuddy、豆包工作或千问办公，在对话里提出需求。
   </Card>
-
-  <Card title="采集器与 RPA 的区别" href="/zh/product/intro/octoparse-vs-rpa">
-    对比八爪鱼采集器与八爪鱼 RPA 的产品定位、适用场景和能力边界。
+  <Card title="通过 API 接入业务系统" href="/zh/datahub/api/index">
+    从程序提交任务，按任务编号查询进度、读取结果。
   </Card>
-
-  <Card title="使用须知" href="/zh/product/intro/usage-notice">
-    查看 Windows、Mac 安装要求、Mac 旧版本缓存清理步骤，以及隐私声明。
+  <Card title="自己配置采集任务" href="/zh/academy/quick-start/three-minute-quick-start/auto-recognize-collection">
+    打开目标网页，选择要采集的字段，再设置翻页。
   </Card>
 </CardGroup>
+
+还需要把数据填进表单或更新报表？看看[如何选择适合你的产品](/zh/product/choose)。
 
 ## 什么是 Data Hub
 
-**八爪鱼 Data Hub** 是面向 AI 与业务场景的数据能力平台。它把网页采集任务、已有数据集、第三方接口和数据处理程序封装为标准化的 **Data App**，统一描述用途、输入参数、输出字段和计费方式，让用户、AI Agent 和业务系统能够按需发现并调用数据能力。
+**Data Hub 是八爪鱼的数据应用平台。** 每个应用叫作 Data App，负责一件具体的事。比如，商品评论应用根据商品编号返回评分、评论正文和发布时间。新闻检索应用根据关键词返回新闻标题和链接。[了解 Data Hub 的核心能力](/zh/product/datahub/capabilities)。
 
-采集器解决“如何从网页获得结构化数据”，Data Hub 进一步解决“如何把数据能力作为标准服务交付和复用”。你可以先在 Data Hub 市场中查看和试跑 Data App，也可以通过 API、MCP 或 SDK 接入自己的工作流。千问办公和 WorkBuddy 已提供 Data Hub 内置连接器，使用八爪鱼账号完成 OAuth 授权后即可在对话中搜索和运行 Data App。
+<img className="datahub-example-screen" src="/assets/home/product/market.png" alt="八爪鱼 Data Hub 市场首页，包含搜索框、行业筛选和两排完整的应用卡片及价格" />
 
-<img src="/assets/datahub/standardized-data-app-flow.png" alt="采集任务、数据集、第三方接口和数据处理程序经标准化封装为 Data App，再服务于用户、Agent 和业务系统" />
+<span className="bp-anchor" id="核心能力" />
 
-<CardGroup cols={2}>
-  <Card title="了解 Data Hub" href="/zh/datahub/index">
-    了解 Data App、典型场景、接入方式、按量计费和完整使用流程。
-  </Card>
+### 从搜索到拿到结果
 
-  <Card title="浏览 Data App 市场" href="https://www.bazhuayu.com/data-hub">
-    按能力、行业、平台和内容类型寻找 Data App，并在线查看说明和试跑数据。
-  </Card>
+<div className="bp-flow" role="list" aria-label="调用 Data App 的四个步骤">
+  <span role="listitem">搜索应用</span>
+  <span role="listitem">核对字段和价格</span>
+  <span role="listitem">填参数并运行</span>
+  <span role="listitem">查看结果</span>
+</div>
 
-  <Card title="在千问办公中使用" href="/zh/datahub/quick-start/agent-connection/qwen-office-connector">
-    从千问办公连接器市场安装八爪鱼 Data Hub，通过 OAuth 授权后直接使用。
-  </Card>
+先看「输出数据」里有没有你需要的字段，再打开「价格」核对计费单位。不同应用的输入要求和价格可能不同。第一次运行，建议先查一件商品，确认结果再增加数量。
 
-  <Card title="在 WorkBuddy 中使用" href="/zh/datahub/quick-start/agent-connection/workbuddy-connector">
-    从 WorkBuddy 连接器市场连接 Data Hub，通过 OAuth 授权后直接使用。
-  </Card>
-</CardGroup>
+在 [WorkBuddy](/zh/datahub/quick-start/agent-connection/workbuddy-connector)、[豆包工作](/zh/datahub/quick-start/agent-connection/doubao-connector)或[千问办公](/zh/datahub/quick-start/agent-connection/qwen-office-connector)里，可以让 Agent 帮你筛选应用。想把查询接入自己的系统，请先[比较网页、Agent 和 API 三种用法](/zh/product/datahub/usage)。
 
-## 核心能力
+### 常见应用场景
 
-<CardGroup cols={2}>
-  <Card title="可视化爬取">
-    在网页上点击选择字段、配置点击、翻页、滚动、登录等步骤，无需写代码即可生成采集流程。
-  </Card>
+| 应用场景 | 可以获取的数据 |
+| --- | --- |
+| [调研跨境电商竞品](https://www.bazhuayu.com/solutions/cross-border-electricity) | 商品价格、销量排名、评分和买家评价 |
+| [跟踪社媒内容](https://www.bazhuayu.com/solutions/social) | 帖子、视频信息、点赞数和评论 |
+| [监测新闻动态](https://www.bazhuayu.com/solutions/news) | 新闻标题、正文、来源和发布时间 |
+| [查找招投标信息](https://www.bazhuayu.com/solutions/bidding-and-tendering) | 招标公告、项目预算、投标截止时间和中标单位 |
+| [分析 SEO 与 GEO](https://www.bazhuayu.com/solutions/geo-ai-visibility) | 关键词搜索排名、AI 回答中的品牌提及和引用来源 |
+| [为 Agent 或知识库准备资料](https://www.bazhuayu.com/data-hub/mcp) | 搜索结果、来源链接和[转换成 Markdown 的网页正文](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) |
 
-  <Card title="智能识别与异构数据处理">
-    自动识别列表、详情页、翻页和字段结构，支持文本、链接、图片、音频、视频、附件等多类型数据。
-  </Card>
+想跟着案例试一次？可以[查找商品低分原因](/zh/datahub/index)、[比较 Amazon 竞品](/zh/datahub/cases/ecommerce/amazon)，或[按关键词检索新闻](/zh/datahub/cases/public-opinion/news)。
 
-  <Card title="云端与本地双模式">
-    本地采集适合调试和轻量任务，云采集适合定时、无人值守和大规模并发采集。
-  </Card>
+## 什么是八爪鱼采集器
 
-  <Card title="数据清洗与导出">
-    支持字段格式化、去重、合并、正则处理，并可导出 CSV、Excel、JSON、数据库和云存储。
-  </Card>
+[八爪鱼采集器](/zh/product/intro/what-is-octoparse)可以把网页里的信息整理成表格。你可以套用模板，也可以在网页上点选字段，自己决定要打开哪些详情页、翻多少页。
 
-  <Card title="反爬与稳定性能力">
-    支持代理 IP、验证码识别、自动重试、断点采集、增量采集和任务监控，提升复杂网站采集稳定性。
-  </Card>
+<span className="bp-anchor" id="下载客户端" />
 
-  <Card title="开放集成">
-    采集器支持 OpenAPI、MCP、CLI 等方式接入业务系统和自动化流程；Data Hub 还可通过标准化 Data App 为 AI Agent 提供数据能力。
-  </Card>
-</CardGroup>
+### 下载采集器客户端
 
-## 采集器如何工作
+打开[八爪鱼采集器下载页](https://www.bazhuayu.com/download)，按电脑系统选择安装包。
 
-<Steps>
-  <Step title="打开目标网站">
-    从 URL、模板或自定义任务开始，在八爪鱼内置浏览器中加载目标网页。
-  </Step>
-  <Step title="定义采集流程">
-    选择字段并配置点击、翻页、滚动、循环、登录、条件判断等流程步骤。
-  </Step>
-  <Step title="运行并导出数据">
-    选择本地或云端运行，监控采集进度，并将结果导出到文件、数据库或业务系统。
-  </Step>
-</Steps>
+- **Windows** 用户在 Windows 下载页点击「立即下载」，打开 `.exe` 安装程序。
+- **Mac** 用户点击「获取 Mac 版客户端」，切换到 Mac 下载页，再下载 `.dmg` 安装包。
 
-## 常见应用场景
+[查看系统要求和安装步骤](/zh/product/intro/usage-notice)
 
-- **电商数据**：采集商品列表、详情、评论、价格、库存和店铺信息。
-- **社媒与内容监测**：采集公开文章、评论、热榜、视频信息和互动数据。
-- **新闻资讯**：采集新闻列表、正文、附件、发布时间和来源信息。
-- **房产与生活服务**：采集房源、商户、地图 POI、招聘和天气等公开数据。
-- **金融数据**：采集公告、基金净值、股吧评论、财经快讯和统计指标。
-- **周期性监控**：通过定时任务、增量采集和自动导出持续更新数据。
+### 采集器如何工作
 
-<Note>
-  请遵守目标网站规则和相关法律法规。电话、手机号、邮箱、微信号、QQ 号等个人隐私信息属于敏感数据，不建议采集，官方客服也不能提供此类采集指导。
-</Note>
+以图书列表为例，输入网址，点击「自动识别网页内容」。先在底部预览书名和价格，确认每行对应一本书，再生成采集设置。右侧的流程图可以用来检查翻页和提取顺序。
 
-## 采集器套餐与计费
+<img className="datahub-example-screen" src="/assets/academy/quick-start/auto-recognize-collection/05-6537408a6c4e0.jpg" alt="采集器中的图书列表，右侧为采集流程，底部为字段预览" />
 
-八爪鱼采集器提供免费版、个人版、团队版、企业版和私有化部署方案。不同版本包含的任务量、云节点、并发能力、定时任务、自动导出、企业服务和安全部署能力不同。
+本地采集时要保持电脑运行。希望关机后任务也能执行，可以选择支持云采集的任务和套餐。[查看采集器的优势和特点](/zh/product/intro/features)或[比较采集器和 RPA](/zh/product/intro/octoparse-vs-rpa)。
 
-计费详情以产品计费页面为准。常见额外计费包括模板采集、验证码识别、代理 IP、一对一远程服务，以及模板定制和数据定制服务。
+第一次建任务，可以跟着[采集学院](/zh/academy)的教程操作。安装或使用中遇到问题，可以查阅[采集器常见问题](/zh/academy/quick-start/three-minute-quick-start/beginner-faq-official)。
 
-<CardGroup cols={2}>
-  <Card title="计费概述" href="/zh/product/pricing/overview">
-    查看版本购买、升级折算、账单查看和退款说明。
-  </Card>
+### 将采集器接入其他工具
 
-  <Card title="不同套餐版本" href="/zh/product/pricing/plans">
-    对比免费版、个人版、团队版、企业版和私有化部署的适用场景与价格。
-  </Card>
+| 你想做什么 | 使用方式 |
+| --- | --- |
+| 在 Agent 对话里搜索模板、运行云采集任务 | [采集器 MCP](/zh/mcp/index) |
+| 让业务系统控制任务、读取采集结果 | [采集器 OpenAPI](/zh/api-reference/intro) |
+| 在终端或脚本中创建任务、运行并导出数据 | [采集器 CLI](/zh/cli/index) |
 
-  <Card title="模板计费" href="/zh/product/pricing/template">
-    了解官方模板的版本要求，以及部分云采集模板的额外计费规则。
-  </Card>
+<span className="bp-anchor" id="采集器套餐与计费" />
 
-  <Card title="验证码计费" href="/zh/product/pricing/captcha">
-    团队版和企业版可使用自动打码能力，验证码按个数额外计费。
-  </Card>
+## 产品计费
 
-  <Card title="代理 IP 计费" href="/zh/product/pricing/proxy-ip">
-    查看代理 IP 的适用版本、计费方式和使用说明。
-  </Card>
-
-  <Card title="定制与远程服务" href="/zh/product/pricing/custom-service">
-    查看模板定制、数据定制服务说明和起步价格。
-  </Card>
-</CardGroup>
-
-## 从这里开始
-
-<CardGroup cols={2}>
-  <Card title="采集学院" href="/zh/academy">
-    从基本采集、进阶功能、高版本功能和实战案例开始学习采集器使用方法。
-  </Card>
-
-  <Card title="Data Hub" href="/zh/datahub/index">
-    发现、试跑并调用可直接用于 AI 与业务场景的标准化 Data App。
-  </Card>
-
-  <Card title="八爪鱼采集器" href="/zh/mcp/index">
-    采集器开放能力入口：MCP 服务、OpenAPI 与 CLI，用于 AI 接入、系统集成和命令行自动化。
-  </Card>
-</CardGroup>
-
-## 下载客户端
-
-<CardGroup cols={2}>
-  <Card title="Windows 客户端" href="https://www.bazhuayu.com/download/windows">
-    支持 Windows 7、Windows 8、Windows 8.1、Windows 10 及以上 64 位系统，不支持 XP 和 32 位系统。
-  </Card>
-
-  <Card title="Mac 客户端" href="https://www.bazhuayu.com/download/mac">
-    支持 macOS 10.14 及以上版本。低版本系统请先升级，或联系官方支持获取旧版客户端。
-  </Card>
-</CardGroup>
+| 使用方式 | 运行前先看什么 |
+| --- | --- |
+| [调用 Data App](/zh/product/pricing/datahub) | 应用详情页的「价格」。同一次运行可能同时收取任务费和数据费。 |
+| [使用采集器](/zh/product/pricing/overview) | [套餐包含的功能](/zh/product/pricing/plans)，以及[模板](/zh/product/pricing/template)、[验证码](/zh/product/pricing/captcha)、[代理 IP](/zh/product/pricing/proxy-ip)等额外费用。 |
+| [发布 Data App](/zh/datahub/developer/resource-pricing) | [开发并发布应用](/zh/datahub/developer/index)时，核对计算、存储等资源的单价。 |
 
 ## 联系我们
 
-<CardGroup cols={2}>
-  <Card title="业务咨询">
-    [sales@skieer.com](mailto:sales@skieer.com)
-  </Card>
+需要协助配置任务，可以预约[一对一远程服务](/zh/product/pricing/remote-service)。希望直接获得模板或数据，可以了解[定制服务](/zh/product/pricing/custom-service)。
 
-  <Card title="联系电话">
-    0755-86702246
-
-    周一至周五 9:00-12:00 / 14:00-18:00
-  </Card>
-
-  <Card title="公司地址">
-    深圳市南山区西丽街道深圳国际创新谷 1 栋 A 座 2001
-  </Card>
-
-  <Card title="联系帮助" href="https://www.bazhuayu.com/contactus">
-    前往官网联系页面
-  </Card>
-</CardGroup>
+[在线咨询](https://www.bazhuayu.com/contactus) · [sales@skieer.com](mailto:sales@skieer.com) · 0755-86702246（工作日 9:00–12:00、14:00–18:00）

@@ -1,0 +1,43 @@
+---
+title: "Data Hub 的核心能力"
+description: "从查找数据到整理结果，判断哪些工作可以交给 Data App，哪些需要自己处理。"
+---
+
+<div className="dh-guide bp-guide" aria-hidden="true" />
+
+要跟踪一家公司最近发布的消息，可以先查新闻列表，再读取其中几篇的正文。选择应用时，关键是看上一步的输出能不能直接用作下一步的输入。
+
+## 查找和获取数据
+
+在[市场](https://www.bazhuayu.com/data-hub)中搜索「新闻」。先看一个应用能查到哪些来源、能否限定时间、会返回哪些字段。
+
+| 需要的数据 | 检查应用说明里的哪些信息 |
+| --- | --- |
+| 最近一周的新闻 | 能否按日期筛选，返回的是发布时间还是采集时间 |
+| 每条新闻的出处 | 有没有来源名称和原文链接 |
+| 文章全文 | 有没有正文字段，还是只有标题和摘要 |
+
+## 处理和组合结果
+
+如果检索应用已经返回正文，直接使用就好。如果只返回链接，可以找一个接受网页链接、返回正文的应用，先试一篇。
+
+<div className="bp-flow" role="list" aria-label="从关键词得到新闻正文">
+  <span role="listitem">输入公司名</span>
+  <span role="listitem">检索新闻</span>
+  <span role="listitem">选取原文链接</span>
+  <span role="listitem">提取正文</span>
+</div>
+
+整理周报时，让 Agent 按主题归类，把标题、日期和来源链接保留在摘要旁边，方便回查原文。每个应用分别计费，提交前先核对预计运行次数。
+
+## 把查询放进现有工作里
+
+- 偶尔查询，直接在[网页上运行](/zh/datahub/quick-start/client-use)，导出结果。
+- 需要反复筛选、比较，先[连接 Agent](/zh/product/datahub/usage#在-agent-中查询)，说明要哪些字段。
+- 需要程序定期取数，用 [API](/zh/datahub/api/index)提交任务、查询进度并保存结果。
+
+## 发布自己的应用
+
+已有新闻检索接口或正文处理程序，可以把它[发布为 Data App](/zh/datahub/developer/index)。写清楚输入、输出和价格，调用方就能在运行前判断应用是否符合需求。
+
+[查看新闻检索实战案例](/zh/datahub/cases/public-opinion/news)

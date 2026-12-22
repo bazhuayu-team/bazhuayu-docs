@@ -1540,3 +1540,95 @@ h2.m-0.font-normal button span::after {
   .dh-errors td:nth-child(3)::before { content: "category"; }
   .dh-errors td:nth-child(4)::before { content: "说明"; }
 }
+
+/* 首页及产品指南。与 Data Hub 参考页共用正文字级和表格样式。 */
+.mdx-content .bp-anchor {
+  display: block;
+  height: 0;
+  margin: 0;
+  scroll-margin-top: 10rem;
+}
+.mdx-content:has(.bp-guide) .bp-map {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: .8rem;
+  margin: 1.9rem 0 2.8rem;
+}
+.mdx-content .bp-map > a {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: .32rem;
+  padding: 1.2rem 1.35rem;
+  border-radius: 14px;
+  border: 1px solid #dedee2;
+  background: #f6f6f7;
+  color: #242427;
+  text-decoration: none;
+  box-shadow: none;
+  font-weight: 400;
+  font-size: .93rem;
+  line-height: 1.6;
+}
+.mdx-content .bp-map > a.bp-primary {
+  background: #202023;
+  border-color: #202023;
+  color: #fafafa;
+}
+.mdx-content .bp-map a:hover { outline: 2px solid #86868b; outline-offset: 2px; }
+.mdx-content .bp-map a .bp-title { color: inherit; font-size: 1.24rem; font-weight: 650; }
+.mdx-content .bp-map a .bp-title::after { content: "→"; float: right; font-weight: 400; }
+.mdx-content .bp-map .bp-ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .7rem;
+  margin-top: .65rem;
+  border-top: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 19%, transparent);
+  padding-top: .8rem;
+  font-size: .89rem;
+  line-height: 1.45;
+}
+.mdx-content .bp-ends span + span { border-inline-start: 1px solid #909095; padding-inline-start: .7rem; }
+.mdx-content .bp-flow {
+  display: grid;
+  grid-template-columns: 1fr 1.28fr 1.2fr 1fr;
+  gap: 1.9rem;
+  margin: 1.5rem 0;
+}
+.mdx-content .bp-flow > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: .94rem;
+  line-height: 1.55;
+  font-weight: 550;
+  padding: .94rem .45rem;
+  border-radius: .55rem;
+  border: 1px solid var(--dh-line);
+  background: var(--dh-head);
+  color: var(--dh-ink);
+  text-align: center;
+}
+.mdx-content .bp-flow > span + span::before {
+  content: "→";
+  position: absolute;
+  inset-inline-end: 100%;
+  width: 2rem;
+  font-size: 1.15rem;
+  color: var(--dh-muted);
+}
+.mdx-content:has(.bp-guide) img:not([src*="icon"]) { max-width: 100%; height: auto; border-radius: .6rem; }
+@container (max-width: 575px) {
+  .mdx-content:has(.bp-guide) .bp-map { grid-template-columns: 1fr; }
+  .mdx-content .bp-map > a { padding: .9rem 1.1rem; }
+  .mdx-content .bp-map .bp-ends { margin-top: .3rem; padding-top: .5rem; }
+  .mdx-content .bp-flow { grid-template-columns: 1fr; gap: 1.45rem; }
+  .mdx-content .bp-flow > span { padding: .6rem; }
+  .mdx-content .bp-flow > span + span::before {
+    content: "↓";
+    inset-inline-end: auto;
+    bottom: 100%;
+    line-height: 1.5rem;
+  }
+}

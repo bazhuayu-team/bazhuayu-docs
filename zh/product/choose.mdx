@@ -1,0 +1,29 @@
+---
+title: "如何选择适合你的产品？"
+description: "看你手上有什么、最后想拿到什么，选出第一步。"
+---
+
+<div className="dh-guide bp-guide" aria-hidden="true" />
+
+假设你在做一份竞品周报。你手里有一批商品链接，想知道哪些商品降了价，还要把结果填进公司的报表。可以按下面的顺序试。
+
+## 先看有没有现成的 Data App
+
+在 [Data Hub 市场](https://www.bazhuayu.com/data-hub)搜索平台名和「商品详情」。打开一个应用，确认它支持目标站点、接受你手上的链接或商品编号，并且返回价格和商品标识。
+
+三项都符合，可以先查一件商品。**今天的价格只能说明今天的情况。** 要比较涨跌，还需要上周的价格。可以选提供历史数据的应用，或者每周保存一次查询结果。
+
+## 哪种情况用采集器或 RPA？
+
+| 你手上的任务 | 建议从哪里开始 |
+| --- | --- |
+| 已有商品编号，想取回价格和评论 | 在 [Data Hub 网页端](/zh/datahub/quick-start/client-use)运行应用。需要做摘要时，可以[让 Agent 查询](/zh/product/datahub/usage#在-agent-中查询)。 |
+| 有一个特定的商品列表页，要按自己的规则点击、筛选和翻页 | 用[采集器](/zh/product/intro/what-is-octoparse)打开网页，预览一页数据，再配置后续页面。 |
+| 每周都要自动把价格写入业务系统 | 系统支持接口调用时，先看 [Data Hub API](/zh/datahub/api/index)。 |
+| 价格已经整理好，还得打开 Excel、登录后台、填写表单 | 用[八爪鱼 RPA](https://rpa.bazhuayu.com/)按既定步骤操作软件。 |
+
+## 哪些步骤可以省掉？
+
+如果只需要一份表格，导出结果就可以结束。需要反复查询同一批商品时，保留商品编号和查询时间，下一次就能把新旧记录对应起来。
+
+[进一步比较采集器和 RPA](/zh/product/intro/octoparse-vs-rpa) · [查看 Data Hub 费用示例](/zh/product/pricing/datahub)
