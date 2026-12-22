@@ -3,15 +3,27 @@ title: "API 概览"
 description: "通过 REST API、官方客户端库或 MCP 以编程方式发现、运行 Data App，读取结果并核对消耗。"
 ---
 
-Data Hub 的全部能力都通过一套公开 REST API 提供。网页端、MCP、Python 与 JavaScript 客户端库都只是这套 API 的不同接入方式，调用的是同一份数据、同一套计费口径。
+<div className="dh-guide" aria-hidden="true" />
+
+要把数据接入现有系统，可以直接发送 HTTP 请求，也可以用客户端库处理轮询和翻页。不同接入方式使用相同的数据和计费规则。
+
+| 你想做什么 | 从这里开始 |
+| --- | --- |
+| 从程序里查找应用、读取输入要求 | [搜索应用](/zh/datahub/api/reference/discovery/search-data-apps) → [查看详情](/zh/datahub/api/reference/discovery/get-data-app) |
+| 提交任务并取回数据 | [发起运行](/zh/datahub/api/reference/runs/start-run) → [查询运行](/zh/datahub/api/reference/runs/get-run) → [读取结果](/zh/datahub/api/reference/runs/get-run-records) |
+| 查看账户和费用 | [账户信息](/zh/datahub/api/reference/account/get-account)和[账单聚合](/zh/datahub/api/reference/account/get-billing) |
+| 用客户端库开发 | [Python](/zh/datahub/api/clients/python) 或 [JavaScript](/zh/datahub/api/clients/javascript) |
+| 让 Agent 在对话中调用应用 | [Data Hub MCP 能力说明](/zh/datahub/mcp-capabilities) |
 
 ## REST API
 
-我们提供的 Data Hub 开放接口都基于如下 URL 访问：
+| 项目 | 约定 |
+| --- | --- |
+| 服务地址 | `https://api-datahub.bazhuayu.com` |
+| 路径前缀 | `/v1` |
+| 数据格式 | 通常为 JSON。文件下载和记录导出以对应接口的说明为准。 |
 
-BaseURL: `https://api-datahub.bazhuayu.com`
-
-所有端点以 `/v1` 开头，请求与响应均为 JSON。例如发起运行的完整地址：
+例如，发起一次运行的请求地址如下。
 
 ```
 POST https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/runs
@@ -31,7 +43,9 @@ API Key 在八爪鱼账户中心创建，步骤见 <a href="/zh/mcp/quick-start/
 
 ### 调用示例
 
-发起一次运行并等待结果：
+下面用 `carol/reviews-query` 演示请求格式。运行前，请替换成可访问的应用和符合其输入要求的参数，并确认价格。示例从环境变量 `BAZHUAYU_API_KEY` 读取密钥。
+
+`wait=60` 表示最多等待 60 秒。如果返回时任务还在执行，请保存 `run_id`，用它查询进度，避免重复提交。
 
 ```bash
 curl -X POST \
@@ -47,7 +61,7 @@ curl -X POST \
   </Card>
 
   <Card title="OpenAPI 规范" href="/assets/datahub/api/openapi.yaml.txt">
-    机读契约文件，可导入 Postman、代码生成器或 AI 编码助手。
+    可导入 Postman、代码生成器或 Agent 的接口定义文件。
   </Card>
 </CardGroup>
 
@@ -96,10 +110,14 @@ curl -X POST \
 
 ## MCP
 
-让 Agent 直接使用 Data App 时，接入 Data Hub 通用 MCP 即可，不需要写代码。它提供搜索、详情、运行、状态、结果、取消、列表七个工具，并可把指定 App 钉选为专用工具。见<a href="/zh/datahub/mcp-capabilities" target="_blank" rel="noopener noreferrer">Data Hub MCP 能力说明</a>与<a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接教程</a>。
+在 Agent 里使用 Data Hub 时，优先选择内置连接器。其他支持 MCP 的客户端可按[通用连接教程](/zh/datahub/quick-start/agent-connection/general)配置。
+
+搜索应用、查看详情、发起运行、查状态、取结果、取消任务和查历史记录的参数见 [Data Hub MCP 能力说明](/zh/datahub/mcp-capabilities)。常用应用也可以钉选为专用工具。
 
 ## 面向 AI
 
-* 全站索引：`https://www.bazhuayu.com/docs/llms.txt`
-* 任何文档页地址加 `.md` 后缀可直接取到 Markdown 源文。
-* 契约编写 Skill：`GET /v1/skills/dataapp-contract-json.zip`，供 Claude Code、Codex 等编码助手生成 Data App 契约。
+| 需要的资料 | 获取方式 |
+| --- | --- |
+| 全站索引 | [llms.txt](https://www.bazhuayu.com/docs/llms.txt) |
+| 单篇 Markdown 源文 | 在文档页地址末尾加 `.md`。 |
+| 契约编写 Skill | [下载说明](/zh/datahub/api/reference/publishing/download-skill)，接口路径为 `GET /v1/skills/dataapp-contract-json.zip`。 |

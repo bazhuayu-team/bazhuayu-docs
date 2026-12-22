@@ -10,16 +10,24 @@ api: GET https://api-datahub.bazhuayu.com/v1/data-apps
 GET https://api-datahub.bazhuayu.com/v1/data-apps
 ```
 
-认证：可匿名调用；携带 API Key 时可使用登录态才有的筛选或看到更多内容。
+<div className="dh-api-access">
 
-市场检索，匿名可用。`q` 为空时按最近发布时间列出目录，有 `q` 时按相关度排序。
+**认证**　可匿名调用。携带 API Key 可按账号权限查询。
 
-携带 API Key 后有两类扩展：
+</div>
 
-* **视图切换**：`owner=me` 只列我发布的 App（含未发布的草稿，卡片附带 `status` 与 `scope`）；`shared_with=me` 列出通过点对点分享授权给我的 App。
-* **可见范围**：不用视图时 `scope` 决定候选集。默认或 `public` 为市场；`private` 为我的私有 App；`shared` 为所有可见的分享 App（我分享出去的和分享给我的）；`all` 为当前凭证可见的全集，匿名调用时自然退化为市场。属性模式下 `status` 默认只出已发布的 App。
+不传 `q` 时按最近发布时间排序，传入关键词时按相关度排序。要查自己的应用或分享记录，请携带 API Key。
 
-卡片只含选型需要的信息：名称、简介、能力边界、输入输出提示、运行模式、起始价格和价格表。完整的输入输出契约、执行剖面与调用示例要通过<a href="/zh/datahub/api/reference/discovery/get-data-app" target="_blank" rel="noopener noreferrer">App 详情</a>读取。
+| 要找的应用 | 筛选条件 |
+| --- | --- |
+| 市场公开应用 | `scope=public`，默认值。 |
+| 我的应用和草稿 | `owner=me`，卡片附带 `status` 和 `scope`。 |
+| 别人单独分享给我的应用 | `shared_with=me` |
+| 我的私有应用 | `scope=private` |
+| 我分享的和别人分享给我的应用 | `scope=shared` |
+| 当前凭证可见的全部应用 | `scope=all`。匿名调用时只能看到公开应用。 |
+
+使用 `scope` 筛选时，默认只列出已发布的应用。搜索卡片展示应用名称、简介、能力边界、输入输出提示、运行模式和价格表。要获取完整字段定义和示例，请[读取应用详情](/zh/datahub/api/reference/discovery/get-data-app)。
 
 ## 请求
 
@@ -141,7 +149,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="items" type="object[]" required>
   卡片列表。
@@ -151,23 +161,23 @@ curl \
   分页信息。
   <Expandable title="字段">
     <ResponseField name="offset" type="integer">
-      —
+      本页跳过的记录数。
     </ResponseField>
 
     <ResponseField name="limit" type="integer">
-      —
+      单页返回条数的上限。
     </ResponseField>
 
     <ResponseField name="count" type="integer">
-      —
+      本页实际返回的条数。
     </ResponseField>
 
     <ResponseField name="total" type="integer">
-      —
+      符合查询条件的总条数。
     </ResponseField>
 
     <ResponseField name="has_more" type="boolean">
-      —
+      是否还有下一页。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -178,9 +188,13 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

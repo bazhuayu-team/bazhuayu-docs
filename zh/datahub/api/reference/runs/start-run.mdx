@@ -1,6 +1,6 @@
 ---
 title: "发起运行"
-description: "用满足输入契约的参数发起一次 Data App 运行，可选择等待结果。"
+description: "提交一次任务，选择立即取得任务编号或等待结果。"
 api: POST https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/runs
 authMethod: bearer
 ---
@@ -11,27 +11,36 @@ authMethod: bearer
 POST https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/runs
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-请求体是 App 输入契约（详情里的 `input_schema`）的一个实例，严格校验。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
 
-`wait` 决定这次调用是否等待结果：
+</div>
 
-* **省略**：按 App 的 `execution.mode` 默认行为。`sync` 型一直等到终态（上限为 App 的 `execution.timeout_seconds`）；`async` 型立即返回 `run_id`。
-* **显式给出 0-60**：两种模式行为一致，最多等 `wait` 秒；`wait=0` 入队即返回，`sync` 型也可以先拿到 `run_id` 再用 <a href="/zh/datahub/api/reference/runs/get-run" target="_blank" rel="noopener noreferrer">查询运行</a> 的 `wait` 长轮询。
+把应用详情中符合 `input_schema` 的输入对象直接作为请求体。提交前先核对价格。
 
-返回时运行已到终态的话，`sample_records` 带首批记录。完整结果通过<a href="/zh/datahub/api/reference/runs/get-run-records" target="_blank" rel="noopener noreferrer">读取运行结果</a>分页取。
+| 等待方式 | 请求返回时间 |
+| --- | --- |
+| 省略 `wait`，应用为 `sync` | 等待任务结束，最长等到 `execution.timeout_seconds`。 |
+| 省略 `wait`，应用为 `async` | 立即返回 `run_id`。 |
+| `wait=0` | 不区分模式，任务入队后立即返回。 |
+| `wait` 大于 0，最多 60 秒 | 任务结束或达到等待时长时返回。 |
 
-`version` 把运行钉到历史版本（契约与价格都随该版本）；`build` 是作者调试用，钉住一个不可变的 Build 快照（`run_kind=test`，不进公开统计，但照常计费），与 `version` 互斥。
+任务仍在执行时，用原来的 `run_id` [查询进度](/zh/datahub/api/reference/runs/get-run)。任务已结束时，`sample_records` 包含首批记录，完整数据请[分页读取](/zh/datahub/api/reference/runs/get-run-records)。
 
-运行门与详情门一致：不可见即 `404`；可见但作者暂停接收运行为 `403`（作者自测不受限）；钉到已撤回版本的新运行被拒（`422`）。
+**选择版本**
+
+- `version` 指定历史版本，输入要求和价格随版本变化。
+- `build` 指定作者调试的构建快照，不能和 `version` 同时使用。调试任务标记为 `run_kind=test`，照常计费，不计入公开统计。
+
+应用不可见时返回 `404`。暂停接单时返回 `403`，作者自测不受此限制。指定已撤回版本时返回 `422`。
 
 ## 请求
 
 ### 路径参数
 
 <ParamField path="app_id" type="string" required>
-  App 引用，`app_<hex>` 或 `<namespace>/<app_name>`。
+  应用 ID（`app_<hex>`）或名称引用（`<namespace>/<app_name>`）。
 </ParamField>
 
 ### 查询参数
@@ -62,7 +71,7 @@ POST https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/runs
 
 ### 请求体
 
-JSON 对象，结构由 App 的 `input_schema` 决定，从详情里的 `examples` 复制一份再修改最稳妥。
+传入 JSON 对象。先复制应用详情中 `examples` 的输入示例，再按 `input_schema` 调整字段。
 
 ### 示例请求
 
@@ -134,7 +143,9 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="run_id" type="string" required>
   运行标识，后续查询、读取、取消都用它。
@@ -161,7 +172,7 @@ curl -X POST \
 </ResponseField>
 
 <ResponseField name="state" type="enum" required>
-  运行状态。 取值：`PENDING` / `QUEUED` / `RUNNING` / `SUCCEEDED` / `PARTIALLY_SUCCEEDED` / `FAILED` / `CANCELLED` / `EXPIRED`。
+  查看[运行状态对照表](/zh/datahub/api/reference/introduction#运行状态)，判断是否需要继续等待。
 </ResponseField>
 
 <ResponseField name="input" type="object">
@@ -169,18 +180,18 @@ curl -X POST \
 </ResponseField>
 
 <ResponseField name="progress" type="object">
-  进度。`done` / `total` 由 App 上报，`status_text` 是 App 写的人读状态。
+  进度。`done` / `total` 由 App 上报，`status_text` 是 App 写的进度说明。
   <Expandable title="字段">
     <ResponseField name="done" type="integer">
-      —
+      已完成的数量。
     </ResponseField>
 
     <ResponseField name="total" type="integer">
-      —
+      应用上报的任务总量。
     </ResponseField>
 
     <ResponseField name="status_text" type="string">
-      —
+      应用上报的进度说明。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -225,11 +236,11 @@ curl -X POST \
   客观用量：`metrics` 记录数等计数，`duration_ms` 执行耗时。
   <Expandable title="字段">
     <ResponseField name="metrics" type="object">
-      —
+      应用上报的计数指标，如记录数。
     </ResponseField>
 
     <ResponseField name="duration_ms" type="integer">
-      —
+      本次耗时，单位为毫秒。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -238,48 +249,48 @@ curl -X POST \
   费用明细：`events[]` 逐个计费事件的数量、单价与金额，`total` 合计，`charged` 是否实际收费。终态后才完整。
   <Expandable title="字段">
     <ResponseField name="events" type="object[]">
-      —
+      按计费事件拆分的费用清单。
       <Expandable title="字段">
         <ResponseField name="event" type="string" required>
-          —
+          计费事件标识。
         </ResponseField>
 
         <ResponseField name="label" type="string">
-          —
+          计费项目的显示名称。
         </ResponseField>
 
         <ResponseField name="qty" type="number" required>
-          —
+          计费数量。
         </ResponseField>
 
         <ResponseField name="unit_price" type="number" required>
-          —
+          每个计费单位的价格。
         </ResponseField>
 
         <ResponseField name="amount" type="number" required>
-          —
+          本项数据费金额。
         </ResponseField>
 
         <ResponseField name="unit_size" type="integer">
-          —
+          一个计费单位对应的原始数量。
         </ResponseField>
 
         <ResponseField name="raw_qty" type="number">
-          —
+          换算为计费单位之前的原始数量。
         </ResponseField>
       </Expandable>
     </ResponseField>
 
     <ResponseField name="total" type="number">
-      —
+      本次运行的数据费总额。
     </ResponseField>
 
     <ResponseField name="currency" type="string">
-      —
+      计费币种。
     </ResponseField>
 
     <ResponseField name="charged" type="boolean">
-      —
+      是否已扣费。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -288,31 +299,31 @@ curl -X POST \
   失败时的错误对象（`code` / `category` / `message` / `retryable`）。
   <Expandable title="字段">
     <ResponseField name="code" type="string" required>
-      —
+      机器可读的标识码。
     </ResponseField>
 
     <ResponseField name="category" type="string">
-      —
+      错误类别。
     </ResponseField>
 
     <ResponseField name="message" type="string" required>
-      —
+      供排查问题使用的说明。
     </ResponseField>
 
     <ResponseField name="retryable" type="boolean">
-      —
+      是否允许使用相同参数重试。
     </ResponseField>
 
     <ResponseField name="retry_after" type="number">
-      —
+      建议等待多久再重试。
     </ResponseField>
 
     <ResponseField name="item_index" type="integer">
-      —
+      对应条目的位置索引。
     </ResponseField>
 
     <ResponseField name="details" type="object[]">
-      —
+      问题明细。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -325,28 +336,30 @@ curl -X POST \
   结构化告警，例如 `billing-qty-missing`。
   <Expandable title="字段">
     <ResponseField name="code" type="string" required>
-      —
+      机器可读的标识码。
     </ResponseField>
 
     <ResponseField name="event" type="string">
-      —
+      计费事件标识。
     </ResponseField>
 
     <ResponseField name="detail" type="object">
-      —
+      该条目的补充信息。
     </ResponseField>
 
     <ResponseField name="count" type="integer">
-      —
+      本页实际返回的条数。
     </ResponseField>
 
     <ResponseField name="updated_at" type="string">
-      —
+      最近更新时间。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
+
+<div className="dh-grid dh-errors">
 
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
@@ -357,6 +370,8 @@ curl -X POST \
 | 402 | `balance-negative` | `forbidden` | 钱包余额为负，暂停发起新运行；充值后原样重试。 |
 | 503 | `billing-unavailable` | `temporary` | 账号有欠费记录且计费服务暂时无法核验余额；`retryable` 为 `true`，稍后重试。 |
 | 422 | `version-yanked` | `invalid_input` | 指定的版本已被作者撤回，不再接受新运行。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

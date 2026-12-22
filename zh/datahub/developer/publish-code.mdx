@@ -1,17 +1,17 @@
 ---
 title: 发布代码型 Data App
-description: 自定义模式（Python / JavaScript 写代码）的完整操作手册：跟着发布向导五个步骤，从生成代码包到发布上线。
+description: 用 Python 或 JavaScript 开发应用，上传代码包，完成构建、调试和发布。
 ---
 
-本文是<strong>代码型（自定义模式）</strong>Data App 的操作手册，适合用 Python / JavaScript 写代码采集网站，或在已有 API 上做过滤、合并、清洗。已有现成接口、无需写代码的，请看 [发布 API 型 Data App](/zh/datahub/developer/publish-api)。
+<div className="dh-guide" aria-hidden="true" />
 
-开始前请先完成 [开发者认证](/zh/datahub/developer/onboarding)，然后在「Data Apps 管理」点击 <strong>＋ 创建 Data App</strong>。
+需要用 Python 或 JavaScript 采集网页、合并接口结果或清洗数据时，在发布向导里选「自定义模式」。如果只需转发一个接口的结果，可以[对接已有 API](/zh/datahub/developer/publish-api)。
 
-向导顶部是五步进度条，按顺序完成：
+先完成[开发者认证](/zh/datahub/developer/onboarding)。进入「Data Apps 管理」，点击「＋ 创建 Data App」，按以下五步发布。
 
 | 步骤 | 做什么 |
 | --- | --- |
-| 1. 准备 Data App 包 | 选类型和语言，让 AI 生成代码包并上传 |
+| 1. 准备 Data App 包 | 选类型和语言，让 Agent 生成代码包并上传 |
 | 2. 信息配置与核对 | 核对基本信息、输入参数、返回结果、计费与示例、执行配置 |
 | 3. 构建 Data App | 平台把代码构建成镜像 |
 | 4. 调试运行 | 用真实输入跑一遍 |
@@ -21,7 +21,7 @@ description: 自定义模式（Python / JavaScript 写代码）的完整操作�
 
 <Steps>
   <Step title="选择接入类型和语言">
-    接入类型选<strong>自定义模式</strong>，语言选 <strong>Python</strong> 或 <strong>JavaScript</strong>，按你或团队熟悉的来。
+    接入类型选<strong>自定义模式</strong>，语言选 <strong>Python</strong> 或 <strong>JavaScript</strong>，根据项目选择。
   </Step>
   <Step title="选择起点">
     - <strong>空白环境</strong>：调用已有 API、合并清洗数据，或用自己的方式采集网站。
@@ -29,8 +29,8 @@ description: 自定义模式（Python / JavaScript 写代码）的完整操作�
 
     <img src="/assets/datahub/developer/step1-kind.png" alt="选择接入类型、语言和起点" />
   </Step>
-  <Step title="让 AI 助手生成代码包">
-    复制页面生成的提示词，粘贴给你的 AI 助手（Claude Code、Codex、WorkBuddy），并描述你要的能力，让它生成完整的 Data App 包。
+  <Step title="让 Agent 生成代码包">
+    复制页面生成的提示词，粘贴给Agent（Claude Code、Codex、WorkBuddy），并描述你要的能力，让它生成完整的 Data App 包。
 
     <img src="/assets/datahub/developer/step1-prompt.png" alt="复制提示词" />
   </Step>
@@ -42,7 +42,7 @@ description: 自定义模式（Python / JavaScript 写代码）的完整操作�
 </Steps>
 
 <Tip>
-包里应包含基本信息 `dataapp.json`、输入和输出契约、运行配置、README 和代码，详见 [Data App 包与配置](/zh/datahub/developer/package)。AI 生成的包请自己核对一遍再往下走。
+包里应包含基本信息 `dataapp.json`、输入和输出契约、运行配置、README 和代码，详见 [Data App 包与配置](/zh/datahub/developer/package)。Agent 生成的包请自己核对一遍再往下走。
 </Tip>
 
 ## 步骤 2：信息配置与核对
@@ -83,9 +83,11 @@ description: 自定义模式（Python / JavaScript 写代码）的完整操作�
 
 <img src="/assets/datahub/developer/step3-build.png" alt="构建日志" />
 
-- 首次构建耗时较长；再次构建会复用缓存（日志里显示 `CACHED`）。
-- 修改过配置后需要点<strong>重新构建</strong>，否则构建结果和草稿不一致。
-- 构建失败时，点日志右上角的<strong>复制</strong>，把错误日志交给你的 AI 助手，让它修复代码包后重新上传、重新构建。多数问题出在依赖安装或入口文件。
+| 构建时看到的情况 | 下一步 |
+| --- | --- |
+| 第一次构建时间较长 | 等待构建日志更新。再次构建时，`CACHED` 表示复用了缓存。 |
+| 构建后又修改了配置 | 点击「重新构建」，让镜像和当前草稿保持一致。 |
+| 构建失败 | 从日志末尾检查依赖安装和入口文件。点击「复制」，隐去敏感内容后可交给 Agent 排查。修复后重新上传并构建。 |
 
 ## 步骤 4：调试运行
 
@@ -97,7 +99,7 @@ description: 自定义模式（Python / JavaScript 写代码）的完整操作�
 没有成功的调试运行时无法发布，点「去发布」会提示「发布前需完成调试验证，请提交调试运行」。修改配置后，旧的调试结果会失效，需要重新运行。
 </Warning>
 
-运行失败或结果不符合预期时，把输入、报错信息和返回结果交给 AI 助手定位问题，修复后重新上传、构建、调试。
+运行失败或结果不符合预期时，隐去敏感内容后，把输入、报错信息和返回结果交给 Agent 定位问题，修复后重新上传、构建、调试。
 
 ## 步骤 5：发布
 
@@ -105,15 +107,19 @@ description: 自定义模式（Python / JavaScript 写代码）的完整操作�
 
 <img src="/assets/datahub/developer/step5-publish.png" alt="发布页：选择发布范围" />
 
-提交前需要完成两件事：
+确认以下两项后再提交。
 
 <strong>1. 选择发布范围</strong>
+
+<div className="dh-grid dh-visibility">
 
 | 范围 | 说明 | 是否审核 | 适合场景 |
 | --- | --- | --- | --- |
 | 只有我自己 | 仅你本人可用，之后可随时申请开放 | 无需审核 | 自测、还没准备好对外 |
 | 授权给指定用户 | 审核通过后，授权名单里的用户可以使用 | 需审核 | 内部同事、合作客户、指定团队 |
 | 上架到 Data Hub 市场 | 审核通过后出现在市场，所有人可搜索、体验和调用 | 需审核 | 对外公开 |
+
+</div>
 
 <strong>2. 填写版本号</strong>
 
@@ -135,5 +141,5 @@ description: 自定义模式（Python / JavaScript 写代码）的完整操作�
 - [ ] 应用出现在「Data Apps 管理」
 
 <Tip>
-想快速练手？让 AI 助手做一个最小应用：「输入一个城市名，返回该城市的当前时间和时区」，发布范围选「只有我自己」。
+第一次调试时，可以让 Agent 做一个最小应用：「输入一个城市名，返回该城市的当前时间和时区」，发布范围选「只有我自己」。
 </Tip>

@@ -11,11 +11,22 @@ authMethod: none
 POST https://api-datahub.bazhuayu.com/v1/data-apps/contract/split
 ```
 
-认证：无需认证，可匿名调用。
+<div className="dh-api-access">
 
-装配的逆操作：一份自包含的 manifest → 规范契约文件夹的文件映射（每个文件是 JSON 文本；打包 zip 是客户端的事）。
+**认证**　无需 API Key。
 
-拆分语义（唯一真相）：平台注入的读回键（`scope` / `status` / `namespace`）被剥掉；input / output 各去掉一层 `schema`，`output.id_field` 移回 `output_schema.json` 顶层；runtime / pricing / examples 只要存在就独立成文件；空 README 不写文件；其余键按原顺序进 `dataapp.json`。拆出的文件夹再经装配可以零告警复现 manifest。可选的 `translations`（`{source, locales}`）额外产出 `i18n.json`。
+</div>
+
+将 manifest 拆成文件名与文件内容的映射。客户端按需打包为 ZIP，拆出的契约文件可以重新装配。
+
+| 输入内容 | 拆分规则 |
+| --- | --- |
+| `scope`、`status`、`namespace` | 移除平台读回时注入的字段。 |
+| `input`、`output` | 各去掉一层 `schema`。`output.id_field` 移到 `output_schema.json` 顶层。 |
+| `runtime`、`pricing`、`examples` | 有值时分别生成 JSON 文件。 |
+| README | 内容为空时不生成文件。 |
+| `translations` | 可选，结构为 `{source, locales}`，单独生成 `i18n.json`。 |
+| 其他字段 | 按原顺序写入 `dataapp.json`。 |
 
 ## 请求
 
@@ -58,14 +69,16 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="files" type="object">
   文件映射，键为文件名，值为 JSON 文本。
 </ResponseField>
 
 <ResponseField name="folder_name" type="string">
-  —
+  契约目录名。
 </ResponseField>
 
 ## 客户端库

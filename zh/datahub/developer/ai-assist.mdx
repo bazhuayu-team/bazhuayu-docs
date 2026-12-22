@@ -1,35 +1,43 @@
 ---
-title: 用 AI 助手开发
-description: 用 Claude Code、Codex、WorkBuddy 生成、排错和优化 Data App，以及对标现有产品复刻的进阶玩法。
+title: 用 Agent 开发
+description: 用 Agent 生成应用包、排查构建错误，并用相同输入验证优化效果。
 ---
 
-开发 Data App 的大部分工作都可以交给 AI 助手（Claude Code、Codex、WorkBuddy）：生成代码包、修复构建和运行错误、对比优化。
+<div className="dh-guide" aria-hidden="true" />
+
+在发布向导中复制提示词，交给 Claude Code、Codex 或 WorkBuddy 等 Agent，即可生成 Data App 包。排查问题时，先从日志和示例输入里移除密钥与个人信息。
 
 ## 安装 Data App Skill
 
-发布向导里的提示词已经包含开发规范。如果想让 AI 助手长期掌握 Data App 的写法，可以安装官方 Skill：
+发布向导里的提示词已经包含开发规范。如果想让 Agent 长期掌握 Data App 的写法，可以安装官方 Skill：
 
 ```bash
 curl -L -o dataapp-contract-json.zip \
   "https://api-datahub.bazhuayu.com/v1/skills/dataapp-contract-json.zip"
 ```
 
-解压到对应目录：Claude Code 放在 `.claude/skills/`，Codex 放在 `.codex/skills/`，其他助手放在项目根目录。
+解压后，把 Skill 文件夹放到对应的项目目录。
+
+| 客户端 | 项目目录 |
+| --- | --- |
+| Claude Code | `.claude/skills/` |
+| Codex | `.codex/skills/` |
+| 其他 Agent | 按客户端的说明选择目录。没有专用目录时可将文件放在项目根目录供参考。 |
 
 ## 常见用法
 
-| 场景 | 交给 AI 助手的内容 |
+| 场景 | 交给 Agent 的内容 |
 | --- | --- |
 | 生成代码包 | 向导里的提示词 + 你要的能力，例如「输入关键词，返回某网站的搜索结果」 |
 | 构建失败 | 构建日志（点日志右上角「复制」）+ 现象 |
 | 调试失败或结果不对 | 调试输入 + 报错信息 + 返回结果 |
 | 对接已有 API | 接口文档、curl 示例或 OpenAPI |
 
-修复后重新上传、重新构建、重新调试。如果问题不在代码里，让 AI 助手给出处理建议。
+修复后重新上传、重新构建、重新调试。如果问题不在代码里，让 Agent 给出处理建议。
 
 ## 进阶：对标现有产品，复刻、测试、优化
 
-找一个能力单一、输入输出清晰的现有数据产品（例如 Apify Store 里的某个 Actor）作为参照，让 AI 助手做出同等能力的 Data App，再自己测、自己比、自己改。
+找一个能力单一、输入输出清晰的现有数据产品（例如 Apify Store 里的某个 Actor）作为参照，用同一组输入对比返回结果和耗时。运行前确认两个应用的费用。
 
 <Steps>
   <Step title="复刻">

@@ -11,11 +11,15 @@ authMethod: bearer
 POST https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/deprecate
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-身份级弃用（幂等、可逆）：不再维护、建议迁移、拒绝新的 Release。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
 
-弃用的 App 退出市场检索，但详情按可见范围仍可读，运行仍被允许。切断供给是作者的明确决定（维护开关），不是弃用的隐含语义，这样进行中的集成不会突然中断。零 Release 的 App 也可以弃用。误操作或改变主意可通过恢复维护撤销。
+</div>
+
+停止维护后，应用会退出市场搜索，不能再发布新版本。已有用户仍可按权限查看详情和运行应用。
+
+要暂停新任务，请另行关闭[接收运行](/zh/datahub/api/reference/publishing/update-settings)。重复标记结果相同，之后可以恢复维护。
 
 ## 请求
 
@@ -51,18 +55,20 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="app_name" type="string" required>
-  —
+  应用名称。
 </ResponseField>
 
 <ResponseField name="namespace" type="string">
-  —
+  应用所属的命名空间。
 </ResponseField>
 
 <ResponseField name="version" type="string">
-  —
+  应用版本号。
 </ResponseField>
 
 <ResponseField name="status" type="string" required>
@@ -70,14 +76,18 @@ curl -X POST \
 </ResponseField>
 
 <ResponseField name="missing_secrets" type="string[]">
-  —
+  所需但尚未配置的上游密钥名称。
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

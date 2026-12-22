@@ -1,73 +1,59 @@
 ---
 title: 网页端直接使用
-description: 在 Data Hub 网页端浏览 Data App、填写参数、在线运行并查看或导出结果。
+description: 在网页上运行一个 Data App，查看并导出查询结果。
 ---
 
-你可以直接在 Data Hub 网页端完成从选择 Data App 到获取数据的整个流程：登录八爪鱼账号，在市场中找到合适的应用，核对输入参数、输出字段和价格，在线运行后查看并导出结果。
+<div className="datahub-overview-intro">
 
-## 开始前
+第一次用 Data Hub，可以先在网页上查一条数据。跟着下面的步骤，用帖子短码查一条 Instagram 历史记录。
 
-请准备好一个可正常登录的八爪鱼账号，以及希望查询的数据目标，例如关键词、内容链接、商品 ID 或平台筛选条件。首次试用建议从小范围参数开始，先确认数据字段、时效和计费方式是否符合预期。
+</div>
 
-## 访问并登录 Data Hub
+## 1. 打开 Data Hub 市场
 
-<Steps>
-  <Step title="打开 Data Hub 市场">
-    访问 <a href="https://www.bazhuayu.com/data-hub" target="_blank" rel="noopener noreferrer">Data Hub 市场</a>。你可以使用搜索和分类筛选寻找所需的数据能力；市场中的应用、分类和价格会持续更新，请以页面实时信息为准。
+访问 [Data Hub 市场](https://www.bazhuayu.com/data-hub)。知道应用名称时，可以直接搜索。还没想好用哪个应用，可以按「能力类型」或「所属行业」筛选。
 
-    <img src="/assets/datahub/getting-started/open-datahub-market.png" alt="打开 Data Hub 市场并浏览 Data App" width="820" />
-  </Step>
-  <Step title="登录八爪鱼账号">
-    点击页面右上角的账号入口完成登录。登录后才能提交在线体验、查看运行结果以及导出页面支持的数据文件。
+<img className="datahub-example-screen" src="/assets/datahub/getting-started/client-market.png" alt="八爪鱼 Data Hub 市场首页，搜索框下方是能力类型、所属行业和应用列表。" />
 
-    <img src="/assets/datahub/getting-started/sign-in-to-account.png" alt="登录八爪鱼账号" width="560" />
-  </Step>
-</Steps>
+浏览应用时可以先不登录。要跟着示例运行，请点击右上角的「登录」，使用八爪鱼账号登录。已登录的用户可以跳过这一步。
 
-## 选择并了解 Data App
+## 2. 选对查询方式
 
-<Steps>
-  <Step title="选择适合的 Data App">
-    从市场中点击与目标场景相匹配的 Data App。应用名称只能帮助初步筛选，是否适用仍应以详情页的数据说明、输入参数和输出字段为准。
+搜索 `Instagram 帖子详情`。名称相近的两个应用，查到的数据可能来自不同时间。
 
-    <img src="/assets/datahub/getting-started/select-data-app.png" alt="在 Data Hub 市场选择一个 Data App" width="820" />
-  </Step>
-  <Step title="核对能力范围与费用">
-    查看“概览”“输入参数”“输出数据”和“价格”。重点确认数据来源与时效、必填参数、返回字段、单次调用限制和计费单位，再决定是否在线运行。
+<img className="datahub-example-screen" src="/assets/datahub/getting-started/ig-market.png" alt="搜索 Instagram 帖子详情后，市场列出实时采集和历史查询两个应用。" />
 
-    <img src="/assets/datahub/getting-started/review-data-app-details.png" alt="查看 Data App 的能力、输入输出和价格说明" width="780" />
-  </Step>
-</Steps>
+- 想看帖子现在的点赞数，选 [Instagram 帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail)。
+- 想查看过去保存的记录，选 [Instagram 帖子详情历史查询](https://www.bazhuayu.com/apps/rookieyao/instagram-detail-history)。本例用这个应用。
 
-## 在线运行并检查结果
+## 3. 核对数据和价格
 
-<Steps>
-  <Step title="填写参数并提交运行">
-    点击“立即体验”，按表单提示填写参数。带星号的字段为必填项；列表、分页和数量参数需遵循页面显示的格式和上限。第一次运行时建议使用少量数据进行验证。
+在「概览」里找到「结果长什么样」。下图是应用提供的示例，每行对应一条已收录的帖子。
 
-    <img src="/assets/datahub/getting-started/run-data-app-online.png" alt="填写 Data App 参数并提交运行" width="760" />
-  </Step>
-  <Step title="核对返回的数据">
-    等待运行完成后，在页面查看表格或 JSON 结果。先检查状态、返回条数和核心字段，确认返回的数据符合预期。
+<img className="datahub-example-screen" src="/assets/datahub/getting-started/ig-preview.png" alt="历史查询示例表格列出了帖子短码、账号名称、媒体类型、点赞数和采集时间。" />
 
-    <img src="/assets/datahub/getting-started/review-online-results.png" alt="查看 Data App 在线运行结果" width="760" />
-  </Step>
-</Steps>
+看点赞数时，记得一起看「采集时间」。例如，第一条帖子的 3 个赞是采集时的数字。想确认还能查到哪些字段，可以打开「输出数据」，点击「展开更多字段」。
 
-## 查看与导出结果
+**运行这个应用会产生费用。** 这个应用按实际返回的记录条数收费，任务失败不收费。其他应用的计费方式可能不同，提交前先看各自的「价格」。
 
-在运行结果页面或开放平台控制台中查看本次运行的状态、结果和消耗。需要保存数据时，使用页面提供的导出入口，按当前应用支持的格式下载结果文件。
+<img className="datahub-example-screen" src="/assets/datahub/getting-started/ig-price.png" alt="应用的价格说明列出了每条历史记录的单价，右下角可以查看余额。" />
 
-如果结果不符合预期，先核对输入参数与应用说明，再调整筛选条件或数据范围重新运行。确认数据质量和实际费用后，再扩大运行规模。
+## 4. 填写参数并运行
 
-<Tip>
-  在线运行成功只说明当前参数可以得到结果。正式业务使用前，建议再用接近真实场景的参数验证边界情况、数据完整性和实际费用。
-</Tip>
+点击「立即运行」，在「表单」中填写三个必填项。
 
-## 完成检查
+- **帖子 shortcode 清单**填帖子短码，例如 `DcOu1AfKTuG`。短码是帖子链接里 `/p/` 或 `/reel/` 后面的一串字符。查多条时，每行填一个，最多 100 个。
+- **pageIndex** 是页码，填 `1`，从第一页开始查。
+- **pageSize** 是每页最多返回的条数，示例填 `20`。只查一个短码时，最多返回一条记录。
 
-- 已成功登录 Data Hub，并找到目标 Data App。
-- 已核对输入参数、输出字段和公开价格。
-- 已用小范围参数完成一次在线运行。
-- 已检查状态、返回条数和关键字段。
-- 已核对本次运行的消耗，并按需要导出结果。
+<img className="datahub-example-screen" src="/assets/datahub/getting-started/ig-form.png" alt="立即运行表单示例，帖子短码填 DcOu1AfKTuG，页码填 1，每页条数填 20。" />
+
+上图是未登录时的表单。如果看到「登录后运行」，请先登录。核对短码和页码后，点击表单底部的按钮提交任务。
+
+## 5. 查看并导出结果
+
+等任务完成后，先看返回条数和本次费用。用示例短码查询时，可以对照结果中的「帖子短码」和「账号名称」。在这个例子里，`DcOu1AfKTuG` 对应的账号是 `binaofficial`。
+
+**如果任务成功却返回 0 条**，先检查短码的大小写和页码。确认页码是 `1` 后仍然查不到，可能是历史库没有收录这条帖子。要查看目前公开的帖子，可以改用实时采集。
+
+需要保存数据时，在结果区选择导出格式。用 Excel 打开表格时选 CSV，要交给程序处理时可以选 JSON。可选格式以结果区显示的选项为准。

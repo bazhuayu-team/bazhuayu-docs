@@ -11,11 +11,13 @@ authMethod: none
 GET https://api-datahub.bazhuayu.com/v1/meta
 ```
 
-认证：无需认证，可匿名调用。
+<div className="dh-api-access">
 
-返回部署级常量，目前只有计费币种（ISO 4217 代码）。所有金额字段（`unit_price`、`amount`、`total_spent`）本身不带单位，单位以这里为准。国内站为 `CNY`。
+**认证**　无需 API Key。
 
-匿名可读：市场卡片上的起始价格在未登录时也要能正确显示币种，所以单独开了这个窗口。
+</div>
+
+金额字段 `unit_price`、`amount` 和 `total_spent` 都使用此接口返回的币种。显示价格前先读取 ISO 4217 货币代码，国内站为 `CNY`。
 
 ## 请求
 
@@ -38,7 +40,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="currency" type="string">
   计费币种，ISO 4217 代码。

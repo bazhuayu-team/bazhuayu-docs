@@ -11,13 +11,22 @@ authMethod: bearer
 POST https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/rename
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-重命名完全开放，不限于零 Release 的 App：应用名是路由别名，重命名不发布版本、不作废旧版本、不影响进行中的运行（所有持久引用都钉 `app_id`）。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
 
-调用方引用失效是开发者自己的责任：旧的 `owner/old-name` 引用（MCP 钉选、SDK、REST、详情页地址）在重命名后返回干净的 `404`，不做重定向；历史运行与账单显示新名字。旧名不会被他人在你的命名空间下占用，但你自己以后可以再用它建新 App，届时外部残留引用会指向新 App。建议消费方按 `app_id` 集成。
+</div>
 
-校验链与创建身份相同：命名规则 → 保留字 → 新名不等于当前名；与他人的历史绑定冲突为 `409 app-name-reserved`，与你自己的另一个 App 冲突为 `409 app-name-taken`。
+已发布和未发布的应用都能改名。改名不产生新版本，进行中的任务和历史版本不受影响。
+
+| 引用方式或操作 | 改名后的影响 |
+| --- | --- |
+| 按 `app_id` 调用 | 继续有效。长期集成建议使用此标识。 |
+| 按 `owner/old-name` 调用 | 详情页、SDK、REST 和 MCP 钉选中的旧引用返回 `404`，不会跳转。 |
+| 历史运行和账单 | 显示新名称。 |
+| 重新使用旧名 | 其他人不能占用旧名。若你用旧名创建新应用，仍使用旧名的请求会指向新应用。 |
+
+新名称需符合命名规则、避开保留字且不同于当前名称。与他人的历史绑定冲突时返回 `409 app-name-reserved`，与自己的其他应用重名时返回 `409 app-name-taken`。
 
 ## 请求
 
@@ -30,7 +39,7 @@ POST https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/rename
 ### 请求体
 
 <ParamField body="new_app_name" type="string" required>
-  —
+  修改后的应用名称，须符合命名规则且不同于当前名称。
 </ParamField>
 
 ### 示例请求
@@ -58,7 +67,9 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="app_id" type="string" required>
   App 的稳定标识，不变。
@@ -74,12 +85,16 @@ curl -X POST \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 400 | `invalid-app-name` | `invalid_input` | 名称不符合命名规则或是保留字。 |
 | 409 | `app-name-reserved` | `forbidden` | 该名称被他人的历史绑定占用（用户名易主后的 30 天冻结期）。 |
 | 409 | `app-name-taken` | `invalid_input` | 你名下已有同名 App。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

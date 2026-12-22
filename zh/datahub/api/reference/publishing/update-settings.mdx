@@ -11,15 +11,22 @@ authMethod: bearer
 PATCH https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/settings
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-App 级、可逆、与生命周期正交的运营状态，随时可调：
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
 
-* `scope`：`public` 市场可见 / `private` 仅作者 / `shared` 按授权名单（名单用分享端点维护）。
-* `accepting_runs`：维护开关。`false` 表示维护中，他人的新运行被拒（`403 app-not-accepting-runs`，`message` 带 `pause_message`）；已有运行、已购数据和市场可见性不受影响；作者自测不受限。上游修好后切回 `true` 即可，不需要动生命周期。
-* `source_locale`：manifest 所用的语言（如 `zh-CN` / `en-US`），未设置为部署缺省。其他语言的译文叠加在这份原文之上。若新源语言已有译文，响应带 `translation-shadowed-by-source` 告警，不会自动删除。
+</div>
 
-零 Release 的 App 也可以调整。
+已有草稿就可以修改这些设置。无需发布新版本，之后也可以恢复。
+
+| 参数 | 效果 |
+| --- | --- |
+| `scope` | `public` 公开，`private` 仅作者，`shared` 按授权名单开放。 |
+| `accepting_runs` | 设为 `false` 暂停他人的新任务，返回 `403 app-not-accepting-runs`。恢复时改回 `true`。 |
+| `pause_message` | 暂停期间在错误的 `message` 中显示的说明。 |
+| `source_locale` | 原文语言，如 `zh-CN` 或 `en-US`。省略时采用部署默认值，其他译文以原文为基础。 |
+
+暂停不影响进行中的任务、已购数据、市场可见性和作者自测。若新源语言已有译文，平台返回 `translation-shadowed-by-source`，原译文仍保留。
 
 ## 请求
 
@@ -75,7 +82,9 @@ curl -X PATCH \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="scope" type="string" required>
   当前可见范围。
@@ -97,20 +106,24 @@ curl -X PATCH \
   结构化告警。
   <Expandable title="字段">
     <ResponseField name="code" type="string" required>
-      —
+      机器可读的标识码。
     </ResponseField>
 
     <ResponseField name="params" type="object">
-      —
+      用于展示提示信息的参数。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

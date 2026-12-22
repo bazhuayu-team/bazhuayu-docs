@@ -11,11 +11,21 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/runs/{run_id}/upstream-calls
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-调试运行（`run_kind=test`）的上游调用时间线：api 型运行的每次上游 HTTP 交互（`submit` / `status` / `fetch`）各一条。`summary` 按（尝试次数，阶段）聚合整条留痕，与分页无关，一眼看出卡在哪个阶段；`items` 只含元信息，请求与响应体通过单条详情按需读取。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
 
-只能读自己的调试运行：别人的、不存在的、以及**生产运行**一律 `404`。凭证与环境项的值在写入时已打码；输入契约里标记 `sensitive` 的值读取时再打码一次。code 型运行没有 HTTP 留痕，返回空列表。
+</div>
+
+只可查询自己的调试任务（`run_kind=test`）。生产任务、其他人的任务和不存在的任务均返回 `404`。代码型应用没有 HTTP 留痕，返回空列表。
+
+| 检查位置 | 如何排查 |
+| --- | --- |
+| `summary` | 按尝试次数和阶段汇总整个任务，不受分页影响。 |
+| `items` | 每条对应一次上游请求。依次检查提交 `submit`、查状态 `status` 和取数 `fetch`。 |
+| [单条调用详情](/zh/datahub/api/reference/runs/get-upstream-call) | 读取请求和响应正文。 |
+
+平台写入记录时会遮挡凭证和环境变量，读取时还会遮挡标为 `sensitive` 的输入。
 
 ## 请求
 
@@ -99,45 +109,47 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="run_id" type="string" required>
-  —
+  运行的唯一编号。
 </ResponseField>
 
 <ResponseField name="summary" type="object[]" required>
   按（尝试次数，阶段）聚合的统计。
   <Expandable title="字段">
     <ResponseField name="attempt" type="integer" required>
-      —
+      当前尝试的序号。
     </ResponseField>
 
     <ResponseField name="stage" type="string" required>
-      —
+      上游调用所处的阶段。
     </ResponseField>
 
     <ResponseField name="calls" type="integer" required>
-      —
+      上游调用次数。
     </ResponseField>
 
     <ResponseField name="last_status_code" type="integer">
-      —
+      最近一次调用的 HTTP 状态码。
     </ResponseField>
 
     <ResponseField name="last_error" type="string">
-      —
+      最近一次调用的错误信息。
     </ResponseField>
 
     <ResponseField name="duration_ms_sum" type="integer">
-      —
+      累计耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="first_at" type="string">
-      —
+      首次调用时间。
     </ResponseField>
 
     <ResponseField name="last_at" type="string">
-      —
+      最近一次调用时间。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -154,7 +166,7 @@ curl \
     </ResponseField>
 
     <ResponseField name="seq" type="integer" required>
-      —
+      调用顺序编号。
     </ResponseField>
 
     <ResponseField name="stage" type="string" required>
@@ -174,7 +186,7 @@ curl \
     </ResponseField>
 
     <ResponseField name="error" type="string">
-      —
+      失败原因及相关信息。
     </ResponseField>
 
     <ResponseField name="duration_ms" type="integer">
@@ -182,11 +194,11 @@ curl \
     </ResponseField>
 
     <ResponseField name="response_truncated" type="boolean">
-      —
+      响应内容是否因过大而被截断。
     </ResponseField>
 
     <ResponseField name="created_at" type="string" required>
-      —
+      创建时间。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -195,33 +207,37 @@ curl \
   分页信息。
   <Expandable title="字段">
     <ResponseField name="offset" type="integer">
-      —
+      本页跳过的记录数。
     </ResponseField>
 
     <ResponseField name="limit" type="integer">
-      —
+      单页返回条数的上限。
     </ResponseField>
 
     <ResponseField name="count" type="integer">
-      —
+      本页实际返回的条数。
     </ResponseField>
 
     <ResponseField name="total" type="integer">
-      —
+      符合查询条件的总条数。
     </ResponseField>
 
     <ResponseField name="has_more" type="boolean">
-      —
+      是否还有下一页。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `upstream-calls-not-found` | `not_found` | 只有调试运行（`run_kind=test`）保留上游调用留痕；生产运行、他人的运行与不存在的运行都返回此错误。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

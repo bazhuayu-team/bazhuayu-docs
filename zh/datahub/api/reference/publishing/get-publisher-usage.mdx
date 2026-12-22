@@ -1,6 +1,6 @@
 ---
 title: "发布者用量分析"
-description: "我发布的 App 在一段时间内被怎样调用：合计与按日、小时、App、渠道、状态、版本、错误码或调用方拆分。"
+description: "按日期、应用、渠道或错误码查看自己发布的应用的调用量。"
 api: GET https://api-datahub.bazhuayu.com/v1/publisher/usage
 authMethod: bearer
 ---
@@ -11,15 +11,28 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/publisher/usage
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-我的 App 在一段时间内被怎样调用：区间合计，加按日（或短区间按小时）、按 App、按调用渠道拆分（可两两交叉），或为诊断而按终态、按版本、按错误码拆分。它是账单聚合在发布者侧的对应物：词汇相同（`created_from` / `created_to` 按运行发起时间，起点包含、终点不包含；`tz_offset` 只移动日边界；`data_app` / `triggered_by` 缩小范围），归属从「我发起的运行」翻转为「我拥有的 App」（含零 Release 的 App）。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
 
-日 / 小时 / App / 渠道拆分来自终态时累加的小时桶，任意区间与整小时偏移都精确且廉价。状态 / 版本 / 错误码拆分按需从运行明细计算，因此必须给出两端且跨度不超过 92 天（`400 range-too-wide`）；错误分组只覆盖带错误的运行，每组附最近一条错误消息 `sample_message`。作者调试运行默认排除，平台巡检永不计入。成功计入部分成功，取消不进成功率分母，没有终态运行的指标为 `null`。`amount` 是调用方为这些运行支付的数据费，不是发布者的结算收益。
+</div>
 
-日 / 小时分组升序（`hour` 键是 `tz_offset` 下的本地时钟 `YYYY-MM-DDTHH:00`，不带时区后缀），其他分组按运行数降序。`data_app` 里未知或他人的 App 为 `404`。
+统计自己名下应用的调用情况，包括尚未发布的应用。按运行发起时间筛选，包含 `created_from`，不包含 `created_to`。**`amount` 为调用方支付的数据费，结算收益请到开发者中心查看。**
 
-`totals.callers` 是区间内的不同调用用户数，来自运行明细，只在区间有界且不超过 92 天时有值。`group_by=caller` 把**单个私有或分享 App** 按调用方拆分：作者自己（`caller_kind=owner`）和当前名单内的用户（`grantee`）按当前用户名显示，其他人（曾被授权者、公开时期的调用者）合并为一个 `other` 组。公开 App 或多个 App 为 `400 caller-group-unavailable`：公开 App 的调用方匿名，只计数。
+| 统计维度 | 范围和排序 |
+| --- | --- |
+| 日期、小时、应用、渠道 | 可两两组合，按任务结束时累计的小时数据统计。日期和小时升序，其余按运行数降序。短时间范围可按小时查看。 |
+| 状态、版本、错误码 | 从运行明细计算，必须提供起止时间，跨度不超过 92 天，否则返回 `400 range-too-wide`。 |
+| 错误码 | 只统计有错误的任务。每组用 `sample_message` 展示最近一条错误。 |
+| 独立用户数 | `totals.callers` 只在提供起止时间且跨度不超过 92 天时有值。 |
+| 按用户分组 | `group_by=caller` 只支持单个私有或分享应用。公开应用或多个应用返回 `400 caller-group-unavailable`。 |
+
+**如何理解统计结果**
+
+- 用 `data_app` 和 `triggered_by` 限定应用及渠道。未知或他人的应用返回 `404`。
+- `tz_offset` 调整日界线，`hour` 使用本地时间 `YYYY-MM-DDTHH:00`，不带时区后缀。
+- 默认排除作者调试任务，始终排除平台巡检。部分成功计入成功数，取消任务不计入成功率分母。没有已结束任务时，相关指标为 `null`。
+- 按用户查看时，作者（`caller_kind=owner`）和当前授权用户（`grantee`）显示当前用户名。曾获授权或公开期间调用的其他人合并为 `other`。公开应用只显示人数。
 
 ## 请求
 
@@ -125,21 +138,23 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="range" type="object" required>
   本次实际使用的区间与偏移。
   <Expandable title="字段">
     <ResponseField name="created_from" type="string">
-      —
+      查询起点，包含这一时刻。
     </ResponseField>
 
     <ResponseField name="created_to" type="string">
-      —
+      查询截止时间，不包含这一时刻。
     </ResponseField>
 
     <ResponseField name="tz_offset" type="integer">
-      —
+      相对 UTC 的时区偏移量，单位为分钟。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -201,43 +216,43 @@ curl \
   `compare=true` 时的上一等长区间合计。
   <Expandable title="字段">
     <ResponseField name="runs" type="integer">
-      —
+      统计范围内的运行次数。
     </ResponseField>
 
     <ResponseField name="succeeded" type="integer">
-      —
+      成功次数，含部分成功。
     </ResponseField>
 
     <ResponseField name="partial" type="integer">
-      —
+      是否只取得了部分结果。
     </ResponseField>
 
     <ResponseField name="failed" type="integer">
-      —
+      失败次数。
     </ResponseField>
 
     <ResponseField name="cancelled" type="integer">
-      —
+      已取消的运行次数。
     </ResponseField>
 
     <ResponseField name="success_rate" type="number">
-      —
+      成功率，取消的任务不计入分母。
     </ResponseField>
 
     <ResponseField name="records" type="integer">
-      —
+      已写入的记录数。
     </ResponseField>
 
     <ResponseField name="avg_duration_ms" type="integer">
-      —
+      平均运行耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="amount" type="number">
-      —
+      本项数据费金额。
     </ResponseField>
 
     <ResponseField name="apps_active" type="integer">
-      —
+      有调用的应用数量。
     </ResponseField>
 
     <ResponseField name="callers" type="integer">
@@ -254,63 +269,63 @@ curl \
   分组列表，每组带与 `totals` 相同的指标，外加本维度的键（`day` / `hour` / `namespace` + `app_name` / `channel` / `state` / `version` / `error_code` + `error_category` + `sample_message` + `last_seen_at` / `username` + `caller_kind`），未用到的键为 `null`。
   <Expandable title="字段">
     <ResponseField name="runs" type="integer">
-      —
+      统计范围内的运行次数。
     </ResponseField>
 
     <ResponseField name="succeeded" type="integer">
-      —
+      成功次数，含部分成功。
     </ResponseField>
 
     <ResponseField name="partial" type="integer">
-      —
+      是否只取得了部分结果。
     </ResponseField>
 
     <ResponseField name="failed" type="integer">
-      —
+      失败次数。
     </ResponseField>
 
     <ResponseField name="cancelled" type="integer">
-      —
+      已取消的运行次数。
     </ResponseField>
 
     <ResponseField name="success_rate" type="number">
-      —
+      成功率，取消的任务不计入分母。
     </ResponseField>
 
     <ResponseField name="records" type="integer">
-      —
+      已写入的记录数。
     </ResponseField>
 
     <ResponseField name="avg_duration_ms" type="integer">
-      —
+      平均运行耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="amount" type="number">
-      —
+      本项数据费金额。
     </ResponseField>
 
     <ResponseField name="day" type="string">
-      —
+      按指定时区划分的日期。
     </ResponseField>
 
     <ResponseField name="hour" type="string">
-      —
+      按指定时区划分的小时。
     </ResponseField>
 
     <ResponseField name="namespace" type="string">
-      —
+      应用所属的命名空间。
     </ResponseField>
 
     <ResponseField name="app_name" type="string">
-      —
+      应用名称。
     </ResponseField>
 
     <ResponseField name="channel" type="string">
-      —
+      发起调用的渠道。
     </ResponseField>
 
     <ResponseField name="state" type="string">
-      —
+      运行状态。
     </ResponseField>
 
     <ResponseField name="version" type="string">
@@ -318,11 +333,11 @@ curl \
     </ResponseField>
 
     <ResponseField name="error_code" type="string">
-      —
+      错误标识。
     </ResponseField>
 
     <ResponseField name="error_category" type="string">
-      —
+      错误所属的类别。
     </ResponseField>
 
     <ResponseField name="sample_message" type="string">
@@ -330,7 +345,7 @@ curl \
     </ResponseField>
 
     <ResponseField name="last_seen_at" type="string">
-      —
+      最近一次出现的时间。
     </ResponseField>
 
     <ResponseField name="username" type="string">
@@ -345,6 +360,8 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
@@ -352,6 +369,8 @@ curl \
 | 400 | `range-too-wide` | `invalid_input` | 该维度需要同时给出 `created_from` 与 `created_to`，且跨度不超过 92 天。 |
 | 400 | `caller-group-unavailable` | `invalid_input` | `group_by=caller` 只支持恰好一个私有或分享 App。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

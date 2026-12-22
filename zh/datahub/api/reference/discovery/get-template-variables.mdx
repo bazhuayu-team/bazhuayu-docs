@@ -11,11 +11,15 @@ authMethod: none
 GET https://api-datahub.bazhuayu.com/v1/data-apps/template-variables
 ```
 
-认证：无需认证，可匿名调用。
+<div className="dh-api-access">
 
-api 型 App 的请求模板（各阶段的 url / query / headers / body）可以引用哪些占位符：每个变量附一句说明、一个渲染示例，以及它在哪些阶段可用。
+**认证**　无需 API Key。
 
-这与发布流水线校验用的是同一份词汇表，编辑器和编码助手可以据此精确提示，不必抄一份会漂移的变量清单。
+</div>
+
+编写 API 型应用时，可在 `url`、`query`、`headers` 和 `body` 中引用模板变量。
+
+每个变量都附有说明、渲染示例和适用阶段。编辑器与 Agent 可从此接口读取发布时使用的最新变量清单。
 
 ## 请求
 

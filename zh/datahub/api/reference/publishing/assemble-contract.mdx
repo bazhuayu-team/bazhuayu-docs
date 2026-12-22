@@ -11,17 +11,29 @@ authMethod: none
 POST https://api-datahub.bazhuayu.com/v1/data-apps/contract/assemble
 ```
 
-认证：无需认证，可匿名调用。
+<div className="dh-api-access">
 
-把契约文件夹（以相对路径为键的文件映射，保持顺序）合并成一份自包含的 manifest。装配规则以本端点为唯一真相，门户导入向导与契约 Skill 的自检都用它。
+**认证**　无需 API Key。
 
-槽位文件：`dataapp.json` / `input_schema.json` / `output_schema.json` / `runtime.json` / `pricing.json` / `examples.json` / `README.md`（文件名大小写不敏感，`input.schema.json` 的点号写法也接受并在 `picked` 中归一）。pricing 与 examples 也可以平铺在 dataapp.json 里。合并后的 manifest 走完整的作者态校验（与校验 manifest 端点同一判定），`issues` 为空才算可交付。可恢复的异常（缺文件、跨层重名、忽略的非契约文件、文件夹名不匹配等）作为结构化 `warnings`（code + params，由展示层本地化）返回，不算错误。
+</div>
 
-硬失败（`400`）：槽位文件不是合法 JSON、形状不对（examples.json 必须是数组，其他槽位是对象）或超过 1MB；一个契约文件都没有；总大小超过 12MB。契约通道只覆盖 api 型，`runtime.kind=code` 会产生 issue。
+按文件相对路径和原有顺序提交契约文件，合并为 manifest 并校验。此接口不读写平台数据。仅支持 API 型契约，`runtime.kind=code` 会产生校验问题。
 
-可选的第 8 个文件 `i18n.json`（`{source, locales}`，最多 4MB）**不并入 manifest**，而是解析后作为 `translations` 返回，由调用方再通过译文端点保存。`source` 必填；非法语言为 `400`；等于 `source` 的语言以 `i18n-locale-is-source` 跳过；路径级问题以 `i18n-*` 告警返回。
+| 文件 | 要求 |
+| --- | --- |
+| `dataapp.json` | 应用基本信息，也可直接包含价格和示例。 |
+| `input_schema.json`、`output_schema.json` | 定义输入与输出。文件名不区分大小写，也接受 `input.schema.json` 等写法。`picked` 返回规范名称。 |
+| `runtime.json`、`pricing.json` | 执行配置和计费规则。 |
+| `examples.json` | 使用数组，其他 JSON 契约文件使用对象。 |
+| `README.md` | 应用说明。 |
+| `i18n.json` | 可选，最多 4 MB。结构为 `{source, locales}`，`source` 必填。单独返回 `translations`，需通过译文接口保存。 |
 
-匿名可用：装配是对请求体的纯函数，不读不写平台数据，没有需要保护的东西；文件与总大小限制是唯一的准入控制。
+**检查装配结果**
+
+- `400` 表示没有契约文件、JSON 无效、结构错误、单个 JSON 契约文件超过 1 MB、总大小超过 12 MB 或语言代码不合法。
+- `issues` 为空时通过校验。与校验 manifest 接口、门户导入向导和契约 Skill 使用同一套规则。
+- `warnings` 中的 `code` 和 `params` 可用于展示缺文件、跨层重名、忽略非契约文件和目录名不匹配等提示。
+- 与源语言相同的译文会被跳过，提示 `i18n-locale-is-source`。路径问题见 `i18n-*` 告警。
 
 ## 请求
 
@@ -78,7 +90,9 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="manifest" type="object" required>
   合并后的 manifest 对象。
@@ -89,18 +103,18 @@ curl -X POST \
 </ResponseField>
 
 <ResponseField name="folder_name" type="string">
-  —
+  契约目录名。
 </ResponseField>
 
 <ResponseField name="issues" type="object[]">
   校验问题清单，为空才可交付。
   <Expandable title="字段">
     <ResponseField name="path" type="string" required>
-      —
+      对应字段或文件的路径。
     </ResponseField>
 
     <ResponseField name="message" type="string" required>
-      —
+      供排查问题使用的说明。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -109,11 +123,11 @@ curl -X POST \
   结构化告警。
   <Expandable title="字段">
     <ResponseField name="code" type="string" required>
-      —
+      机器可读的标识码。
     </ResponseField>
 
     <ResponseField name="params" type="object">
-      —
+      用于展示提示信息的参数。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -122,16 +136,18 @@ curl -X POST \
   解析后的 `i18n.json` 内容，没有则为 `null`。
   <Expandable title="字段">
     <ResponseField name="source" type="string" required>
-      —
+      原文的语言代码。
     </ResponseField>
 
     <ResponseField name="locales" type="object">
-      —
+      按语言代码组织的译文。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
+
+<div className="dh-grid dh-errors">
 
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
@@ -139,6 +155,8 @@ curl -X POST \
 | 400 | `contract-empty` | `invalid_input` | 文件集合里没有任何契约槽位文件。 |
 | 400 | `locale-invalid` | `invalid_input` | 语言代码不合法。 |
 | 413 | `payload-too-large` | `invalid_input` | 请求体超过大小限制。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

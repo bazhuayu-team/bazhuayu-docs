@@ -11,11 +11,22 @@ authMethod: bearer
 POST https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/builds
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-把当前工作区内容冻结成不可变快照，是调试运行与发布的引用对象。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
 
-前置条件：工作区存在且当前内容有效（否则 `422` 并附 `issues`）；请求体可带 `expected_revision`（保存与冻结之间被并发修改则 `409`）。已有同一 `content_hash` 的就绪快照时直接复用，不产生重复行。api 型立即就绪；code 型返回 `202` 并提交镜像构建，同一 App 已有构建在进行时再次提交为 `409`。已弃用的 App 仍可构建，被拒绝的只是新的 Release。
+</div>
+
+构建会保存当前草稿的不可变快照，供调试和发布使用。如果已有相同 `content_hash` 的就绪快照，平台会复用。
+
+| 检查项 | 处理方式 |
+| --- | --- |
+| 草稿 | 先保存并通过校验。若返回 `422`，检查 `issues`。 |
+| 并发修改 | 传入 `expected_revision` 后，草稿版本不一致会返回 `409`。 |
+| API 型应用 | 构建可立即就绪。 |
+| 代码型应用 | 返回 `202` 后[查询构建进度](/zh/datahub/api/reference/publishing/get-build)。同一应用正在构建时重复提交会返回 `409`。 |
+
+已弃用应用仍可构建，但不能发布新版本。
 
 ## 请求
 
@@ -58,7 +69,9 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="build_id" type="string" required>
   Build 标识。
@@ -86,12 +99,16 @@ curl -X POST \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `workspace-not-found` | `not_found` | 该 App 没有进行中的草稿。这是主路径上的正常状态，不是故障。 |
 | 422 | `build-failed` | `invalid_input` | 工作区内容未通过校验，`issues[]` 列出问题。 |
 | 409 | `revision-conflict` | `invalid_input` | `expected_revision` 与当前草稿版本号不一致，说明有并发修改。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

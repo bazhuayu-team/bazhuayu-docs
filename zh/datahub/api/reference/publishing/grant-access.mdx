@@ -11,9 +11,15 @@ authMethod: bearer
 PUT https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/grants/{username}
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-向指定用户开放该 App（幂等）。只在 `scope=shared` 时生效；名单内的用户可以查看和运行该 App，并按其价格计费（谁运行谁付费）。接口接受用户名，存储的是用户标识，因为用户名可变，不是标识符。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
+
+</div>
+
+按用户名添加授权。平台按用户标识保存，重复授权不会新增记录。
+
+仅在 `scope=shared` 时生效。被授权用户可以查看和运行应用，由发起调用的用户支付费用。
 
 ## 请求
 
@@ -47,7 +53,9 @@ curl -X PUT \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="ok" type="boolean">
   固定为 `true`。
@@ -55,9 +63,13 @@ curl -X PUT \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

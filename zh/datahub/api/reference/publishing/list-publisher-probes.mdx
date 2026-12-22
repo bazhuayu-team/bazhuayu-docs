@@ -11,9 +11,23 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/publisher/probes
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-平台每日健康巡检在我发布的 App 上发现了什么，最新在前：对每个被巡检的示例，是仍能连通并产出记录（`PASS`）、没有产出（`NO_DATA`）、失败（`FAIL`，附错误）、超出巡检预算（`TIMEOUT`），还是根本没跑（`SKIPPED`，`skip_reason` 为 `no-example` / `paused` / `not-eligible`）。只巡检已发布的公开或分享 App，私有 App 从不巡检。巡检运行不计入用量与账单，也不出现在发布者运行列表。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+按时间从新到旧查看每日巡检的示例结果。平台只巡检已发布的公开或分享应用，私有应用不参与。
+
+| 示例状态 | 含义 |
+| --- | --- |
+| `PASS` | 示例成功返回记录。 |
+| `NO_DATA` | 执行成功，但没有产出记录。 |
+| `FAIL` | 执行失败，查看错误信息。 |
+| `TIMEOUT` | 超出本次巡检的执行时间。 |
+| `SKIPPED` | 没有执行。 |
+
+跳过时查看 `skip_reason`。可能是没有示例（`no-example`）、已暂停（`paused`）或不符合条件（`not-eligible`）。巡检不计入用量和账单，也不出现在发布者运行列表。
 
 ## 请求
 
@@ -55,7 +69,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="items" type="object[]">
   巡检结果列表。
@@ -69,11 +85,11 @@ curl \
     </ResponseField>
 
     <ResponseField name="app_version" type="string">
-      —
+      本次运行使用的应用版本。
     </ResponseField>
 
     <ResponseField name="example_id" type="string">
-      —
+      巡检所用示例的编号。
     </ResponseField>
 
     <ResponseField name="verdict" type="string" required>
@@ -85,30 +101,30 @@ curl \
     </ResponseField>
 
     <ResponseField name="records" type="integer">
-      —
+      已写入的记录数。
     </ResponseField>
 
     <ResponseField name="duration_ms" type="integer">
-      —
+      本次耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="error" type="object">
       失败时的错误对象。
       <Expandable title="字段">
         <ResponseField name="code" type="string" required>
-          —
+          机器可读的标识码。
         </ResponseField>
 
         <ResponseField name="category" type="string">
-          —
+          错误类别。
         </ResponseField>
 
         <ResponseField name="message" type="string">
-          —
+          供排查问题使用的说明。
         </ResponseField>
 
         <ResponseField name="retryable" type="boolean">
-          —
+          是否允许使用相同参数重试。
         </ResponseField>
       </Expandable>
     </ResponseField>
@@ -118,21 +134,25 @@ curl \
     </ResponseField>
 
     <ResponseField name="created_at" type="string" required>
-      —
+      创建时间。
     </ResponseField>
 
     <ResponseField name="finished_at" type="string">
-      —
+      执行结束时间。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

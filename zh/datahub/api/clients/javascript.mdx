@@ -3,7 +3,16 @@ title: "JavaScript 客户端库"
 description: "官方 JavaScript SDK bazhuayu-client 的安装、初始化、方法与端点对照、错误处理。"
 ---
 
-`bazhuayu-client` 是 Data Hub 的官方 JavaScript 客户端库：只封装公开 `/v1` REST API，零第三方运行时依赖，基于内置 `fetch`。方法与端点一一对应，参数名按语言习惯改为驼峰（例如 `created_from` 对应 `createdFrom`），返回的就是响应里 `data` 部分的原样内容。当前版本 0.2.9，Node.js 20.17 及以上，附带 TypeScript 类型。
+<div className="dh-guide" aria-hidden="true" />
+
+用 `bazhuayu-client` 在 JavaScript 项目里查找应用、提交任务和分页取数。本文示例对应客户端库 0.2.9 和 REST API `/v1`。
+
+| 项目 | 说明 |
+| --- | --- |
+| 运行环境 | Node.js 20.17 及以上，附 TypeScript 类型 |
+| 运行时依赖 | 使用内置 `fetch`，无需第三方运行时依赖 |
+| 参数名 | 采用驼峰命名，例如 `created_from` 写作 `createdFrom`。 |
+| 返回值 | 直接返回 JSON 响应中的 `data`。 |
 
 ## 安装
 
@@ -12,6 +21,8 @@ npm install bazhuayu-client
 ```
 
 ## 初始化
+
+可以通过环境变量 `BAZHUAYU_API_KEY` 提供密钥。下方示例展示显式传参的写法，请勿将真实密钥提交到仓库。
 
 ```js
 import { Client } from "bazhuayu-client";
@@ -29,11 +40,26 @@ const client = new Client({ apiKey: "<你的 API Key>" });
 
 ## 方法与端点对照
 
+要自行控制等待时间，选 `run()`。希望客户端自动查询到任务结束，选 `call()`。
+
+**发现应用**
+
+<div className="dh-grid dh-methods">
+
 | 方法                                                          | 端点                                    | 说明                            |
 | ----------------------------------------------------------- | ------------------------------------- | ----------------------------- |
 | `meta()`                                                    | `GET /v1/meta`                        | 平台元信息（币种）                     |
 | `search(query, { type, capability, scope, owner, sharedWith, status, offset, limit })` | `GET /v1/data-apps` | 搜索 Data App               |
 | `getApp(appId)`                                             | `GET /v1/data-apps/{app_id}`          | App 详情                        |
+
+</div>
+
+**运行与进度**
+
+<div className="dh-grid dh-methods">
+
+| 方法                                                          | 端点                                    | 说明                            |
+| ----------------------------------------------------------- | ------------------------------------- | ----------------------------- |
 | `run(appId, input, { wait, maxRecords, version, triggeredBy })` | `POST /v1/data-apps/{app_id}/runs` | 发起运行，返回运行对象                |
 | `call(appId, input, { maxRecords, version, timeout, pollInterval, raiseOnFailure })` | 发起 + 轮询 | 发起并等到终态；失败可抛 `RunFailed` |
 | `getRun(runId, { wait })`                                   | `GET /v1/runs/{run_id}`               | 查询运行，`wait` 长轮询               |
@@ -41,19 +67,50 @@ const client = new Client({ apiKey: "<你的 API Key>" });
 | `listRuns(filters)`                                         | `GET /v1/runs`                        | 一页运行，只返回条目                   |
 | `iterateRuns(filters)`                                      | `GET /v1/runs`                        | 异步迭代器，自动翻页                   |
 | `cancel(runId)`                                             | `POST /v1/runs/{run_id}/cancel`       | 取消运行                          |
+
+</div>
+
+**读取与导出结果**
+
+<div className="dh-grid dh-methods">
+
+| 方法                                                          | 端点                                    | 说明                            |
+| ----------------------------------------------------------- | ------------------------------------- | ----------------------------- |
 | `getRecords(runId, { offset, limit, fields })`              | `GET /v1/runs/{run_id}/records`       | 一页结果记录                        |
 | `iterateRecords(runId, { batch, fields })`                  | `GET /v1/runs/{run_id}/records`       | 异步迭代器，自动翻页                   |
 | `exportRecords(runId, format)`                              | `GET /v1/runs/{run_id}/records`       | 整份导出为 `jsonl` / `csv` 文本     |
+
+</div>
+
+**管理数据集**
+
+<div className="dh-grid dh-methods">
+
+| 方法                                                          | 端点                                    | 说明                            |
+| ----------------------------------------------------------- | ------------------------------------- | ----------------------------- |
 | `listDatasets({ offset, limit })`                           | `GET /v1/datasets`                    | 数据集列表                         |
 | `setDatasetRetention(datasetId, retained)`                  | `PUT /v1/datasets/{dataset_id}/retention` | 设置保留标记                   |
 | `getDatasetRecords(datasetId, { offset, limit, fields })`   | `GET /v1/datasets/{dataset_id}/records` | 一页数据集记录                  |
 | `iterateDatasetRecords(datasetId, { batch, fields })`       | `GET /v1/datasets/{dataset_id}/records` | 异步迭代器，自动翻页              |
+
+</div>
+
+**账户与账单**
+
+<div className="dh-grid dh-methods">
+
+| 方法                                                          | 端点                                    | 说明                            |
+| ----------------------------------------------------------- | ------------------------------------- | ----------------------------- |
 | `account()`                                                 | `GET /v1/account`                     | 账户信息与累计消费                     |
 | `billing({ groupBy, createdFrom, createdTo, tzOffset })`    | `GET /v1/billing`                     | 账单聚合                          |
+
+</div>
 
 运行列表的筛选对象 `filters` 支持 `status`、`dataApp`、`triggeredBy`、`runKind`、`credential`、`createdFrom`、`createdTo`，另加分页的 `offset` / `limit`。发布与运营类端点和凭证密钥端点未封装，请直接调用 REST。
 
 ## 典型用法
+
+运行示例前，请把示例应用和参数换成你有权访问的应用及其有效输入。提交任务可能产生费用。
 
 ```js
 import { Client, ApiError, RunFailed } from "bazhuayu-client";
@@ -120,4 +177,11 @@ try {
 
 ## App 引用
 
-`getApp()`、`run()`、`call()` 和运行列表的 `dataApp` 筛选都接受两种引用：两段式 `<namespace>/<app_name>`（人类可读，发布者改名后失效）和稳定标识 `app_id`（`app_<hex>`，改名不受影响）。长期集成请记录 `app_id`。点对点分享给你的 App 不出现在市场检索里，用 `search("", { sharedWith: "me" })` 查询。
+`getApp()`、`run()`、`call()` 和运行列表的 `dataApp` 筛选都接受两种引用，按使用方式选择即可。
+
+| 引用方式 | 适用场景 |
+| --- | --- |
+| `<namespace>/<app_name>` | 手动调试时便于辨认。发布者或应用改名后需更新。 |
+| `app_id` | 形如 `app_<hex>`，适合定时任务和长期集成。改名不影响调用。 |
+
+点对点分享给你的 App 不出现在市场检索里，用 `search("", { sharedWith: "me" })` 查询。

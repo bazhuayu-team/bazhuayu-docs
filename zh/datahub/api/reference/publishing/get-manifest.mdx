@@ -11,11 +11,20 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/manifest
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-作者读回**最新 Release** 的完整 manifest（含 `runtime` 块），是「编辑后重新发布」的数据源。零 Release 返回 `404`；草稿的自检一律走工作区端点，两者不混用。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
 
-`runtime` 是后端构件，从不出现在卡片、详情等公开载荷里，所以本端点仅作者可用。`auth.secret` 只是对 `runtime.env` 的别名引用，凭证明文只在密钥库，不随读回外泄。`status` 与 `scope` 按当前运营状态注入而不是 manifest 原值；manifest 不再携带 `identity.version`，版本号请从版本列表取。
+</div>
+
+供作者编辑已发布的应用。返回最新 Release 的完整 manifest，包括 `runtime`。尚未发布时返回 `404`，草稿请用[读取工作区](/zh/datahub/api/reference/publishing/get-workspace)。
+
+| 字段 | 取值来源 |
+| --- | --- |
+| `runtime` | 仅向作者提供。公开卡片和详情不返回此配置。 |
+| `auth.secret` | 引用 `runtime.env` 中的别名，不含密钥明文。 |
+| `status`、`scope` | 当前状态和可见范围。 |
+| `identity.version` | manifest 中不再包含此字段。请查[版本列表](/zh/datahub/api/reference/publishing/list-releases)。 |
 
 ## 请求
 
@@ -138,10 +147,14 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `release-not-found` | `not_found` | 该版本不存在，或 App 尚无任何 Release。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

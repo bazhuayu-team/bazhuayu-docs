@@ -1,6 +1,6 @@
 ---
 title: "保存一种语言的译文"
-description: "整份替换某种语言的译文 overlay；不产生新版本，对所有版本生效。"
+description: "整份替换某种语言的译文；不产生新版本，对所有版本生效。"
 api: PUT https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations/{locale}
 authMethod: bearer
 ---
@@ -11,13 +11,22 @@ authMethod: bearer
 PUT https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations/{locale}
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-整份替换某种语言的 overlay，来源记为 `author`。保存译文不会产生 Release：译文挂在 App 身份上，对所有版本生效。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
 
-硬检查（`400`）：语言代码合法且不等于 App 的 `source_locale`；条目必须把路径映射到字符串或字符串数组；单个 App 最多 20 种语言；超过 4MB 为 `413`。路径级问题（未知路径、类型不符、`enum_titles` 长度与 `enum` 不匹配、事件或示例 id 重复）作为 `warnings` 返回而不拒绝，消费侧跳过这些条目。
+</div>
 
-哈希基准是**工作区**（作者翻译时看到的内容），没有草稿时回落到最新 Release；响应里的 `stale` 按最新 Release 计算，所以为尚未发布的草稿改动保存的译文会报 `stale=true`，直到那次改动发布。`expected_revision` 不一致为 `409`。
+提交整份目标语言译文，来源记为 `author`。保存后对所有版本生效，不生成新版本。
+
+| 校验结果 | 检查项 |
+| --- | --- |
+| `400` | 语言代码须合法且不能和 `source_locale` 相同。值必须是字符串或字符串数组，每个应用最多 20 种语言。 |
+| `413` | 译文超过 4 MB。 |
+| `409` | `expected_revision` 与当前修订号不一致。 |
+| `warnings` | 检查未知路径、类型、`enum_titles` 与 `enum` 的长度，以及重复的事件或示例 ID。保存不被拒绝，使用时跳过这些条目。 |
+
+翻译时按工作区内容计算哈希，没有草稿时使用最新发布版本。`stale` 始终与最新发布版本比较。若依据尚未发布的修改翻译，发布前可能看到 `stale=true`。
 
 ## 请求
 
@@ -77,7 +86,9 @@ curl -X PUT \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="locale" type="string" required>
   语言代码。
@@ -88,15 +99,15 @@ curl -X PUT \
 </ResponseField>
 
 <ResponseField name="revision" type="integer" required>
-  —
+  当前修订号。
 </ResponseField>
 
 <ResponseField name="based_on_version" type="string">
-  —
+  翻译所依据的应用版本。
 </ResponseField>
 
 <ResponseField name="based_on_hash" type="string" required>
-  —
+  翻译所依据的源内容哈希值。
 </ResponseField>
 
 <ResponseField name="stale" type="boolean" required>
@@ -111,16 +122,18 @@ curl -X PUT \
   路径级告警。
   <Expandable title="字段">
     <ResponseField name="code" type="string" required>
-      —
+      机器可读的标识码。
     </ResponseField>
 
     <ResponseField name="params" type="object">
-      —
+      用于展示提示信息的参数。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
+
+<div className="dh-grid dh-errors">
 
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
@@ -131,6 +144,8 @@ curl -X PUT \
 | 400 | `translation-locale-limit` | `invalid_input` | 单个 App 最多 20 个语言。 |
 | 413 | `payload-too-large` | `invalid_input` | 请求体超过大小限制。 |
 | 409 | `revision-conflict` | `invalid_input` | `expected_revision` 与当前草稿版本号不一致，说明有并发修改。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="296" viewBox="0 0 720 296" font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>开发者发布 Data App，用户、Agent 和业务系统调用应用</title>
+<rect x="0.5" y="0.5" width="719" height="295" rx="15" fill="#f8f8f8" stroke="#e1e1e1"/>
+<rect x="16" y="36" width="148" height="224" rx="12" fill="#fff" stroke="#d6d6d6"/>
+<rect x="68" y="56" width="44" height="44" rx="12" fill="#efefef" stroke="none"/>
+<path d="M7 6l-6 6 6 6M17 6l6 6-6 6M15 3L9 21" stroke="#202020" stroke-width="2" transform="translate(78 66) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="131" text-anchor="middle" fill="#191919" font-size="20" font-weight="700">开发者</text>
+<path d="M34 149H146" stroke="#d6d6d6" stroke-width="1"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="178" text-anchor="middle" fill="#535353" font-size="16" font-weight="500">采集脚本</text>
+<text x="90" y="206" text-anchor="middle" fill="#535353" font-size="16" font-weight="500">数据库查询</text>
+<text x="90" y="234" text-anchor="middle" fill="#535353" font-size="16" font-weight="500">处理程序</text>
+<path d="M171 152 L219 152" stroke="#202020" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#202020" stroke-width="2" transform="translate(219 152) rotate(0)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="195" y="138" text-anchor="middle" fill="#202020" font-size="15" font-weight="600">发布</text>
+<rect x="226" y="16" width="220" height="264" rx="12" fill="#e4e4e4" stroke="#bbbbbb"/>
+<text x="336" y="53" text-anchor="middle" fill="#202020" font-size="23" font-weight="700">Data Hub</text>
+<text x="336" y="78" text-anchor="middle" fill="#535353" font-size="16" font-weight="500">市场中的 Data App</text>
+<rect x="242" y="94" width="188" height="48" rx="8" fill="#fff" stroke="#d1d1d1"/>
+<path d="M3 3v18h18M8 15v-5m5 5v-12m5 12V7" stroke="#202020" stroke-width="2" transform="translate(259 107) scale(0.9)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="294" y="124" text-anchor="start" fill="#191919" font-size="17" font-weight="600">查询商品价格</text>
+<rect x="511" y="16" width="193" height="80" rx="12" fill="#fff" stroke="#d6d6d6"/>
+<path d="M2 4h20v16H2Z M2 9h20M6 6.5h.5M10 6.5h.5" stroke="#444444" stroke-width="2" transform="translate(527 30) scale(0.9)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="559" y="48" text-anchor="start" fill="#191919" font-size="18" font-weight="700">网页用户</text>
+<text x="527" y="76" text-anchor="start" fill="#535353" font-size="15" font-weight="500">在网页上运行</text>
+<path d="M503 63 L454 63" stroke="#444444" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#444444" stroke-width="2" transform="translate(454 63) rotate(180)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="479" y="50" text-anchor="middle" fill="#444444" font-size="15" font-weight="600">调用</text>
+<rect x="242" y="152" width="188" height="48" rx="8" fill="#fff" stroke="#d1d1d1"/>
+<path d="M18 10a8 8 0 1 0 -16 0a8 8 0 1 0 16 0 M16 16l6 6" stroke="#202020" stroke-width="2" transform="translate(259 165) scale(0.9)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="294" y="182" text-anchor="start" fill="#191919" font-size="17" font-weight="600">检索新闻</text>
+<rect x="511" y="108" width="193" height="80" rx="12" fill="#fff" stroke="#d6d6d6"/>
+<path d="M3 7h18v13H3ZM12 7V3m-1 0h2 M8 12v2 M16 12v2 M0 11v5M24 11v5" stroke="#444444" stroke-width="2" transform="translate(527 122) scale(0.9)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="559" y="140" text-anchor="start" fill="#191919" font-size="18" font-weight="700">Agent</text>
+<text x="527" y="168" text-anchor="start" fill="#535353" font-size="15" font-weight="500">通过连接器或 MCP</text>
+<path d="M503 155 L454 155" stroke="#444444" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#444444" stroke-width="2" transform="translate(454 155) rotate(180)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="479" y="142" text-anchor="middle" fill="#444444" font-size="15" font-weight="600">调用</text>
+<rect x="242" y="210" width="188" height="48" rx="8" fill="#fff" stroke="#d1d1d1"/>
+<path d="M2 10v4M7 6v12M12 2v20M17 6v12M22 10v4" stroke="#202020" stroke-width="2" transform="translate(259 223) scale(0.9)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="294" y="240" text-anchor="start" fill="#191919" font-size="17" font-weight="600">语音转文字</text>
+<rect x="511" y="200" width="193" height="80" rx="12" fill="#fff" stroke="#d6d6d6"/>
+<path d="M3 3h18v7H3z M3 14h18v7H3z M7 6.5h2M7 17.5h2" stroke="#444444" stroke-width="2" transform="translate(527 214) scale(0.9)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="559" y="232" text-anchor="start" fill="#191919" font-size="18" font-weight="700">业务系统</text>
+<text x="527" y="260" text-anchor="start" fill="#535353" font-size="15" font-weight="500">通过 API 或客户端库</text>
+<path d="M503 247 L454 247" stroke="#444444" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#444444" stroke-width="2" transform="translate(454 247) rotate(180)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="479" y="234" text-anchor="middle" fill="#444444" font-size="15" font-weight="600">调用</text>
+</svg>

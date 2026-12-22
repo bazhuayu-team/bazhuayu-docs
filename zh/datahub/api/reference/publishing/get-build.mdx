@@ -11,9 +11,13 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/builds/{build_id}
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-单个快照的状态与失败原因，是 code 型构建进度的轮询窗口。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
+
+</div>
+
+代码型应用提交构建后，用快照编号查询进度。若构建失败，先查看响应中的原因，修复草稿后重新构建。
 
 ## 请求
 
@@ -54,38 +58,44 @@ curl \
 
 字段与<a href="/zh/datahub/api/reference/publishing/list-builds" target="_blank" rel="noopener noreferrer">Build 快照列表</a>的条目相同。
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="build_id" type="string" required>
-  —
+  构建快照编号。
 </ResponseField>
 
 <ResponseField name="build_status" type="string" required>
-  —
+  构建状态。
 </ResponseField>
 
 <ResponseField name="error" type="string">
-  —
+  失败原因及相关信息。
 </ResponseField>
 
 <ResponseField name="content_hash" type="string">
-  —
+  构建内容的哈希值。
 </ResponseField>
 
 <ResponseField name="source_revision" type="integer">
-  —
+  创建快照时的草稿修订号。
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
-  —
+  创建时间。
 </ResponseField>
 
 ### 错误
+
+<div className="dh-grid dh-errors">
 
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `build-not-found` | `not_found` | Build 快照不存在。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

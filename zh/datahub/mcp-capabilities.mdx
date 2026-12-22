@@ -1,162 +1,319 @@
 ---
 title: "Data Hub MCP 能力说明"
-description: "了解 Data Hub 通用 MCP 的七个稳定工具、钉选 App 专用工具，以及搜索、运行、等待、取回结果与核对费用的标准流程。"
+description: "按任务查找 MCP 工具，核对输入参数、返回字段和计费规则。"
 ---
 
-这页介绍的是 **Data Hub 通用 MCP**：它先帮助 Agent 发现合适的 Data App，再读取 App 的实时契约并运行。它和“先选择一个指定 App 再连接”的教程使用同一套 Data Hub 能力，区别只是选 App 的时间不同。
+<div className="datahub-mcp-reference">
 
-<Note>
-  Data App 的数量、名称、发布者、价格和输入输出会持续更新；MCP 协议工具则相对稳定。因此，本页重点说明工具契约和通用流程，不把某次市场目录当成长期清单。
-</Note>
+连接 Data Hub 后，Agent 可以使用以下 7 个工具。**已有任务编号 `run_id` 时，直接查进度或取结果。** 重复提交可能再次计费。
+
+</div>
+
+| 你想做什么 | 使用的工具 |
+| --- | --- |
+| 按关键词找应用 | [`search_data_apps`](#search_data_apps：搜索目录) |
+| 查输入、输出和价格 | [`get_data_app_details`](#get_data_app_details：读取完整契约) |
+| 提交一次任务 | [`run_data_app`](#run_data_app：发起运行) |
+| 查进度和失败原因 | [`get_run_status`](#get_run_status：查询运行状态) |
+| 选字段、分页取数 | [`get_run_result`](#get_run_result：读取结果) |
+| 取消未完成的任务 | [`cancel_run`](#cancel_run：取消运行) |
+| 找回编号、核对费用 | [`list_runs`](#list_runs：列出我的运行) |
 
 ## 两层能力
 
-| 层级      | 内容                                      | 如何使用                 |
-| ------- | --------------------------------------- | -------------------- |
-| **协议层** | 搜索、查看详情、运行、查状态、取结果、取消、列出运行共 7 个固定工具     | 可作为 Agent 或系统接入的稳定流程 |
-| **数据层** | 各个 Data App 的能力、价格、字段、可见范围和运行模式         | 每次调用前实时搜索并读取详情       |
-
-长期集成某个固定 App 时，优先记录它的 `app_id`（形如 `app_<hex>`）；`namespace/app_name` 也可以引用 App，但发布者或应用改名后会失效。
-
-## 七个 MCP 工具
-
-### `search_data_apps`：搜索目录
-
-用业务关键词发现 Data App。`query` 支持中英文关键词，加上平台名可以缩小范围（例如“temu 评论”）；留空可分页查看当前可见目录。
-
-| 参数               | 说明                                                                 |
-| ---------------- | ------------------------------------------------------------------ |
-| `query`          | 可选的业务关键词；为空时列出目录                                                   |
-| `type`           | 可选：`data`（取外部数据）或 `transform`（加工已有数据）                              |
-| `scope`          | 可选的可见性范围：`all`（默认，当前凭证可见的全部）、`public`（仅市场）、`private`（我的私有 App）、`shared`（我分享的或分享给我的） |
-| `offset`、`limit` | 分页；`limit` 为 `1-20`，默认 `5`，超出会被压回上限                                 |
-
-结果卡片会给出 `app_id`、名称、简介、运行模式（`sync` / `async`）、输入输出提示、起始价格、可见范围和是否接受运行（`accepting_runs`）。卡片不含完整价格表，计费明细在详情里。先搜索和比较，未确认前不要直接运行。
-
-### `get_data_app_details`：读取完整契约
-
-在运行前调用。参数 `app` 传入 `app_id` 或 `<namespace>/<app_name>` 后，可取得：
-
-* `input_schema`：本次运行必须满足的标准 JSON Schema。
-* `output_schema`：可能返回的字段。
-* `knowledge`：能力边界、预期延迟和注意事项。
-* `pricing`：计费说明，逐个计费事件列出单价。
-* `examples`：可作为起点的输入示例。
-
-<Tip>
-  最稳的方式是从 `examples` 复制一份 `input` 再按需求调整。不要从页面标题、聊天描述或旧任务中猜测字段名。
-</Tip>
-
-### `run_data_app`：发起运行
-
-传入 `app`、满足 `input_schema` 的 `input`，必要时设置 `max_records` 控制最大结果数。输入不符合契约时会立即返回 `[invalid-input]` 并指出字段问题。
-
-| 参数             | 说明                                                                                  |
-| -------------- | ----------------------------------------------------------------------------------- |
-| `app`          | `app_id` 或 `<namespace>/<app_name>`                                                 |
-| `input`        | 满足 `input_schema` 的业务输入对象                                                           |
-| `max_records`  | 可选，最多产出多少条记录；达到后运行正常结束，用于控制费用和耗时                                                  |
-| `wait_seconds` | 可选，`0-60`，默认 `0`。为 `0` 时发起后立即返回；为正数时平台最多等这么久，运行结束或时间用尽才返回                          |
-
-返回的是运行对象，**按 `state` 和 `next_step` 行动**：
-
-* **终态**（`SUCCEEDED` / `PARTIALLY_SUCCEEDED` / `FAILED` / `CANCELLED`）：`records` 内联前 50 条结果，`pagination.total` 是总条数；带 `handoff` 时按它取剩余部分。`PARTIALLY_SUCCEEDED` 的 `partial` 为 `true`，记录可用；`FAILED` 在 `error` 中说明原因。
-* **进行中**（`QUEUED` / `RUNNING`）：还没有数据，费用也不完整。用 `get_run_status(run_id, wait_seconds=60)` 等待，再用 `get_run_result` 读取；`cancel_run` 可以中止并保留已产出的记录。
-
-拿到哪一种取决于 `wait_seconds`：秒级完成的 App（`sync`）传 `wait_seconds=60` 即可在这一次调用里直接拿到结果；长时间运行的 App（`async`）保持 `0`。**同时处理多个目标时，先用 `wait_seconds=0` 连续发起全部运行，再统一等待**，运行会在平台上并行执行。
-
-运行对象的其他字段：`run_id`（后续每个工具都用它）、`progress`（`done` / `total` / `status_text`）、`usage` 和 `billing`（终态后才完整）。
-
-三类错误不可重试，应把原因转告用户而不是重复调用：
-
-| 错误                                   | 含义与处理                                      |
-| ------------------------------------ | ------------------------------------------ |
-| `[app-not-found/not_found]`          | App 不存在、已改名或对当前凭证不可见；用 `search_data_apps` 重新确认 |
-| `[app-not-accepting-runs/forbidden]` | App 维护中；如附带作者说明请一并转达                       |
-| `[balance-negative/forbidden]`       | 钱包余额为负；用户充值后原样重试                           |
-
-### `get_run_status`：查询运行状态
-
-传入 `run_id` 查询进度、失败信息、用量与费用，但不读取数据。用 `wait_seconds`（`0-60`）长轮询：平台会保持连接直到运行到达终态或时间用尽，仍未到终态就原样再调一次。建议一次等待 60 秒，不要用 `0` 高频轮询。
-
-常见状态为：`QUEUED`、`RUNNING`、`SUCCEEDED`、`PARTIALLY_SUCCEEDED`、`FAILED`、`CANCELLED`；另有较少见的 `PENDING`（已受理、尚未排队）和 `EXPIRED`（超时过期，视同终态）。失败时重点查看 `error.code`、`error.category`、`error.message` 和 `error.retryable`。状态为 `SUCCEEDED` 或 `PARTIALLY_SUCCEEDED` 后再用 `get_run_result` 读取结果。
-
-### `get_run_result`：读取结果
-
-单次最多读取 50 条。可通过 `offset` 分页，通过 `fields` 指定逗号分隔的字段子集，例如 `title,price,url`，避免把不需要的大量字段带入对话。
-
-`pagination.total` 是总条数；`partial` 为 `true` 表示运行部分成功或被取消，这些记录有效且已计费。运行进行中调用只会读到截至当前已产出的部分，`total` 会持续增长，完整结果要等终态。
-
-当响应出现 `handoff`，表示结果较大或不适合继续在对话中翻页。它会说明两种选择（继续翻页，或按给出的 SDK / REST 命令导出文件）以及各自适用的场景；数据量大且用户没有指定时，先询问再继续，不要让 Agent 反复搬运全部 JSON。
-
-### `cancel_run`：取消运行
-
-传入 `run_id` 可取消排队或正在执行的任务。排队中的立即停止，执行中的通常在数秒内协作停止；已成功产出的部分结果会保留（`partial` 为 `true`），并可继续通过 `get_run_result` 读取。只按已产出的数据计费。取消后用 `get_run_status` 确认终态；对已经结束的运行调用会报错，没有副作用。
-
-### `list_runs`：列出我的运行
-
-列出当前凭证所属账号名下的运行，按发起时间倒序、分页返回，只含元信息不含结果数据。归属按**账号**而不是按本次会话：从网页、SDK、API 或 MCP 发起的运行都会出现在这里。
-
-| 参数                             | 说明                                                                  |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `status`                       | 可选，按状态筛选，取值同上                                                       |
-| `app`                          | 可选，按 App 引用 `<namespace>/<app_name>` 筛选；引用无效时返回空集而不是报错             |
-| `triggered_by`                 | 可选，按发起渠道筛选：`mcp` / `sdk` / `api` / `cli`                            |
-| `run_kind`                     | 可选：`production`（正式）/ `test`（App 作者调试）                               |
-| `created_from`、`created_to`    | 可选，按发起时间筛选，ISO-8601 绝对时间，起点包含、终点不包含                                 |
-| `offset`、`limit`               | 分页；`limit` 为 `1-50`                                                  |
-
-典型用途：
-
-* **找回丢失的 `run_id`**：会话中断后异步运行仍在平台上执行和计费，按 App 或时间范围缩小后用 `get_run_status` 继续。
-* **批量检查**：按 `status` 筛出尚未到终态的运行。
-* **核对费用**：按 App 或时间范围列出运行，看每一项的 `billing`。
-
-返回 `items[]`（`run_id` / `state` / `created_at` / `usage` / `billing` 等）和 `pagination`，`has_more` 为 `true` 时增大 `offset` 继续翻页。
-
-## 钉选 App 专用工具
-
-在开放平台“MCP 连接”里勾选 App，或在连接地址上加 `?pin=<App 引用>`（逗号分隔多个），这些 App 会以**专用工具**的形式挂在七个固定工具之前，工具名是引用的两段以 `__` 相连（例如 `carol__probe-b`）。专用工具的参数就是该 App 的输入字段，外加与 `run_data_app` 相同的 `max_records` 和 `wait_seconds`；返回结构也与 `run_data_app` 完全一致，后续同样用 `get_run_status` / `get_run_result` / `cancel_run` 处理。
-
-钉选是纯加法，七个固定工具始终可用。用两段式引用钉选的 App 在发布者改名后会失效，用 `app_id` 钉选不受影响。
+- **MCP 工具** 决定如何提交任务、查询状态和读取结果。同一套工具可以调用不同的 Data App。
+- **Data App** 决定能查什么、要填哪些参数、如何计费。例如，同样调用 `run_data_app`，查询帖子可能需要短码，采集商品则可能需要商品链接。
 
 ## 标准工作流
 
-```text theme={null}
-search_data_apps
-  → get_data_app_details
-  → run_data_app（sync 传 wait_seconds=60；async 或多目标传 0）
-  → get_run_status(wait_seconds=60)（未到终态时反复调用）
-  → get_run_result（按需 fields / offset，遇 handoff 按指引）
-  → cancel_run（需要中止时）
-  → list_runs（找回 run_id、批量检查、核对费用）
-```
+以查询一条 Instagram 帖子的历史点赞数为例，先确定用哪个应用，再决定要不要运行。
+
+1. **找应用。** 用 `search_data_apps` 搜索「Instagram 帖子详情」。如果已经选好[历史查询应用](https://www.bazhuayu.com/apps/rookieyao/instagram-detail-history)，可以跳过搜索。
+2. **看详情。** 用 `get_data_app_details` 确认应用接受帖子短码，返回点赞数和采集时间。核对价格后，再准备输入。
+3. **提交任务。** 调用一次 `run_data_app`，记下 `run_id`。同一个应用每运行一次，都会生成新的任务编号。
+4. **看状态。** 如果返回的 `records` 已包含需要的记录，可以直接读取。任务还在运行时，用原来的 `run_id` 调用 `get_run_status` 等待，完成后用 `get_run_result` 取数据。
 
 ### 同步与异步 App
 
-| 运行模式    | 行为                                   | 建议                                                        |
-| ------- | ------------------------------------ | --------------------------------------------------------- |
-| `sync`  | 秒级完成                                 | 传 `wait_seconds=60`，在 `run_data_app` 这一次调用里直接拿到内联结果          |
-| `async` | 立即返回 `run_id`，后台执行真实采集               | 保持 `wait_seconds=0`；多个目标可连续提交，再用 `get_run_status(wait_seconds=60)` 统一等待 |
+`wait_seconds` 控制这次请求最多等多久。等待结束时，后台任务可能仍在运行。
 
-两种模式返回的运行对象结构相同，判断依据只有 `state`，不必按模式写两套逻辑。异步任务只得到 `run_id` 不等于采集成功。必须确认终态，再读取结果；同一目标不要因为等待而重复提交任务。
+| 使用场景 | 提交时的建议值 | 接下来怎么做 |
+| --- | --- | --- |
+| 同步应用 `sync` | `60` 秒 | 通常可以直接拿到结果，未完成时继续查状态。 |
+| 异步应用 `async` | `0` 秒 | 先拿到任务编号，再查询进度。 |
+| 同时查多个目标 | `0` 秒 | 每个目标提交一次，分别保存编号，再统一查进度。 |
+
+## 七个 MCP 工具
+
+下面的 JSON 示例只展示工具参数。客户端会根据你选择的工具发起请求。
+
+### `search_data_apps`：搜索目录
+
+按业务关键词搜索当前账号能看到的应用。加上平台名可以缩小范围，例如 `Instagram 帖子详情`。
+
+| 参数 | 类型 | 要求 | 说明 |
+| --- | --- | --- | --- |
+| `query` | 字符串 | 可选 | 支持中英文。留空时分页列出目录。 |
+| `type` | 字符串 | 可选 | `data` 获取外部数据，`transform` 处理已有数据。 |
+| `scope` | 字符串 | 可选 | 搜索范围，默认 `all`。各取值见下表。 |
+| `offset` | 整数 | 可选 | 跳过的记录数，从第一条开始时填 `0`。 |
+| `limit` | 整数 | 可选 | 每页 1–20 条，默认 5 条。超过 20 时按 20 条返回。 |
+
+**搜索范围**
+
+| `scope` 取值 | 能搜到的应用 |
+| --- | --- |
+| `all` | 当前凭证可以访问的全部应用 |
+| `public` | 市场上的公开应用 |
+| `private` | 自己的私有应用 |
+| `shared` | 我分享的应用，以及别人分享给我的应用 |
+
+**输入示例**
+
+```json
+{
+  "query": "Instagram 帖子详情",
+  "type": "data",
+  "scope": "public",
+  "limit": 3
+}
+```
+
+搜索结果包含应用名称、简介、运行模式、输入输出摘要和起始价格。选中应用后，记下 `app_id`，检查 `accepting_runs` 是否允许提交新任务。完整价格见应用详情。
+
+### `get_data_app_details`：读取完整契约
+
+应用的输入要求、返回字段和计费方式合起来就是它的调用契约。选好应用后，先读这份说明。
+
+| 参数 | 类型 | 要求 | 说明 |
+| --- | --- | --- | --- |
+| `app` | 字符串 | 必填 | 使用搜索结果中的 `app_id`，或填写 `发布者/应用名`。 |
+
+**输入示例**
+
+```json
+{
+  "app": "rookieyao/instagram-detail-history"
+}
+```
+
+**返回字段**
+
+| 字段 | 用途 |
+| --- | --- |
+| `input_schema` | 按 JSON Schema 核对必填项、字段类型和取值范围。 |
+| `output_schema` | 确认结果中有哪些字段。 |
+| `examples` | 复制一份示例 `input`，再替换成自己的查询条件。 |
+| `pricing` | 查看计费项目和各自的单价。 |
+| `knowledge` | 了解应用能查到哪些数据、大致要等多久，以及使用限制。 |
+
+### `run_data_app`：发起运行
+
+提交一次任务。先用少量数据验证输入和返回字段，再扩大查询范围。
+
+| 参数 | 类型 | 要求 | 说明 |
+| --- | --- | --- | --- |
+| `app` | 字符串 | 必填 | 应用的 `app_id` 或 `发布者/应用名`。 |
+| `input` | 对象 | 必填 | 查询条件，必须符合该应用的 `input_schema`。 |
+| `max_records` | 整数 | 可选 | 最多产出的记录数。达到上限后，任务正常结束。 |
+| `wait_seconds` | 整数 | 可选 | 等待 0–60 秒，默认 `0`，提交后立即返回。 |
+
+**输入示例**
+
+下面的请求只查一条帖子。即使只有一个短码，`shortcodes` 也要写成数组。提交前请先确认价格，**实际运行可能产生费用**。
+
+```json
+{
+  "app": "rookieyao/instagram-detail-history",
+  "input": {
+    "shortcodes": ["DcOu1AfKTuG"],
+    "pageIndex": 1,
+    "pageSize": 1
+  },
+  "max_records": 1,
+  "wait_seconds": 60
+}
+```
+
+**返回字段**
+
+先看 `state` 和 `next_step`，决定下一步是等待、读取结果，还是处理错误。
+
+| 字段 | 含义 |
+| --- | --- |
+| `run_id` | 本次任务的唯一编号。查状态、取结果和取消任务都用它。 |
+| `state` | 当前状态，见下方[状态对照表](#get_run_status：查询运行状态)。 |
+| `next_step` | 服务建议的下一步操作。 |
+| `progress` | 已完成数 `done`、总数 `total` 和进度说明 `status_text`。 |
+| `records` | 任务结束时随响应返回的前 50 条记录。 |
+| `pagination.total` | 已产出的记录总数。 |
+| `handoff` | 结果较多时，提示如何继续翻页或导出文件。 |
+| `usage` | 记录数、耗时等实际用量。 |
+| `billing` | 本次费用明细，任务结束后再核对。 |
+
+**提交失败时怎么处理**
+
+先解决对应问题，再提交请求。直接重复相同请求通常仍会失败。
+
+<div className="mcp-errors">
+
+| 错误标识 | 处理方法 |
+| --- | --- |
+| `[invalid-input]` | 根据报错指出的字段，对照 `input_schema` 修改输入。 |
+| `[app-not-found/not_found]` | 应用可能已改名、不存在或当前账号无权访问。重新搜索，核对应用标识。 |
+| `[app-not-accepting-runs/forbidden]` | 应用暂停接收新任务。查看发布者的维护说明，等恢复后再试。 |
+| `[balance-negative/forbidden]` | 账号余额为负。充值后可以用原参数重试。 |
+
+</div>
+
+### `get_run_status`：查询运行状态
+
+用任务编号查询进度、错误、用量和费用。需要读取实际记录时，调用 `get_run_result`。
+
+| 参数 | 类型 | 要求 | 说明 |
+| --- | --- | --- | --- |
+| `run_id` | 字符串 | 必填 | 提交任务时返回的编号。 |
+| `wait_seconds` | 整数 | 可选 | 最多等待 0–60 秒。填 `0` 立即返回当前状态。 |
+
+**输入示例**
+
+将示例中的编号换成自己的 `run_id`。任务提前结束时，服务会立即返回。60 秒后仍在运行，可以用同一个编号继续等待，避免每秒反复查询。
+
+```json
+{
+  "run_id": "替换为实际任务编号",
+  "wait_seconds": 60
+}
+```
+
+**状态对照表**
+
+<div className="mcp-status">
+
+| `state` | 含义 | 下一步 |
+| --- | --- | --- |
+| `PENDING` | 已受理，尚未排队 | 继续等待。 |
+| `QUEUED` | 正在排队 | 继续等待，或取消任务。 |
+| `RUNNING` | 正在运行 | 查看 `progress`，继续等待或取消。 |
+| `SUCCEEDED` | 全部成功 | 读取结果，核对条数和费用。 |
+| `PARTIALLY_SUCCEEDED` | 部分成功 | 读取有效记录，核对缺失的数据。 |
+| `FAILED` | 运行失败 | 查看 `error`，判断能否重试。 |
+| `CANCELLED` | 已取消 | 可以读取取消前已产出的记录。 |
+| `EXPIRED` | 超时过期 | 任务已结束，停止查询进度。 |
+
+</div>
+
+如果任务失败，先看 `error.message` 了解原因。排查时记录错误码 `error.code` 和分类 `error.category`，再根据 `error.retryable` 判断是否可重试。
+
+### `get_run_result`：读取结果
+
+每次最多读取 50 条。只想看几个字段时，用 `fields` 缩小返回范围。
+
+| 参数 | 类型 | 要求 | 说明 |
+| --- | --- | --- | --- |
+| `run_id` | 字符串 | 必填 | 要读取的任务编号。 |
+| `offset` | 整数 | 可选 | 跳过的记录数。已读取前 50 条时，下一次填 `50`。 |
+| `fields` | 字符串 | 可选 | 用英文逗号分隔字段名。例如商品应用可填 `title,price,url`，具体字段见 `output_schema`。 |
+
+**如何判断数据是否完整**
+
+| 返回信息 | 如何处理 |
+| --- | --- |
+| `pagination.total` | 当前已产出的总条数。运行期间还会增长，任务结束后再核对。 |
+| `partial` 为 `true` | 任务部分成功或已取消。返回的记录有效，按实际产出计费。 |
+| 出现 `handoff` | 少量记录可以继续翻页。需要完整文件时，按返回的 SDK 或 REST 命令导出。 |
+
+例如，任务一共产出 83 条记录，第一次已返回 50 条。用同一个 `run_id`，把 `offset` 设为 `50`，就能读取剩余 33 条。数据量较大时，先确认用户需要预览还是完整文件。
+
+### `cancel_run`：取消运行
+
+传入任务编号，可以停止排队或执行中的任务。
+
+| 参数 | 类型 | 要求 | 说明 |
+| --- | --- | --- | --- |
+| `run_id` | 字符串 | 必填 | 要停止的任务编号。 |
+
+排队中的任务会立即停止。正在运行的任务通常需要几秒钟才能停止。取消后，用 `get_run_status` 确认状态。
+
+已产出的记录会保留，可以用 `get_run_result` 读取。对已结束的任务再次调用取消工具会返回错误，原有结果不受影响。
+
+### `list_runs`：列出我的运行
+
+对话中断后，后台任务仍可能继续运行并产生费用。用这个工具找回 `run_id`，再查状态或读结果。
+
+查询范围是当前账号下的运行记录，包括从网页、SDK、API 和 MCP 发起的任务。结果按发起时间从新到旧排列。
+
+| 参数 | 类型 | 要求 | 说明 |
+| --- | --- | --- | --- |
+| `status` | 字符串 | 可选 | 按任务状态筛选，例如 `RUNNING`。 |
+| `app` | 字符串 | 可选 | 填 `发布者/应用名`。引用无效时返回空列表。 |
+| `triggered_by` | 字符串 | 可选 | 按发起渠道筛选，可填 `mcp`、`sdk`、`api` 或 `cli`。 |
+| `run_kind` | 字符串 | 可选 | `production` 表示正式运行，`test` 表示作者调试。 |
+| `created_from` | 字符串 | 可选 | 起始时间，包含这一时刻。使用带时区的 ISO 8601 格式。 |
+| `created_to` | 字符串 | 可选 | 截止时间，不包含这一时刻。格式与起始时间一致。 |
+| `offset` | 整数 | 可选 | 跳过的记录数。 |
+| `limit` | 整数 | 可选 | 每页返回 1–50 条运行记录。 |
+
+**输入示例**
+
+查找最近通过 MCP 提交、目前仍在运行的 5 个任务。
+
+```json
+{
+  "triggered_by": "mcp",
+  "status": "RUNNING",
+  "limit": 5
+}
+```
+
+**返回字段**
+
+| 字段 | 含义 |
+| --- | --- |
+| `items[]` | 每个任务的编号、状态、发起时间（`created_at`）、用量和费用。实际数据要用 `get_run_result` 读取。 |
+| `pagination` | 分页信息。`has_more` 为 `true` 时，把 `offset` 增加本页已返回的条数，再查下一页。 |
 
 ## 费用与核对
 
-每次运行返回的 `billing` 块记录了这一次按哪些事件、多少数量、什么单价收了多少钱，终态后为准；`usage` 块是客观用量（记录数、耗时）。Agent 侧核对费用用 `list_runs` 按 App 或时间范围列出运行即可。需要按日、按 App、按 Key 汇总，或查看账户累计消费，MCP 没有对应工具，请使用 REST API 或 SDK，见接口参考中的<a href="/zh/datahub/api/reference/account/get-billing" target="_blank" rel="noopener noreferrer">账单聚合</a>与<a href="/zh/datahub/api/reference/account/get-account" target="_blank" rel="noopener noreferrer">账户信息</a>。
+**失败的任务不计费。** 部分成功或取消的任务只按已产出的数据计费。任务还在运行时，费用可能继续变化。
 
-计费规则对所有接入方式一致：失败不计费，部分成功和取消只按已产出计费，取量由平台从入库数据派生。
+| 想核对的内容 | 查看位置 |
+| --- | --- |
+| 运行前的单价和计费方式 | 应用详情的 `pricing` |
+| 单次任务的记录数和耗时 | 任务结束后的 `usage` |
+| 本次按什么计费、数量和金额 | 任务结束后的 `billing` |
+| 一段时间内的多笔费用 | 用 `list_runs` 按应用或时间筛选，逐条查看 `billing` |
+| 按天、应用或 API Key 汇总费用 | 通过 REST API 或 SDK 查询[账单聚合](/zh/datahub/api/reference/account/get-billing) |
+| 账户累计消费 | 通过 REST API 或 SDK 查询[账户信息](/zh/datahub/api/reference/account/get-account) |
 
 ## Data App 的使用原则
 
-Data App 是 Data Hub 中具体的数据能力。它们会随市场更新，因此不维护静态目录；使用前直接用 `search_data_apps` 搜索，再用 `get_data_app_details` 确认当前的输入、输出、价格和边界即可。
+应用的名称、字段和价格都可能变化。运行前先读当前详情，用 `examples` 里的输入示例核对参数。
+
+| 使用场景 | 选用的标识 | 注意事项 |
+| --- | --- | --- |
+| 在对话中指定应用 | `namespace/app_name` | 可以直接从应用详情页复制。发布者或应用改名后，旧引用会失效。 |
+| 在程序里长期调用 | `app_id` | 形如 `app_<hex>`。发布者或应用改名后仍然有效。 |
+
+## 钉选 App 专用工具
+
+**只想在这次对话中指定应用，直接告诉 Agent 应用标识即可。** 如果希望常用应用一直出现在工具列表前面，可以把它钉选为专用工具。
+
+在[开放平台的 MCP 连接页](https://www.bazhuayu.com/open-platform/mcp)选择应用，复制页面生成的配置。手动配置时，在服务地址后加 `?pin=<App 引用>`，多个引用用英文逗号分隔。
+
+| 项目 | 规则 |
+| --- | --- |
+| 应用引用 | 支持 `app_id` 或 `namespace/app_name`。长期使用建议选 `app_id`。 |
+| 工具名 | 两段式引用中的 `/` 换成 `__`，例如 `carol/probe-b` 对应 `carol__probe-b`。 |
+| 输入 | 直接填写应用的输入字段。还可以指定 `max_records` 和 `wait_seconds`。 |
+| 返回值 | 与 `run_data_app` 相同。仍用 `run_id` 查进度、读结果或取消任务。 |
+
+钉选后，原有的 7 个工具仍然可用，也可以继续查找其他应用。
 
 ## 连接与使用建议
 
-* **尚未确定 App**：按<a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接：在 Agent 中选择 App</a>先连接 Data Hub MCP，再搜索、比较和确认。
-* **长期固定使用某个 App**：使用<a href="/zh/datahub/quick-start/agent-connection/codex" target="_blank" rel="noopener noreferrer">Codex：连接指定 App</a>或<a href="/zh/datahub/quick-start/agent-connection/workbuddy" target="_blank" rel="noopener noreferrer">WorkBuddy：连接指定 App</a>，缩小工具范围。
-* **涉及费用或大批量数据**：先调用详情工具核对 `pricing` 和 `examples`，用较小的 `max_records` 试跑；如需大量结果，优先处理 `handoff`。
+- **使用内置连接器**，请查看 [WorkBuddy](/zh/datahub/quick-start/agent-connection/workbuddy-connector)、[豆包工作](/zh/datahub/quick-start/agent-connection/doubao-connector)或[千问办公](/zh/datahub/quick-start/agent-connection/qwen-office-connector)的授权步骤。
+- **手动连接其他 Agent**，请按[通用连接教程](/zh/datahub/quick-start/agent-connection/general)配置。Data Hub 使用 Streamable HTTP，支持 API Key 或 OAuth 登录。
+- **已选好应用**，在详情页的「调用方式」里选「MCP」，复制「直接在对话里用」下的提示词，补上查询条件即可。
 
-<Note>
-  Data Hub MCP 的通用服务以 `https://mcp-v2.bazhuayu.com` 为基础，采用 Streamable HTTP 传输，支持 API Key 或 OAuth；连接配置和当前参数以 Data Hub 开放平台生成的内容为准。它不同于「八爪鱼采集器 → <a href="/zh/mcp/index" target="_blank" rel="noopener noreferrer">MCP 服务</a>」中的采集器 MCP，二者不要混用地址、认证和工具名。
-</Note>
+Data Hub 的 MCP 服务地址以 `https://mcp-v2.bazhuayu.com` 开头。请从开放平台复制完整地址，避免误用[八爪鱼采集器的 MCP 配置](/zh/mcp/index)。

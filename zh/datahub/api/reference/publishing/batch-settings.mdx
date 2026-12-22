@@ -1,6 +1,6 @@
 ---
 title: "批量调整运营设置"
-description: "把同一份设置补丁应用到多个 App，用于整簇暂停或恢复。"
+description: "把同一份设置补丁应用到多个 App，用于批量暂停或恢复。"
 api: POST https://api-datahub.bazhuayu.com/v1/data-apps/batch/settings
 authMethod: bearer
 ---
@@ -11,20 +11,27 @@ authMethod: bearer
 POST https://api-datahub.bazhuayu.com/v1/data-apps/batch/settings
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-整簇 App 的可逆运营开关：上游变更或限流时，用同一条 `pause_message` 一次暂停所有相关 App，修好后一次恢复；批量切换可见范围同理（与批量授权配合，按「先填名单，再切到 shared」的顺序）。字段语义与单个 App 的设置端点完全相同，本端点只是把一份补丁应用到多个 App。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+为多个应用批量修改相同的设置，参数含义见[单个应用设置](/zh/datahub/api/reference/publishing/update-settings)。
+
+- 暂停服务时，统一填写 `pause_message`，上游恢复后再批量恢复接收任务。
+- 改为分享时，先填好授权名单，再把 `scope` 改为 `shared`。
 
 ## 请求
 
 ### 请求体
 
 <ParamField body="app_names" type="string[]" required>
-  —
+  本次批量操作涉及的应用名称列表。
 </ParamField>
 
 <ParamField body="settings" type="object" required>
-  —
+  要应用到所有目标应用的设置项。
 </ParamField>
 
 ### 示例请求
@@ -59,7 +66,9 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="updated" type="integer" required>
   成功更新的 App 数。
@@ -69,24 +78,28 @@ curl -X POST \
   逐个 App 的处理结果。
   <Expandable title="字段">
     <ResponseField name="app_name" type="string" required>
-      —
+      应用名称。
     </ResponseField>
 
     <ResponseField name="ok" type="boolean" required>
-      —
+      这一项操作是否成功。
     </ResponseField>
 
     <ResponseField name="code" type="string">
-      —
+      机器可读的标识码。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

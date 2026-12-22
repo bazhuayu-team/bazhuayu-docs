@@ -1,6 +1,6 @@
 ---
 title: "删除一种语言的译文"
-description: "删除某种语言的译文 overlay，幂等。"
+description: "删除某种语言的译文，幂等。"
 api: DELETE https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations/{locale}
 authMethod: bearer
 ---
@@ -11,9 +11,13 @@ authMethod: bearer
 DELETE https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations/{locale}
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-幂等：删除不存在的语言仍返回 `200`，`deleted` 为 `false`。检索侧在本副本立即生效，其他副本随水位跟进。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
+
+</div>
+
+如果没有该语言的译文，仍返回 `200`，此时 `deleted=false`。当前检索副本立即生效，其他副本同步后生效。
 
 ## 请求
 
@@ -47,7 +51,9 @@ curl -X DELETE \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="deleted" type="boolean" required>
   是否真的删除了一份译文。
@@ -55,9 +61,13 @@ curl -X DELETE \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

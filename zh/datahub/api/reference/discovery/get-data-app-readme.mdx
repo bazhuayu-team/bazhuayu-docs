@@ -10,16 +10,20 @@ api: GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/readme
 GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/readme
 ```
 
-认证：可匿名调用；携带 API Key 时可使用登录态才有的筛选或看到更多内容。
+<div className="dh-api-access">
 
-面向人阅读的富文本说明（Markdown 原文），不属于机读详情，按需单独读取。默认最新版本。
+**认证**　可匿名调用。携带 API Key 可按账号权限查询。
+
+</div>
+
+需要向用户展示应用说明时，单独读取 Markdown 原文。默认读取最新版本。要获取输入字段和价格，请查看[应用详情](/zh/datahub/api/reference/discovery/get-data-app)。
 
 ## 请求
 
 ### 路径参数
 
 <ParamField path="app_id" type="string" required>
-  App 引用，`app_<hex>` 或 `<namespace>/<app_name>`。
+  应用 ID（`app_<hex>`）或名称引用（`<namespace>/<app_name>`）。
 </ParamField>
 
 ### 查询参数
@@ -44,10 +48,14 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

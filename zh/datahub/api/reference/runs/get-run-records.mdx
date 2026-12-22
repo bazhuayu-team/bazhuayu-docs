@@ -11,13 +11,21 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/runs/{run_id}/records
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-分页读取运行产出的记录。`format` 支持 `json`（默认，带信封与分页）、`jsonl`、`csv`；`fields` 用逗号分隔选择列。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
 
-运行进行中也可以读，读到的是截至当前已产出的部分，`pagination.total` 会持续增长；完整结果要等终态。`partial` 为 `true` 表示运行部分成功或被取消，这些记录有效且已计费。
+</div>
 
-只能读自己发起的运行：别人的与不存在的 `run_id` 都返回 `404`。
+只能读取自己的任务，其他人的任务和不存在的 `run_id` 都返回 `404`。要读取全部数据，请等任务结束后再核对条数。
+
+| 使用场景 | 参数或返回值 |
+| --- | --- |
+| 分页预览 | `format=json` 为默认值，返回数据和分页信息。 |
+| 导出文件 | 选择 `format=jsonl` 或 `format=csv`。 |
+| 只要部分列 | `fields` 使用英文逗号分隔字段名。 |
+| 任务尚未结束 | `pagination.total` 会随写入增长，此时只能读到已产出的部分。 |
+| `partial=true` | 部分成功或已取消。已产出的记录仍可用，按实际产出计费。 |
 
 ## 请求
 
@@ -90,7 +98,9 @@ curl \
 
 `format=jsonl` 与 `format=csv` 时响应体是原始文本，不包信封；分页参数仍然有效。
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="run_id" type="string">
   运行标识。
@@ -112,33 +122,37 @@ curl \
   分页信息。
   <Expandable title="字段">
     <ResponseField name="offset" type="integer">
-      —
+      本页跳过的记录数。
     </ResponseField>
 
     <ResponseField name="limit" type="integer">
-      —
+      单页返回条数的上限。
     </ResponseField>
 
     <ResponseField name="count" type="integer">
-      —
+      本页实际返回的条数。
     </ResponseField>
 
     <ResponseField name="total" type="integer">
-      —
+      符合查询条件的总条数。
     </ResponseField>
 
     <ResponseField name="has_more" type="boolean">
-      —
+      是否还有下一页。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `run-not-found` | `not_found` | 运行不存在，或不是当前账号发起的。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

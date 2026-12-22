@@ -11,11 +11,20 @@ authMethod: bearer
 PUT https://api-datahub.bazhuayu.com/v1/datasets/{dataset_id}/retention
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-运行结果默认自创建起保留 90 天；带保留标记的数据集不参与过期清理。标记是**用户的明确声明**：读取不会续期，设置与清除都是幂等的。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
 
-只能标记自己的数据集：别人的、平台公开的种子集和不存在的都返回 `404`。标记门比可见门窄，因为种子集不是你的产出，也不参与清理，标记它没有意义。
+</div>
+
+运行结果默认从创建之日起保留 90 天。读取数据不会延长保留期。
+
+| 操作 | 结果 |
+| --- | --- |
+| 设置保留标记 | 数据集不参与过期清理。 |
+| 清除保留标记 | 恢复按平台规则清理。重复设置或清除同一标记，结果不变。 |
+
+只能修改自己的数据集。平台公开样例、他人的数据集和不存在的数据集都返回 `404`。
 
 ## 请求
 
@@ -54,7 +63,9 @@ curl -X PUT \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="dataset_id" type="string" required>
   数据集标识。
@@ -66,10 +77,14 @@ curl -X PUT \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `dataset-not-found` | `not_found` | 数据集不存在、不属于当前账号，或是平台公共样例集（不可标记）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

@@ -11,11 +11,20 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/publisher/runs
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-对我发布的 App 的每一次调用，最新在前，是发布者用量分析背后的明细面：同样的归属（我拥有的 App，含零 Release）、同样的区间谓词与筛选值，所以任何汇总数字都能钻取到它计入的运行。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
 
-这是**白名单视图**，不是调用方的运行对象：它告诉你发生了什么（状态、时间、写回记录数、错误码与消息、调用方支付的数据费），但永远不告诉你是谁调用、传了什么（没有 `input`）、拿到了什么（没有 `dataset_id`、没有记录、没有凭证标识）。调用方继续通过自己的运行列表读取；发布者无法用这里的 `run_id` 打开对方的运行。作者调试运行默认排除；`status` 支持逗号分隔多值。
+</div>
+
+按发起时间从新到旧查看名下应用的调用记录，包括还没有正式版本的应用。筛选条件与[发布者用量分析](/zh/datahub/api/reference/publishing/get-publisher-usage)一致。默认排除作者调试。多个 `status` 值之间用英文逗号分隔。
+
+| 查看范围 | 字段 |
+| --- | --- |
+| 可以查看 | 状态、时间、写入条数、错误码、错误消息和调用方支付的数据费。 |
+| 不提供 | 调用者身份、凭证标识、`input`、`dataset_id` 和结果记录。 |
+
+只有发起人可以用 `run_id` 在自己的运行列表中查看该任务。
 
 ## 请求
 
@@ -113,7 +122,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="items" type="object[]" required>
   运行列表。
@@ -182,19 +193,19 @@ curl \
       失败时的错误对象。
       <Expandable title="字段">
         <ResponseField name="code" type="string" required>
-          —
+          机器可读的标识码。
         </ResponseField>
 
         <ResponseField name="category" type="string">
-          —
+          错误类别。
         </ResponseField>
 
         <ResponseField name="message" type="string">
-          —
+          供排查问题使用的说明。
         </ResponseField>
 
         <ResponseField name="retryable" type="boolean">
-          —
+          是否允许使用相同参数重试。
         </ResponseField>
       </Expandable>
     </ResponseField>
@@ -205,23 +216,23 @@ curl \
   分页信息。
   <Expandable title="字段">
     <ResponseField name="offset" type="integer">
-      —
+      本页跳过的记录数。
     </ResponseField>
 
     <ResponseField name="limit" type="integer">
-      —
+      单页返回条数的上限。
     </ResponseField>
 
     <ResponseField name="count" type="integer">
-      —
+      本页实际返回的条数。
     </ResponseField>
 
     <ResponseField name="total" type="integer">
-      —
+      符合查询条件的总条数。
     </ResponseField>
 
     <ResponseField name="has_more" type="boolean">
-      —
+      是否还有下一页。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -232,12 +243,16 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 400 | `invalid-status` | `invalid_input` | `status` 含有词汇表之外的状态值。 |
 | 400 | `invalid-run-kind` | `invalid_input` | `run_kind` 不在允许的取值内。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

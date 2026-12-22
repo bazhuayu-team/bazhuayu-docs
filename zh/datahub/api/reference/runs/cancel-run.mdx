@@ -11,11 +11,18 @@ authMethod: bearer
 POST https://api-datahub.bazhuayu.com/v1/runs/{run_id}/cancel
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-下达取消信号并短暂等待（最多 5 秒）执行方响应，返回当前运行对象。排队中的运行立即停止；执行中的通常在数秒内协作停止。已经写回的记录保留（`partial` 为 `true`），可以照常读取，只按已产出的记录计费。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
 
-归属门与运行详情相同：只能取消自己发起的运行。取消后用查询运行确认终态。
+</div>
+
+只能取消自己发起的任务。接口最多等待 5 秒，返回当前状态。再用原任务编号[查询运行](/zh/datahub/api/reference/runs/get-run)，确认任务已停止。
+
+| 取消时的状态 | 结果 |
+| --- | --- |
+| 排队中 | 立即停止。 |
+| 执行中 | 通常需要几秒钟才能停止。已产出的记录会保留，`partial` 为 `true` 时可以继续读取，按实际产出计费。 |
 
 ## 请求
 
@@ -95,30 +102,32 @@ curl -X POST \
 
 返回运行对象，字段与<a href="/zh/datahub/api/reference/runs/start-run" target="_blank" rel="noopener noreferrer">发起运行</a>相同。
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="run_id" type="string" required>
-  —
+  运行的唯一编号。
 </ResponseField>
 
 <ResponseField name="namespace" type="string">
-  —
+  应用所属的命名空间。
 </ResponseField>
 
 <ResponseField name="app_name" type="string">
-  —
+  应用名称。
 </ResponseField>
 
 <ResponseField name="app_version" type="string">
-  —
+  本次运行使用的应用版本。
 </ResponseField>
 
 <ResponseField name="build_id" type="string">
-  —
+  构建快照编号。
 </ResponseField>
 
 <ResponseField name="run_kind" type="string">
-  —
+  运行类型，区分正式运行和调试。
 </ResponseField>
 
 <ResponseField name="state" type="enum" required>
@@ -126,32 +135,32 @@ curl -X POST \
 </ResponseField>
 
 <ResponseField name="input" type="object">
-  —
+  本次运行的输入，敏感值已遮挡。
 </ResponseField>
 
 <ResponseField name="progress" type="object">
-  —
+  应用上报的运行进度。
   <Expandable title="字段">
     <ResponseField name="done" type="integer">
-      —
+      已完成的数量。
     </ResponseField>
 
     <ResponseField name="total" type="integer">
-      —
+      应用上报的任务总量。
     </ResponseField>
 
     <ResponseField name="status_text" type="string">
-      —
+      应用上报的进度说明。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 <ResponseField name="dataset_id" type="string">
-  —
+  结果数据集编号。
 </ResponseField>
 
 <ResponseField name="partial" type="boolean">
-  —
+  是否只取得了部分结果。
 </ResponseField>
 
 <ResponseField name="cancel_requested" type="boolean">
@@ -159,19 +168,19 @@ curl -X POST \
 </ResponseField>
 
 <ResponseField name="triggered_by" type="string">
-  —
+  发起运行的渠道。
 </ResponseField>
 
 <ResponseField name="upstream_ref" type="string">
-  —
+  上游系统的任务编号。
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
-  —
+  创建时间。
 </ResponseField>
 
 <ResponseField name="started_at" type="string">
-  —
+  开始执行的时间。
 </ResponseField>
 
 <ResponseField name="first_started_at" type="string">
@@ -179,7 +188,7 @@ curl -X POST \
 </ResponseField>
 
 <ResponseField name="finished_at" type="string">
-  —
+  执行结束时间。
 </ResponseField>
 
 <ResponseField name="usage" type="object">
@@ -187,11 +196,11 @@ curl -X POST \
 Billing; this is what evaluations compare against).
   <Expandable title="字段">
     <ResponseField name="metrics" type="object">
-      —
+      应用上报的计数指标，如记录数。
     </ResponseField>
 
     <ResponseField name="duration_ms" type="integer">
-      —
+      本次耗时，单位为毫秒。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -200,121 +209,125 @@ Billing; this is what evaluations compare against).
   Billing ledger = Usage x pricing x billing_rules: how much is charged.
   <Expandable title="字段">
     <ResponseField name="events" type="object[]">
-      —
+      按计费事件拆分的费用清单。
       <Expandable title="字段">
         <ResponseField name="event" type="string" required>
-          —
+          计费事件标识。
         </ResponseField>
 
         <ResponseField name="label" type="string">
-          —
+          计费项目的显示名称。
         </ResponseField>
 
         <ResponseField name="qty" type="number" required>
-          —
+          计费数量。
         </ResponseField>
 
         <ResponseField name="unit_price" type="number" required>
-          —
+          每个计费单位的价格。
         </ResponseField>
 
         <ResponseField name="amount" type="number" required>
-          —
+          本项数据费金额。
         </ResponseField>
 
         <ResponseField name="unit_size" type="integer">
-          —
+          一个计费单位对应的原始数量。
         </ResponseField>
 
         <ResponseField name="raw_qty" type="number">
-          —
+          换算为计费单位之前的原始数量。
         </ResponseField>
       </Expandable>
     </ResponseField>
 
     <ResponseField name="total" type="number">
-      —
+      本次运行的数据费总额。
     </ResponseField>
 
     <ResponseField name="currency" type="string">
-      —
+      计费币种。
     </ResponseField>
 
     <ResponseField name="charged" type="boolean">
-      —
+      是否已扣费。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 <ResponseField name="error" type="object">
-  —
+  失败原因及相关信息。
   <Expandable title="字段">
     <ResponseField name="code" type="string" required>
-      —
+      机器可读的标识码。
     </ResponseField>
 
     <ResponseField name="category" type="string">
-      —
+      错误类别。
     </ResponseField>
 
     <ResponseField name="message" type="string" required>
-      —
+      供排查问题使用的说明。
     </ResponseField>
 
     <ResponseField name="retryable" type="boolean">
-      —
+      是否允许使用相同参数重试。
     </ResponseField>
 
     <ResponseField name="retry_after" type="number">
-      —
+      建议等待多久再重试。
     </ResponseField>
 
     <ResponseField name="item_index" type="integer">
-      —
+      对应条目的位置索引。
     </ResponseField>
 
     <ResponseField name="details" type="object[]">
-      —
+      问题明细。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 <ResponseField name="sample_records" type="object[]">
-  —
+  随响应返回的样例记录。
 </ResponseField>
 
 <ResponseField name="warnings" type="object[]">
-  —
+  需要检查的告警列表。
   <Expandable title="字段">
     <ResponseField name="code" type="string" required>
-      —
+      机器可读的标识码。
     </ResponseField>
 
     <ResponseField name="event" type="string">
-      —
+      计费事件标识。
     </ResponseField>
 
     <ResponseField name="detail" type="object">
-      —
+      该条目的补充信息。
     </ResponseField>
 
     <ResponseField name="count" type="integer">
-      —
+      本页实际返回的条数。
     </ResponseField>
 
     <ResponseField name="updated_at" type="string">
-      —
+      最近更新时间。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `run-not-found` | `not_found` | 运行不存在，或不是当前账号发起的。 |
 | 409 | `run-terminal` | `invalid_input` | 运行已经结束，无法取消。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

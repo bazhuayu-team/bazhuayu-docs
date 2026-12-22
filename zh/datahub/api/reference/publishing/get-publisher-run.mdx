@@ -11,9 +11,15 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/publisher/runs/{run_id}
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-对我发布的 App 的一次调用，与列表相同的白名单字段，外加该运行的结构化告警（如 `billing-qty-missing`）。归属按 **App**：他人 App 的运行与不存在的 `run_id` 都返回 `404`。这里没有 `input`、没有结果数据、没有调用方身份；除非你自己也是发起人，否则这个 `run_id` 无法在自己的运行列表里打开。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+仅返回自己名下应用的调用摘要，另附结构化告警，例如 `billing-qty-missing`。其他应用的运行和未知编号都返回 `404`。
+
+响应不含输入、结果数据和调用方身份。只有任务发起人可以用 `run_id` 在自己的运行列表中打开详情。
 
 ## 请求
 
@@ -61,22 +67,24 @@ curl \
 
 字段与<a href="/zh/datahub/api/reference/publishing/list-publisher-runs" target="_blank" rel="noopener noreferrer">发布者运行列表</a>的条目相同，外加 `warnings[]`。
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="run_id" type="string" required>
-  —
+  运行的唯一编号。
 </ResponseField>
 
 <ResponseField name="namespace" type="string">
-  —
+  应用所属的命名空间。
 </ResponseField>
 
 <ResponseField name="app_name" type="string">
-  —
+  应用名称。
 </ResponseField>
 
 <ResponseField name="app_version" type="string">
-  —
+  本次运行使用的应用版本。
 </ResponseField>
 
 <ResponseField name="build_id" type="string">
@@ -84,7 +92,7 @@ curl \
 </ResponseField>
 
 <ResponseField name="run_kind" type="string">
-  —
+  运行类型，区分正式运行和调试。
 </ResponseField>
 
 <ResponseField name="state" type="enum" required>
@@ -92,89 +100,93 @@ curl \
 </ResponseField>
 
 <ResponseField name="partial" type="boolean">
-  —
+  是否只取得了部分结果。
 </ResponseField>
 
 <ResponseField name="triggered_by" type="string">
-  —
+  发起运行的渠道。
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
-  —
+  创建时间。
 </ResponseField>
 
 <ResponseField name="started_at" type="string">
-  —
+  开始执行的时间。
 </ResponseField>
 
 <ResponseField name="finished_at" type="string">
-  —
+  执行结束时间。
 </ResponseField>
 
 <ResponseField name="duration_ms" type="integer">
-  —
+  本次耗时，单位为毫秒。
 </ResponseField>
 
 <ResponseField name="records" type="integer">
-  —
+  已写入的记录数。
 </ResponseField>
 
 <ResponseField name="amount" type="number">
-  —
+  本项数据费金额。
 </ResponseField>
 
 <ResponseField name="error" type="object">
-  —
+  失败原因及相关信息。
   <Expandable title="字段">
     <ResponseField name="code" type="string" required>
-      —
+      机器可读的标识码。
     </ResponseField>
 
     <ResponseField name="category" type="string">
-      —
+      错误类别。
     </ResponseField>
 
     <ResponseField name="message" type="string">
-      —
+      供排查问题使用的说明。
     </ResponseField>
 
     <ResponseField name="retryable" type="boolean">
-      —
+      是否允许使用相同参数重试。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 <ResponseField name="warnings" type="object[]">
-  —
+  需要检查的告警列表。
   <Expandable title="字段">
     <ResponseField name="code" type="string" required>
-      —
+      机器可读的标识码。
     </ResponseField>
 
     <ResponseField name="event" type="string">
-      —
+      计费事件标识。
     </ResponseField>
 
     <ResponseField name="detail" type="object">
-      —
+      该条目的补充信息。
     </ResponseField>
 
     <ResponseField name="count" type="integer">
-      —
+      本页实际返回的条数。
     </ResponseField>
 
     <ResponseField name="updated_at" type="string">
-      —
+      最近更新时间。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `run-not-found` | `not_found` | 运行不存在，或不是当前账号发起的。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

@@ -11,9 +11,15 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/runs/{run_id}/upstream-calls/{call_id}
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-单条留痕的完整现场：请求（query / body）与响应体。响应体过大时在写入侧已截断，见 `response_truncated`。鉴权规则与列表端点相同。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
+
+</div>
+
+先在[上游调用列表](/zh/datahub/api/reference/runs/list-upstream-calls)找到调用编号，再核对请求查询参数、请求体和响应正文。
+
+仅可查看自己的调试记录。若 `response_truncated=true`，说明响应正文过大，保存时已被截断。
 
 ## 请求
 
@@ -59,42 +65,44 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="call_id" type="integer" required>
-  —
+  上游调用编号。
 </ResponseField>
 
 <ResponseField name="attempt" type="integer" required>
-  —
+  当前尝试的序号。
 </ResponseField>
 
 <ResponseField name="seq" type="integer" required>
-  —
+  调用顺序编号。
 </ResponseField>
 
 <ResponseField name="stage" type="string" required>
-  —
+  上游调用所处的阶段。
 </ResponseField>
 
 <ResponseField name="method" type="string" required>
-  —
+  HTTP 请求方法。
 </ResponseField>
 
 <ResponseField name="url" type="string" required>
-  —
+  请求地址。
 </ResponseField>
 
 <ResponseField name="status_code" type="integer">
-  —
+  HTTP 响应状态码。
 </ResponseField>
 
 <ResponseField name="error" type="string">
-  —
+  失败原因及相关信息。
 </ResponseField>
 
 <ResponseField name="duration_ms" type="integer">
-  —
+  本次耗时，单位为毫秒。
 </ResponseField>
 
 <ResponseField name="response_truncated" type="boolean">
@@ -102,7 +110,7 @@ curl \
 </ResponseField>
 
 <ResponseField name="created_at" type="string" required>
-  —
+  创建时间。
 </ResponseField>
 
 <ResponseField name="request" type="object">
@@ -115,10 +123,14 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `upstream-calls-not-found` | `not_found` | 只有调试运行（`run_kind=test`）保留上游调用留痕；生产运行、他人的运行与不存在的运行都返回此错误。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

@@ -11,11 +11,18 @@ authMethod: bearer
 DELETE https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/workspace
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-丢弃草稿。如果 App 没有任何 Release，身份随之级联删除（不保留未发布的空壳；名称绑定的历史占用不受影响，那是防抢注语义）。Build 快照保留，由回收机制处理。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
 
-没有草稿不会直接短路成 `404`：无草稿且零 Release 的身份（历史孤儿）同样走级联清理，否则孤儿永远删不掉；无草稿但已有 Release 才是 `404`。
+</div>
+
+**删除前先确认应用有没有发布过。** 已有的 Build 快照由平台另行回收，历史名称占用记录不变。
+
+| 应用状态 | 删除结果 |
+| --- | --- |
+| 从未发布 | 草稿和应用身份一起删除。即使草稿已不存在，仍会清理未发布的应用身份。 |
+| 已有发布版本 | 仅丢弃草稿。没有草稿时返回 `404`。 |
 
 ## 请求
 
@@ -46,22 +53,28 @@ curl -X DELETE \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="deleted" type="boolean" required>
   是否删除了草稿。
 </ResponseField>
 
 <ResponseField name="app_deleted" type="boolean">
-  —
+  是否同时删除了应用身份。
 </ResponseField>
 
 ### 错误
+
+<div className="dh-grid dh-errors">
 
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `workspace-not-found` | `not_found` | 该 App 没有进行中的草稿。这是主路径上的正常状态，不是故障。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

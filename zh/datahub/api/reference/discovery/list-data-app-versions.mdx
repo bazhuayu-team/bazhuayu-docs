@@ -10,18 +10,22 @@ api: GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/versions
 GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/versions
 ```
 
-认证：可匿名调用；携带 API Key 时可使用登录态才有的筛选或看到更多内容。
+<div className="dh-api-access">
 
-所有已发布的版本，最新在前。详情与运行默认使用最新版本，可用 `version` 参数钉住历史版本。
+**认证**　可匿名调用。携带 API Key 可按账号权限查询。
 
-被作者撤回（yank）的版本仍留在历史里并带标记，供排障时对照，但不参与「最新版本」的解析。
+</div>
+
+按发布时间从新到旧列出版本。查看详情或运行应用时，默认使用最新可用版本。要查看历史配置，请传入 `version`。
+
+撤回的版本在历史列表中保留标记，不再参与最新版本的选择。
 
 ## 请求
 
 ### 路径参数
 
 <ParamField path="app_id" type="string" required>
-  App 引用，`app_<hex>` 或 `<namespace>/<app_name>`。
+  应用 ID（`app_<hex>`）或名称引用（`<namespace>/<app_name>`）。
 </ParamField>
 
 ### 示例请求
@@ -69,10 +73,14 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

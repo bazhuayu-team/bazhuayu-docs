@@ -1,28 +1,42 @@
 ---
 title: 发布 API 型 Data App
-description: 对接已有 API 的操作手册：已有接口文档、curl 或 OpenAPI 时，无需写代码，平台按契约直接调用上游接口。
+description: 使用已有接口文档、curl 示例或 OpenAPI 文件发布应用，无需构建镜像。
 ---
 
-如果你的数据能力已经通过 HTTP 接口对外提供（包括已有数据库、数据集的查询接口），可以选择<strong>对接已有 API</strong>。平台按你声明的契约直接调用上游，不需要写代码，也不需要构建镜像。
+<div className="dh-guide" aria-hidden="true" />
+
+已有 HTTP 接口时，可以直接把查询条件传给上游，再把响应映射成 Data App 的返回字段。例如，商品接口接受商品编号并返回价格，就可以把商品编号设为应用的输入参数。
 
 ## 与自定义模式的区别
 
-| | 对接已有 API | 自定义模式 |
+<div className="dh-grid dh-compare">
+
+| 比较项 | 对接已有 API | 自定义模式 |
 | --- | --- | --- |
 | 需要准备 | 接口文档、curl 示例或 OpenAPI | Python / JavaScript 代码 |
 | 构建 | 立即完成，无需构建镜像 | 平台构建镜像，首次较慢 |
 | 执行方式 | 同步或异步，按上游接口特点选择 | 固定异步 |
 | 能做的事 | 透传、映射上游返回 | 任意逻辑：采集、过滤、合并、清洗 |
 
+</div>
+
 需要在接口返回上做较复杂的过滤、合并或清洗时，选择自定义模式。
 
 ## 发布流程
 
-流程和 [发布代码型 Data App](/zh/datahub/developer/publish-code) 一致，差异只在第 1 步：
+在「Data Apps 管理」点击「＋ 创建 Data App」。发布向导与[代码型应用](/zh/datahub/developer/publish-code)共用五个步骤。
 
-1. 接入类型选择<strong>对接已有 API</strong>。
-2. 把接口文档、curl 示例或 OpenAPI 连同页面生成的提示词交给你的 AI 助手，让它生成契约文件，然后上传。
-3. 核对五个配置子页，构建（立即完成），调试运行，发布。
+<div className="dh-grid dh-steps">
+
+| 步骤 | 操作 | 核对重点 |
+| --- | --- | --- |
+| 1. 准备应用包 | 选择「对接已有 API」，把向导提示词和脱敏的接口文档、curl 示例或 OpenAPI 文件交给 Agent，上传生成的契约文件。 | 上游地址和请求方法与接口文档一致。 |
+| 2. 信息配置 | 逐项检查五个配置页。 | 输入参数能传到上游，输出字段与真实响应一致。 |
+| 3. 构建 | 点击「构建」。 | API 型应用无需打包镜像，构建可直接完成。 |
+| 4. 调试运行 | 用一组已知结果的参数提交调试。 | 对照上游响应检查返回值和条数。 |
+| 5. 发布 | 选择开放范围，填写版本号，确认发布。 | 首次验证可选「只有我自己」。 |
+
+</div>
 
 ## 契约能描述什么
 
@@ -39,5 +53,5 @@ description: 对接已有 API 的操作手册：已有接口文档、curl 或 Op
 可用的占位符可通过 <a href="/zh/datahub/api/reference/discovery/get-template-variables" target="_blank" rel="noopener noreferrer">获取模板变量</a> 查询，完整字段以 <a href="/zh/datahub/api/reference/discovery/get-manifest-schema" target="_blank" rel="noopener noreferrer">manifest 规范</a> 为准。
 
 <Tip>
-不用手写契约。把接口文档交给 AI 助手生成后，用 <a href="/zh/datahub/api/reference/publishing/assemble-contract" target="_blank" rel="noopener noreferrer">组装契约</a> 接口自检，`issues` 为空即可上传。
+不用手写契约。把接口文档交给 Agent 生成后，用 <a href="/zh/datahub/api/reference/publishing/assemble-contract" target="_blank" rel="noopener noreferrer">组装契约</a> 接口自检，`issues` 为空即可上传。
 </Tip>

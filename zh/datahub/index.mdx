@@ -1,227 +1,102 @@
 ---
 title: 八爪鱼 Data Hub
-description: 了解 Data Hub 如何将数据能力封装为标准化 Data App，供 AI Agent、业务系统和用户按需发现、体验与调用。
+description: 从网页、Agent 或业务系统调用数据应用，获取和处理数据。
 ---
 
-Data Hub 是八爪鱼面向 AI 与业务场景的数据能力平台。它将采集模板、采集脚本、存量数据库、第三方数据接口和数据处理程序统一封装为标准化的 **Data App**，让人可以在线体验，让 Agent 和业务系统能够按需发现、理解并调用数据能力。
+<div className="datahub-overview-intro">
 
-<Card title="浏览 Data App 市场" href="https://www.bazhuayu.com/data-hub">
-  查看已上线的 Data App，按能力、行业、平台和内容类型寻找适合的服务。
-</Card>
+八爪鱼 Data Hub 是一个面向个人、Agent 和业务系统的数据应用平台。你可以用现成的应用查商品价格、检索新闻，或把视频里的语音转成文字。
 
-## 为什么需要 Data Hub
+在网页上选好应用、填入查询条件，就能获取数据，无需编写采集脚本。你也可以让 Agent 在对话里调用同一个应用。需要定期更新报表时，还可以把应用接入公司的业务系统。
 
-过去，数据产品主要服务于人：浏览网站、下载报表、整理结果。现在，AI Agent 也需要直接使用外部数据。它们需要的不是人工阅读后再转述的页面，而是能够被机器理解、结构化调用和按量计费的数据服务。
+</div>
 
-Data Hub 从这一变化出发设计：人可以用，Agent 更好用。使用者无需为每一个数据源单独寻找供应商、编写采集脚本或适配不同接口；数据能力以统一方式被发现和调用。
+## 什么是 Data App？
 
-## Data Hub 如何工作
+**Data App 是一个能独立运行的数据应用。** 每个应用都规定了你需要提供什么，以及运行后能拿到什么。比如，新闻搜索应用接收关键词，返回一组新闻标题和链接。网页正文提取应用接收其中一个链接，返回这篇文章的正文。
 
-<img src="/assets/datahub/standardized-data-app-flow.png" alt="不同数据来源经标准化封装为 Data App，再通过网站门户、API、MCP 或 SDK 服务于 Agent、业务系统和用户" />
+**Data Hub 负责管理和运行这些应用。** 开发者把采集脚本、数据库查询或处理程序做成 Data App。发布后，你可以在 [Data Hub 市场](https://www.bazhuayu.com/data-hub)找到应用，查看说明和价格。使用已有应用无需注册成为开发者。
 
-无论底层来自网页采集、已有数据集、第三方接口还是数据清洗程序，Data Hub 都以 Data App 作为统一产品形态。数据能力可以持续增加，而使用者的接入方式保持稳定。
+<picture>
+  <source media="(max-width: 600px)" srcSet="/assets/datahub/overview/platform-mobile.svg" />
+  <img noZoom src="/assets/datahub/overview/platform.svg" alt="开发者把采集脚本、数据库查询和处理程序发布为 Data App。用户、Agent 和业务系统从 Data Hub 调用这些应用。" />
+</picture>
 
-## 什么是 Data App
+## 一次调用是怎么完成的？
 
-Data App 是 Data Hub 上可被发现和调用的一项数据能力，可以理解为平台上的“商品”。例如，按关键词获取新闻内容、查询商品评论、获取视频详情，或对文本做数据处理，都可以被封装为一个 Data App。
+**调用**就是给 Data App 一组条件，让它运行一次。每次运行都会产生一个任务。同一个应用可以反复使用，每次任务的条件和结果可以不同。
 
-<img src="/assets/datahub/data-app-anatomy.png" alt="Data App 包含发布者和应用名、机器可读说明、输入输出字段、公开价格与在线体验入口" />
+打开应用详情页，就能在运行前看清三件事。
 
-| 要素 | 说明 |
-| --- | --- |
-| **发布者 / 应用名** | Data App 的唯一标识，便于定位具体能力与提供方。 |
-| **机器可读说明** | 描述用途、输入参数、输出字段和使用边界，供 Agent 或系统理解。 |
-| **标准输入输出** | 以结构化参数发起调用，并获得结构化结果。 |
-| **在线体验** | 登录后可先试跑真实数据，确认效果后再接入流程。 |
-| **公开价格** | 在详情页展示计费规则，按应用实际使用情况结算。 |
+- **输入参数**告诉你要提供什么。比如输入关键词还是网页链接，能不能限定时间范围。
+- **输出数据**列出结果里有哪些字段。一个字段对应表格里的一列，比如新闻标题、来源和发布时间。
+- **价格**说明怎么收费。有的应用按任务次数收费，有的按返回条数收费，也有应用两项都收。
 
-## 面向谁
+**提交成功时，任务可能还在运行。** 网页用户可以在运行结果页查看进度。任务完成后，页面会显示结果和实际费用。如果结果比预期少，先核对筛选条件和应用支持的数据范围。
 
-<CardGroup cols={2}>
-  <Card title="数据使用者：调用 Data App" href="/zh/datahub/quick-start/client-use">
-    AI 应用与 Agent 团队、企业数据分析、市场、电商运营，以及需要将外部数据接入业务系统的技术团队。<strong>登录八爪鱼账号即可调用，无需成为开发者。</strong>找到合适能力后，可在线体验，再按自己的工作流接入。
-  </Card>
-  <Card title="数据开发者：开发与发布 Data App" href="/zh/datahub/developer/index">
-    平台官方数据团队，或拥有数据资源、采集能力和处理能力的开发者或企业。完成开发者认证后，可将能力封装为 Data App，按平台规则发布、定价并服务使用者。
-  </Card>
-</CardGroup>
+业务系统可以通过 API（应用程序接口）完成同样的操作。程序提交任务后，可以用任务编号（`run_id`）查询进度和读取结果。
 
-平台通过发布与可见性管理、内容治理和分类维护保障市场中 Data App 的质量与可用性。
+## Agent 怎样使用 Data Hub？
 
-## 典型使用场景
+连接 Data Hub 后，你可以用日常语言描述需求。Agent 负责理解需求、选择应用和整理结果。Data App 负责按条件查询或处理数据。
 
-<CardGroup cols={2}>
-  <Card title="公开商品价格监测">
-    定期获取竞品价格和促销信息，接入企业自己的比价看板或分析流程。
-  </Card>
-  <Card title="内容趋势分析">
-    获取社交平台的话题、账号和内容数据，辅助舆情、热点与营销研究。
-  </Card>
-  <Card title="招投标信息整理">
-    自动汇集目标行业的招投标公告，帮助销售和业务团队及时发现商机。
-  </Card>
-  <Card title="招聘市场研究">
-    获取职位发布等公开数据，用于人才供需和行业趋势分析。
-  </Card>
-  <Card title="周期性经营报表">
-    将外部数据接入固定报表流程，减少人工搜索、复制和粘贴。
-  </Card>
-  <Card title="AI 应用的数据工具">
-    将 Data App 接入 AI 助手或 Agent，使其在对话和自动化任务中直接使用数据。
-  </Card>
-</CardGroup>
+**MCP（模型上下文协议）** 让 Agent 使用外部工具。Agent 通过 MCP 连接 Data Hub，就能查找应用、提交任务和读取结果。
 
-## 四种接入方式
+下图演示先确认费用、再运行任务的流程。需要这一步时，可以在提问里加上这句话。
 
-<img src="/assets/datahub/datahub-access-methods.png" alt="Data Hub 支持网站门户、API、MCP 和 SDK 四种接入方式" />
+> 先列出要用的应用、查询条件和预计费用。等我确认后再运行。
 
-<CardGroup cols={2}>
-  <Card title="网页端直接使用" href="/zh/datahub/quick-start/client-use">
-    适合评估和试用。浏览市场、查看详情、在线运行后在控制台查看或导出结果。
-  </Card>
-  <Card title="API" href="/zh/datahub/api">
-    适合有研发能力的团队，以 API 密钥和标准接口将数据接入业务系统与数据管道。
-  </Card>
-  <Card title="MCP" href="/zh/datahub/quick-start/agent-connection/general">
-    适合使用 AI 助手与 Agent 的用户。千问办公和 WorkBuddy 可直接使用内置连接器；其他客户端可以安装通用 MCP，或先选定 App 再建立固定连接。
-  </Card>
-  <Card title="SDK" href="/zh/datahub/api/clients/python">
-    适合开发者快速集成，以官方 SDK 调用能力并处理分页取数等常见流程。
-  </Card>
-</CardGroup>
+<picture>
+  <source media="(max-width: 600px)" srcSet="/assets/datahub/overview/agent-flow-mobile.svg" />
+  <img noZoom src="/assets/datahub/overview/agent-flow.svg" alt="你描述需求，Agent 查询应用说明。你核对条件和费用后，Agent 提交任务、读取结果，再把整理好的数据交给你。" />
+</picture>
 
-四种方式使用同一账号体系和同一套 Data App 能力，选择取决于你的工作流，而不是数据能力本身。
+## 案例｜查找商品低分的原因
 
-## 在国内 Agent 中直接连接
+一款凉鞋在 Amazon 美国站收到了两星评价。想知道买家为什么不满意，光看商品平均分还不够，还得读评论正文。
 
-千问办公和 WorkBuddy 已上线 Data Hub 内置连接器。通过连接器市场安装或连接后，使用八爪鱼账号完成 OAuth 授权，即可在对话中搜索 Data App、查看参数和计费方式、运行任务并读取结构化结果。此路径不需要手动填写 MCP 服务地址或 API Key。
+### 1. 找到评论应用
 
-<CardGroup cols={2}>
-  <Card title="千问办公：内置连接器" href="/zh/datahub/quick-start/agent-connection/qwen-office-connector">
-    在“扩展 → 连接器”中安装八爪鱼 Data Hub，完成授权后在新任务中启用。
-  </Card>
-  <Card title="WorkBuddy：内置连接器" href="/zh/datahub/quick-start/agent-connection/workbuddy-connector">
-    在连接器市场中连接 Data Hub，完成授权后在任务输入框中开启。
-  </Card>
-</CardGroup>
+在 [Data Hub 市场](https://www.bazhuayu.com/data-hub)搜索 `Amazon 美国站评论`。打开发布者为 `mona_kk` 的 [Amazon 美国站评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-us)。
 
-<Note>
-  内置连接器适合快速接入完整的 Data Hub 发现与运行能力。已经确定固定 App、需要缩小工具范围时，仍可使用“连接指定 App”的安装提示词方式；其他支持 Streamable HTTP MCP 的客户端继续使用通用连接教程。
-</Note>
+<img className="datahub-example-screen" src="/assets/datahub/overview/review-market.png" alt="搜索 Amazon 美国站评论后，应用卡片左下角显示发布者 mona_kk。" />
 
-<CardGroup cols={2}>
-  <Card title="查看 Data Hub MCP 能力说明" href="/zh/datahub/mcp-capabilities">
-    了解通用 MCP 的 7 个工具、同步与异步运行、结果分页和大结果导出处理方式。
-  </Card>
-  <Card title="查看 Data Hub API 文档" href="/zh/datahub/api">
-    通过 REST API 与官方客户端库发现、运行 Data App，读取结果并核对消耗。
-  </Card>
-</CardGroup>
+### 2. 看看应用能返回什么
 
-## 按量计费
+在「输出数据」下点击「展开更多字段」，找到「评论正文」和「评论标题」。下图是应用详情页给出的示例。
 
-Data Hub 采用按量结算：可以先浏览和体验，实际调用后再按 Data App 详情页公开的规则计费。不同应用的价格由发布者设定，常见计费方式包括：
+<img className="datahub-example-screen" src="/assets/datahub/overview/review-fields.png" alt="输出字段示例中，评论标题为 No support，正文提到穿着脚疼。" />
 
-- **起步价**：每次提交任务收取固定费用，与返回条数无关。
-- **按条计费**：按成功返回的数据条数结算；也可以按固定条数打包为一个计费单位。
-- **自定义单位**：针对特定能力按适合的单位计费，例如分钟音频。
+买家把标题写成了「支撑不足」，正文里说穿着脚疼。要判断其他买家是否有同样的感受，可以再看几条两星评论。
 
-任务失败不产生数据费用；部分成功则按实际成功返回的数据结算。费用从账户余额中扣除，余额不足时会阻止新的调用；使用者可在开放平台控制台核对用量与账单。
+### 3. 筛选两星评论
 
-## 从这里开始
+在「立即运行」的表单里填写商品编号（ASIN）。如果手里只有搜索结果页链接，可以先用[商品列表应用](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list)查编号。
 
-<Steps>
-  <Step title="明确数据范围">
-    确认要解决的业务问题、目标来源、字段和更新频率。
-  </Step>
-  <Step title="选择 Data App">
-    在 <a href="https://www.bazhuayu.com/data-hub" target="_blank" rel="noopener noreferrer">Data Hub 市场</a> 搜索并查看能力说明、输入输出和价格。
-  </Step>
-  <Step title="在线试跑">
-    登录后填入参数运行，先确认返回数据是否符合预期。
-  </Step>
-  <Step title="接入下游流程">
-    根据团队习惯，通过网站门户、API、MCP 或 SDK 将数据接入后续工作流。
-  </Step>
-</Steps>
+以这款凉鞋为例，「商品标识」填 `B0DJVKP82L`。把「期望采集评论数」设为 `10`，再把「星级筛选」改成「2星」。
 
-<Note>
-  Data Hub 是数据能力市场；现有 MCP 服务中的“数据中心”内容搜索是另一类具体能力。需要了解数据中心的存量内容检索，请前往 <a href="/zh/mcp/index" target="_blank" rel="noopener noreferrer">MCP 服务</a>；需要直接试跑 Data App，请参阅 <a href="/zh/datahub/quick-start/client-use" target="_blank" rel="noopener noreferrer">网页端直接使用</a>；使用千问办公或 WorkBuddy 时可选择 <a href="/zh/datahub/quick-start/agent-connection/qwen-office-connector" target="_blank" rel="noopener noreferrer">千问办公内置连接器</a> 或 <a href="/zh/datahub/quick-start/agent-connection/workbuddy-connector" target="_blank" rel="noopener noreferrer">WorkBuddy 内置连接器</a>。其他客户端还未确定 App 时参阅 <a href="/zh/datahub/quick-start/agent-connection/general" target="_blank" rel="noopener noreferrer">通用连接</a>，已经确定 App 时选择 <a href="/zh/datahub/quick-start/agent-connection/codex" target="_blank" rel="noopener noreferrer">Codex：连接指定 App</a> 或 <a href="/zh/datahub/quick-start/agent-connection/workbuddy" target="_blank" rel="noopener noreferrer">WorkBuddy：连接指定 App</a>。
-</Note>
+<img className="datahub-example-screen" src="/assets/datahub/overview/review-options.png" alt="运行表单中已填入商品编号 B0DJVKP82L 和期望采集评论数 10，星级筛选已选 2星。" />
 
-## 实战案例
+**运行会产生费用。** 先核对详情页的「价格」，确认后再登录并提交任务。符合条件的公开评论可能不足 10 条。
 
-<CardGroup cols={2}>
-  <Card title="Amazon" href="/zh/datahub/cases/ecommerce/amazon">
-    介绍 9 款亚马逊 Data App，并通过英国站耳机案例展示商品比较与买家反馈分析。
-  </Card>
-  <Card title="TikTok Shop" href="/zh/datahub/cases/ecommerce/tiktok-shop">
-    通过 TikTok Shop 美国站充电宝案例，串联商品列表、详情与评论，比较价格配置并整理买家反馈。
-  </Card>
-  <Card title="Lazada" href="/zh/datahub/cases/ecommerce/lazada">
-    通过 Lazada 马来西亚站充电器案例，关联商品、SKU 与买家评价，比较款式价格并提炼核查方向。
-  </Card>
-  <Card title="eBay" href="/zh/datahub/cases/ecommerce/ebay">
-    通过扫地机器人案例开展竞品对标研究，确定本品验证与改进方向。
-  </Card>
-  <Card title="日本乐天" href="/zh/datahub/cases/ecommerce/rakuten">
-    通过充电宝案例开展新品选品调研，确定候选规格与询样方向。
-  </Card>
-  <Card title="Home Depot / Lowe’s" href="/zh/datahub/cases/ecommerce/home-depot-lowes">
-    通过无线电钻案例开展跨平台竞品调研，为产品组合与上架提供依据。
-  </Card>
-  <Card title="Target / BestBuy" href="/zh/datahub/cases/ecommerce/target-bestbuy">
-    通过降噪耳机买家反馈，确定产品与服务改进方向。
-  </Card>
-  <Card title="Instagram" href="/zh/datahub/cases/social-media/instagram">
-    通过家居好物达人案例，关联 Instagram 账号、Reels、帖子详情与评论，整理导购文案和内容选题。
-  </Card>
-  <Card title="多平台 AI 回答" href="/zh/datahub/cases/seo-geo/ai-visibility">
-    通过在线设计软件案例，对齐多平台 AI 回答与来源，分析品牌提及、推荐和入选情况。
-  </Card>
-  <Card title="全网资讯与新闻网站" href="/zh/datahub/cases/public-opinion/news">
-    通过产品口碑与发布舆情案例，结合全网资讯检索和网页正文采集，整理原文证据与后续核查事项。
-  </Card>
-  <Card title="Coupang" href="/zh/datahub/cases/ecommerce/coupang">
-    通过 Galaxy Buds3 Pro 商品资料与评论，整理产品测试、商品页说明及服务改进重点。
-  </Card>
-  <Card title="AliExpress（速卖通）" href="/zh/datahub/cases/ecommerce/aliexpress">
-    通过普通站与韩国站的充电配件列表，筛选询样候选并整理供应商核实问题。
-  </Card>
-  <Card title="Reddit" href="/zh/datahub/cases/social-media/reddit">
-    关联帖子、详情与评论，了解用户需求并确定产品验证重点。
-  </Card>
-  <Card title="TikTok" href="/zh/datahub/cases/social-media/tiktok">
-    结合视频、账号与评论，研究同行内容并策划下一批短视频。
-  </Card>
-  <Card title="YouTube" href="/zh/datahub/cases/social-media/youtube">
-    结合视频、转写和评论研究竞品评测，准备新品测试与演示。
-  </Card>
-  <Card title="X（Twitter）" href="/zh/datahub/cases/social-media/x">
-    跟踪品牌讨论，核查用户反馈并整理团队跟进事项。
-  </Card>
-  <Card title="Facebook" href="/zh/datahub/cases/social-media/facebook">
-    结合主页帖子与评论，整理品牌社区内容选题和客服跟进事项。
-  </Card>
-  <Card title="知乎" href="/zh/datahub/cases/social-media/zhihu">
-    研究用户问题与原文，把品牌内容线索整理为选题和写作准备清单。
-  </Card>
-  <Card title="Google / Bing" href="/zh/datahub/cases/seo-geo/google-bing">
-    研究搜索结果和用户问题，为官网 SEO 内容规划确定更新顺序。
-  </Card>
-  <Card title="LinkedIn / Indeed" href="/zh/datahub/cases/recruiting/linkedin-indeed">
-    对比同类招聘岗位，起草职责说明与面试验证清单。
-  </Card>
-  <Card title="Google Maps / Yahoo 地图" href="/zh/datahub/cases/lead-generation/google-yahoo-maps">
-    通过地图门店资料与官网核查，整理日本渠道线索及联系前的问题。
-  </Card>
-  <Card title="Google Hotels" href="/zh/datahub/cases/travel/google-hotels">
-    按目的地取得酒店列表，准备企业差旅住宿候选与询价清单。
-  </Card>
-  <Card title="Zillow" href="/zh/datahub/cases/real-estate/zillow">
-    按预算与户型筛选区域房源，为后续核查和带看准备候选。
-  </Card>
-  <Card title="Google Play / Trustpilot" href="/zh/datahub/cases/customer-feedback/google-play-trustpilot">
-    结合应用与服务评论，研究用户口碑并整理产品与服务改进事项。
-  </Card>
-</CardGroup>
+拿到结果后，可以让 Agent 按原因归类。请它为每一类附上买家的原话，方便你核对。
+
+<Accordion title="为什么返回 11 条评论比 10 条贵？">
+  「Amazon 美国站评论」收取任务费和数据费。任务成功后收一次任务费，数据费按实际返回的评论数算。每 10 条算一组，不满 10 条也算一组。任务失败不收费。
+
+  <picture>
+    <source media="(max-width: 600px)" srcSet="/assets/datahub/overview/review-billing-mobile.svg" />
+    <img noZoom src="/assets/datahub/overview/review-billing.svg" alt="返回 10 条评论按 1 组收费，返回 11 条按 2 组收费。" />
+  </picture>
+
+  假设任务费为 0.001 元/次，数据费为 0.02 元/组。返回 10 条共 **0.021 元**，返回 11 条共 **0.041 元**。运行前，请以应用详情页的「价格」为准。
+</Accordion>
+
+## 从哪里开始？
+
+- **先试一次**，按[网页端使用教程](/zh/datahub/quick-start/client-use)运行应用、查看和导出结果。
+- **在对话里查数据**，[WorkBuddy](/zh/datahub/quick-start/agent-connection/workbuddy-connector)、[豆包工作](/zh/datahub/quick-start/agent-connection/doubao-connector)和[千问办公](/zh/datahub/quick-start/agent-connection/qwen-office-connector)都能直接连接。其他支持 MCP 的 Agent 可参考[通用连接教程](/zh/datahub/quick-start/agent-connection/general)。
+- **让程序自动取数**，通过 [REST API](/zh/datahub/api) 提交任务、查询状态和读取结果。也可以使用官方的 [Python](/zh/datahub/api/clients/python) 或 [JavaScript](/zh/datahub/api/clients/javascript) 客户端库。
+- **发布自己的应用**，从[开发者概览](/zh/datahub/developer)了解开发和上架流程。
+
+更多应用场景见[实战案例](/zh/datahub/cases)，包括 [Amazon 竞品调研](/zh/datahub/cases/ecommerce/amazon)、[新闻检索](/zh/datahub/cases/public-opinion/news)和[招聘市场研究](/zh/datahub/cases/recruiting/linkedin-indeed)。

@@ -11,15 +11,22 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/billing
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-一段时间花了多少、钱花在哪：区间合计加按维度拆分。与账户信息互相独立。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
 
-时间范围与运行列表共用词汇：`created_from` / `created_to` 为 ISO-8601 绝对时间，起点包含、终点不包含，按运行**发起时间**归属。把同样的参数带进 <a href="/zh/datahub/api/reference/runs/list-runs" target="_blank" rel="noopener noreferrer">运行列表</a>，得到的就是任一分组数字背后的运行。`tz_offset` 只影响按日分桶时一次运行落到哪一天，不改变金额，也不改变时间范围本身。
+</div>
 
-只聚合数据费。按日分组升序，便于从前往后对账；按 App 与按凭证分组按金额降序，先看钱主要花在哪、哪把 Key 在花。
+统计当前账号在指定时间内的数据费。按任务发起时间归属，起止时间使用 ISO 8601 格式。
 
-`credential` 分组回答「我的每把凭证各花了多少」：键是发起凭证的非敏感稳定标识，与运行列表的 `credential` 筛选值相同。归属始终以账号为范围，凭证只是账号内部的拆分，永远看不到别人的凭证。
+| 查询条件 | 如何解读 |
+| --- | --- |
+| `created_from`、`created_to` | 包含开始时刻，不包含结束时刻。 |
+| 按日分组 | 按日期升序。用 `tz_offset` 调整每天的分界，不改变金额或时间范围。 |
+| 按应用分组 | 按金额降序，先看费用最高的应用。 |
+| 按凭证分组 | 按金额降序。`credential` 是当前账号的凭证标识，不含密钥明文。 |
+
+要核对某一组费用，请把同样的时间范围和筛选条件传给[运行列表](/zh/datahub/api/reference/runs/list-runs)。
 
 ## 请求
 
@@ -87,7 +94,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="total" type="number">
   时间范围内的合计，等于各组 `amount` 之和。
@@ -136,10 +145,14 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 400 | `invalid-group-by` | `invalid_input` | `group_by` 不在允许的取值内，或组合不合法。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

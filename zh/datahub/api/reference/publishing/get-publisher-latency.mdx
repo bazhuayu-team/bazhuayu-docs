@@ -11,9 +11,20 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/publisher/usage/latency
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-我的 App 的运行耗时：有界区间内 `finished_at - started_at` 的 p50 / p90 / p95 / p99 / max（毫秒），可按 App 或按版本拆分（p95 最慢的在前）。归属、区间与筛选语义与发布者用量分析相同；样本是每个有开始时间的已结束运行（含失败与取消，分布描述的是运行本身而不只是成功的运行），没有样本时百分位为 `null`。百分位需要运行明细，所以两端必填且跨度不超过 92 天。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+查看自己应用的运行耗时。单次耗时按 `finished_at - started_at` 计算，单位为毫秒。时间范围和筛选方式与[发布者用量分析](/zh/datahub/api/reference/publishing/get-publisher-usage)一致。
+
+| 项目 | 说明 |
+| --- | --- |
+| 时间范围 | 起点和终点都必填，跨度不超过 92 天。 |
+| 统计样本 | 有开始时间且已结束的任务，包括失败和取消的任务。 |
+| 统计值 | `p50`、`p90`、`p95`、`p99` 和 `max`。没有样本时百分位为 `null`。 |
+| 分组 | 按应用或版本分组，`p95` 较高的排在前面。 |
 
 ## 请求
 
@@ -88,21 +99,23 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="range" type="object" required>
   本次实际使用的区间。
   <Expandable title="字段">
     <ResponseField name="created_from" type="string">
-      —
+      查询起点，包含这一时刻。
     </ResponseField>
 
     <ResponseField name="created_to" type="string">
-      —
+      查询截止时间，不包含这一时刻。
     </ResponseField>
 
     <ResponseField name="tz_offset" type="integer">
-      —
+      相对 UTC 的时区偏移量，单位为分钟。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -111,27 +124,27 @@ curl \
   区间合计：`samples` 样本数与各百分位毫秒数。
   <Expandable title="字段">
     <ResponseField name="samples" type="integer">
-      —
+      纳入耗时统计的运行样本数。
     </ResponseField>
 
     <ResponseField name="p50" type="integer">
-      —
+      第 50 百分位耗时（中位数），单位为毫秒。
     </ResponseField>
 
     <ResponseField name="p90" type="integer">
-      —
+      第 90 百分位耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="p95" type="integer">
-      —
+      第 95 百分位耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="p99" type="integer">
-      —
+      第 99 百分位耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="max" type="integer">
-      —
+      最大耗时，单位为毫秒。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -144,50 +157,54 @@ curl \
   分组列表，每组带同样的指标与本维度的键。
   <Expandable title="字段">
     <ResponseField name="samples" type="integer">
-      —
+      纳入耗时统计的运行样本数。
     </ResponseField>
 
     <ResponseField name="p50" type="integer">
-      —
+      第 50 百分位耗时（中位数），单位为毫秒。
     </ResponseField>
 
     <ResponseField name="p90" type="integer">
-      —
+      第 90 百分位耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="p95" type="integer">
-      —
+      第 95 百分位耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="p99" type="integer">
-      —
+      第 99 百分位耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="max" type="integer">
-      —
+      最大耗时，单位为毫秒。
     </ResponseField>
 
     <ResponseField name="namespace" type="string">
-      —
+      应用所属的命名空间。
     </ResponseField>
 
     <ResponseField name="app_name" type="string">
-      —
+      应用名称。
     </ResponseField>
 
     <ResponseField name="version" type="string">
-      —
+      应用版本号。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 400 | `range-too-wide` | `invalid_input` | 该维度需要同时给出 `created_from` 与 `created_to`，且跨度不超过 92 天。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

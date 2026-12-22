@@ -11,9 +11,13 @@ authMethod: bearer
 POST https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/releases/{version}/unyank
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-撤回的逆操作：该版本重新接受新运行并重新参与最新版本的解析。幂等。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
+
+</div>
+
+恢复后，该版本可以接收新任务，并重新参与最新版本的选择。重复执行不会再次创建版本。
 
 ## 请求
 
@@ -48,7 +52,9 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="version" type="string" required>
   版本号。
@@ -60,10 +66,14 @@ curl -X POST \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `version-not-found` | `not_found` | 该版本不存在。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

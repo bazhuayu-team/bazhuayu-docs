@@ -11,9 +11,13 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/datasets/{dataset_id}
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-数据集元信息。别人的数据集与不存在的数据集返回同样的 `404`。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+用 `dataset_id` 查看数据集信息。其他账号的私有数据集和不存在的编号都返回 `404`。要读实际数据，请用[读取数据集记录](/zh/datahub/api/reference/datasets/get-dataset-records)。
 
 ## 请求
 
@@ -52,46 +56,52 @@ curl \
 
 字段与<a href="/zh/datahub/api/reference/datasets/list-datasets" target="_blank" rel="noopener noreferrer">数据集列表</a>的条目相同。
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="dataset_id" type="string" required>
-  —
+  结果数据集编号。
 </ResponseField>
 
 <ResponseField name="name" type="string" required>
-  —
+  数据集名称。
 </ResponseField>
 
 <ResponseField name="scope" type="string">
-  —
+  应用的可见范围。
 </ResponseField>
 
 <ResponseField name="source" type="string">
-  —
+  数据来源。
 </ResponseField>
 
 <ResponseField name="row_count" type="integer">
-  —
+  数据集中已有的记录条数。
 </ResponseField>
 
 <ResponseField name="retained" type="boolean">
-  —
+  是否已设置长期保留标记。
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
-  —
+  创建时间。
 </ResponseField>
 
 <ResponseField name="updated_at" type="string">
-  —
+  最近更新时间。
 </ResponseField>
 
 ### 错误
+
+<div className="dh-grid dh-errors">
 
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `dataset-not-found` | `not_found` | 数据集不存在、不属于当前账号，或是平台公共样例集（不可标记）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

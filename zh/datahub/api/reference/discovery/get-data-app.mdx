@@ -1,6 +1,6 @@
 ---
 title: "App 详情"
-description: "读取一个 Data App 的完整机读说明：输入输出契约、执行剖面、价格、示例与调用示例。"
+description: "读取一个 Data App 的输入要求、返回字段、执行模式、价格和调用示例。"
 api: GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}
 ---
 
@@ -10,18 +10,28 @@ api: GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}
 GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}
 ```
 
-认证：可匿名调用；携带 API Key 时可使用登录态才有的筛选或看到更多内容。
+<div className="dh-api-access">
 
-自包含的机读详情：输入契约与输出结构（JSON Schema）、执行模式、价格、使用知识、输入示例，以及 MCP / REST / CLI / SDK 四种调用示例。默认返回最新版本，传 `version` 可读取历史版本的契约。
+**认证**　可匿名调用。携带 API Key 可按账号权限查询。
 
-可见性与运行门相同：公开 App 匿名可读；私有 App 仅作者可读；分享 App 仅授权名单内可读。不可见与不存在都返回 `404`，不暴露存在性。
+</div>
+
+默认返回最新版本。需要按历史版本开发时，传入 `version`，并在运行时使用同一版本。
+
+| 想确认什么 | 查看内容 |
+| --- | --- |
+| 需要传入哪些参数 | 输入和输出的 JSON Schema、输入示例 |
+| 执行方式和成本 | 运行模式、使用限制和价格 |
+| 如何发起调用 | MCP、REST、CLI 和 SDK 的调用示例 |
+
+公开应用允许匿名读取。私有应用仅作者可读，分享应用按授权名单开放。无权访问或找不到应用时均返回 `404`。
 
 ## 请求
 
 ### 路径参数
 
 <ParamField path="app_id" type="string" required>
-  App 引用，`app_<hex>` 或 `<namespace>/<app_name>`。
+  应用 ID（`app_<hex>`）或名称引用（`<namespace>/<app_name>`）。
 </ParamField>
 
 ### 查询参数
@@ -141,7 +151,9 @@ curl \
 
 响应是一个自由结构的对象（随 manifest 规范演进只增不改），上面列出的是稳定字段。
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="app_id" type="string">
   App 的稳定标识。
@@ -201,10 +213,14 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

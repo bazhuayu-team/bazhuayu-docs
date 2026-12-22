@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="542" viewBox="0 0 720 542" font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>通过 Agent 查数据的流程（先确认费用）</title>
+<rect x="0.5" y="0.5" width="719" height="541" rx="15" fill="#f8f8f8" stroke="#e1e1e1"/>
+<path d="M107 54V528" stroke="#c1c1c1" stroke-width="1.4" stroke-dasharray="4 5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="19" y="16" width="176" height="48" rx="10" fill="#fff" stroke="#d6d6d6"/>
+<path d="M17 7a5 5 0 1 0 -10 0a5 5 0 1 0 10 0 M3 22a9 7 0 0 1 18 0" stroke="#535353" stroke-width="2" transform="translate(74 28) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="124" y="47" text-anchor="middle" fill="#535353" font-size="19" font-weight="700">你</text>
+<path d="M360 54V528" stroke="#c1c1c1" stroke-width="1.4" stroke-dasharray="4 5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="272" y="16" width="176" height="48" rx="10" fill="#e4e4e4" stroke="#bbbbbb"/>
+<path d="M3 7h18v13H3ZM12 7V3m-1 0h2 M8 12v2 M16 12v2 M0 11v5M24 11v5" stroke="#202020" stroke-width="2" transform="translate(308 28) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="377" y="47" text-anchor="middle" fill="#202020" font-size="19" font-weight="700">Agent</text>
+<path d="M613 54V528" stroke="#c1c1c1" stroke-width="1.4" stroke-dasharray="4 5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="525" y="16" width="176" height="48" rx="10" fill="#ededed" stroke="#c2c2c2"/>
+<path d="M3 3h18v7H3z M3 14h18v7H3z M7 6.5h2M7 17.5h2" stroke="#444444" stroke-width="2" transform="translate(545 28) scale(1)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="630" y="47" text-anchor="middle" fill="#444444" font-size="19" font-weight="700">Data Hub</text>
+<path d="M112 110 L354 110" stroke="#535353" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#535353" stroke-width="2" transform="translate(354 110) rotate(0)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="107" cy="110" r="4" fill="#535353"/>
+<text x="233.5" y="98" text-anchor="middle" fill="#191919" font-size="17" font-weight="500">说明要查什么</text>
+<path d="M365 168 L607 168" stroke="#202020" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#202020" stroke-width="2" transform="translate(607 168) rotate(0)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="360" cy="168" r="4" fill="#202020"/>
+<text x="486.5" y="156" text-anchor="middle" fill="#191919" font-size="17" font-weight="500">搜索可用的 Data App</text>
+<path d="M608 226 L366 226" stroke="#444444" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#444444" stroke-width="2" transform="translate(366 226) rotate(180)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="613" cy="226" r="4" fill="#444444"/>
+<text x="486.5" y="214" text-anchor="middle" fill="#191919" font-size="17" font-weight="500">返回应用说明和价格</text>
+<path d="M355 284 L113 284" stroke="#202020" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#202020" stroke-width="2" transform="translate(113 284) rotate(180)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="360" cy="284" r="4" fill="#202020"/>
+<text x="233.5" y="272" text-anchor="middle" fill="#191919" font-size="17" font-weight="500">列出查询条件和预计费用</text>
+<path d="M112 342 L354 342" stroke="#535353" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#535353" stroke-width="2" transform="translate(354 342) rotate(0)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="107" cy="342" r="4" fill="#535353"/>
+<text x="233.5" y="330" text-anchor="middle" fill="#191919" font-size="17" font-weight="500">确认运行</text>
+<path d="M365 400 L607 400" stroke="#202020" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#202020" stroke-width="2" transform="translate(607 400) rotate(0)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="360" cy="400" r="4" fill="#202020"/>
+<text x="486.5" y="388" text-anchor="middle" fill="#191919" font-size="17" font-weight="500">提交参数，运行应用</text>
+<path d="M608 458 L366 458" stroke="#444444" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#444444" stroke-width="2" transform="translate(366 458) rotate(180)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="613" cy="458" r="4" fill="#444444"/>
+<text x="486.5" y="446" text-anchor="middle" fill="#191919" font-size="17" font-weight="500">任务完成，返回数据</text>
+<path d="M355 516 L113 516" stroke="#202020" stroke-width="2"  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -5L0 0L-7 5" stroke="#202020" stroke-width="2" transform="translate(113 516) rotate(180)" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="360" cy="516" r="4" fill="#202020"/>
+<text x="233.5" y="504" text-anchor="middle" fill="#191919" font-size="17" font-weight="500">整理结果，附上原始记录</text>
+</svg>

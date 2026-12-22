@@ -11,9 +11,19 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/datasets/{dataset_id}/records
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-分页读取数据集记录，参数与<a href="/zh/datahub/api/reference/runs/get-run-records" target="_blank" rel="noopener noreferrer">读取运行结果</a>相同；归属门与数据集详情相同，不可见即 `404`。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+参数与[读取运行结果](/zh/datahub/api/reference/runs/get-run-records)相同。请使用数据集编号 `dataset_id`，无权查看或编号不存在时返回 `404`。
+
+| 要做的事 | 参数 |
+| --- | --- |
+| 分页读取 | 通过 `offset` 和 `limit` 指定范围。 |
+| 选择字段 | `fields` 填字段名，多个名称用英文逗号分隔。 |
+| 选择返回格式 | `format` 支持 `json`、`jsonl` 和 `csv`。 |
 
 ## 请求
 
@@ -84,7 +94,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="run_id" type="string">
   数据集来自运行时为该运行标识，否则为 `null`。
@@ -106,33 +118,37 @@ curl \
   分页信息。
   <Expandable title="字段">
     <ResponseField name="offset" type="integer">
-      —
+      本页跳过的记录数。
     </ResponseField>
 
     <ResponseField name="limit" type="integer">
-      —
+      单页返回条数的上限。
     </ResponseField>
 
     <ResponseField name="count" type="integer">
-      —
+      本页实际返回的条数。
     </ResponseField>
 
     <ResponseField name="total" type="integer">
-      —
+      符合查询条件的总条数。
     </ResponseField>
 
     <ResponseField name="has_more" type="boolean">
-      —
+      是否还有下一页。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `dataset-not-found` | `not_found` | 数据集不存在、不属于当前账号，或是平台公共样例集（不可标记）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

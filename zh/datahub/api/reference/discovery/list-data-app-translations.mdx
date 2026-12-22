@@ -1,6 +1,6 @@
 ---
 title: "App 译文语言列表"
-description: "列出一个 App 有哪些语言的译文 overlay。"
+description: "列出一个 App 有哪些语言的译文。"
 api: GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations
 ---
 
@@ -10,20 +10,26 @@ api: GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations
 GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations
 ```
 
-认证：可匿名调用；携带 API Key 时可使用登录态才有的筛选或看到更多内容。
+<div className="dh-api-access">
 
-哪些语言带有译文 overlay，以及每份译文的来源（`author` 作者 / `platform` 平台）和它基于的版本。可见性与详情相同。
+**认证**　可匿名调用。携带 API Key 可按账号权限查询。
 
-`view=owner` 切换到作者视角：非作者与未知引用一律 `404`；并附加 `stale` / `stale_paths`，提示最新版本的可译原文自译文保存后是否已变化、变在哪些路径。这只是给作者的提示，不影响消费侧如何叠加译文。
+</div>
 
-引擎不做语言协商，也不做回落：由消费侧根据卡片上的 `source_locale` 自行选择语言。
+列出已有译文的语言和来源。来源为 `author` 时由作者提供，`platform` 表示平台提供。
+
+| 作者视图 | 返回内容 |
+| --- | --- |
+| `view=owner` | 仅作者可以查看。非作者和未知引用都返回 `404`。 |
+| `stale` | 最新版本的可译原文是否已变化。 |
+| `stale_paths` | 具体发生变化的路径。变化提示不影响已有译文的使用。 |
 
 ## 请求
 
 ### 路径参数
 
 <ParamField path="app_id" type="string" required>
-  App 引用，`app_<hex>` 或 `<namespace>/<app_name>`。
+  应用 ID（`app_<hex>`）或名称引用（`<namespace>/<app_name>`）。
 </ParamField>
 
 ### 查询参数
@@ -53,7 +59,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="source_locale" type="string" required>
   App 内容的源语言。
@@ -75,7 +83,7 @@ curl \
     </ResponseField>
 
     <ResponseField name="updated_at" type="string" required>
-      —
+      最近更新时间。
     </ResponseField>
 
     <ResponseField name="stale" type="boolean">
@@ -90,10 +98,14 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

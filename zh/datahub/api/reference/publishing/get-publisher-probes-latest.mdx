@@ -1,6 +1,6 @@
 ---
 title: "最新巡检状态"
-description: "我每个 App 最近一轮巡检折叠成的单一结论，最差的在前。"
+description: "按应用查看最近一轮巡检的汇总结果，优先显示异常。"
 api: GET https://api-datahub.bazhuayu.com/v1/publisher/probes/latest
 authMethod: bearer
 ---
@@ -11,9 +11,22 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/publisher/probes/latest
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-我每个 App 最近一轮巡检批次折叠成一个 App 级结论（任一示例失败即 `FAIL`，其次 `TIMEOUT`、`NO_DATA`，批次进行中为 `PENDING`，全部通过为 `PASS`，什么都没跑为 `SKIPPED`），附第一个失败示例的错误。回答的是「现在有没有东西坏了」。从未被巡检的 App 不出现。最差的在前，再按应用名排。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+每个应用只返回最近一批的汇总结果。异常优先，同等情况下按应用名称排序。从未巡检的应用不在列表中。
+
+| 结果 | 判断方式 |
+| --- | --- |
+| `FAIL` | 任一示例失败，附第一个失败示例的错误。 |
+| `TIMEOUT` | 没有失败，但存在超时。 |
+| `NO_DATA` | 没有失败或超时，但有示例未返回数据。 |
+| `PENDING` | 本批尚未完成。 |
+| `PASS` | 所有示例通过。 |
+| `SKIPPED` | 本次没有执行示例。 |
 
 ## 请求
 
@@ -43,7 +56,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="items" type="object[]">
   每个 App 一条。
@@ -57,7 +72,7 @@ curl \
     </ResponseField>
 
     <ResponseField name="app_version" type="string">
-      —
+      本次运行使用的应用版本。
     </ResponseField>
 
     <ResponseField name="verdict" type="string" required>
@@ -65,58 +80,62 @@ curl \
     </ResponseField>
 
     <ResponseField name="skip_reason" type="string">
-      —
+      未执行巡检的原因。
     </ResponseField>
 
     <ResponseField name="examples" type="integer">
-      —
+      本轮巡检的示例数量。
     </ResponseField>
 
     <ResponseField name="passed" type="integer">
-      —
+      本轮通过的示例数。
     </ResponseField>
 
     <ResponseField name="error" type="object">
       第一个失败示例的错误。
       <Expandable title="字段">
         <ResponseField name="code" type="string" required>
-          —
+          机器可读的标识码。
         </ResponseField>
 
         <ResponseField name="category" type="string">
-          —
+          错误类别。
         </ResponseField>
 
         <ResponseField name="message" type="string">
-          —
+          供排查问题使用的说明。
         </ResponseField>
 
         <ResponseField name="retryable" type="boolean">
-          —
+          是否允许使用相同参数重试。
         </ResponseField>
       </Expandable>
     </ResponseField>
 
     <ResponseField name="kind" type="string">
-      —
+      巡检结果类别。
     </ResponseField>
 
     <ResponseField name="checked_at" type="string" required>
-      —
+      本轮巡检的检查时间。
     </ResponseField>
 
     <ResponseField name="finished_at" type="string">
-      —
+      执行结束时间。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

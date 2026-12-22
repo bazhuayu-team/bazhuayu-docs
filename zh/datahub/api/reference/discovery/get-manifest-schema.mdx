@@ -11,11 +11,15 @@ authMethod: none
 GET https://api-datahub.bazhuayu.com/v1/data-apps/manifest-schema
 ```
 
-认证：无需认证，可匿名调用。
+<div className="dh-api-access">
 
-manifest 规范（spec 0.2）的机读形式，JSON Schema 2020-12。返回的就是平台校验时使用的那一份，规范即实现，文档里不再另抄字段表。
+**认证**　无需 API Key。
 
-供编辑器、编码助手和第三方校验器使用。对错判定唯一以 <a href="/zh/datahub/api/reference/publishing/validate-manifest" target="_blank" rel="noopener noreferrer">校验 manifest</a> 的返回为准。
+</div>
+
+返回 manifest 规范 0.2 的 JSON Schema（2020-12），可供编辑器、Agent 和第三方校验器使用。
+
+提交前请调用[校验 manifest](/zh/datahub/api/reference/publishing/validate-manifest)，检查完整的发布规则。
 
 ## 请求
 

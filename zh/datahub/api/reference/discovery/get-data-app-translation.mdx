@@ -1,6 +1,6 @@
 ---
 title: "读取一种语言的译文"
-description: "读取一个 App 某种语言的完整译文 overlay，含 README。"
+description: "读取一个 App 某种语言的完整译文，含 README。"
 api: GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations/{locale}
 ---
 
@@ -10,18 +10,22 @@ api: GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations/{lo
 GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/translations/{locale}
 ```
 
-认证：可匿名调用；携带 API Key 时可使用登录态才有的筛选或看到更多内容。
+<div className="dh-api-access">
 
-某种语言的完整译文条目（含 README），按存储原样返回：不回落到其他语言，不做协商。可见性与详情相同；`view=owner` 使用作者视角解析，未发布的草稿也能被作者读到。
+**认证**　可匿名调用。携带 API Key 可按账号权限查询。
 
-该语言没有译文时返回 `404 translation-not-found`。这在读取路径上是常见状态，按原文展示即可。
+</div>
+
+按指定语言读取完整译文，包括 README。接口不会自动切换语言。该语言没有译文时返回 `404 translation-not-found`。
+
+默认访问范围与应用详情相同。作者传入 `view=owner` 后可以读取未发布的草稿译文。
 
 ## 请求
 
 ### 路径参数
 
 <ParamField path="app_id" type="string" required>
-  App 引用，`app_<hex>` 或 `<namespace>/<app_name>`。
+  应用 ID（`app_<hex>`）或名称引用（`<namespace>/<app_name>`）。
 </ParamField>
 
 <ParamField path="locale" type="string" required>
@@ -59,7 +63,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="locale" type="string" required>
   语言代码。
@@ -78,20 +84,24 @@ curl \
 </ResponseField>
 
 <ResponseField name="updated_at" type="string" required>
-  —
+  最近更新时间。
 </ResponseField>
 
 <ResponseField name="revision" type="integer" required>
-  —
+  当前修订号。
 </ResponseField>
 
 ### 错误
+
+<div className="dh-grid dh-errors">
 
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
 | 404 | `translation-not-found` | `not_found` | 该语言没有译文。读取路径上这是常见状态，按原文展示即可。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

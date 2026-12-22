@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 169" width="350" height="169" font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title>返回 10 条计 1 组，返回 11 条计 2 组</title>
+<rect x="0.5" y="0.5" width="349" height="168" rx="15" fill="#f8f8f8" stroke="#e1e1e1"/>
+<text x="16" y="30" font-size="17" fill="#191919" font-weight="700" >每次成功运行收 1 次任务费</text>
+<text x="16" y="56" font-size="15" fill="#505050" font-weight="500" >数据费另算，每 10 条为一组</text>
+<text x="16" y="94" font-size="14" fill="#191919" font-weight="600" >返回 10 条</text>
+<rect x="96" y="72" width="87" height="33" rx="6" fill="#e0e0e0" stroke="#bbbbbb"/>
+<rect x="101" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="108.85" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="116.7" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="124.55" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="132.4" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="140.25" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="148.1" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="155.95" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="163.8" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="171.64999999999998" y="79" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<text x="285" y="94" font-size="15" fill="#202020" font-weight="700" >计 1 组</text>
+<text x="16" y="141" font-size="14" fill="#191919" font-weight="600" >返回 11 条</text>
+<rect x="96" y="119" width="87" height="33" rx="6" fill="#e0e0e0" stroke="#bbbbbb"/>
+<rect x="101" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="108.85" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="116.7" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="124.55" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="132.4" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="140.25" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="148.1" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="155.95" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="163.8" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="171.64999999999998" y="126" width="5.6" height="19" rx="1.5" fill="#272727" stroke="none"/>
+<rect x="188" y="119" width="87" height="33" rx="6" fill="#ebebeb" stroke="#bcbcbc"/>
+<rect x="193" y="126" width="5.6" height="19" rx="1.5" fill="#555555" stroke="none"/>
+<rect x="200.85" y="126" width="5.6" height="19" rx="1.5" fill="#fff" stroke="#bbbbbb"/>
+<rect x="208.7" y="126" width="5.6" height="19" rx="1.5" fill="#fff" stroke="#bbbbbb"/>
+<rect x="216.55" y="126" width="5.6" height="19" rx="1.5" fill="#fff" stroke="#bbbbbb"/>
+<rect x="224.4" y="126" width="5.6" height="19" rx="1.5" fill="#fff" stroke="#bbbbbb"/>
+<rect x="232.25" y="126" width="5.6" height="19" rx="1.5" fill="#fff" stroke="#bbbbbb"/>
+<rect x="240.1" y="126" width="5.6" height="19" rx="1.5" fill="#fff" stroke="#bbbbbb"/>
+<rect x="247.95" y="126" width="5.6" height="19" rx="1.5" fill="#fff" stroke="#bbbbbb"/>
+<rect x="255.8" y="126" width="5.6" height="19" rx="1.5" fill="#fff" stroke="#bbbbbb"/>
+<rect x="263.65" y="126" width="5.6" height="19" rx="1.5" fill="#fff" stroke="#bbbbbb"/>
+<text x="285" y="141" font-size="15" fill="#424242" font-weight="700" >计 2 组</text>
+</svg>

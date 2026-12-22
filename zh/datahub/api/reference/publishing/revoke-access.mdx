@@ -11,9 +11,13 @@ authMethod: bearer
 DELETE https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/grants/{username}
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-撤销立即生效：读取路径每次请求都查名单，没有缓存窗口。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
+
+</div>
+
+撤销后立即生效。平台在每次访问时检查授权名单，无需等待缓存更新。
 
 ## 请求
 
@@ -47,7 +51,9 @@ curl -X DELETE \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="ok" type="boolean">
   固定为 `true`。
@@ -55,9 +61,13 @@ curl -X DELETE \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

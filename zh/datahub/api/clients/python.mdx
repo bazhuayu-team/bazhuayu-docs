@@ -3,7 +3,16 @@ title: "Python 客户端库"
 description: "官方 Python SDK bazhuayu-client 的安装、初始化、方法与端点对照、错误处理。"
 ---
 
-`bazhuayu-client` 是 Data Hub 的官方 Python 客户端库：只封装公开 `/v1` REST API，唯一运行时依赖是 `httpx`。方法与端点一一对应，参数名与 REST 相同，返回的就是响应里 `data` 部分的原样内容（`dict` / `list`）。当前版本 0.2.9，Python 3.10 及以上。
+<div className="dh-guide" aria-hidden="true" />
+
+用 `bazhuayu-client` 在 Python 项目里查找应用、提交任务和分页取数。本文示例对应客户端库 0.2.9 和 REST API `/v1`。
+
+| 项目 | 说明 |
+| --- | --- |
+| 运行环境 | Python 3.10 及以上 |
+| 运行时依赖 | `httpx` |
+| 参数名 | 与 REST 一致，例如 `created_from`。 |
+| 返回值 | 直接读取 JSON 响应中的 `data`，返回 `dict` 或 `list`。 |
 
 ## 安装
 
@@ -12,6 +21,8 @@ pip install bazhuayu-client
 ```
 
 ## 初始化
+
+可以通过环境变量 `BAZHUAYU_API_KEY` 提供密钥。下方示例展示显式传参的写法，请勿将真实密钥提交到仓库。
 
 ```python
 from bazhuayu_client import Client
@@ -29,11 +40,26 @@ client = Client(api_key="<你的 API Key>")
 
 ## 方法与端点对照
 
+要自行控制等待时间，选 `run()`。希望客户端自动查询到任务结束，选 `call()`。
+
+**发现应用**
+
+<div className="dh-grid dh-methods">
+
 | 方法                                                  | 端点                                    | 说明                                   |
 | --------------------------------------------------- | ------------------------------------- | ------------------------------------ |
 | `meta()`                                            | `GET /v1/meta`                        | 平台元信息（币种）                            |
 | `search(query, *, type, capability, scope, owner, shared_with, status, offset, limit)` | `GET /v1/data-apps` | 搜索 Data App                          |
 | `get_app(app_id)`                                   | `GET /v1/data-apps/{app_id}`          | App 详情                               |
+
+</div>
+
+**运行与进度**
+
+<div className="dh-grid dh-methods">
+
+| 方法                                                  | 端点                                    | 说明                                   |
+| --------------------------------------------------- | ------------------------------------- | ------------------------------------ |
 | `run(app_id, input, *, wait, max_records, version, triggered_by)` | `POST /v1/data-apps/{app_id}/runs` | 发起运行，返回运行对象                    |
 | `call(app_id, input, *, max_records, version, timeout, poll_interval, raise_on_failure)` | 发起 + 轮询 | 发起并等到终态；失败可抛 `RunFailed` |
 | `get_run(run_id, *, wait)`                          | `GET /v1/runs/{run_id}`               | 查询运行，`wait` 长轮询                      |
@@ -41,19 +67,50 @@ client = Client(api_key="<你的 API Key>")
 | `list_runs(**filters)`                              | `GET /v1/runs`                        | 一页运行，只返回条目                          |
 | `iterate_runs(**filters)`                           | `GET /v1/runs`                        | 自动翻页遍历                               |
 | `cancel(run_id)`                                    | `POST /v1/runs/{run_id}/cancel`       | 取消运行                                 |
+
+</div>
+
+**读取与导出结果**
+
+<div className="dh-grid dh-methods">
+
+| 方法                                                  | 端点                                    | 说明                                   |
+| --------------------------------------------------- | ------------------------------------- | ------------------------------------ |
 | `get_records(run_id, *, offset, limit, fields)`     | `GET /v1/runs/{run_id}/records`       | 一页结果记录                               |
 | `iterate_records(run_id, *, batch, fields)`         | `GET /v1/runs/{run_id}/records`       | 自动翻页遍历记录                             |
 | `export_records(run_id, format)`                    | `GET /v1/runs/{run_id}/records`       | 整份导出为 `jsonl` / `csv` 文本            |
+
+</div>
+
+**管理数据集**
+
+<div className="dh-grid dh-methods">
+
+| 方法                                                  | 端点                                    | 说明                                   |
+| --------------------------------------------------- | ------------------------------------- | ------------------------------------ |
 | `list_datasets(*, offset, limit)`                   | `GET /v1/datasets`                    | 数据集列表                                |
 | `set_dataset_retention(dataset_id, retained)`       | `PUT /v1/datasets/{dataset_id}/retention` | 设置保留标记                          |
 | `get_dataset_records(dataset_id, *, offset, limit, fields)` | `GET /v1/datasets/{dataset_id}/records` | 一页数据集记录                     |
 | `iterate_dataset_records(dataset_id, *, batch, fields)` | `GET /v1/datasets/{dataset_id}/records` | 自动翻页遍历数据集记录                 |
+
+</div>
+
+**账户与账单**
+
+<div className="dh-grid dh-methods">
+
+| 方法                                                  | 端点                                    | 说明                                   |
+| --------------------------------------------------- | ------------------------------------- | ------------------------------------ |
 | `account()`                                         | `GET /v1/account`                     | 账户信息与累计消费                            |
 | `billing(*, group_by, created_from, created_to, tz_offset)` | `GET /v1/billing`             | 账单聚合                                 |
+
+</div>
 
 发布与运营类端点（草稿、Build、Release、设置、分享、译文、发布者分析）和凭证密钥端点未封装，请直接调用 REST。各方法的参数含义与对应端点页一致。
 
 ## 典型用法
+
+运行示例前，请把示例应用和参数换成你有权访问的应用及其有效输入。提交任务可能产生费用。
 
 ```python
 from bazhuayu_client import Client, ApiError, RunFailed
@@ -116,4 +173,11 @@ except ApiError as e:
 
 ## App 引用
 
-`get_app()`、`run()`、`call()` 和运行列表的 `data_app` 筛选都接受两种引用：两段式 `<namespace>/<app_name>`（人类可读，发布者改名后失效）和稳定标识 `app_id`（`app_<hex>`，改名不受影响）。配置文件、定时任务等长期集成请记录 `app_id`。点对点分享给你的 App 不出现在市场检索里，用 `search(shared_with="me")` 查询。
+`get_app()`、`run()`、`call()` 和运行列表的 `data_app` 筛选都接受两种引用，按使用方式选择即可。
+
+| 引用方式 | 适用场景 |
+| --- | --- |
+| `<namespace>/<app_name>` | 手动调试时便于辨认。发布者或应用改名后需更新。 |
+| `app_id` | 形如 `app_<hex>`，适合定时任务和长期集成。改名不影响调用。 |
+
+点对点分享给你的 App 不出现在市场检索里，用 `search(shared_with="me")` 查询。

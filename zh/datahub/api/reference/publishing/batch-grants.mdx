@@ -1,6 +1,6 @@
 ---
 title: "批量授权"
-description: "一次把多个 App 分享给多个用户，矩阵语义，幂等。"
+description: "一次把多个 App 分享给多个用户，已授权的组合会自动跳过。"
 api: POST https://api-datahub.bazhuayu.com/v1/data-apps/batch/grants
 authMethod: bearer
 ---
@@ -11,16 +11,22 @@ authMethod: bearer
 POST https://api-datahub.bazhuayu.com/v1/data-apps/batch/grants
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-一次向多个用户开放多个你拥有的 App（矩阵语义，幂等）。存储与生效规则与单用户授权相同。每个用户名只解析一次。`granted` 只计**新增**的配对，已在名单上的配对幂等跳过，便于区分「新增 3 个、已有 2 个」。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+将每个应用分别授权给列表中的每位用户。每个用户名只解析一次，生效条件与[单用户授权](/zh/datahub/api/reference/publishing/grant-access)相同。
+
+例如，2 个应用和 3 位用户共有 6 个配对。若其中 2 个已授权，其余都成功，则 `granted` 返回 4。
 
 ## 请求
 
 ### 请求体
 
 <ParamField body="app_names" type="string[]" required>
-  —
+  本次批量操作涉及的应用名称列表。
 </ParamField>
 
 <ParamField body="usernames" type="string[]" required>
@@ -70,29 +76,31 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="granted" type="integer" required>
   新增的授权配对数。
 </ResponseField>
 
 <ResponseField name="requested" type="integer" required>
-  —
+  请求授权的配对数量。
 </ResponseField>
 
 <ResponseField name="apps" type="object[]" required>
   逐个 App 的处理结果。
   <Expandable title="字段">
     <ResponseField name="app_name" type="string" required>
-      —
+      应用名称。
     </ResponseField>
 
     <ResponseField name="ok" type="boolean" required>
-      —
+      这一项操作是否成功。
     </ResponseField>
 
     <ResponseField name="code" type="string">
-      —
+      机器可读的标识码。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -101,24 +109,28 @@ curl -X POST \
   逐个用户的解析结果。
   <Expandable title="字段">
     <ResponseField name="username" type="string" required>
-      —
+      授权对象的用户名。
     </ResponseField>
 
     <ResponseField name="ok" type="boolean" required>
-      —
+      这一项操作是否成功。
     </ResponseField>
 
     <ResponseField name="code" type="string">
-      —
+      机器可读的标识码。
     </ResponseField>
   </Expandable>
 </ResponseField>
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

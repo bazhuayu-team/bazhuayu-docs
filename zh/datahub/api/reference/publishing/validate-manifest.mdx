@@ -11,9 +11,20 @@ authMethod: bearer
 POST https://api-datahub.bazhuayu.com/v1/data-apps/validate
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-两阶段发布的第一阶段：结构、跨块规则、自发布护栏、code 包检查与文件名检查的完整校验，与发布时用的是同一个判定，返回问题清单和预览卡片。对错判定唯一以本端点为准，不要照文档里的字段表自行判断。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+提交 manifest，查看问题清单和预览卡片。校验不会保存草稿。
+
+| 校验范围 | 检查内容 |
+| --- | --- |
+| 应用定义 | 结构、各配置块之间的关系和发布限制。 |
+| 应用包 | 代码包和文件名是否合法。 |
+
+发布时使用相同的校验规则。请以返回的问题清单为准。
 
 ## 请求
 
@@ -65,7 +76,9 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="valid" type="boolean" required>
   是否通过。
@@ -75,11 +88,11 @@ curl -X POST \
   问题清单，每项含 `path`（JSON 路径）与 `message`。
   <Expandable title="字段">
     <ResponseField name="path" type="string" required>
-      —
+      对应字段或文件的路径。
     </ResponseField>
 
     <ResponseField name="message" type="string" required>
-      —
+      供排查问题使用的说明。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -90,9 +103,13 @@ curl -X POST \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

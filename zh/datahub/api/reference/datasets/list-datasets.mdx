@@ -11,9 +11,13 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/datasets
 ```
 
-认证：需要 API Key（`Authorization: Bearer <API Key>`）。
+<div className="dh-api-access">
 
-只列出调用方自己的数据集，外加平台明确公开的种子 / 样例集。每次运行的结果都落在一个数据集里，`dataset_id` 出现在运行对象上。
+**认证**　使用 API Key。请求头填写 `Authorization: Bearer <API Key>`。
+
+</div>
+
+列表包含当前账号的数据集和平台公开的样例集。每次运行的结果会写入一个数据集，可在运行对象中找到 `dataset_id`。
 
 ## 请求
 
@@ -63,7 +67,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="items" type="object[]" required>
   数据集列表。
@@ -104,9 +110,13 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

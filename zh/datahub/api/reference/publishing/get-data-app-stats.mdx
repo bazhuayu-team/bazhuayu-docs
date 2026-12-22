@@ -11,9 +11,19 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/stats
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-单个 App 的汇总指标（运行量、成功率、最近一次运行等），仅作者可读。零 Release 的 App 也能查（调试期间已有测试流量）。数据来自终态时累加的日桶，秒级新鲜。作者调试运行默认排除，`include_test=true` 并入。窗口内没有终态运行的指标为 `null` 而不是 0。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
+
+</div>
+
+查看单个应用的运行量、成功率、最近运行和近 30 天的数据费。作者也能查看未发布应用。
+
+| 统计条件 | 结果 |
+| --- | --- |
+| 默认查询 | 按天汇总任务结束时的数据，通常数秒内更新。 |
+| `include_test=true` | 同时统计作者调试任务。 |
+| 时间段内没有已结束的运行 | 相关指标返回 `null`。 |
 
 ## 请求
 
@@ -63,7 +73,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="namespace" type="string">
   发布者用户名。
@@ -111,10 +123,14 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `app-not-found` | `not_found` | App 不存在、已改名，或对当前凭证不可见（私有 / 分享范围之外）。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

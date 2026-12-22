@@ -11,11 +11,15 @@ authMethod: bearer
 GET https://api-datahub.bazhuayu.com/v1/data-apps/{app_id}/workspace
 ```
 
-认证：需要 API Key，且仅 App 作者（发布者本人）可调用；其他人得到 `404`。
+<div className="dh-api-access">
 
-manifest 原文、随附文件、版本号和当前校验结果，是前端「继续编辑」的回填来源。
+**认证**　仅应用作者可用，需提供 API Key。其他账号收到 `404`。
 
-没有草稿时返回 `404 workspace-not-found`。这是主路径上的正常状态（新 App，或已发布且没有进行中的修改），不是故障，客户端应当显式处理而不是当作服务端错误。
+</div>
+
+继续编辑时，读取 manifest 原文、附件、草稿修订号和当前校验结果。
+
+新应用还没保存，或者已发布的应用没有待处理的修改时，会返回 `404 workspace-not-found`。客户端可提示用户创建草稿。
 
 ## 请求
 
@@ -55,7 +59,9 @@ curl \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="app_name" type="string" required>
   应用名。
@@ -89,11 +95,11 @@ curl \
   问题清单。
   <Expandable title="字段">
     <ResponseField name="path" type="string" required>
-      —
+      对应字段或文件的路径。
     </ResponseField>
 
     <ResponseField name="message" type="string" required>
-      —
+      供排查问题使用的说明。
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -112,10 +118,14 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
 | 404 | `workspace-not-found` | `not_found` | 该 App 没有进行中的草稿。这是主路径上的正常状态，不是故障。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

@@ -11,11 +11,19 @@ authMethod: none
 GET https://api-datahub.bazhuayu.com/v1/skills/{name}.zip
 ```
 
-认证：无需认证，可匿名调用。
+<div className="dh-api-access">
 
-统一的 Skill 包分发（匿名）：目前只有 `dataapp-contract-json`，即门户「AI 辅助生成」与 API 侧作者共用的契约编写 Skill。zip 顶层就是 Skill 目录本身（与 Agent 无关的布局），解压到各编码助手的约定位置：Claude Code 为 `.claude/skills/`，Codex 为 `.codex/skills/`，其他放项目根目录。
+**认证**　无需 API Key。
 
-内容是纯文档与参考（示例上游全部是虚构域名），不含凭证与平台内部构件，因此匿名可下载。
+</div>
+
+下载 `dataapp-contract-json`，供门户「AI 辅助生成」和 API 开发使用。ZIP 顶层是 Skill 文件夹，包含说明和示例，示例使用虚构域名。
+
+| 使用环境 | 解压位置 |
+| --- | --- |
+| Claude Code | `.claude/skills/` |
+| Codex | `.codex/skills/` |
+| 其他 Agent | 可放在项目根目录供参考。 |
 
 ## 请求
 
@@ -40,9 +48,13 @@ curl \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 404 | `skill-not-found` | `not_found` | 不存在该 Skill 包。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

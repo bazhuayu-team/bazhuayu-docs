@@ -10,11 +10,18 @@ api: POST https://api-datahub.bazhuayu.com/v1/data-apps/translations/lookup
 POST https://api-datahub.bazhuayu.com/v1/data-apps/translations/lookup
 ```
 
-认证：可匿名调用；携带 API Key 时可使用登录态才有的筛选或看到更多内容。
+<div className="dh-api-access">
 
-目录页渲染用：最多 100 个 `app_id` 加一种语言，返回其中**对调用方可见且带该语言译文**的 App 的卡片级条目（名称、简介、能力边界、关键词、计费事件说明）。其余 App 直接不出现在 `items` 里，不报错。
+**认证**　可匿名调用。携带 API Key 可按账号权限查询。
 
-README、schema 与使用知识不在这里，需要完整译文请读<a href="/zh/datahub/api/reference/discovery/get-data-app-translation" target="_blank" rel="noopener noreferrer">单个 App 的译文</a>。
+</div>
+
+每次传入一种语言和最多 100 个 `app_id`。返回的 `items` 只包含有权查看且有目标语言译文的应用。其余应用会被跳过。
+
+| 用途 | 返回内容 |
+| --- | --- |
+| 展示应用卡片 | 名称、简介、能力边界、关键词和计费事件说明。 |
+| 获取完整译文 | README、schema 和使用知识需[单独查询](/zh/datahub/api/reference/discovery/get-data-app-translation)。 |
 
 ## 请求
 
@@ -50,7 +57,9 @@ curl -X POST \
 }
 ```
 
-响应包在 `data` 字段中，其内容如下。
+**返回字段**
+
+以下字段位于响应的 `data` 对象中。
 
 <ResponseField name="items" type="object">
   以 `app_id` 为键的译文条目字典，没有译文的 App 不出现。
@@ -58,9 +67,13 @@ curl -X POST \
 
 ### 错误
 
+<div className="dh-grid dh-errors">
+
 | HTTP | `code` | `category` | 说明 |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | `forbidden` | 缺少或无效的 API Key。 |
+
+</div>
 
 错误响应统一为 `{"error": {code, category, message, retryable}}`，见<a href="/zh/datahub/api/reference/introduction#错误" target="_blank" rel="noopener noreferrer">错误</a>。
 

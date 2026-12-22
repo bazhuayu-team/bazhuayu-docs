@@ -1,0 +1,63 @@
+---
+title: 豆包工作：使用八爪鱼 DataHub 插件
+sidebarTitle: 豆包工作
+description: 在豆包工作里连接八爪鱼 DataHub，授权后就能在对话中查找和使用 Data App。
+---
+
+import SpecifyApp from "/snippets/datahub-specify-app.mdx";
+
+<div className="datahub-overview-intro">
+
+豆包工作把连接器放在「插件」里，名称是「八爪鱼 DataHub」。用八爪鱼账号授权即可，无需填写 MCP 地址或 API Key。
+
+</div>
+
+## 1. 找到八爪鱼 DataHub
+
+在豆包工作左侧打开「插件 · 技能 · 工作台」，切换到「插件」。搜索 `DataHub`，找到「八爪鱼 DataHub」，点击「连接」。
+
+<img className="datahub-example-screen" src="/assets/datahub/agent-connection/doubao/plugin.png" alt="豆包工作的插件页，八爪鱼 DataHub 卡片右侧有连接按钮。" />
+
+如果卡片右侧已经是对话图标，可以直接跳到第 3 步。
+
+## 2. 连接八爪鱼账号
+
+在弹窗中点击「立即连接」。如果浏览器提示登录，请使用你准备查询数据的八爪鱼账号。
+
+<img src="/assets/datahub/agent-connection/doubao/connect.png" width="458" alt="连接八爪鱼 DataHub 弹窗底部的立即连接按钮。" />
+
+在八爪鱼授权页核对账号和申请的权限。确认无误后，点击「允许访问」。返回豆包工作，看到「授权成功」就可以使用了。
+
+<img className="datahub-example-screen" src="/assets/datahub/agent-connection/doubao/success.png" alt="授权成功后，插件卡片上的连接按钮变成了对话图标。" />
+
+## 3. 在对话中使用
+
+点击插件卡片右侧的对话图标。鼠标移到图标上时，会显示「在对话中使用」。
+
+<img src="/assets/datahub/agent-connection/doubao/chat.png" width="418" alt="八爪鱼 DataHub 卡片上的在对话中使用入口。" />
+
+新对话的输入框里会出现「八爪鱼 DataHub」标签。
+
+<img className="datahub-example-screen" src="/assets/datahub/agent-connection/doubao/entry.png" alt="新对话输入框内已显示八爪鱼 DataHub 标签。" />
+
+## 4. 试着查找一个 Data App
+
+先发下面这段话，看看豆包能否列出应用名称、必填参数和价格。
+
+```text
+请用八爪鱼 DataHub 搜索能查询 Instagram 帖子详情的应用。
+比较实时采集和历史查询的区别，列出必填参数、返回字段和价格。
+这次只查应用说明，不提交运行任务。
+```
+
+如果只收到一段通用介绍，检查输入框里是否还有插件标签。没有标签时，回到插件页，重新点击「在对话中使用」。
+
+**运行 Data App 可能产生费用。** 选好应用后，先让豆包列出查询范围和预计费用，确认后再运行。只收到任务 ID 时，让豆包继续查询这次任务的状态，完成后读取结果。重复提交可能再次计费。
+
+想在网页上先核对示例数据，可以参考[网页端直接使用](/zh/datahub/quick-start/client-use)。
+
+## 备注：如何指定 Data App
+
+输入框里有「八爪鱼 DataHub」标签时，就可以指定应用。无需再安装插件或填写 API Key。
+
+<SpecifyApp />
