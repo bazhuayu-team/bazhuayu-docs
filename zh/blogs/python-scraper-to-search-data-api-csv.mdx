@@ -1,0 +1,188 @@
+---
+title: "将 Python 网页解析脚本改为调用搜索数据接口"
+sidebarTitle: "Python 接入搜索 API"
+description: "本文演示将 Python 网页解析爬虫平滑迁移至八爪鱼 Data Hub 搜索数据 API：保留原表字段映射，以环境变量配置 Bearer 鉴权并替换抓取层，解析 Google 与 Bing 返回的排名、标题、网址与摘要 JSON，按主键去重导出 utf-8-sig 格式 CSV 并内置重试防线；实测 8 词 70 条仅 0.16 元。"
+keywords: ["Python爬虫", "数据采集API", "谷歌搜索API"]
+author: "数工阿哲"
+---
+
+自己用 `requests + BeautifulSoup` 或无头浏览器写 Python 爬虫抓搜索引擎结果，刚写完那天跑得很顺，过两周不是 HTML class 名改了、就是疯狂弹验证码和 429 限流，维护脚本的时间比做 SEO 分析的时间还长。把原有的网页解析层替换成 **八爪鱼 Data Hub 数据采集 API**（或 SDK），你下游的清洗、去重、入库和 CSV 导出代码几乎不用动，就能稳定拿到结构化的 Google / Bing 搜索结果。
+
+---
+
+## 一、对照原脚本列出需要保留的字段（改造前先定接口契约）
+
+改写 Python 爬虫最怕“把整个项目推倒重来”。最稳的迁移方式是**保留下游表格列结构不变，只把上游“下载 HTML + 解析 DOM”替换成“调用数据采集 API + 字段映射”**。
+
+以常见的搜索引擎 SEO 监控脚本为例，先列出你原 CSV 必须保留的字段，再对照 [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results)（或 [必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search)）的已核实返回字段建立映射：
+
+| 原 Python 脚本输出列名 | 对应搜索 Data App 返回字段 | 说明 |
+| :--- | :--- | :--- |
+| `keyword` | `搜索关键词` | 查询词本身，用于多词汇总分组 |
+| `rank` | `结果排名` / `自然结果排名` | 首页及翻页后的自然排位 |
+| `title` | `结果标题` | 搜索结果主标题 |
+| `url` | `展示网址` / `结果链接` | 用于提取主域名与按 URL 去重 |
+| `snippet` | `结果摘要` | 判断页面内容形态（评测/商品页/文档） |
+| `result_type` | `结果类型` | 区分自然结果与广告/其他卡片 |
+
+**前置准备**：
+- Python 3.9+（仅需标准库 `csv`、`os` 及 `requests`）；
+- 前往 [八爪鱼账号中心 → API Keys](https://www.bazhuayu.com/console/account-center/api-keys) 创建个人 `API Key`；
+- 确认官方 REST API 基础地址 `https://api-datahub.bazhuayu.com` 与搜索应用 `app_id`（例如 [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) 为 `rookieyao/google-search-results`，发起运行走 `POST /v1/data-apps/{app_id}/runs?wait=60`，读取结果记录走 `GET /v1/runs/{run_id}/records`）。
+
+---
+
+## 二、配置鉴权和查询参数（替换原爬虫请求层）
+
+不要把 `API Key` 硬编码在 `.py` 脚本里，统一放在环境变量 `BAZHUAYU_API_KEY` 中读取（Data Hub API 仅支持 `Authorization: Bearer` 请求头鉴权）。下面是一个清晰的改造骨架：把原来复杂的代理池、User-Agent 轮换和 XPath 解析全部删掉，替换成标准的“发起运行 → 读取记录”接口调用函数：
+
+```python
+import csv
+import os
+import requests
+
+API_KEY = os.environ["BAZHUAYU_API_KEY"]
+BASE_URL = "https://api-datahub.bazhuayu.com/v1"
+APP_ID = "rookieyao/google-search-results"
+
+def fetch_search_results(keyword: str, country: str = "US", language: str = "en", limit: int = 10):
+    headers = {
+        "Authorization": f"Bearer {API_KEY}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "keyword": keyword,
+        "country": country,
+        "language": language,
+        "limit": limit,
+    }
+    # 1. 发起运行并同步等待完成（最长等待 60 秒）
+    run_resp = requests.post(
+        f"{BASE_URL}/data-apps/{APP_ID}/runs?wait=60",
+        headers=headers,
+        json=payload,
+        timeout=75,
+    )
+    run_resp.raise_for_status()
+    run_data = run_resp.json()
+    run_id = run_data.get("run_id") or run_data.get("data", {}).get("run_id")
+
+    # 2. 按 run_id 拉取结构化结果记录
+    rec_resp = requests.get(
+        f"{BASE_URL}/runs/{run_id}/records",
+        headers=headers,
+        timeout=60,
+    )
+    rec_resp.raise_for_status()
+    rec_json = rec_resp.json()
+    return rec_json.get("records") or rec_json.get("data", [])
+```
+
+这样改造后，原先几十行针对 HTML 标签脆弱定位的解析逻辑直接归零，目标搜索引擎前端改版也不再需要熬夜修选择器。
+
+---
+
+## 三、解析 JSON 并按原列名写入 CSV（含真实返回样例）
+
+接口跑通后，返回的每一条记录已经是干净的结构化 JSON（以下为搜索结果返回样例结构）：
+
+```json
+{
+  "搜索关键词": "Anker power bank 10000",
+  "结果排名": 1,
+  "结果类型": "自然结果（organic）",
+  "结果标题": "10000mAh Power Banks for Everyday Portable Charging - Anker US",
+  "展示网址": "www.anker.com › collections › 10000-m...",
+  "结果摘要": "Shop Anker 10000mAh power banks with compact designs, fast charging, and reliable battery power for phones, travel, commuting, and everyday use."
+}
+```
+
+接着用 Python 标准库 `csv.DictWriter` 按你原脚本的列名写出 `utf-8-sig` 编码的 CSV（带 BOM，Excel 直接打开也不会中文乱码）：
+
+```python
+FIELDNAMES = ["keyword", "rank", "result_type", "title", "url", "snippet"]
+
+def export_to_csv(keywords: list[str], output_path: str = "serp_results.csv"):
+    seen_keys = set()
+    rows = []
+
+    for kw in keywords:
+        items = fetch_search_results(kw, country="US", language="en", limit=10)
+        for item in items:
+            url = item.get("结果链接") or item.get("展示网址") or item.get("url", "")
+            # 按「关键词 + URL」去重，防止分页或重复调用污染结果
+            dedup_key = (kw, url)
+            if dedup_key in seen_keys:
+                continue
+            seen_keys.add(dedup_key)
+            rows.append({
+                "keyword": item.get("搜索关键词") or kw,
+                "rank": item.get("结果排名") or item.get("rank", ""),
+                "result_type": item.get("结果类型") or item.get("result_type", ""),
+                "title": item.get("结果标题") or item.get("title", ""),
+                "url": url,
+                "snippet": item.get("结果摘要") or item.get("snippet", ""),
+            })
+
+    with open(output_path, "w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDNAMES)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    print(f"导出完成：共写入 {len(rows)} 条去重记录 -> {output_path}")
+```
+
+---
+
+> **延伸参考**：如果你想先看 Google / Bing 搜索结果的数据字段和周报落地做法，可参考 [如何轻松抓取谷歌搜索结果？](/zh/blogs/how-to-scrape-google-search-results) 与 [谷歌关键词排名怎么批量查询？用两期搜索结果做 SEO 周报](/zh/blogs/google-keyword-rank-tracking-seo-report)。
+
+## 四、如何核对分页、错误码和记录数（生产级防坑）
+
+把脚本放进定时任务（如每周跑一次 SEO 排名监控）前，建议加上 4 道基础防线：
+
+1. **校验返回记录数与意图纯度**：不要只看 HTTP 200 就以为万事大吉。在一次 48 个商业词、470 条 Bing 搜索结果实测中，有部分英文词漂移到了中文词典或百科域名；建议脚本里顺手统计每个词返回的记录数和 `domain` 分布，异常词单独打日志。
+2. **区分鉴权错误与临时超时**：`401/403` 属于 Key 无效或权限问题，应立即停止并告警；网络超时或 `5xx` 才做有限次数的指数退避重试（如最多重试 3 次），避免死循环空耗配额。
+3. **异步任务轮询与超时控制**：批量翻页采集可能耗时 0.4–1.5 分钟，如果所调接口采用异步任务模式，按官方文档实现“提交任务 → 间隔轮询状态 → 拉取结果”，并设置合理的总超时时间。
+4. **控制成本与按量核算**：八爪鱼 Data Hub 按实际成功返回的条数计费、失败不扣费（例如实测 8 个 Google 关键词共 70 条结果仅结算 **0.16 元**，48 个 Bing 关键词共 470 条结果仅结算 **0.146 元**），远低于自购代理池与服务器的固定开销。
+
+下面这段轻量重试封装可直接套在请求函数外层，自动区分“立刻止损的鉴权错误”与“可重试的临时波动”：
+
+```python
+import time
+
+def fetch_with_retry(keyword: str, max_retries: int = 3):
+    for attempt in range(1, max_retries + 1):
+        try:
+            return fetch_search_results(keyword)
+        except requests.HTTPError as e:
+            code = e.response.status_code if e.response is not None else 0
+            if code in (401, 403):
+                raise RuntimeError(f"鉴权失败（HTTP {code}），请先检查 DATAHUB_API_KEY") from e
+            if attempt == max_retries:
+                raise
+            time.sleep(2 ** attempt)
+        except requests.Timeout:
+            if attempt == max_retries:
+                raise
+            time.sleep(2 ** attempt)
+```
+
+---
+
+## 五、常见问题（FAQ）
+
+**1. 原来用 Selenium / Playwright 写的爬虫，改用 API 后最省哪部分成本？**
+省掉三块隐性成本：一是持续购买住宅代理和打码服务的费用；二是网站前端改版后反复修定位器的研发工时；三是本地/云服务器长期跑无头浏览器的内存与运维成本。
+
+**2. 如果不想写 Python，只想让 AI 帮我跑 50 个关键词的搜索结果怎么办？**
+可以直接通过 MCP（如 Claude / Cursor / Codex）或内置连接器（千问办公 / WorkBuddy）调用同一批搜索 Data App，不用写代码就能完成采集与汇总，可参考官网实战案例：[如何用 AI Agent 扫描 Bing 商业词做 SEO 意图质检？48 词 470 条实测](/zh/insights/bing-seo-audit)。
+
+**3. 为什么批量跑搜索 API 时，建议把关键词按 5–10 个一组拆批？**
+拆批后即使其中某一组网络波动或超时，也不会拖垮整批 500 个关键词的任务，而且可以按批次落盘断点续跑，核对行数更轻松。
+
+---
+
+### 下一步建议
+
+- **查看搜索类 Data App**：[Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) · [必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search)；
+- **延伸阅读**：[Claude MCP 怎么配置？](/zh/blogs/how-to-configure-claude-mcp-web-scraping) · [不用 Python 怎么把网页表格导出 Excel？](/zh/blogs/export-web-table-to-excel-no-python)。
