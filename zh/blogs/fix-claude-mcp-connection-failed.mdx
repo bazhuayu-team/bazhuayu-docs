@@ -1,14 +1,12 @@
 ---
 title: "从连接失败到成功调用的 Claude MCP 排查步骤"
 sidebarTitle: "Claude MCP 连接排查"
-description: "本文系统排查 Claude Desktop 与 Claude Code 的 MCP 连接失败与工具不可调用问题：先区分工具未显示与调用报错，提供直连八爪鱼 Data Hub 远程 MCP（优先 OAuth 免本地依赖）的捷径，并详解校验 JSON 语法、彻底重启、核对路径与鉴权头、脱敏日志定位及 search_data_apps 最小复测五步法。"
+og:description: "本文系统排查 Claude Desktop 与 Claude Code 的 MCP 连接失败与工具不可调用问题：先区分工具未显示与调用报错，提供直连八爪鱼 Data Hub 远程 MCP（优先 OAuth 免本地依赖）的捷径，并详解校验 JSON 语法、彻底重启、核对路径与鉴权头、脱敏日志定位及 search_data_apps 最小复测五步法。"
 keywords: ["Claude MCP配置失败", "MCP连接失败", "Claude MCP配置文件"]
 author: "数工阿哲"
 ---
 
 给 Claude Desktop 或 Claude Code 配完 MCP Server，满心期待想让它抓网页数据，结果重启后要么压根看不到工具图标，要么一调用就报连接超时或 401 鉴权错误。别急着把整个配置删掉重来，90% 的 Claude MCP 失败都集中在 **配置文件语法/路径、鉴权参数、或本地自建服务崩溃** 这 3 个地方。下面先帮你快速定位根因，并给出最省事的云端托管替代捷径与 5 步硬核排查清单。
-
----
 
 ## 一、先区分“服务离线”和“工具未显示”（根因诊断）
 
@@ -17,8 +15,6 @@ author: "数工阿哲"
 1. **工具列表完全没显示（启动加载阶段就挂了）**：通常是 JSON 配置文件语法错误（多了一个末尾逗号、少了一个大括号）、配置文件放错了系统目录，或者修改保存后没有**彻底退出并重启** Claude 客户端。
 2. **工具能显示，但一调用就报 `Connection closed` / `401 Unauthorized` / 超时**：说明配置文件已被识别，但问题出在网络连通性、`API Key` 填写错误（如漏掉 `Bearer ` 前缀或多了空格）、或者本地 `npx/uvx` 子进程缺依赖直接闪退。
 3. **调用成功但提示无权限或返回空**：往往是未在客户端弹窗点击授权确认，或者所调用的抓取目标本身被登录墙拦截。
-
----
 
 ## 二、更省事的做法：跳过本地 Node/Python 环境坑，直接改接云端托管 MCP
 
@@ -32,8 +28,6 @@ author: "数工阿哲"
 1. 检查客户端是否已存在以 `https://mcp-v2.bazhuayu.com` 开头的连接（已有直接复用，不要重复添加）；
 2. 按 [Claude MCP 怎么配置？](/zh/blogs/how-to-configure-claude-mcp-web-scraping) 将远程 MCP 服务 `bazhuayu_datahub`（`https://mcp-v2.bazhuayu.com`）写入用户级配置，彻底退出并重启 Claude，并在弹出的浏览器页面完成 OAuth 登录；
 3. 新建对话让 Claude 实际调用一次 `search_data_apps`（仅看到工具出现在列表里不算数，看到返回可用应用列表才说明连接彻底跑通）。
-
----
 
 > **配置对照参考**：首次接入可对照标准流程 [Claude MCP 怎么配置？接入网页抓取工具并验证返回结果](/zh/blogs/how-to-configure-claude-mcp-web-scraping)；如果希望跳过 JSON 配置直接办公取数，也可查看 [千问办公、WorkBuddy 怎么批量查海外数据？](/zh/blogs/qianwen-workbuddy-batch-overseas-data)。
 
@@ -51,8 +45,6 @@ author: "数工阿哲"
 4. **查看脱敏日志定位真实报错**：打开 Claude 客户端的 MCP 日志目录，只看最近一次启动时的 `error` 行；如果需要发给同事或技术支持排查，**务必先删掉日志里的 `API Key` 和 `Authorization` 字段**。
 5. **用最小请求复测验证返回值**：恢复配置后，不要直接发复杂的多步采集指令，先发一个最小测试请求（例如只让 Claude 调一次“查询工具列表”或读取 1 个公开静态页面），确认返回了预期的结构化标题和正文后再恢复正式工作流。
 
----
-
 ## 四、自建本地 MCP vs 云端托管 MCP 运维对比
 
 | 对比维度 | 本地自建爬虫 MCP（Node/Python/Playwright） | 八爪鱼 Data Hub 云端托管 MCP |
@@ -60,8 +52,6 @@ author: "数工阿哲"
 | **常见报错来源** | PATH 环境变量、Node/Python 冲突、浏览器驱动损坏、目标站反爬 | 仅需核对 JSON 语法、URL 与 API Key |
 | **排错耗时** | 环境与依赖排查常需数小时 | 对照官方配置页 5 分钟内恢复 |
 | **跨客户端复用** | 换台电脑（如 Mac 换 Windows）要重装全套环境 | 同一组 URL + Key 可直接复用到 Claude / Cursor / Codex / OpenClaw |
-
----
 
 ## 五、常见问题（FAQ）
 

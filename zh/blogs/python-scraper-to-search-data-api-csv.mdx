@@ -1,14 +1,12 @@
 ---
 title: "将 Python 网页解析脚本改为调用搜索数据接口"
 sidebarTitle: "Python 接入搜索 API"
-description: "本文演示将 Python 网页解析爬虫平滑迁移至八爪鱼 Data Hub 搜索数据 API：保留原表字段映射，以环境变量配置 Bearer 鉴权并替换抓取层，解析 Google 与 Bing 返回的排名、标题、网址与摘要 JSON，按主键去重导出 utf-8-sig 格式 CSV 并内置重试防线；实测 8 词 70 条仅 0.16 元。"
+og:description: "本文演示将 Python 网页解析爬虫平滑迁移至八爪鱼 Data Hub 搜索数据 API：保留原表字段映射，以环境变量配置 Bearer 鉴权并替换抓取层，解析 Google 与 Bing 返回的排名、标题、网址与摘要 JSON，按主键去重导出 utf-8-sig 格式 CSV 并内置重试防线；实测 8 词 70 条仅 0.16 元。"
 keywords: ["Python爬虫", "数据采集API", "谷歌搜索API"]
 author: "数工阿哲"
 ---
 
 自己用 `requests + BeautifulSoup` 或无头浏览器写 Python 爬虫抓搜索引擎结果，刚写完那天跑得很顺，过两周不是 HTML class 名改了、就是疯狂弹验证码和 429 限流，维护脚本的时间比做 SEO 分析的时间还长。把原有的网页解析层替换成 **八爪鱼 Data Hub 数据采集 API**（或 SDK），你下游的清洗、去重、入库和 CSV 导出代码几乎不用动，就能稳定拿到结构化的 Google / Bing 搜索结果。
-
----
 
 ## 一、对照原脚本列出需要保留的字段（改造前先定接口契约）
 
@@ -29,8 +27,6 @@ author: "数工阿哲"
 - Python 3.9+（仅需标准库 `csv`、`os` 及 `requests`）；
 - 前往 [八爪鱼账号中心 → API Keys](https://www.bazhuayu.com/console/account-center/api-keys) 创建个人 `API Key`；
 - 确认官方 REST API 基础地址 `https://api-datahub.bazhuayu.com` 与搜索应用 `app_id`（例如 [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) 为 `rookieyao/google-search-results`，发起运行走 `POST /v1/data-apps/{app_id}/runs?wait=60`，读取结果记录走 `GET /v1/runs/{run_id}/records`）。
-
----
 
 ## 二、配置鉴权和查询参数（替换原爬虫请求层）
 
@@ -79,8 +75,6 @@ def fetch_search_results(keyword: str, country: str = "US", language: str = "en"
 ```
 
 这样改造后，原先几十行针对 HTML 标签脆弱定位的解析逻辑直接归零，目标搜索引擎前端改版也不再需要熬夜修选择器。
-
----
 
 ## 三、解析 JSON 并按原列名写入 CSV（含真实返回样例）
 
@@ -132,8 +126,6 @@ def export_to_csv(keywords: list[str], output_path: str = "serp_results.csv"):
     print(f"导出完成：共写入 {len(rows)} 条去重记录 -> {output_path}")
 ```
 
----
-
 > **延伸参考**：如果你想先看 Google / Bing 搜索结果的数据字段和周报落地做法，可参考 [如何轻松抓取谷歌搜索结果？](/zh/blogs/how-to-scrape-google-search-results) 与 [谷歌关键词排名怎么批量查询？用两期搜索结果做 SEO 周报](/zh/blogs/google-keyword-rank-tracking-seo-report)。
 
 ## 四、如何核对分页、错误码和记录数（生产级防坑）
@@ -166,8 +158,6 @@ def fetch_with_retry(keyword: str, max_retries: int = 3):
                 raise
             time.sleep(2 ** attempt)
 ```
-
----
 
 ## 五、常见问题（FAQ）
 

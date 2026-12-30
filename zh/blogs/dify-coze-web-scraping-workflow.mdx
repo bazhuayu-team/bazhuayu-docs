@@ -1,14 +1,12 @@
 ---
 title: "Dify 与 Coze 网页抓取教程：接入外部数据搭 AI 摘要工作流"
 sidebarTitle: "Dify 与 Coze 网页抓取"
-description: "本文详述将八爪鱼 Data Hub REST API 的网页转 Markdown 接口接入 Dify 与 Coze 的完整流程：在 Dify 用环境变量配 Bearer 鉴权与 HTTP、代码解析节点，在 Coze 封装自定义插件映射标题与正文，再接入大模型生成带原文出处与链接的结构化摘要，规避动态渲染空白与无效 Token 损耗。"
+og:description: "本文详述将八爪鱼 Data Hub REST API 的网页转 Markdown 接口接入 Dify 与 Coze 的完整流程：在 Dify 用环境变量配 Bearer 鉴权与 HTTP、代码解析节点，在 Coze 封装自定义插件映射标题与正文，再接入大模型生成带原文出处与链接的结构化摘要，规避动态渲染空白与无效 Token 损耗。"
 keywords: ["Dify网页抓取", "Coze数据采集", "AI工作流"]
 author: "数工阿哲"
 ---
 
 用 Dify 或 Coze 搭资讯简报、竞品监控和知识库工作流时，最容易卡壳的不是大模型本身，而是第一步的“把网页正文抓进来”，内置网页读取节点遇到动态渲染、反爬拦截或复杂排版，经常直接返回空文本，或者把导航栏、广告脚本全塞进上下文里白白消耗 Token。把 **八爪鱼 Data Hub** 的 [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown)（及其他 Data App）通过标准 HTTP 接口接入 Dify 和 Coze，工作流只需发一次请求，就能稳定拿到干净的 Markdown 正文交给 LLM 做摘要。
-
----
 
 ## 一、准备测试网址和接口返回样本
 
@@ -47,8 +45,6 @@ curl -X POST "https://api-datahub.bazhuayu.com/v1/data-apps/data_hunter/web-to-m
 
 确认返回字段无误后，再进 Dify 和 Coze 搭节点，后续映射变量会顺畅得多。
 
----
-
 ## 二、在 Dify 配置 HTTP 请求和变量
 
 在 Dify 中新建一个 **Workflow（工作流）**，整条链路只需要 4 个核心节点：`开始` → `HTTP 请求` → `代码执行 / 参数提取` → `LLM 摘要` → `结束`。
@@ -78,8 +74,6 @@ curl -X POST "https://api-datahub.bazhuayu.com/v1/data-apps/data_hunter/web-to-m
    ```
    *提示：按所用模型的上下文窗口做适当截断（如前 12,000 字符），可以防止超长页面撑爆上下文。*
 
----
-
 ## 三、在 Coze 映射输入输出字段
 
 如果你使用的是 Coze，推荐把八爪鱼 Data Hub 的接口封装为一个**自定义插件（Plugin）**，这样同一个网页采集能力可以在多个工作流和 Bot 里反复复用：
@@ -91,8 +85,6 @@ curl -X POST "https://api-datahub.bazhuayu.com/v1/data-apps/data_hunter/web-to-m
 3. **在工作流中串联节点**：新建 Coze 工作流，拖入刚创建的插件节点，将「开始节点」的 `target_url` 绑定到插件的 `url` 入参，再把插件输出的 `markdown` 和 `title` 连到下游的大模型节点。
 
 > **进阶思路**：除了通用网页正文抓取，如果你需要在工作流里按关键词批量拉取结构化平台数据（例如搜索引擎结果、电商评论或 Trustpilot 商家口碑），同样可以用这套方式接入八爪鱼 Data Hub 对应的垂直 Data App。例如结合 [Trustpilot 商家评论采集](https://www.bazhuayu.com/apps/SpiderKing999/trustpilot-reviews) 与分析节点，就能实现类似 [AI Agent 监测 Google Play 与 Trustpilot 竞品口碑实战](/zh/insights/app-review-analysis) 的自动化口碑监测流。
-
----
 
 ## 四、将正文传给模型并验证摘要来源
 
@@ -114,8 +106,6 @@ curl -X POST "https://api-datahub.bazhuayu.com/v1/data-apps/data_hunter/web-to-m
 - **核对摘要忠实度**：拿 2–3 篇已知内容的文章试跑，重点检查模型给出的数字、日期和专有名词是否与原网页逐字一致，排除把页脚推荐文章混入摘要的情况；
 - **区分 401/403 与采集超时**：返回 `401/403` 先检查环境变量里的 `API Key` 是否多余空格或缺少 `Bearer ` 前缀；偶发超时则在 HTTP 节点开启 2–3 次重试；
 - **遇到异步任务接口**：若调用的不是即时返回的接口，而是批量翻页型 Data App，需按平台文档在工作流中通过循环节点轮询任务状态，待状态完成后再拉取结果列表。
-
----
 
 ## 五、常见问题（FAQ）
 
