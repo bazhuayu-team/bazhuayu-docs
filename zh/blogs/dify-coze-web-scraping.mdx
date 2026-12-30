@@ -1,0 +1,129 @@
+---
+title: "Dify 与 Coze 网页抓取教程：接入外部数据搭 AI 摘要工作流"
+sidebarTitle: "Dify 与 Coze 网页抓取"
+og:description: "本文详述将八爪鱼 Data Hub REST API 的网页转 Markdown 接口接入 Dify 与 Coze 的完整流程：在 Dify 用环境变量配 Bearer 鉴权与 HTTP、代码解析节点，在 Coze 封装自定义插件映射标题与正文，再接入大模型生成带原文出处与链接的结构化摘要，规避动态渲染空白与无效 Token 损耗。"
+keywords: ["Dify网页抓取", "Coze数据采集", "AI工作流"]
+author: "数工阿哲"
+---
+
+用 Dify 或 Coze 搭资讯简报、竞品监控和知识库工作流时，最容易卡壳的不是大模型本身，而是第一步的“把网页正文抓进来”，内置网页读取节点遇到动态渲染、反爬拦截或复杂排版，经常直接返回空文本，或者把导航栏、广告脚本全塞进上下文里白白消耗 Token。把 **八爪鱼 Data Hub** 的 [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown)（及其他 Data App）通过标准 HTTP 接口接入 Dify 和 Coze，工作流只需发一次请求，就能稳定拿到干净的 Markdown 正文交给 LLM 做摘要。
+
+## 一、准备测试网址和接口返回样本
+
+在动手拖拽工作流节点之前，先完成两件事，可以省去 80% 的调试返工：**准备 1 条公开可访问的测试网址**，以及**提前确认接口的入参和返回字段结构**。
+
+**前置条件清单**：
+- 前往 [八爪鱼账号中心 → API Keys](https://www.bazhuayu.com/console/account-center/api-keys) 创建并复制个人 `API Key`（Data Hub REST API 统一通过 `Authorization: Bearer <API Key>` 鉴权，不支持放在 URL 查询参数中）；
+- 确认目标应用的官方 REST API 端点：Data Hub 统一基础地址为 `https://api-datahub.bazhuayu.com`，调用 [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown)（`app_id` 为 `data_hunter/web-to-markdown`）发起运行并同步等待的接口为：
+  `POST https://api-datahub.bazhuayu.com/v1/data-apps/data_hunter/web-to-markdown/runs?wait=60`
+  （如需分步拉取结果记录，再调用 `GET https://api-datahub.bazhuayu.com/v1/runs/{run_id}/records`）；
+- 拥有可创建 Workflow（工作流）的 Dify（云端版或自托管版）或 Coze 账号。
+
+先用 `cURL` 在本地终端或接口调试工具跑通一次单页测试，确认拿到 `run_id` 并能通过 `/v1/runs/{run_id}/records` 读取干净的 JSON 结构：
+
+```bash
+curl -X POST "https://api-datahub.bazhuayu.com/v1/data-apps/data_hunter/web-to-markdown/runs?wait=60" \
+  -H "Authorization: Bearer ${BAZHUAYU_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://www.bazhuayu.com/docs/zh/insights/app-review-analysis"
+  }'
+```
+
+接口跑通后的典型返回结构如下，包含页面标题、来源链接以及已经剔除多余 HTML 标签的 Markdown 正文，非常适合直接喂给大模型：
+
+```json
+{
+  "code": 0,
+  "data": {
+    "title": "如何用 AI Agent 监测 Google Play 与 Trustpilot 竞品口碑？1,510 条评论实测",
+    "url": "https://www.bazhuayu.com/docs/zh/insights/app-review-analysis",
+    "markdown": "# 如何用 AI Agent 监测 Google Play 与 Trustpilot 竞品口碑？...\n\n本案例以 Codex 实测三款出海剪辑应用 1,510 条跨站评论为例..."
+  }
+}
+```
+
+确认返回字段无误后，再进 Dify 和 Coze 搭节点，后续映射变量会顺畅得多。
+
+## 二、在 Dify 配置 HTTP 请求和变量
+
+在 Dify 中新建一个 **Workflow（工作流）**，整条链路只需要 4 个核心节点：`开始` → `HTTP 请求` → `代码执行 / 参数提取` → `LLM 摘要` → `结束`。
+
+1. **开始节点（Start）**：添加一个字符串类型的输入变量 `target_url`，用来接收每次要采集的网页链接。
+2. **HTTP 请求节点（HTTP Request）**：
+   - **方法与 URL**：选择 `POST`，URL 填入 `https://api-datahub.bazhuayu.com/v1/data-apps/data_hunter/web-to-markdown/runs?wait=60`（若需异步读取明细，可再接一个 `GET https://api-datahub.bazhuayu.com/v1/runs/{{#http.run_id#}}/records` 节点）；
+   - **Headers**：添加 `Authorization: Bearer {{#env.DATAHUB_API_KEY#}}`（强烈建议把 Key 存进 Dify 的环境变量 `ENV`，不要明文写在节点里）以及 `Content-Type: application/json`；
+   - **Body（JSON）**：引用开始节点的变量传入目标网址：
+     ```json
+     {
+       "url": "{{#start.target_url#}}"
+     }
+     ```
+   - **超时设置**：网页渲染与正文提取受目标站点响应速度影响，建议将读取超时调整为 `60` 秒。
+3. **解析 JSON 字段**：Dify 的 HTTP 节点默认将响应体输出为文本 `body`。接一个轻量 Python **代码执行节点**，将 `body` 解析为结构化变量 `page_title` 和 `page_markdown`，并做一次空值兜底：
+   ```python
+   import json
+
+   def main(body: str) -> dict:
+       payload = json.loads(body)
+       item = payload.get("data", {})
+       return {
+           "page_title": item.get("title", ""),
+           "page_markdown": item.get("markdown", "")[:12000],
+       }
+   ```
+   *提示：按所用模型的上下文窗口做适当截断（如前 12,000 字符），可以防止超长页面撑爆上下文。*
+
+## 三、在 Coze 映射输入输出字段
+
+如果你使用的是 Coze，推荐把八爪鱼 Data Hub 的接口封装为一个**自定义插件（Plugin）**，这样同一个网页采集能力可以在多个工作流和 Bot 里反复复用：
+
+1. **创建插件并配置鉴权**：在 Coze 控制台选择「插件 → 创建插件」，填入服务基础域名，在「授权方式」中选择 Header 鉴权（`Authorization`），写入你的 `Bearer <API_KEY>`。
+2. **定义工具入参与出参**：
+   - **输入参数**：定义 `url`（String，必填），说明为“需要抓取并转为 Markdown 的公开网页链接”；
+   - **输出参数**：按第一步实测的 JSON 样本，映射 `data.title`、`data.url` 和 `data.markdown` 三个字段，点击「调试」输入测试链接验证返回成功。
+3. **在工作流中串联节点**：新建 Coze 工作流，拖入刚创建的插件节点，将「开始节点」的 `target_url` 绑定到插件的 `url` 入参，再把插件输出的 `markdown` 和 `title` 连到下游的大模型节点。
+
+> **进阶思路**：除了通用网页正文抓取，如果你需要在工作流里按关键词批量拉取结构化平台数据（例如搜索引擎结果、电商评论或 Trustpilot 商家口碑），同样可以用这套方式接入八爪鱼 Data Hub 对应的垂直 Data App。例如结合 [Trustpilot 商家评论采集](https://www.bazhuayu.com/apps/SpiderKing999/trustpilot-reviews) 与分析节点，就能实现类似 [AI Agent 监测 Google Play 与 Trustpilot 竞品口碑实战](/zh/insights/app-review-analysis) 的自动化口碑监测流。
+
+## 四、将正文传给模型并验证摘要来源
+
+拿到干净的 Markdown 正文后，在 Dify 或 Coze 的 **LLM 节点**里配置系统提示词。为了防止模型在摘要时自由发挥、编造原文没有的数字，提示词中务必强制要求**输出结构化要点并回引来源标题与链接**：
+
+```text
+你是专业的信息分析助手。请仅根据下方提供的网页正文，输出中文结构化摘要，严禁补充正文之外的猜测：
+1. 用 3–5 条要点概括核心事实与关键数字；
+2. 摘录 1–2 句能支撑结论的原文关键表述；
+3. 末尾必须保留「来源标题」与「原始链接」供人工复核。
+
+来源标题：{{page_title}}
+原始链接：{{target_url}}
+网页正文：
+{{page_markdown}}
+```
+
+**验收与常见调试坑排查**：
+- **核对摘要忠实度**：拿 2–3 篇已知内容的文章试跑，重点检查模型给出的数字、日期和专有名词是否与原网页逐字一致，排除把页脚推荐文章混入摘要的情况；
+- **区分 401/403 与采集超时**：返回 `401/403` 先检查环境变量里的 `API Key` 是否多余空格或缺少 `Bearer ` 前缀；偶发超时则在 HTTP 节点开启 2–3 次重试；
+- **遇到异步任务接口**：若调用的不是即时返回的接口，而是批量翻页型 Data App，需按平台文档在工作流中通过循环节点轮询任务状态，待状态完成后再拉取结果列表。
+
+## 五、常见问题（FAQ）
+
+**1. Dify 和 Coze 都有内置的网页抓取/浏览插件，为什么还要接八爪鱼 Data Hub？**
+内置插件在读取普通静态博客时够用，但遇到需要 JavaScript 动态渲染、存在访问限制或需要按平台字段结构化提取的页面时，经常返回空白或乱码。八爪鱼 Data Hub 在云端完成渲染与正文净化，输出干净的 Markdown 或结构化 JSON，显著降低工作流报错率和无效 Token 消耗。
+
+**2. 如果工作流某次请求抓取失败，会被扣费吗？**
+八爪鱼 Data Hub 按实际成功调用与返回结果计费，失败不扣费；同时平台公开各 Data App 近 30 天的调用成功率，上线定时工作流前可以先评估稳定性。
+
+**3. 可以一次给工作流传入 10 个网址批量生成日报吗？**
+可以。在 Dify 中使用「迭代（Iteration）」节点、在 Coze 中使用「循环（Loop）」节点，把网址数组逐条传给 HTTP/插件节点和 LLM 节点，最后汇总成一份多篇合集日报推送到飞书、企微或邮箱。
+
+**4. 除了 Dify 和 Coze，这套数据能力还能接给哪些工具？**
+如果你日常更习惯用对话式 AI 助手或本地编程助手，也可以直接通过内置连接器接入千问办公、WorkBuddy，或通过 MCP 接入 Claude、Cursor、Codex（详见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。
+
+---
+
+### 下一步建议
+
+- **查看网页取数应用**：前往 [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) 或 [八爪鱼 Data Hub 市场](https://www.bazhuayu.com/data-hub) 查看接口说明与返回样例；
+- **延伸阅读**：[Python 爬虫怎么改用数据采集 API？把搜索结果保存为 CSV](/zh/blogs/python-search-api) · [Claude MCP 怎么配置？接入网页抓取工具并验证返回结果](/zh/blogs/claude-mcp-setup) · [什么是 API 数据采集？它与网页爬虫有什么区别？](/zh/blogs/api-vs-web-scraping)。
