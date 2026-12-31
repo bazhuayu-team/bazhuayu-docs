@@ -1,0 +1,158 @@
+---
+title: "GitHub 与 Hacker News 开发者情报数据：AI Agent 接入指南"
+sidebarTitle: "GitHub & Hacker News"
+og:description: "八爪鱼 Data Hub 提供 3 款免登录 GitHub 与 Hacker News Data App，支持 AI Agent 批量拉取开源仓库健康分、高赞痛点 Issue 与 HN 小时级热度流速，附 4 仓 + 40 条讨论实测样例。"
+keywords: ["GitHub 爬虫", "GitHub Issue 批量抓取", "Hacker News 数据采集", "HN 热点趋势 API", "开源竞品分析", "AI Agent 开发者情报", "八爪鱼 Data Hub"]
+---
+
+基础软件、AI 工具链或开发者生态（DevRel）团队在做技术选型和开源竞品侦察时，想快速摸清竞品仓库的维护健康度、高赞未解决 Bug/功能需求，以及硅谷工程师在 <strong>Hacker News</strong> 上的实时讨论增速，可以直接让 AI Agent 并行调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>3 款</strong>现成 <strong>开发者情报 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把 GitHub 开源仓库健康体检、高赞痛点 Issue 归类与 Hacker News 热点搜索/流速监控封装好的免登录取数小工具：不用自己申请 GitHub Token 踩接口限流，把 `owner/repo` 列表和社区关键词交给 Agent，一分钟左右就能产出带健康分、Bug/Feature 拆解和 `pointsPerHour` 增速的结构化情报表。
+
+![八爪鱼 Data Hub 中搜索「GitHub」的 Data App 列表](/assets/datahub/cases/github-hacker-news/01.png)
+
+*图：八爪鱼 Data Hub 中与「GitHub」相关的 Data App（搜索「Hacker News」可找到对应社区 Data App）*
+
+## 一、能查到哪些 GitHub 与 Hacker News 开发者数据
+
+目前八爪鱼 Data Hub 提供 <strong>3 款</strong>免登录开发者情报 Data App（GitHub 开源侦察 1 款 + Hacker News 搜索与趋势 2 款），覆盖全球 GitHub 公开仓库及 Hacker News 公开讨论流，按实际返回条数透明计费（HN Trends 低至 <strong>0.001 元/条</strong>、GitHub 单仓深度侦察 <strong>0.05 元/仓</strong>），支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 3 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 平台 | Data App 名称 | 适用场景 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| GitHub | [GitHub 开源项目竞品侦察与痛点矿机](https://www.bazhuayu.com/apps/biyu/github-repo-intelligence) | 开源技术选型、竞品未解决痛点挖掘与社区维护尽调 | `owner/repo` 列表（单次 1–10 仓）、每仓痛点 Issue 数（最多 30）、Release 数（最多 15） | Star / Fork、维护状态、0–100 综合健康分、最新 Release、自动归类的 Bug/Feature 高赞 Issue、核心贡献者 |
+| Hacker News | [Hacker News Trends](https://www.bazhuayu.com/apps/4weeniik/hacker-news-trends) | 按小时级互动流速捕捉刚冒头的硅谷技术热点 | 搜索关键词、条数上限（最多 100 条） | 故事 ID、标题、外链、作者、得分、评论数、每小时得分流速（`pointsPerHour`）、热度梯队（`engagementTier`） |
+| Hacker News | [Hacker News Search](https://www.bazhuayu.com/apps/4weeniik/hacker-news-search) | 快速检索 HN 历史与最新技术讨论 | 关键词、每页条数、页码 | 故事 ID、标题、外链、作者、得分、评论数、创建时间 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+GitHub 看的是<strong>代码仓库的硬指标与长期未修痛点</strong>，Hacker News 看的是<strong>开发者圈层的最新风向与产品吐槽</strong>，按业务目标搭配使用最省时间：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>开源竞品差异化切入点挖掘</strong> | [GitHub 开源项目竞品侦察与痛点矿机](https://www.bazhuayu.com/apps/biyu/github-repo-intelligence) | 批量扫描 5–10 个竞品仓库的 `top_pain_issues` 与 Bug/Feature 占比，锁定长期高赞但官方未解决的稳定性或功能缺口 |
+| <strong>架构引入前的开源组件健康尽调</strong> | [GitHub 开源项目竞品侦察与痛点矿机](https://www.bazhuayu.com/apps/biyu/github-repo-intelligence) | 对照候选组件的 `health_score`、`maintenance_status`、发版频率与未关闭 Bug 数量，避开停更或维护吃紧的项目 |
+| <strong>硅谷开发者新品雷达与 `Show HN` 追踪</strong> | [Hacker News Trends](https://www.bazhuayu.com/apps/4weeniik/hacker-news-trends)（日常定时监测） | 按关键词追踪带 `pointsPerHour` 流速指标的新帖子，第一时间发现正在起量的开源项目与独立开发者工具 |
+| <strong>技术品牌 / 争议事件历史舆情检索</strong> | [Hacker News Search](https://www.bazhuayu.com/apps/4weeniik/hacker-news-search) + [Hacker News Trends](https://www.bazhuayu.com/apps/4weeniik/hacker-news-trends) | 用 Search 快速回溯某个技术栈或品牌的历史讨论，用 Trends 盯住当下刚发酵的高增速议题 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>HN Trends 与 HN Search 分工明确</strong>：日常定时盯热点优先选 `Hacker News Trends`（单条仅 0.001 元，且自带 `pointsPerHour` 流速和热度梯队）；需要同步按页快速回溯历史关键词讨论时再调用 `Hacker News Search`。
+- <strong>一次批量传入多个竞品仓库更划算</strong>：`GitHub 开源项目竞品侦察与痛点矿机` 单次支持传 10 个 `owner/repo`、每仓最多拉 30 条高赞 Issue（合计 300 条社区核心反馈），账面仅需 0.50 元。
+- <strong>把 `Bug` 和 `Feature` 占比分开看</strong>：同样是 95 分左右的明星项目，高赞 Issue 偏 `Feature` 说明核心体验稳健、社区在催扩展能力；偏 `Bug` 则说明复杂场景下存在明显的稳定性与兼容痛点。
+
+## 三、GitHub 与 Hacker News 实测样例：仓库指标、Issues 与社区讨论返回
+
+为了验证「开源仓库体检 + 硅谷社区风向」的并行拉取效果，我们同步侦察了 <strong>4 大热门 AI/Python 开源项目（`astral-sh/uv`、`pydantic/pydantic-ai`、`langchain-ai/langgraph`、`browser-use/browser-use`，各取 8 条高赞 Issue 与 3 个 Release）</strong>，并并行拉取 <strong>Hacker News 搜索与趋势各 20 条 `AI agent` 讨论</strong>。3 路并行实际等待约 <strong>1.27 分钟</strong>，共返回 <strong>44 条</strong>主记录（含 32 条高赞 Issue），账面 <strong>0.420 元</strong>（活动抵扣后实付 <strong>0.220 元</strong>）。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 平台 | 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | --- | :---: | :---: | :---: |
+| GitHub | [GitHub 开源项目竞品侦察与痛点矿机](https://www.bazhuayu.com/apps/biyu/github-repo-intelligence) | 4 个仓库 × 8 Issue × 3 Release | 4 仓（含 32 条痛点 Issue） | 约 0.12 分钟 | 0.200 元（促销抵扣） |
+| HN Search | [Hacker News Search](https://www.bazhuayu.com/apps/4weeniik/hacker-news-search) | 关键词 `AI agent`，20 条 | 20 条 | 不到 0.05 分钟 | 0.200 元 |
+| HN Trends | [Hacker News Trends](https://www.bazhuayu.com/apps/4weeniik/hacker-news-trends) | 关键词 `AI agent`，20 条 | 20 条（含流速指标） | 约 0.25 分钟 | 0.020 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 并行</strong> | <strong>4 个开源仓库 + 40 条社区讨论</strong> | <strong>44 条主记录</strong> | <strong>并行等待约 1.27 分钟</strong> | <strong>账面 0.420 元（实付 0.220 元）</strong> |
+
+</div>
+
+### GitHub 4 大开源仓库健康度与痛点结构返回（全部 4 仓）
+
+<div className="dh-article-table">
+
+| 开源仓库 (`full_name`) | Star / Fork | 健康分 (`health_score`) | 最新版本 | 8 条高赞 Issue 构成（Bug / Feature） | 高赞首条 Issue 示例 (`top_pain_issues[0]`) |
+| --- | :---: | :---: | :---: | :---: | --- |
+| `astral-sh/uv` | 93,803 / 3,965 | <strong>96</strong> | `0.14.0` | <strong>0 Bug / 6 Feature</strong>（总互动 4,093） | Using `uv run` as a task runner |
+| `pydantic/pydantic-ai` | 21,935 / 3,594 | 93 | `clai2-bleeding` | <strong>0 Bug / 6 Feature</strong>（总互动 110） | Prompt management, versioning, and optimization |
+| `langchain-ai/langgraph` | 46,786 / 8,163 | 94 | `1.3.6` | <strong>7 Bug / 1 Feature</strong>（总互动 40） | `langgraph-checkpoint-postgres` SSL error across versions |
+| `browser-use/browser-use` | <strong>124,320</strong> / 13,963 | <strong>96</strong> | `1.0.12` | <strong>5 Bug / 3 Feature</strong>（总互动 15） | Too strict dependency version pinning (`==`) conflicts |
+
+</div>
+
+*同为 93–96 分高活跃项目，`uv` 与 `pydantic-ai` 高赞未关 Issue 以功能呼声为主，而复杂编排/浏览器操控框架 `langgraph`（7/8 Bug）与 `browser-use`（5/8 Bug）明显集中在稳定性与依赖冲突；单仓完整返回 26 个业务字段。*
+
+### Hacker News Trends 讨论返回样例（20 条中节选 4 条）
+
+<div className="dh-article-table">
+
+| 故事 ID (`storyId`) | 标题 (`title`) | 得分 / 评论 | 每小时增速 (`pointsPerHour`) | 热度梯队 (`engagementTier`) |
+| :---: | --- | :---: | :---: | :---: |
+| `51048842` | Show HN: Prediction Markets for (Lean) Math | 2 / 0 | 2.0 | `normal` |
+| `51048820` | Show HN: Mobaide – Use coding agents on all your computers without SSH | 1 / 0 | 1.0 | `normal` |
+| `51048790` | Show HN: AgentVitrina – make a WooCommerce store readable by AI (`llms.txt`) | 1 / 0 | 1.0 | `normal` |
+| `51048741` | Show HN: Ephem – Windows AI agent monitor and panic switch (Rust, ETW/WFP) | 1 / 1 | 0.81 | `normal` |
+
+</div>
+
+*20 条最新讨论中 <strong>10 条（50%）</strong> 为 `Show HN` 独立开发者开源发布，另一半高频聚焦 Agent 权限审批、安全监测与防失控议题。*
+
+<Accordion title={"查看原始 JSON 返回示例（GitHub 开源项目竞品侦察）"}>
+
+
+```json
+{
+  "full_name": "browser-use/browser-use",
+  "stars": 124320,
+  "maintenance_status": "active",
+  "health_score": 96,
+  "latest_release_tag": "1.0.12",
+  "issue_signal_summary": {
+    "fetched_issues_count": 8,
+    "bug_count": 5,
+    "feature_count": 3,
+    "total_reactions": 15
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、开发者情报数据接入与收费常见问题
+
+**1. 调用 GitHub 和 Hacker News Data App 如何计费？**
+
+按实际成功返回的仓库数或帖子数透明计费：GitHub 开源项目侦察 <strong>0.05 元/仓</strong>，Hacker News Trends <strong>0.001 元/条</strong>，Hacker News Search <strong>0.01 元/条</strong>。本次 4 仓加 40 条 HN 讨论账面 <strong>0.420 元</strong>（抵扣后实付 <strong>0.220 元</strong>），无结果不收费。
+
+**2. 抓 GitHub 仓库信息和 Issues 需要自己配 GitHub Personal Access Token 吗？**
+
+不需要。全部 3 款开发者情报 Data App 均免登录、免配 Token 直接运行，避免触发 GitHub 匿名接口限流。
+
+**3. 一次最多能分析多少个 GitHub 开源仓库？**
+
+`GitHub 开源项目竞品侦察与痛点矿机` 单次支持传 1–10 个 `owner/repo`，每仓最多提取 30 条高赞未关闭 Issue 和 15 个近期 Release；若竞品仓库超过 10 个，让 Agent 分批调用并合并汇总即可。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查开源仓库与社区讨论
+
+- <strong>直达官方 Data App</strong>：[GitHub 开源项目竞品侦察与痛点矿机](https://www.bazhuayu.com/apps/biyu/github-repo-intelligence) · [Hacker News Trends](https://www.bazhuayu.com/apps/4weeniik/hacker-news-trends) · [Hacker News Search](https://www.bazhuayu.com/apps/4weeniik/hacker-news-search)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你关注的开源仓库和关键词即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 GitHub 开源项目竞品侦察与痛点矿机 与 Hacker News Trends Data App：
+1. 分析 astral-sh/uv、pydantic/pydantic-ai、langchain-ai/langgraph、browser-use/browser-use 4 个仓库（各取 8 条高赞 Issue 和 3 个 Release）；
+2. 拉取 Hacker News 关键词「AI agent」最新 20 条讨论，筛选其中的 Show HN 新品与高增速议题；
+3. 输出 4 仓健康分与 Bug/Feature 痛点对比表，以及 HN 一线开发者关注风向。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：如果要做季度技术雷达，可以把 `Hacker News Trends` 设为每周固定任务，同时把高赞 `Show HN` 里的 GitHub 仓库链接顺手送进 `GitHub 开源项目竞品侦察与痛点矿机` 跟踪 30 天后的 Star 与 Issue 演变。
+- <strong>配套实践洞察</strong>：[GitHub 开源框架对比：用 AI Agent 结合 Hacker News 评估技术选型](/zh/insights/github-hn-trends)
+- <strong>延伸查看其他社区与科技舆情平台接入</strong>：[Reddit 社区讨论能力](/zh/datahub/cases/social-media/reddit) · [X 帖子与讨论能力](/zh/datahub/cases/social-media/x) · [全网新闻与正文能力](/zh/datahub/cases/public-opinion/news)

@@ -1,0 +1,164 @@
+---
+title: "Apple Podcasts 与 IMDb 海外口碑数据：AI Agent 接入指南"
+sidebarTitle: "Apple Podcasts & IMDb"
+og:description: "八爪鱼 Data Hub 提供 4 款免登录 Apple Podcasts 与 IMDb Data App，支持 AI Agent 获取多国播客评论、单集目录与 IMDb 影片资料和长影评，附 50 条实测样例（0.381 元）与试查指令。"
+keywords: ["Apple Podcasts 评论抓取", "播客评论导出", "IMDb 爬虫", "IMDb 影评数据采集", "海外口碑监测", "AI Agent 播客数据接口", "八爪鱼 Data Hub"]
+---
+
+海外播客品牌投放想排查听众口碑风向，或者影视发行与内容团队想批量拉取全球观众在 <strong>IMDb</strong> 上的 10 分制长影评与主创档案，可以直接让 AI Agent 调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>4 款</strong>现成 <strong>Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把苹果全球播客多国商店接口和 IMDb 公开影片页封装好的免登录取数小工具：不用手动切国家地区、也不用自己解析网页，把播客节目 ID 或 IMDb 影片链接发给 Agent，就能拿回带星级、原文与有用票数的结构化口碑表。
+
+![八爪鱼 Data Hub 中搜索「Apple Podcasts」的 Data App 列表](/assets/datahub/cases/podcasts-imdb/01.png)
+
+*图：八爪鱼 Data Hub 中的 Apple Podcasts 相关 Data App（搜索「IMDb」可找到对应的 IMDb 电影影评采集 Data App）*
+
+## 一、能查到哪些 Apple Podcasts 与 IMDb 口碑数据
+
+目前八爪鱼 Data Hub 提供 <strong>4 款</strong>免登录海外文娱口碑 Data App（3 款 Apple Podcasts + 1 款 IMDb），覆盖全球主流国家播客商店听众评论、单集目录与公开音频地址、播客榜单与发布者邮箱，以及 IMDb 影片主创资料与用户长影评，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 4 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 播客多国评论 | [Apple Podcasts 评论多国采集](https://www.bazhuayu.com/apps/biyu/apple-podcasts-reviews) | 全球主流国家播客商店（`us/gb/jp/au` 等） | 最多 10 节目 × 10 国、最多 5,000 条、支持 `since` 增量 | 评论 ID、节目名、国家码、1–5 星评分、标题、正文、作者、发布时间、有用票数 |
+| 播客单集 | [Apple Podcasts 单集采集](https://www.bazhuayu.com/apps/slzc81gz/apple-podcast-episodes) | 苹果播客公开单集目录 | 多个节目 ID 或节目链接 | 单集标题、主播、发布日期、时长、完整简介、公开音频地址与封面 |
+| 播客综合 | [Apple Podcasts 采集](https://www.bazhuayu.com/apps/slzc81gz/apple-podcasts) | 播客榜单/详情/单集/评论七合一 | 关键词、节目 ID 或国家榜单 | 节目详情（含发布者公开邮箱与更新频率）、分国家榜单、单集与评论 |
+| 影视口碑 | [IMDb 电影影评采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/imdb-reviews) | IMDb 公开电影页与 User reviews | 电影链接（`/title/tt…`）数组（最多 20 部 × 每部 100 评） | 影片评分、评分人数、导演/编剧/主演、剧情简介、单评 10 分打分、影评标题正文与有用票数 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+两类海外文娱数据源一个主打「高频增量听众反馈」，一个主打「高权重影视长评与主创档案」，组合使用可以支撑四类海外内容与宣发工作：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>海外播客广告投放前选号与风控排雷</strong> | [Apple Podcasts 采集](https://www.bazhuayu.com/apps/slzc81gz/apple-podcasts) + [Apple Podcasts 评论多国采集](https://www.bazhuayu.com/apps/biyu/apple-podcasts-reviews) | 先核对播客更新频率、榜单位置与发布者商务邮箱，再扫最新 50–100 条听众评论排查争议和广告反感点 |
+| <strong>按周增量追踪自有或竞品播客听众反馈</strong> | [Apple Podcasts 评论多国采集](https://www.bazhuayu.com/apps/biyu/apple-podcasts-reviews) | 设置 `since` 起始日期，只拉取本周新增评论，低成本追踪单期节目上线后的真实星级波动 |
+| <strong>批量拆解头部播客选题与单集节奏</strong> | [Apple Podcasts 单集采集](https://www.bazhuayu.com/apps/slzc81gz/apple-podcast-episodes) | 拉取竞品节目近 50–100 期标题、时长与简介，低至 0.0001 元/集，分析高话题度议题规律 |
+| <strong>出海影视作品海外口碑复盘与竞品对标</strong> | [IMDb 电影影评采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/imdb-reviews) | 一次传入多部影片 `/title/tt…` 链接，同时拿回主创元数据与高有用数长影评，做剧情、选角和翻译口碑归因 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>多国拉播客评论时注意单次上限分配</strong>：`Apple Podcasts 评论多国采集` 会按 `countries` 数组顺序依次拉取并在达到 `max_reviews` 时停止。如果想美、英两国各看 30 条，建议把总上限设高（如 `100`）或分国并行调用。
+- <strong>看观点类播客别只看平均分</strong>：新闻和观点类播客评论经常呈「5 星与 1 星两极分化」，让 AI Agent 把 1–2 星差评单独聚类，能一眼看出听众是吐槽内容立场还是吐槽插播广告太多。
+- <strong>IMDb 一次返回同时带主创资料和单条影评</strong>：每条影评记录里已经自带电影综合分、导演、编剧、主演和片长，不需要再额外调影片详情接口。
+
+## 三、Apple Podcasts 与 IMDb 实测样例：评分与多国评论返回
+
+为了验证两款口碑 Data App 的并行速度和字段完整度，我们并行发起两次测试：拉取头部新闻播客 <strong>《The Daily》</strong>（ID `1200361736`）最新 30 条评论，同时拉取电影 <strong>《盗梦空间》（Inception，`tt1375666`）</strong> 的影片资料与 20 条用户长影评。两路并行共返回 <strong>50 条</strong>记录，实际等待仅 <strong>0.45 分钟</strong>，总费用 <strong>0.381 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Apple Podcasts 评论多国采集](https://www.bazhuayu.com/apps/biyu/apple-podcasts-reviews) | 节目 ID `1200361736`，`us/gb`，上限 30 条 | 30 条（1–2 星 13 条、3 星 3 条、4–5 星 14 条） | 不到 0.05 分钟 | 0.180 元 |
+| [IMDb 电影影评采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/imdb-reviews) | 影片 `tt1375666`（Inception），20 条影评 | 20 条（影片总分 8.8，抽样影评均分 9.10） | 约 0.23 分钟 | 0.201 元 |
+| <strong>合计</strong> | <strong>2 款 Data App 并行</strong> | <strong>50 条</strong> | <strong>并行等待约 0.45 分钟</strong> | <strong>0.381 元</strong> |
+
+</div>
+
+其中《The Daily》30 条评论均分 <strong>3.10 / 5</strong>，呈现明显哑铃型分化：<strong>1–2 星 13 条（含 1 星 10 条）+ 3 星 3 条 + 4–5 星 14 条（含 5 星 12 条）= 30 条</strong>。
+
+### Apple Podcasts 听众评论多形态样例（30 条中节选 3 条）
+
+<div className="dh-article-table">
+
+| 评论 ID (`review_id`) | 星级 | 作者 (`author`) | 标题 (`title`) | 评论正文原文摘录 (`content`) | 原页面 |
+| :---: | :---: | --- | --- | --- | --- |
+| `14941258144` | 5 | `1 hour 25 mins` | The Sunday Daily - The Good List | This is the content I needed in my life. I’ve never been more motivated to see the good! Great epi... | [Apple Podcasts](https://podcasts.apple.com/us/podcast/id1200361736) |
+| `14945875792` | 3 | `PDXMikeBuddy` | College Closing | I noticed you just casually mention that tuition is 76 k a year. My family and I have worked hard ut... | [Apple Podcasts](https://podcasts.apple.com/us/podcast/id1200361736) |
+| `14927000156` | 1 | `NSnick84` | Liang too little too late | The fact that it took this many people reaching out for you to cover this story is despicable. | [Apple Podcasts](https://podcasts.apple.com/us/podcast/id1200361736) |
+
+</div>
+
+### IMDb 电影长影评多形态样例（`tt1375666` 共 20 条中节选 4 条）
+
+影片综合分 <strong>8.8 / 10</strong>（2,901,923 人评分，导演 Christopher Nolan），下表展示高赞满分好评与少见低分反方意见：
+
+<div className="dh-article-table">
+
+| 作者 (`user_name`) | 单评打分 | 有用票 (`helpful_count`) | 影评标题原文 (`review_title`) | 影评正文原文摘录 (`review_text`) | 原页面 |
+| --- | :---: | :---: | --- | --- | --- |
+| `howemonika` | 10.0 | 752 | Amazing Directing, Captivating Plot, Overall Great | I had the privilege of seeing this movie before it came out, and, like most of DiCaprio's... | [IMDb 影片页](https://www.imdb.com/title/tt1375666/) |
+| `adrien_ngoc_1701` | 10.0 | 638 | A one-of-a-kind mind-blowing masterpiece! | My 3rd time watching this movie! Yet, it still stunned my mind, kept me enjoyed its every... | [IMDb 影片页](https://www.imdb.com/title/tt1375666/) |
+| `Didako1221` | 10.0 | 227 | The one that stays with you long after the movie ended. | Few films leave you genuinely questioning whether you truly understood them quite like Inc... | [IMDb 影片页](https://www.imdb.com/title/tt1375666/) |
+| `mcw2112` | 4.0 | 43 | If this is brilliance, then we are so screwed! | First off, it's clear that these IMDb ratings are no longer valid. This film was just 'ok'... | [IMDb 影片页](https://www.imdb.com/title/tt1375666/) |
+
+</div>
+
+*其余核心字段说明：Apple Podcasts 评论返回 11 个字段（含 `podcast_id`、`country`、`publish_time`、`vote_sum`、`vote_count`）；IMDb 影评返回 22 个字段（含 `plot`、`published_year`、`length`、`director`、`writers`、`stars`、`genres`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（Apple Podcasts 评论 / IMDb 影评）"}>
+
+
+```json
+{
+  "podcast_review": {
+    "review_id": "14941258144",
+    "podcast_id": "1200361736",
+    "country": "us",
+    "rating": "5",
+    "title": "The Sunday Daily - The Good List",
+    "content": "This is the content I needed in my life. I’ve never been more motivated to see the good!"
+  },
+  "imdb_review": {
+    "tconst": "tt1375666",
+    "title": "Inception",
+    "rating": "8.8",
+    "user_name": "adrien_ngoc_1701",
+    "review_rating": "10.0",
+    "helpful_count": "638",
+    "review_title": "A one-of-a-kind mind-blowing masterpiece!"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、Apple Podcasts 与 IMDb 数据接入与收费常见问题
+
+**1. 调用这组海外文娱口碑 Data App 如何计费？**
+
+按实际返回条数透明计费：播客单集低至 <strong>0.0001 元/集</strong>，播客多国评论 <strong>0.006 元/条</strong>；IMDb 影评 <strong>0.001 元/次 + 0.01 元/条</strong>。本次合计拉取 50 条真实评论花费 <strong>0.381 元</strong>，某国无评论时不产生记录费。
+
+**2. 怎么定期只拉播客新增评论，避免重复花钱？**
+
+在 `Apple Podcasts 评论多国采集` 中传入 `since` 参数（如 `2026-12-01`），每次仅获取该日期之后的新评论，按周监测单次花费不到几分钱。
+
+**3. IMDb 影评单部影片最多能拿多少条？包含剧透折叠和专业影评人评论吗？**
+
+覆盖 IMDb 公开电影页与 User reviews 首页可见评论，每部影片最多读取 <strong>100 条</strong>，不含需额外展开的剧透折叠段与专业影评人专栏。
+
+**4. 需要登录苹果账号或 IMDb 账号吗？支持哪些 AI Agent？**
+
+全部 4 款 Data App 均免登录读取公开信息。支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接调用。
+
+## 五、接入 AI Agent，试查播客或影视海外口碑
+
+- <strong>直达官方 Data App</strong>：[Apple Podcasts 评论多国采集](https://www.bazhuayu.com/apps/biyu/apple-podcasts-reviews) · [Apple Podcasts 单集采集](https://www.bazhuayu.com/apps/slzc81gz/apple-podcast-episodes) · [Apple Podcasts 采集](https://www.bazhuayu.com/apps/slzc81gz/apple-podcasts) · [IMDb 电影影评采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/imdb-reviews)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标播客 ID 或电影链接即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 Apple Podcasts 评论多国采集 与 IMDb 电影影评采集 Data App：
+1. 拉取播客 ID 1200361736 在美区（us）最新 30 条听众评论，统计 1-5 星分布并归纳 1-2 星高频吐槽点；
+2. 拉取 https://www.imdb.com/title/tt1375666/ 的影片资料与 20 条影评，对比综合评分与抽样影评均分，挑出最高赞好评与低分批评原文。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：在海外影视宣发复盘时，可以把 IMDb 影评与国内豆瓣影评、YouTube 影评视频评论放在一起对比，一眼看出中外观众在剧情节奏和文化梗上的接受差异。
+- <strong>配套实践洞察</strong>：[Apple Podcasts 与 IMDb 口碑排查：用 AI Agent 定位赞助雷区与观众槽点](/zh/insights/podcast-imdb)
+- <strong>延伸查看其他海外口碑与内容平台</strong>：[豆瓣电影与影评数据能力](/zh/datahub/cases/douban) · [Google Play & Trustpilot 评论数据能力](/zh/datahub/cases/customer-feedback/google-play-trustpilot) · [YouTube 数据能力](/zh/datahub/cases/social-media/youtube)

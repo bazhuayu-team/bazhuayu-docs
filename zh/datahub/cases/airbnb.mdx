@@ -1,0 +1,163 @@
+---
+title: "Airbnb 房源、逐日房价日历与评论数据：AI Agent 接入指南"
+sidebarTitle: "Airbnb"
+og:description: "八爪鱼 Data Hub 提供 13 款免登录 Airbnb Data App，支持 AI Agent 批量拉取目的地房源、12 个月逐日房价日历、房客评论与房东档案，附 42 条实测样例（0.024 元）与试查指令。"
+keywords: ["Airbnb 爬虫", "Airbnb 数据采集", "Airbnb 房价日历导出", "Airbnb 评论抓取", "跨境民宿调研", "AI Agent Airbnb API", "八爪鱼 Data Hub"]
+---
+
+跨境民宿运营、短租投资选址或旅居比价团队想看懂一个热门商圈的供给密度、未来几个月的预订锁定率，以及房客真实投诉点，可以直接让 AI Agent 并行调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>13 款</strong>现成 <strong>Airbnb Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把 Airbnb 目的地房源列表、12 个月逐日可订日历、房客评论和房东档案封装好的免登录取数小工具：不用手工翻页或登录个人账号，把目标商圈、入住日期或房源 ID 发给 Agent，不到一分钟就能把价格、经纬度、逐日可订状态和评论原文整齐拉成表。
+
+![八爪鱼 Data Hub 中搜索「Airbnb」的 Data App 列表](/assets/datahub/cases/airbnb/01.png)
+
+*图：八爪鱼 Data Hub 中与「Airbnb」相关的 Data App*
+
+## 一、能查到哪些 Airbnb 房源与房价日历数据
+
+目前八爪鱼 Data Hub 提供 <strong>13 款</strong>免登录 Airbnb Data App，覆盖 Airbnb 全球公开目的地与房源页面（支持指定入住退房日期、人数、币种与语言），房源列表与评论单条低至 <strong>0.0005 元</strong>、单套房源多月日历低至 <strong>0.002 元</strong>，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 5 款核心 Data App 概览（共 13 款可选）
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用场景 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 目的地房源扫盘 | [Airbnb 房源全字段深采](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-00679-automation-lab-listing) | 热门商圈房源供给、价格带与徽章分布测绘 | 目的地列表、入住/退房日期、人数、币种（单次最多 240 套） | 房源 ID、名称、房型、经纬度坐标、评分与评价数、徽章（Superhost / Guest favorite）、每晚价格、图片 |
+| 12 个月可订日历 | [Airbnb 房源可订日历采集（最长 12 个月）](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03343-cirkit-calendar) | 估算竞品入住率、旺季锁定节奏与空置期 | 房源 ID 或链接清单、日历月数（1–12 个月）、币种 | 房源 ID、首末日期、总天数、可订天数、不可订天数、逐日状态明细 |
+| 含税逐日房价 | [Airbnb 房源逐日可订与房价采集](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-01756-agenscrape-calendar) | 核对含税费的逐日价格与住晚限制规则 | 房源链接、日期窗口 | 逐日价格、税费明细、最少/最多住晚规则 |
+| 房客评论口碑 | [Airbnb 房源评论采集](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03403-automation-lab-reviews) | 拆解入住体验亮点、隔音/清洁/交通差评痛点 | 房源 ID 清单、排序方式、日期范围、关键词过滤 | 评论 ID、星级、评论正文、发布时间、评论者、语种、入住日期 |
+| 房东在管背调 | [Airbnb 房东档案与在管房源采集](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03472-cirkit-host) | 识别专业二房东、托管机构与同城在管盘子 | 房东链接或标识 | 房东认证状态、响应率、在管房源列表与累计评价 |
+
+</div>
+
+## 二、适用业务场景与 Data App 选型
+
+13 款 Airbnb Data App 都围绕同一个核心标识 <strong>`listingId`（房源 ID）</strong> 串联：先扫商圈拿房源 ID，再按需深挖逐日日历、房客评论或房东盘子。
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐选用的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>新城市 / 新商圈短租投资选址摸底</strong> | [Airbnb 房源全字段深采](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-00679-automation-lab-listing) | 统计目标商圈 100–240 套房源的每晚价格区间、Superhost 与 `Guest favorite` 占比、评分基数与经纬度分布 |
+| <strong>竞品入住率估算与淡旺季动态调价</strong> | [Airbnb 房源可订日历采集](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03343-cirkit-calendar) + [逐日可订与房价采集](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-01756-agenscrape-calendar) | 批量拉取代表房源未来 6–12 个月日历，用 `blockedDays / totalDays` 估算排期锁定率，并对照淡旺季逐日调价幅度 |
+| <strong>民宿装修与 SOP 体验短板排查</strong> | [Airbnb 房源评论采集](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03403-automation-lab-reviews) | 提取头部与腰部竞品房客评价，定位自助入住指引、隔音、清洁度、Wi-Fi 与交通距离等高频扣分点 |
+| <strong>区域头部托管团队 / 二房东对标</strong> | [Airbnb 房源全字段深采](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-00679-automation-lab-listing) → [房东档案与在管房源采集](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03472-cirkit-host) | 从高评分标杆房源反查背后房东在管规模、定价策略与多房源响应表现 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>区分“房客已订”与“房东锁房”</strong>：单次拉取日历看到的 `blockedDays` 包含真实预订与房东手动锁房；建议对同一批代表房源按周定期重跑对比，连续变化的日期更能反映真实订房增速。
+- <strong>列表页 `roomType` 留空属正常现象</strong>：目的地列表会根据标题关键词推断房型，部分创意标题房源该字段可能为空，需要核对精确卧室床型和完整设施清单时，配合房源详情或逐日房价类 Data App 补齐。
+- <strong>先小批量试跑再放量</strong>：列表和评论单条仅 0.0005 元，拉满 240 套商圈房源也只需 0.12 元，很适合先跑 20–50 套验证筛选条件再批量扩展。
+
+## 三、Airbnb 实测样例：房源列表、逐日房价与房客评论返回
+
+为了验证「商圈扫盘 + 6 个月日历 + 房客评论」3 路并行的真实返回质量，我们同步拉取了 <strong>东京新宿樱花季（2027-04-01 至 04-05）20 套房源</strong>、<strong>2 套参考房源未来 6 个月（182 天）逐日可订日历</strong>，以及 <strong>20 条房客最新评论</strong>。3 路并行实际等待约 <strong>0.44 分钟</strong>，共获取 <strong>42 条</strong>记录，总费用仅 <strong>0.024 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Airbnb 房源全字段深采](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-00679-automation-lab-listing) | `Shinjuku, Tokyo`、`2027-04-01~04-05`、2 成人、USD | 20 套房源（7 套带 `Guest favorite`） | 约 0.44 分钟 | 0.010 元 |
+| [Airbnb 房源可订日历采集（最长 12 个月）](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03343-cirkit-calendar) | 房源 `691380` 与 `48938114`，未来 6 个月 | 2 套（各 182 天逐日状态） | 约 0.30 分钟 | 0.004 元 |
+| [Airbnb 房源评论采集](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03403-automation-lab-reviews) | 房源 `691380`，最新 20 条评论 | 20 条（19 条 5 星，占 95.0%） | 约 0.26 分钟 | 0.010 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 并行</strong> | <strong>42 条记录</strong> | <strong>并行等待约 0.44 分钟</strong> | <strong>0.024 元</strong> |
+
+</div>
+
+### 东京新宿房源列表返回样例（20 套中节选 3 套）
+
+<div className="dh-article-table">
+
+| 房源 ID (`id`) | 房源名称 (`name`) | 评分与评价数 (`rating`) | 徽章 (`badges`) | 每晚参考价 (`pricing`) |
+| --- | --- | --- | :---: | :---: |
+| `1763112355816501816` | Direct access to Shinjuku / Convenient... | 4.83 / 5（63 条评价） | `Superhost` | 115.85 美元 / 晚 |
+| `1576500518921813700` | High Pines within walking distance... | 4.96 / 5（73 条评价） | `Guest favorite` | 73.81 美元 / 晚 |
+| `1699773728187225642` | Within walking distance of Shinjuku... | 4.84 / 5（105 条评价） | `Superhost` | 172.81 美元 / 晚 |
+
+</div>
+
+*注：房源深采共返回 15 个业务字段，另含 `url`、`title`、`titleLocale`、`subtitles`、`coordinates`、`images`、`checkIn` 等。*
+
+### 未来 6 个月逐日可订日历对比（2026-12-01 至 2027-05-31）
+
+<div className="dh-article-table">
+
+| 房源 ID (`listingId`) | 统计区间 | 总天数 (`totalDays`) | 可订天数 (`availableDays`) | 不可订/已订天数 (`blockedDays`) | 不可订占比 |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| `691380` | `2026-12-01 ~ 2027-05-31` | 182 | 116 | 66 | <strong>36.3%</strong> |
+| `48938114` | `2026-12-01 ~ 2027-05-31` | 182 | 86 | 96 | <strong>52.7%</strong> |
+
+</div>
+
+### 房客真实评论返回样例（20 条中节选 3 条）
+
+<div className="dh-article-table">
+
+| 星级 (`rating`) | 评论原文节选 (`comments`) | 核心反馈点 |
+| :---: | --- | --- |
+| 5 星 | We had a wonderful stay with Andy. The place was close to public transport in a peaceful neighborhood. | 公共交通便利、社区安静 |
+| 5 星 | When I visit Prague I love staying in Andy’s place. He is a very responsive host. | 房东响应快、复购意愿高 |
+| 5 星 | The place was extremely spacious, spotlessly clean and had everything we needed. | 空间宽敞、清洁度高、设施齐全 |
+
+</div>
+
+<Accordion title={"查看原始 JSON 返回示例（6 个月逐日可订日历）"}>
+
+
+```json
+{
+  "listingId": "48938114",
+  "currency": "USD",
+  "requestedMonths": 6,
+  "firstDate": "2026-12-01",
+  "lastDate": "2027-05-31",
+  "totalDays": 182,
+  "availableDays": 86,
+  "blockedDays": 96
+}
+```
+
+
+</Accordion>
+
+## 四、Airbnb 数据接入与收费常见问题
+
+**1. 调研一个热门城市几百套 Airbnb 房源和日历，大概需要花多少钱？**
+
+按实际返回条数透明计费：房源列表与房客评论仅 <strong>0.0005 元/条</strong>，单套房源最长 12 个月日历仅 <strong>0.002 元/套</strong>。拉满单次上限 240 套房源只需 <strong>0.12 元</strong>，再为其中 50 套标杆房源查 12 个月日历也只需额外 <strong>0.10 元</strong>，失败不收费。
+
+**2. 如何用逐日日历更准确地评估热门商圈入住率？**
+
+单次拉取可先用 `blockedDays / totalDays` 估算当前排期锁定率；如果要排除房东长期自住或主动关房的影响，建议对目标房源池按周定时拉取，统计未来 30 天内新增变为不可订的天数占比。
+
+**3. 接入 Airbnb Data App 需要登录自己的 Airbnb 账号或配代理吗？**
+
+不需要。13 款 Airbnb Data App 均支持免登录直接运行，无需绑定个人账号或额外配置海外网络环境。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，同时支持 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查 Airbnb 房源与逐日房价
+
+- <strong>直达官方 Data App</strong>：[Airbnb 房源全字段深采](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-00679-automation-lab-listing) · [Airbnb 房源可订日历（12 个月）](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03343-cirkit-calendar) · [Airbnb 逐日可订与房价](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-01756-agenscrape-calendar) · [Airbnb 房源评论采集](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03403-automation-lab-reviews) · [Airbnb 房东档案与在管房源](https://www.bazhuayu.com/apps/zhouzhouRPA/abnb-03472-cirkit-host)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标商圈和入住日期即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 Airbnb 房源全字段深采、房源可订日历采集与房源评论采集 Data App：
+1. 搜索 Shinjuku, Tokyo（2027-04-01 至 2027-04-05，2 位成人）前 20 套房源，统计每晚价格带与 Guest favorite 占比；
+2. 抽取其中 3 套高分房源 ID，查询未来 6 个月逐日可订日历并计算不可订天数占比；
+3. 拉取这 3 套房源最新 20 条评论，汇总高频好评卖点与入住痛点。
+```
+
+</div>
+
+- <strong>看完整实战拆解</strong>：想看如何用 1,270 条大阪真实数据完成热门商圈入住率与淡旺季定价测算，可进一步阅读配套场景实战 [Airbnb 民宿淡旺季定价对标：用 AI Agent 测算房价与可订日期](/zh/insights/airbnb-osaka-pricing)。
+- <strong>延伸查看其他酒旅与房产平台接入</strong>：[Google Hotels 酒店报价能力](/zh/datahub/cases/travel/google-hotels) · [Zillow 房源数据能力](/zh/datahub/cases/real-estate/zillow) · [Google & Yahoo 地图门店能力](/zh/datahub/cases/lead-generation/google-yahoo-maps)

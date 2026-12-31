@@ -1,0 +1,167 @@
+---
+title: "汽车之家与懂车帝汽车垂类数据：AI Agent 接入指南"
+sidebarTitle: "汽车之家 & 懂车帝"
+og:description: "八爪鱼 Data Hub 提供 9 款免登录汽车之家、懂车帝与易车 Data App，支持 AI Agent 获取销量榜、城市降价榜、二手车源与车友问答，附 55 条实测样例（0.550 元）与试查指令。"
+keywords: ["汽车之家爬虫", "汽车之家销量榜抓取", "汽车降价数据采集", "懂车帝二手车抓取", "二手车保值率数据", "AI Agent 汽车数据 API", "八爪鱼 Data Hub"]
+---
+
+盯紧国内车市价格战、每周复盘新能源与燃油车系销量排位，或者评估一线城市二手车真实残值与检测覆盖率，可以直接让 AI Agent 调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>9 款</strong>现成 <strong>汽车垂类 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把汽车之家、懂车帝和易车的公开榜单、城市降价榜、二手车源和车主问答封装好的免登录取数小工具：把排行榜链接、城市名或车系传给 Agent，半分钟就能拉齐三平台结构化车市数据，不用每周手动抄榜单。
+
+![八爪鱼 Data Hub 中搜索「汽车之家」的 Data App 列表](/assets/datahub/cases/auto-market/01.png)
+
+*图：八爪鱼 Data Hub 中的汽车之家相关 Data App（搜索「懂车帝」「易车」可找到对应的二手车与车主口碑 Data App）*
+
+## 一、能查到哪些汽车之家与懂车帝车型数据
+
+目前八爪鱼 Data Hub 提供 <strong>9 款</strong>免登录汽车垂类 Data App（汽车之家 5 款 + 懂车帝 2 款 + 易车 2 款），覆盖「周/月车系销量榜」「分城市经销商降价榜」「二手车源与车龄过户信息」「车主点评与购车问答」以及「车友论坛与新车资讯」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 核心 7 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 车系销量榜 | [汽车之家-销量排行榜](https://www.bazhuayu.com/apps/SpiderByte/autohome-sales-rank) | 全国周/月/细分级别销量榜 | 排行榜链接列表、条数上限（最多 1,000） | 排名、统计周期、车系、车主评分、指导价区间、销量、主图链接 |
+| 城市降价榜 | [汽车之家降价排行榜](https://www.bazhuayu.com/apps/SpiderByte/autohome-price-rank) | 分城市终端经销商降价排行 | 城市降价榜链接（支持多城）、翻页数（最多 2,000） | 排名、车系、指导价、最大降幅车型、优惠金额、最大降幅比例 |
+| 二手车源 | [懂车帝-二手车采集](https://www.bazhuayu.com/apps/SpiderByte/dongchedi-usedcar) | 分城市/车系二手车源与车况 | 城市中文名、车系名/编号、翻页数（最多 1,000） | 车源标题、车龄里程概要、新车指导价、上牌时间/地点、过户次数、检测报告标记、商家 |
+| 车主点评 | [易车-车型点评采集](https://www.bazhuayu.com/apps/SpiderByte/yiche-review) | 易车公开车主口碑点评 | 车型点评页链接 | 点评正文、综合与分项评分、发布时间 |
+| 购车问答 | [懂车帝-问答](https://www.bazhuayu.com/apps/海色心情/dongchedi-qa-3014) | 懂车帝车型高频问答 | 车型问答页链接 | 提问内容、车主与行家回复明细 |
+| 车友论坛 | [汽车之家-论坛帖子采集](https://www.bazhuayu.com/apps/SpiderByte/autohome-forum-posts) | 垂直车系论坛口碑动态 | 论坛板块链接 | 帖子标题、正文、发帖时间、互动数 |
+| 行业资讯 | [汽车之家-资讯采集](https://www.bazhuayu.com/apps/SpiderByte/autohome-news) | 新车发布与行业媒体报道 | 资讯列表链接 | 资讯标题、正文摘要、发布时间、原链接 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+车企市场部、经销商集团和汽车金融团队常需要把「销量」「终端降价」和「二手残值」三张表拼在一起看。选对组合可以一步跑出周度车市看板：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>周度车市销量与重点城市价格战监控</strong> | [汽车之家-销量排行榜](https://www.bazhuayu.com/apps/SpiderByte/autohome-sales-rank) + [汽车之家降价排行榜](https://www.bazhuayu.com/apps/SpiderByte/autohome-price-rank) | 对照全国周销前 50 车型和北上广深成 5 城终端降幅榜，看谁在以价换量、谁靠纯电/混动走量 |
+| <strong>二手车保值率测算与收车风控对标</strong> | [懂车帝-二手车采集](https://www.bazhuayu.com/apps/SpiderByte/dongchedi-usedcar) | 按城市和车系拉取在售车源，结合上牌年份、新车指导价、过户次数与检测报告覆盖率测算 3 年/5 年残值 |
+| <strong>新车上市后的车主真实口碑与故障排查</strong> | [汽车之家-论坛帖子采集](https://www.bazhuayu.com/apps/SpiderByte/autohome-forum-posts) + [易车-车型点评采集](https://www.bazhuayu.com/apps/SpiderByte/yiche-review) + [懂车帝-问答](https://www.bazhuayu.com/apps/海色心情/dongchedi-qa-3014) | 跨三家汽车垂直社区收集实车能耗、车机卡顿、售后异响等真实反馈 |
+| <strong>跨城终端优惠差异与调车机会排查</strong> | [汽车之家降价排行榜](https://www.bazhuayu.com/apps/SpiderByte/autohome-price-rank)（多城批量） | 一次性传入多个一线与新一线城市降价榜链接，对比同一款豪华车或合资车在不同城市的优惠落差 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>销量榜与降价榜极快，适合每周定时刷新</strong>：两款汽车之家榜单类 Data App 单次执行均不到 0.05 分钟，批量跑 5 个城市的降价榜也只需不到 1 分钟。
+- <strong>懂车帝二手车核对 `filter_condition` 确认筛选命中</strong>：按城市和车系编号拉取时，建议先核对返回记录里的 `title` 与 `filter_condition` 字段确认精准命中目标车系（不同站内车系编码偶有归属到同级别豪华车的情况，用精准车系中文名或按标题二次筛选更稳）。
+- <strong>留意二手车默认返回字段</strong>：懂车帝二手车核心返回上牌时间、新车指导价、过户次数、检测报告标记和车源概况，外观/内饰颜色等扩展字段可能为空，做残值模型优先以年份、里程和过户次数为主。
+
+## 三、汽车之家与懂车帝实测样例：销量降价榜与二手车源返回
+
+为了验证三路车市数据的并行返回质量，我们同步拉取了 <strong>全国车系周销榜前 20 名</strong>、<strong>北京终端降价榜前 15 名</strong>，以及 <strong>懂车帝北京二手车源 20 辆</strong>。三路并行返回 <strong>55 条</strong>结构化记录，实际等待仅 <strong>0.51 分钟</strong>，总费用 <strong>0.550 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [汽车之家-销量排行榜](https://www.bazhuayu.com/apps/SpiderByte/autohome-sales-rank) | 全国周销榜链接，前 20 名 | 20 款车系 | 不到 0.05 分钟 | 0.200 元 |
+| [汽车之家降价排行榜](https://www.bazhuayu.com/apps/SpiderByte/autohome-price-rank) | 北京降价榜链接，前 15 名 | 15 款车系 | 不到 0.05 分钟 | 0.150 元 |
+| [懂车帝-二手车采集](https://www.bazhuayu.com/apps/SpiderByte/dongchedi-usedcar) | 城市 `北京` + 筛选条件，前 20 辆 | 20 辆（100% 含检测报告） | 约 0.28 分钟 | 0.200 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 并行</strong> | <strong>55 条</strong> | <strong>并行等待约 0.51 分钟</strong> | <strong>0.550 元</strong> |
+
+</div>
+
+### 汽车之家周销榜与北京降价榜样例（各节选 3 条）
+
+<div className="dh-article-table">
+
+| 榜单类型 | 排名 (`rank`) | 车系 (`series`) | 指导价 (`price`) | 核心指标（周销量/评分 或 最大降幅车型与优惠） |
+| :---: | :---: | --- | :---: | --- |
+| 全国周销榜 | 1 | 宏光MINIEV | 3.58–5.58 万 | 周销 <strong>10,130 辆</strong> · 评分 4.41 |
+| 全国周销榜 | 2 | 星愿 | 6.48–9.48 万 | 周销 <strong>9,946 辆</strong> · 评分 4.56 |
+| 全国周销榜 | 3 | 博越L | 9.99–13.69 万 | 周销 <strong>7,179 辆</strong> · 评分 4.54 |
+| 北京降价榜 | 1 | 途岳 | 8.99–19.76 万 | 2026款 新锐 1.5L 锐进版 · 优惠 <strong>6.30 万</strong>（降幅 <strong>50.0%</strong>） |
+| 北京降价榜 | 2 | 奔驰GLA | 29.99–34.69 万 | 2025款 改款 GLA 200 · 优惠 <strong>15.00 万</strong>（降幅 <strong>50.0%</strong>） |
+| 北京降价榜 | 3 | 奔驰EQB | 35.20–42.80 万 | 2025款 EQB 260 · 优惠 <strong>17.60 万</strong>（降幅 <strong>50.0%</strong>） |
+
+</div>
+
+### 懂车帝北京二手车源样例（20 辆中节选 3 辆）
+
+本次北京中大型豪华二手车抽样 20 辆全部带有第三方检测报告（20/20 = 100%），完整披露原新车指导价与过户次数：
+
+<div className="dh-article-table">
+
+| 车源标题原文 (`title`) | 新车指导价 (`new_car_guide_price`) | 上牌时间 (`registration_time`) | 过户次数 | 含检测报告 |
+| --- | :---: | :---: | :---: | :---: |
+| 沃尔沃S90 2019款 T5 智逸版 | 40.29 万 | `2019-04-18` | 0 | 是 |
+| 宝马5系 2013款 530Li 领先型 | 55.96 万 | `2014-06-09` | 1 | 是 |
+| 奔驰E级 2020款 改款 E 300 L 运动时尚型 | 46.58 万 | `2020-09-29` | 0 | 是 |
+
+</div>
+
+*其余核心字段说明：销量榜返回 10 个字段（含 `period`、`rank_type`、`image_url`）；降价榜另含 `max_discount_model_url`；二手车返回 12 个字段（含 `detail_page_info`、`registration_place`、`car_source_place`、`shop_info`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（北京降价榜 / 懂车帝二手车）"}>
+
+
+```json
+{
+  "price_rank_item": {
+    "rank": "2",
+    "series": "奔驰GLA",
+    "price": "29.99-34.69万",
+    "max_discount_model": "2025款 改款 GLA 200",
+    "discount_amount": "15.00万",
+    "max_discount_ratio": "50.0%"
+  },
+  "usedcar_item": {
+    "title": "沃尔沃S90 2019款 T5 智逸版",
+    "new_car_guide_price": "40.29",
+    "registration_time": "2019-04-18",
+    "transfer_count": 0,
+    "has_test_report": "是"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、汽车垂类数据接入与收费常见问题
+
+**1. 调用汽车之家、懂车帝 Data App 如何计费？**
+
+按实际返回条数透明计费：销量榜、降价榜和二手车均为 <strong>0.01 元/条</strong>，车型问答低至 <strong>0.001 元/条</strong>。本次三维度拉取 55 条行情数据总费用仅 <strong>0.550 元</strong>，失败不收费。
+
+**2. 汽车之家降价榜支持一次查多个城市吗？**
+
+支持。在 `汽车之家降价排行榜` 中传入北上广深成等多城降价榜链接，即可一次拉回多地终端优惠幅度做跨城价格战对比。
+
+**3. 需要登录汽车之家或懂车帝账号吗？**
+
+不需要。全部 9 款汽车垂类 Data App 均免登录读取公开榜单、车源与问答页面。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查汽车之家与懂车帝车型数据
+
+- <strong>直达核心 Data App</strong>：[汽车之家-销量排行榜](https://www.bazhuayu.com/apps/SpiderByte/autohome-sales-rank) · [汽车之家降价排行榜](https://www.bazhuayu.com/apps/SpiderByte/autohome-price-rank) · [懂车帝-二手车采集](https://www.bazhuayu.com/apps/SpiderByte/dongchedi-usedcar) · [易车-车型点评采集](https://www.bazhuayu.com/apps/SpiderByte/yiche-review) · [懂车帝-问答](https://www.bazhuayu.com/apps/海色心情/dongchedi-qa-3014)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你关注的城市和车系即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的汽车之家销量排行榜、降价排行榜 与 懂车帝二手车采集 Data App：
+1. 拉取最新周销榜前 20 名，统计纯电/混动与燃油车的席位占比；
+2. 拉取北京城市降价榜前 15 名，挑出降幅超过 45% 的品牌与最大优惠车型；
+3. 拉取北京二手车 20 辆车源样本，核对上牌年份、新车指导价、过户次数与检测报告覆盖率。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：周度跟踪车市时，把「销量榜前 20 的指导价带」和「城市降价榜前 15 的品牌结构」放到一起对比，很容易看出哪一类车在靠口碑走量、哪一类车在靠大幅让利保份额。
+- <strong>配套实践洞察</strong>：[汽车之家和懂车帝怎么对标？用 AI Agent 对比新车降价与二手残值](/zh/insights/car-price-reviews)
+- <strong>延伸查看其他行业与本地商业平台</strong>：[东方财富与新浪财经 A 股投研能力](/zh/datahub/cases/eastmoney-sina) · [知乎内容搜索能力](/zh/datahub/cases/social-media/zhihu) · [全网新闻与网页正文能力](/zh/datahub/cases/public-opinion/news)

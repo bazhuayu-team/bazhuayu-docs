@@ -1,198 +1,183 @@
 ---
-title: "为 AI Agent 接入 Target、BestBuy 商品与评论数据"
-description: "本文围绕 Target 与 BestBuy 数据接入提供两部分内容：一是 3 款 Target、BestBuy Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认字段与评论类型区分方式；二是 Target、BestBuy 买家反馈与口碑分析实测（以头戴式降噪耳机。"
+title: "Target、BestBuy 商品与评论数据：AI Agent 接入指南"
 sidebarTitle: "Target & BestBuy"
+og:description: "八爪鱼 Data Hub 提供 3 款免登录 Target 与 BestBuy Data App，支持 AI Agent 获取北美零售商品详情、买家评分正文与品牌回复标识，附 221 条真实样例（0.601 元）与试查指令。"
+keywords: ["Target 爬虫", "BestBuy 爬虫", "Target 评论抓取", "BestBuy 评论导出", "北美商超口碑分析", "跨境3C选品数据 API", "八爪鱼 Data Hub"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+手上有 Target 商品编号或 BestBuy 商品链接，想让 AI Agent 一次拉回北美商超的商品资料和最新买家评论，可以直接接入 <strong>八爪鱼 Data Hub</strong> 里的 3 款现成 <strong>Data App</strong>。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Target 与 BestBuy 的公开商品详情与买家评论（含品牌回复标识）数据，按实际返回与调用规则以人民币透明计费。
+这里的 <strong>Data App</strong>，可以理解成给 Agent 准备好的免登录取数小工具：你把商品编号或链接交给它，就能直接拿回带标题、价格、星级、评论正文和「买家评价 / 品牌回复」区分标识的结构化数据，不用自己研究北美零售站点的分页接口。
 
-本文先介绍 **3 款 Target、BestBuy Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以头戴式降噪耳机为例，演示一次完整的买家反馈与口碑分析（共获取 1 条详情与 220 条评论记录，总费用 **0.601 元**），附可直接复制的提示词、原始数据样本与分析结论。
-
-![Data Hub 的 Target、BestBuy 应用：商品详情与商品评论](/assets/datahub/cases/target-bestbuy/01.jpg)
+![Data Hub 中的 Target 与 BestBuy Data App 列表](/assets/datahub/cases/target-bestbuy/01.jpg)
 
 *图：八爪鱼 Data Hub 中的 Target 与 BestBuy Data App*
 
-## 一、Target 与 BestBuy 能力速览
+## 一、能查到哪些 Target 与 BestBuy 商品与评论数据
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| **采集内容** | Target 商品详情、Target 商品评论、BestBuy 美国站评论（含买家评价与品牌回复） |
-| **支持站点/范围** | 美国站（Target、BestBuy.com）公开商品页与评论区 |
-| **可用应用** | 3 款官方 Data App（覆盖详情核对与双平台评论获取） |
-| **批量能力** | Target 商品详情支持单次提交多个商品编号清单；评论 App 支持单品按期望条数批量返回，多商品由 Agent 分次调用并汇总 |
-| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
-| **本篇实测规模** | 1 条 Target 商品详情 + 220 条双平台评论记录（含 165 条买家评价、55 条品牌回复） |
-| **本篇实测费用** | 0.601 元（含 1 次详情调用与 4 次评论调用） |
+目前八爪鱼 Data Hub 提供 <strong>3 款</strong>免登录 Target 与 BestBuy Data App，覆盖 Target 商品详情核对，以及 Target 和 BestBuy 两大美国站点的公开买家评论与品牌官方回复，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
 
-### 3 款 Data App 能力矩阵
+### 3 款 Data App 概览
 
-| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| **商品详情** | [Target 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/target-product-detail) | Target 美国站 | 商品编号清单（如 `86314264`、`88914380`） | 商品标题、SKU 编号、价格信息、品牌名称、类目名称 |
-| **商品评论** | [Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment) | Target 美国站 | 单个商品编号 + 期望条数 + 排序方式（如最新） | 评论编号、评分、评论正文、发布时间、SKU 编号、评论类型 |
-| **商品评论** | [BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment) | BestBuy 美国站 | 单个商品链接 + 期望条数 + 排序方式（如最新） | 评论编号、评分、评论正文、评论时间、评论类型（含买家与品牌回复） |
+| 商品详情 | [Target 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/target-product-detail) | Target 美国站公开商品页 | 商品编号（TCIN）清单，如 `86314264`、`88914380` | 商品标题、SKU 编号、售价、品牌、类目、核心卖点、评分与评论总数、30 个完整字段 |
+| 商品评论 | [Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment) | Target 美国站公开评论区 | 单个商品编号 + 期望条数 + 排序方式（如最新） | 评论 ID、星级、评论标题、评论正文、发布时间、是否推荐购买、评论类型（买家/品牌回复） |
+| 商品评论 | [BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment) | BestBuy 美国站公开评论区 | 单个商品链接 + 期望条数 + 排序方式（如最新） | 评论 ID、星级、评论标题、评论正文、评论时间、款式规格、评论类型（买家/品牌回复） |
 
-## 二、Data App 选用指南
+</div>
 
-把业务目标和目标商品清单告诉 Agent，它会自动匹配并组合上述 Data App：
+## 二、适用业务场景与 Data App 组合
 
-1. **先核对商品基础信息与 SKU 对应关系**：使用 **Target 商品详情**，一次传入多个 Target 商品编号，确认商品标题、品牌、价格与类目归属，避免后续评论张冠李戴。
-2. **跨平台收集买家真实体验与品牌回复**：分别调用 **Target 商品评论**（传商品编号）与 **BestBuy 美国站评论**（传商品链接），按最新排序获取近期反馈。由于评论区常包含品牌官方回复，Agent 会依据 `评论类型` 字段将买家评价与品牌回复分开统计，确保评分与口碑分析不被官方回复稀释。
+Target 偏向日用百货与大众消费电子，BestBuy 则集中了大量 3C 数码深度买家。按具体业务目标把 3 款 Data App 组合起来，可以同时看清两大北美零售渠道的真实口碑：
 
-<Accordion title={"查看 Target 商品详情 JSON 返回示例"}>
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>跨境 3C / 家电跨渠道差评排查</strong> | [Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment) + [BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment) | 按 `comment_type` 剥离品牌回复，对比两站低星买家在质量、连接与售后上的高频痛点（深入拆解可看 [Target & BestBuy 跨渠道差评排查实战](/zh/insights/headphone-return-analysis)） |
+| <strong>核对线上线下标品型号与价格</strong> | [Target 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/target-product-detail) | 批量输入多个 Target 商品编号，核对标题、品牌、美元标价、卖点与 SKU 对应关系，避免评论张冠李戴 |
+| <strong>评估品牌官方客服响应与售后态度</strong> | [Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment) + [BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment) | 单独统计 `comment_type=3` 的品牌回复占比与话术，看竞品对 1–2 星差评的回应速度和补偿方式 |
+| <strong>整理新品卖点与客服 FAQ 清单</strong> | [Target 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/target-product-detail) + [Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment) + [BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment) | 把详情页主推卖点与买家真实反馈对照，补齐商品页说明与售后排查指引 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>两平台评论输入格式不同</strong>：`Target 商品评论` 传纯数字商品编号（即商品页链接 `A-` 后面的数字，如 `86314264`）；`BestBuy 美国站评论` 则直接传商品详情页链接（如 `https://www.bestbuy.com/site/6505727.p?skuId=6505727`）。
+- <strong>算评分前先过滤品牌官方回复</strong>：两大平台都会把品牌方回复混在评论列表里一起返回，且官方回复本身不带星级。让 AI Agent 按 `comment_type = 1`（买家评价）和 `comment_type = 3`（品牌回复）分开统计，算出来的均分和差评率才准确。
+- <strong>BestBuy 按整页返回，条数可能略高于设定值</strong>：设定抓 50 条时，BestBuy 接口按整页输出通常会返回 60 条记录，属于正常分页现象。
+
+## 三、Target 与 BestBuy 实测样例：双平台评分与评论返回
+
+为了验证字段完整度和评论类型区分效果，我们以两款热门头戴式降噪耳机 <strong>Sony WH-1000XM5</strong> 与 <strong>Bose QuietComfort</strong> 为例，先核对 1 条 Target 商品详情，再分别拉取两款耳机在 Target 和 BestBuy 的最新评论（单品期望 50 条）。全流程共返回 <strong>221 条</strong>记录，总费用 <strong>0.601 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Target 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/target-product-detail) | Target 编号 `86314264`（Sony XM5） | 1 条 | 约 0.5 分钟 | 0.027 元 |
+| [Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment) | Sony XM5（`86314264`）与 Bose QC（`88914380`）各期望 50 条 | 100 条（78 买家 + 22 回复） | 约 0.5 分钟/次 | 0.452 元 |
+| [BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment) | Sony XM5 与 Bose QC 链接各期望 50 条 | 120 条（87 买家 + 33 回复） | 约 0.9–1.9 分钟/次 | 0.122 元 |
+| <strong>合计</strong> | <strong>3 款 Data App · 5 次调用</strong> | <strong>221 条（1 详情 + 165 买家 + 55 回复）</strong> | — | <strong>0.601 元</strong> |
+
+</div>
+
+从构成可以看到，220 条评论记录里包含 <strong>165 条真实买家评价</strong>（Target 78 条 + BestBuy 87 条）和 <strong>55 条品牌官方回复</strong>（Target 22 条 + BestBuy 33 条）。其中 BestBuy 的 Sony XM5 页面品牌回复格外活跃，60 条记录里占了 29 条。
+
+### Target 商品详情返回样例（1 条）
+
+<div className="dh-article-table">
+
+| 商品标题 (`product_title`) | 品牌 (`brand_name`) | 类目 (`category_name`) | 售价 (`price_info`) | SKU 编号 (`sku_id`) | 原链接 |
+| --- | --- | --- | :---: | :---: | --- |
+| Sony WH-1000XM5 Bluetooth Wireless Noise-Canceling Headphones - Black | Sony | Wireless Over-Ear Headphones | 399.99 美元 | `86314264` | [Target 商品页](https://www.target.com/p/sony-wh-1000xm5-bluetooth-wireless-noise-canceling-headphones-black/-/A-86314264) |
+
+</div>
+
+### Target 商品评论多形态样例（100 条中节选 4 条）
+
+下表覆盖高星体验反馈、结构耐用差评、佩戴尺码吐槽与品牌官方回复四类典型记录，正文均为接口原文摘录：
+
+<div className="dh-article-table">
+
+| 商品 | 类型 (`comment_type`) | 星级 (`rating_score`) | 评论标题 (`comment_title`) | 评论正文原文摘录 (`comment_text`) | 原链接 |
+| --- | :---: | :---: | --- | --- | --- |
+| Sony XM5 | 买家 (`1`) | 4 | Great Sound cancelling | Sound cancelling is good I miss the voice telling me what mode im in. Apart from that they're great | [Target 原页](https://www.target.com/p/-/A-86314264) |
+| Sony XM5 | 买家 (`1`) | 1 | Not worth it | Bought 10 months ago and the left hinge broke. Frustrating to say the least. The quality of the physical headphones isn’t great... | [Target 原页](https://www.target.com/p/-/A-86314264) |
+| Bose QC | 买家 (`1`) | 3 | Too big for my head | These headphones are amazing! My issue is, my head is too small for them. I really wish that they made them a little bit smaller to begin with... | [Target 原页](https://www.target.com/p/-/A-88914380) |
+| Sony XM5 | 品牌回复 (`3`) | 无星级 | — | Hi Pablosixto! Thank you so much for taking the time to share your feedback! We are delighted to hear that you are loving your new Sony WH-1... | [Target 原页](https://www.target.com/p/-/A-86314264) |
+
+</div>
+
+### BestBuy 美国站评论多形态样例（120 条中节选 4 条）
+
+<div className="dh-article-table">
+
+| 商品 | 类型 (`comment_type`) | 星级 (`rating_score`) | 评论标题 (`comment_title`) | 评论正文原文摘录 (`comment_text`) | 原链接 |
+| --- | :---: | :---: | --- | --- | --- |
+| Bose QC | 买家 (`1`) | 5 | Still works great, after a year. | One year later. Still awesome. Cannot do without in a noisy office. | [BestBuy 原页](https://www.bestbuy.com/site/6554461.p?skuId=6554461) |
+| Sony XM5 | 买家 (`1`) | 5 | dope headphones | great sound, customizable sound setting, comfortable fit, great ANC feature | [BestBuy 原页](https://www.bestbuy.com/site/6505727.p?skuId=6505727) |
+| Sony XM5 | 买家 (`1`) | 2 | Okayish i guess | I think these headphones are just okay, I was buying these thinkthing they would be the best things eve... | [BestBuy 原页](https://www.bestbuy.com/site/6505727.p?skuId=6505727) |
+| Bose QC | 品牌回复 (`3`) | 无星级 | — | Hi, thank you for taking the time to share your feedback on the Bose QuietComfort Headphones. We understand that your experience did not mee... | [BestBuy 原页](https://www.bestbuy.com/site/6554461.p?skuId=6554461) |
+
+</div>
+
+*其余核心字段说明：Target 商品详情共返回 30 个字段，还包含 `highlights`（核心卖点列表）、`rating_info`、`review_count`、`sku_list`；Target 评论（32 个字段）与 BestBuy 评论（37 个字段）均另含 `comment_id`、`parent_comment_id`、`publish_time`、`image_urls` 等字段，方便回溯哪条官方回复对应哪条买家评价。*
+
+<Accordion title={"查看原始 JSON 返回示例（Target 详情 / Target 评论 / BestBuy 评论）"}>
 
 
 ```json
 {
-  "商品标题": "Sony WH-1000XM5 Bluetooth Wireless Noise-Canceling Headphones - Black",
-  "SKU 编号": "86314264",
-  "价格信息": "$399.99",
-  "品牌名称": "Sony"
+  "target_detail": {
+    "product_title": "Sony WH-1000XM5 Bluetooth Wireless Noise-Canceling Headphones - Black",
+    "sku_id": "86314264",
+    "brand_name": "Sony",
+    "category_name": "Wireless Over-Ear Headphones",
+    "price_info": "\"$399.99\""
+  },
+  "target_comment": {
+    "comment_id": "1440b84f-86e2-4851-b8b2-8b5ca94dc684",
+    "comment_type": "1",
+    "rating_score": 4,
+    "comment_title": "Great Sound cancelling",
+    "comment_text": "Sound cancelling is good I miss the voice telling me what mode im in. Apart from that they're great",
+    "publish_time": "2026-11-17T18:44:09"
+  },
+  "bestbuy_comment": {
+    "comment_id": "7270c928-9290-31ed-9be8-4ac81e57adf9",
+    "comment_type": "1",
+    "rating_score": 5,
+    "comment_title": "dope headphones",
+    "comment_text": "great sound, customizable sound setting, comfortable fit, great ANC feature",
+    "comment_time": "2026/12/02 00:58:52"
+  }
 }
 ```
 
 
 </Accordion>
 
-<Accordion title={"查看 Target 商品评论 JSON 返回示例"}>
+## 四、Target 与 BestBuy 数据接入与收费常见问题
 
+**1. 调用这些 Target、BestBuy Data App 大概要花多少钱？查不到会扣费吗？**
 
-```json
-{
-  "评论编号": "1440b84f-86e2-4851-b8b2-8b5ca94dc684",
-  "评分": 4,
-  "评论正文": "Sound cancelling is good I miss the voice telling me what mode im in. Apart from that they're great",
-  "发布时间": "2026-11-17T18:44:09",
-  "SKU编号": "86314264"
-}
-```
+按各 Data App 的调用规则与实际返回条数以人民币透明计费。以本次测试为例，拉取 1 条 Target 商品详情加 220 条双平台最新评论，总计仅 <strong>0.601 元</strong>；调用失败或未获取到数据时不扣数据费。
 
+**2. 评论里混着大量品牌官方回复，会不会拉偏评分和差评统计？**
 
-</Accordion>
+不会。两款评论 Data App 都会通过 `comment_type` 明确标出买家评价（`1`）和品牌回复（`3`），并在品牌回复里保留 `parent_comment_id`。让 AI Agent 在统计星级和问题归因前先按 `comment_type = 1` 筛选，就能拿到干净的买家口碑数据。
 
-<Accordion title={"查看 BestBuy 美国站评论 JSON 返回示例"}>
+**3. 只能查公开页面吗？需要注册美国 Target 或 BestBuy 账号吗？**
 
+不需要登录账号，也不需要配置海外代理，3 款 Data App 均直接读取 Target 与 BestBuy 美国站的公开商品页和公开评论区，不涉及买家隐私或后台销量数据。
 
-```json
-{
-  "评论编号": "7270c928-9290-31ed-9be8-4ac81e57adf9",
-  "评分": 5,
-  "评论正文": "great sound, customizable sound setting, comfortable fit, great ANC feature",
-  "评论时间": "2026/12/02 00:58:52",
-  "评论类型": 1
-}
-```
+**4. 支持哪些 AI Agent 接入？**
 
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，同时支持 MCP、API 和网页端在线运行。
 
-</Accordion>
+## 五、接入 AI Agent，试查 Target 与 BestBuy 买家评论
 
-## 三、实战演示：Target 与 BestBuy 口碑分析
-
-本实战由 **Codex** 于 2026-12-02 执行完成，研究对象为 **Sony WH-1000XM5** 与 **Bose QuietComfort** 两款头戴式降噪耳机，旨在为产品测试、商品页展示与客服说明提供可落地的改进依据。
-
-### 双平台评论与改进分析
-
-**需求：** 负责耳机产品和运营，需要从北美两大零售平台了解买家认可的体验与实际使用问题。分析时需将买家评价与品牌回复单独区分，保留对应评论编号与原文，以便产品、运营和客服团队后续核查。
-
-**可复用的提示词：**
+- <strong>直达官方 Data App</strong>：[Target 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/target-product-detail) · [Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment) · [BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令把商品编号和链接换成你的目标单品即可试查：
 
 <div className="agent-prompt">
 
 ```text
-连接 Data Hub，帮我做一次 Target、BestBuy 买家反馈分析，以 Sony WH-1000XM5 和 Bose QuietComfort 为例。先核对 Sony WH-1000XM5 的 Target 商品信息，再获取两款耳机在两个平台的最新评论，每款在每个平台期望 50 条。区分买家评价与品牌回复，归纳受到认可的体验和使用问题，保留对应原文，并整理产品测试、商品展示和客服说明的改进建议。
+请调用八爪鱼 Data Hub 的 Target 与 BestBuy Data App：
+1. 用 Target 商品详情核对编号 86314264 的标题、品牌和美元售价；
+2. 分别拉取 Target 编号 86314264 与 BestBuy 链接 https://www.bestbuy.com/site/6505727.p?skuId=6505727 最新各 30 条评论；
+3. 按 comment_type 区分买家评价与品牌回复，输出真实买家星级分布、Top 3 吐槽点及原评论摘录。
 ```
 
 </div>
 
-
-**取数与费用：** Codex 先核对 Target 商品详情，再调用双平台评论 Data App，共获取 1 条详情与 220 条评论记录（含 165 条买家评价、55 条品牌回复），总费用 **0.601 元**。
-
-| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Target 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/target-product-detail) | 核对 Sony WH-1000XM5 商品信息 | 1 条 | 0.027 元 | 约 0.5 分钟 |
-| [Target 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/target-comment) | Sony、Bose 各期望 50 条（最新排序） | 100 条 | 0.452 元 | 约 0.5 分钟 |
-| [BestBuy 美国站评论](https://www.bazhuayu.com/apps/SpiderKing999/bestbuy-us-comment) | Sony、Bose 各期望 50 条（最新排序） | 120 条 | 0.122 元 | 约 0.9—1.9 分钟 |
-
-**Target 商品详情原始数据样本（1 条）：**
-
-| 品牌名 (`brand_name`) | 类目名称 (`category_name`) | 所属品类 (`department_name`) | 核心卖点 (`highlights`) | 标签信息 (`label_info`) | 品牌链接 (`brand_url`) |
-| --- | --- | --- | --- | --- | --- |
-| Sony | Wireless Over-Ear Headphones | TV/HOME ELECTRONICS | ["Industry Leading noise cancellation-two p… | [] | /b/sony/-/N-5y720 |
-
-*注：本表展示 6 个关键原始字段；该 Data App 完整返回共 30 个字段，另含 品牌ID (`brand_id`)、类目详情 (`category_details`)、类目ID (`category_id`)、部门ID (`department_id`)、免责声明 (`disclaimers`)、关联推荐帖 (`finds_posts`)、食品说明 (`grocery_disclaimers`)、成分说明 (`ingredients`)、价格信息 (`price_info`)、商品标题 (`product_title`) 等核心返回字段。*
-
-**Target 商品评论原始数据样本（前 3 条，共返回 120 条）：**
-
-| 评论ID (`comment_id`) | 评论时间 (`comment_time`) | 评论标题 (`comment_title`) | 评论正文 (`comment_text`) | 评论地区 (`comment_location`) | 款式规格 (`item_sale_prop`) | 评分/等级 (`level_name`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 9de33565-3334-3149-b977-eff58c96da61 | 2026/11/30 19:30:35 | Still works great, after a year. | One year later. Still awesome. Cannot do without in a noisy office. | — | — | — |
-| fd0b3ce5-fe94-34fd-a82e-eb03a2322502 | 2026/11/29 15:39:57 | If it’s not Bose it’s a waist of time | I tried 4 other brands. Regardless of the reviews Bose is always by far… | — | — | — |
-| 82cbc1b1-1c81-397b-9a92-786cd8b3e4b2 | 2026/11/27 18:03:34 | Great headphones!! | Sound quality is great! Very rich sound. Noise cancellation is excellen… | — | — | — |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 37 个字段，另含 评论类型 (`comment_type`)、评论链接 (`comment_url`)、父评论ID (`parent_comment_id`)、商品标题 (`product_title`)、商品链接 (`product_url`)、发布时间 (`publish_time`)、评分 (`rating_score`)、销售属性 (`sale_prop`)、店铺ID (`shop_id`)、店铺名称 (`shop_name`) 等核心返回字段。*
-
-**BestBuy 商品评论原始数据样本（前 3 条，共返回 100 条）：**
-
-| 评论ID (`comment_id`) | 商品标题 (`item_title`) | 商品价格 (`item_price_text`) | 商品评分 (`item_score_text`) | 推荐购买 (`is_recommended`) | 评论标题 (`comment_title`) | 评论正文 (`comment_text`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 0827a96f-2c08-4052-addc-726f504e87a4 | — | — | — | `false` | Disappointing, not worth the money | Really disappointed with the noise canceling capabilities. Does not per… |
-| 53b3af12-b5a2-47d4-8b99-ad0ad500a904 | — | — | — | `false` | Never again Sony | Battery stopped charging after a few months. Neither Sony or Target hon… |
-| e13d17a3-bfa8-4403-9ac2-5d18c74265cb | — | — | — | `false` | Terrible | We never received the item. Our delivery arrived with the Target tape c… |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 32 个字段，另含 评论类型 (`comment_type`)、销售规格 (`item_sale_specs`)、商品链接 (`item_url`)、原评论ID (`origin_comment_id`)、父评论ID (`parent_comment_id`)、发布时间 (`publish_time`)、发布时间 (`publish_time_text`)、评分 (`rating_score`)、评论者头像 (`reviewer_avatar_url`)、评论者ID (`reviewer_id`) 等核心返回字段。*
-
-![四组商品页评论的样本构成与完整买家原文，评分统计采用买家评价](/assets/datahub/cases/target-bestbuy/02.png)
-
-*图：Target 与 BestBuy 评论样本构成及代表性买家原文*
-
-**分析结论与改进建议：** Codex 分离了 55 条品牌回复，仅基于 165 条真实买家评价提炼出产品测试、商品页展示与客服说明三项落地动作：
-
-| 业务环节 | 核心关注方向 | 来自评论的具体线索与落地建议 |
-| --- | --- | --- |
-| **产品测试** | 佩戴适配、连接稳定性、耐用性 | Sony 重点排查转轴结构、触控灵敏度与耳罩清洁；Bose 重点测试小头围贴合度、音频中断与开机充电逻辑 |
-| **商品页展示** | 通勤降噪、长时佩戴、通话与多设备切换 | 围绕通勤降噪效果、长时间佩戴舒适度与多设备切换准备演示素材，并结合自家实测数据给出明确表达 |
-| **客服说明** | 清洁保养、佩戴调节、故障排查 | 提前补齐耳罩清洁、头梁调节、蓝牙重连与充电异常排查指引，并保留评论编号与原文供团队回查 |
-
-![两款耳机评论提供的产品验证主题，按通勤、佩戴和耐用整理](/assets/datahub/cases/target-bestbuy/03.png)
-
-*图：两款耳机评论提炼的产品验证主题分布*
-
-![耳机竞品研究形成的产品验证、商品页演示与客服说明安排](/assets/datahub/cases/target-bestbuy/04.png)
-
-*图：从买家反馈到产品测试、商品页展示与客服说明的改进安排*
-
-## 四、常见问题
-
-**1. 哪些 AI Agent 可以调用这些 Target、BestBuy Data App？**
-
-八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
-
-**2. 调用 Target、BestBuy Data App 如何计费？**
-
-按各 Data App 的调用启动费与实际返回记录计费，支持单次任务精准控制期望条数。例如本次获取 1 条商品详情和 220 条评论记录，总费用仅 0.601 元，成本清晰可控。
-
-**3. 为什么不自己写脚本获取评论，而要用 Data Hub？**
-
-Target 与 BestBuy 的页面结构、分页参数与评论类型字段（如区分买家评价与品牌回复）各自独立，自研脚本维护成本高。Data Hub 已封装好标准化输入与结构化字段，Agent 无需关心页面解析细节即可直接开展跨平台分析。
-
-**4. BestBuy 评论为什么期望 50 条却返回了 60 条，且包含品牌回复？**
-
-BestBuy 接口按整页返回数据，且官方评论区会将买家评价与品牌回复一并列出。Agent 在分析时可根据返回的 `评论类型` 字段自动过滤或单独统计，确保口碑结论客观准确。
-
-## 五、开始使用
-
-- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
-- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始 Target 与 BestBuy 买家反馈调研。
-- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [Home Depot & Lowe's 数据能力](/zh/datahub/cases/ecommerce/home-depot-lowes)、[亚马逊（Amazon）数据能力](/zh/datahub/cases/ecommerce/amazon)、[Google Play & Trustpilot 评论数据能力](/zh/datahub/cases/customer-feedback/google-play-trustpilot)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 批量排查 Target 与 BestBuy 跨渠道商品差评？2,134 条实测](/zh/insights/headphone-return-analysis)
-
-- [为 AI Agent 接入 Coupang 商品详情与评论数据](/zh/datahub/cases/ecommerce/coupang)
-
-- [为 AI Agent 接入 Google Play、Trustpilot 评论数据](/zh/datahub/cases/customer-feedback/google-play-trustpilot)
-
-- [电商运营 · Data Hub 实战案例目录](/zh/datahub/cases/ecommerce)
+- <strong>结果核对小提示</strong>：拿到结果后，先让 Agent 报出「买家评价条数 + 品牌回复条数 = 返回总条数」，再看星级分布和差评原文，就能快速确认没有混入官方回复。
+- <strong>深入分析与关联平台</strong>：
+  - 完整跨渠道差评拆解方法，见 [Target 与 BestBuy 差评怎么排查？用 AI Agent 定位跨渠道痛点](/zh/insights/headphone-return-analysis)
+  - 延伸查看北美及全球其他电商平台接入：[Home Depot & Lowe’s 数据能力](/zh/datahub/cases/ecommerce/home-depot-lowes) · [亚马逊数据能力](/zh/datahub/cases/ecommerce/amazon) · [Google Play & Trustpilot 评论数据能力](/zh/datahub/cases/customer-feedback/google-play-trustpilot)

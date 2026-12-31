@@ -1,141 +1,179 @@
 ---
-title: "如何用 AI Agent 批量挖掘 Reddit 社区用户痛点与需求？883 条评论实测"
-description: "实测用 AI Agent 接入八爪鱼 Data Hub 串联 3 款 Reddit Data App，花费 2.67 元采集 30 篇热帖与 883 条评论，量化订阅涨价、多端同步等产品痛点以校准 PRD。"
+title: "Reddit 用户需求怎么挖掘？用 AI Agent 提炼产品痛点"
 sidebarTitle: "Reddit 用户需求挖掘"
+og:description: "用 AI Agent 接入八爪鱼 Data Hub 批量获取 Reddit 垂类热帖与嵌套评论，用相关性排序避开杂帖、过滤附和留言，提炼带原话支撑的用户痛点与下轮访谈清单。"
+keywords: ["Reddit 用户需求提炼", "Reddit 竞品吐槽分析", "海外社区用户洞察", "产品需求证据表", "AI Agent 用研分析", "八爪鱼 Data Hub"]
 ---
 
-用 AI Agent 批量挖掘 Reddit 社区用户痛点与真实需求，直接用未登录浏览器访问 10 个页面实测全部遭遇安全拦截（返回 0 条内容）；让 Agent 接入 **AI 原生数据平台**——**八爪鱼 Data Hub**，串联 3 款 Reddit **Data App**，即可批量拉回热帖正文、嵌套评论原文与点赞数做量化归因。
+从 Reddit 讨论中挖掘产品需求，用 AI Agent 先用相关性排序锁定垂类社区的真实吐槽串，再把零散抱怨改写成具体的“场景 + 痛点”，接着剥离纯附和留言、保留独立使用经历，最后沉淀成带原话出处的需求证据表和下轮访谈提纲。按这四步做完，产品经理半天内就能拿到路线图评审的一手依据。
 
-本文以 **Codex** 实测笔记与知识管理工具赛道 **30 篇**热帖、**883 条**评论为例（豆包工作、千问办公、WorkBuddy、Cursor 等主流 Agent 均可沿用）。在 **857 条**有效吐槽中，**订阅涨价（21.5%）**、**多端同步（18.1%）**与**离线本地存储（11.4%）**稳居痛点前三，直接给出下季度 PRD 排期的硬依据。
+在这套流程里，<strong>Agent</strong> 负责调度查询、清洗空评、归类场景并统计竞品提及。到了取数环节，让 Agent 接入 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，由 3 款现成的 Reddit <strong>Data App</strong>（即用型数据工具）免账号拉回热帖正文和嵌套评论。最后，产品团队只需对照原评排定下轮访谈和需求优先级。
 
-| 实测维度 | 核心结果 |
-| :--- | :--- |
-| 数据规模 | 199 条搜索列表、30 篇高相关帖子详情、883 条评论（去重剔除空/已删后保留 857 条有效评论），合计 1,112 条原始记录 |
-| 成本与耗时 | 分阶段提交 70 次任务（部分并行），采集耗时 **16.83 分钟**，接口结算 **2.67 元**（不含大模型费用） |
+下面我们用 <strong>Codex</strong> 接入 Data Hub 实测笔记软件赛道 <strong>30 篇</strong>热帖与 <strong>883 条</strong>评论（耗时 <strong>16.83 分钟</strong>，数据费 <strong>2.67 元</strong>），清洗后从 <strong>857 条</strong>有效评论里锁定<strong>订阅涨价（21.5%）</strong>、<strong>多端同步（18.1%）</strong>和<strong>离线本地存储（11.4%）</strong>三大核心诉求，同时看清了用户正从 Notion/Evernote 大量流向 Obsidian（提及 170 次）。
 
-## 一、Reddit 取数对比：浏览器 vs Data Hub
+## 一、用相关性排序与标题过滤锁定垂类讨论串
 
-2026 年 12 月 16 日针对同一组笔记软件英文检索词，两种取数路径的实测对比如下：
+做 Reddit 产品调研，第一步最容易踩的坑就是选错排序方式。如果直接按 `Top（热门）` 搜通用词，Reddit 会把全站高赞但跟产品毫无关系的娱乐帖（比如 `r/meirl`、`r/cats`、`r/mildlyinfuriating`）混进前排，白白浪费后面拉正文和评论的预算。
 
-| 对比维度 | 未登录直接访问公开网页 | Codex 接入八爪鱼 Data Hub（MCP） |
+挑对讨论串的实用顺序只有三步：
+1. <strong>准备两类关键词</strong>：一类是“品类替代词”（如 `note taking app alternative`），用来抓正在迁移的流失用户；一类是“竞品痛点词”（如 `Notion frustration`、`Evernote alternative`），直接命中使用受挫的老用户；
+2. <strong>优先按相关性（Relevance）排序并限定过去一年</strong>：避免把三年前的过时吐槽和无关高赞热帖混进来；
+3. <strong>二次筛选高相关帖子再下钻</strong>：先让 AI Agent 用 [Reddit 关键词列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-keyword-list) 拉回候选列表，只保留标题或板块明确命中目标品类与竞品的帖子，再调用 [Reddit 帖子详情采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-detail) 和 [Reddit 评论采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-comment) 拉正文和评论。
+
+本次测试中，先按 `Top` 与 `Relevance` 共检索出 <strong>199 条</strong>列表记录；经标题与垂类板块过滤后，精准锁定 <strong>30 篇</strong>高相关讨论帖，几乎全部集中在高浓度垂直社区——`r/Notion`（15 篇）、`r/ObsidianMD`（4 篇）、`r/Evernote`（2 篇）、`r/NoteTaking`（2 篇）、`r/noteapps`（2 篇）。
+
+`Reddit 帖子详情采集` 返回的讨论串核心字段样例如下（30 篇中节选 3 篇）：
+
+<div className="dh-article-table">
+
+| 帖子编号（点击看原帖） | 所属板块 | 发布日期 | 发帖作者 | 帖子标题 |
+| :--- | :--- | :---: | :--- | :--- |
+| [t3_1ye4mu1](https://www.reddit.com/r/Notion/comments/1ye4mu1/i_used_to_recommend_notion_to_everyone_this_week/) | `r/Notion` | 2026-12-06 | `Stv_L` | I used to recommend Notion to everyone. This week I stopped. |
+| [t3_1ws0mbj](https://www.reddit.com/r/Notion/comments/1ws0mbj/the_3_biggest_frustrations_with_notion_right_now/) | `r/Notion` | 2026-09-28 | `pelotonwifehusband` | The 3 Biggest frustrations with Notion right now |
+| [t3_1y62r5p](https://www.reddit.com/r/Evernote/comments/1y62r5p/alternative_to_evernote/) | `r/Evernote` | 2026-11-26 | `Vegetable_Stay_1511` | Alternative to evernote |
+
+</div>
+
+<Tip>
+
+<strong>省钱技巧</strong>：实战时直接只用 `Relevance（相关性）` 排序检索，跳过 `Top` 排序，既能大幅减少无关板块噪音，单轮检索费用还能直接省下约 0.4 元。
+
+</Tip>
+
+## 二、把零散抱怨改写成带原评证据的具体使用场景
+
+拿齐 30 篇热帖的 <strong>883 条</strong>评论后，先剔除 <strong>26 条</strong>空文本或已删除记录（接口自带 `是否删除` 标记）和 <strong>2 条</strong>重复编号，保留 <strong>857 条</strong>有效评论。`Reddit 评论采集` 返回的原始评论字段样例如下（883 条中节选 3 条）：
+
+<div className="dh-article-table">
+
+| 评论编号（点击看原评） | 所属帖子 | 发布日期 | 点赞数 | 评论原文摘录 |
+| :--- | :--- | :---: | :---: | :--- |
+| [t1_og903go](https://www.reddit.com/r/ObsidianMD/comments/1sgu0hb/comment/og903go/) | `t3_1sgu0hb` | 2026-04-15 | 1 | `Should we wait for file duplication fix for iCloud on Windows?` |
+| [t1_19tz800xqups2](https://www.reddit.com/r/Notion/comments/1yijk8k/comment/19tz800xqups2/) | `t3_1yijk8k` | 2026-12-11 | 11 | `I did Obsidian syncing via OneDrive for a while and it wasn't great...` |
+| [t1_19tii865qih0l](https://www.reddit.com/r/Notion/comments/1yag70o/comment/19tii865qih0l/) | `t3_1yag70o` | 2026-12-02 | 2 | `because obsidian is local it’s much faster... So I made the switch to obsidian.` |
+
+</div>
+
+接下来不要只做简单的词云统计——看到“太贵”“难用”这类形容词，产品团队依然不知道该改什么。
+
+让 AI Agent 做主题归类时，要求它把每条高频抱怨统一改写成<strong>「谁在什么场景下遇到什么卡点 → 想要什么替代方案」</strong>，并强制每一条主题都必须附上真实原评链接作为证据：
+
+<div className="dh-article-table">
+
+| 提炼出的需求主题 | 改写后的具体使用场景 | 提及评论数（占比） | 真实用户原话证据（点击核对原评） |
+| :--- | :--- | :---: | :--- |
+| <strong>订阅涨价与免费层受限</strong> | 原本免费跨设备记笔记的用户，遇到基础同步或免费额度被锁进高价付费墙，立刻寻找平价或免费替代品 | 184（<strong>21.5%</strong>） | [Worth keeping in mind if Notion ever starts un-grandfathering free users.](https://www.reddit.com/r/Notion/comments/1yijk8k/comment/19tz800xqups2/) |
+| <strong>跨端同步冲突与移动端迟缓</strong> | 在 Windows、iOS 和 Android 间切换编辑笔记时，用第三方网盘或云同步出现文件重复、同步失败或打开慢 | 155（<strong>18.1%</strong>） | [Should we wait for file duplication fix for iCloud on Windows?](https://www.reddit.com/r/ObsidianMD/comments/1sgu0hb/comment/og903go/) |
+| <strong>离线可用与本地数据主权</strong> | 担心云端工具涨价、断网打不开或停服锁死数据，希望笔记以本地文件保存、随时可离线读写与迁移 | 98（<strong>11.4%</strong>） | [because obsidian is local it’s much faster... So I made the switch to obsidian.](https://www.reddit.com/r/Notion/comments/1yag70o/comment/19tii865qih0l/) |
+| <strong>基础体验欠债与强塞 AI</strong> | 核心文档编辑和数据库性能还没打磨好，反被塞进一堆不需要的低质 AI 功能，导致软件卡顿臃肿 | 15（1.8%） | [Note Taking App Slopocalypse: Alternatives to Notion](https://www.reddit.com/r/Notion/comments/1xwgz9j/note_taking_app_slopocalypse_alternatives_to/) |
+
+</div>
+
+顺手统计全部 857 条评论里的产品提及频次，还能直接画出一张“用户心智迁徙图”：<strong>Notion（215 次）</strong>和 <strong>Evernote（77 次）</strong>是被吐槽和对比的主阵地，而承接流失用户的头部替代品依次是 <strong>Obsidian（170 次）</strong>、<strong>UpNote（37 次）</strong>、<strong>Joplin（25 次）</strong>、<strong>OneNote（23 次）</strong>、<strong>Anytype（23 次）</strong>和 <strong>Apple Notes（15 次）</strong>。
+
+## 三、剥离纯附和留言与字面反讽，保留独立使用经历
+
+Reddit 讨论串里有一个常见陷阱：一条主帖抱怨某个缺点后，下面跟着几十条 `This`、`Agreed`、`100%` 之类的短回复。如果把这些纯附和全部当成独立需求，或者把带反讽的吐槽当成正面好评，需求优先级很容易算歪。
+
+复核评论证据时，让 AI Agent 遵守三条硬规则：
+1. <strong>剥离纯附和短句</strong>：像 `r/Notion` 帖子里的 [`agreed`](https://www.reddit.com/r/Notion/comments/1ws0mbj/comment/pcn859b/) 和 [`This`](https://www.reddit.com/r/Notion/comments/1v9ptj6/comment/p0jaggx/) 这类纯表态留言，可以反映情绪共鸣，但不算“独立使用经历”；只有写出了具体设备、具体报错、具体使用流程或迁移方案的回复，才计入核心场景证据；
+2. <strong>用父级编号看上下文，避开字面误读</strong>：Reddit 评论返回里自带 `父级编号` 字段，比如 `r/ObsidianMD` 热帖里有一句 *"This wreckless growth will be their undoing! A sudden, 25% jump in engineering? Insanity!"*，单看字面像负面差评，结合主帖标题 *"From 3 to 4 engineers!"* 一看就知道是粉丝在善意调侃团队小而精；
+3. <strong>重点看“反向提醒”</strong>：即使用户因为痛恨云端涨价转去了本地工具，评论区依然冒出像“用 OneDrive 同步 Obsidian 体验不好，最后还是买了付费同步服务”（[`t1_19tz800xqups2`](https://www.reddit.com/r/Notion/comments/1yijk8k/comment/19tz800xqups2/)）这样的大实话——说明“本地存储 + 省心付费同步”正是用户真愿意掏钱买单的组合。
+
+## 四、把高频痛点与反例转化成下一轮用户访谈提纲
+
+社区洞察不是拍脑袋直接写死功能清单，而是把验证过的痛点转化成<strong>下一轮深度访谈或小范围原型测试的具体问题</strong>。每条访谈问题都要对应到刚才挖出来的场景与反例，避免问出“你喜不喜欢离线功能”这种空泛问题。
+
+基于本次 857 条评论提炼出的四组高价值访谈问题，产品与用研团队可以直接带进用户访谈或版本评审会：
+
+<div className="dh-article-table">
+
+| 对应需求主题 | 访谈或测试要验证的核心问题 | 对应的产品验证方向 |
 | :--- | :--- | :--- |
-| 可用数据与字段 | 测试 10 页全部返回 HTTP 4xx/5xx，明确提示网络安全拦截；0 篇（无法进入详情页） | 无需个人 Reddit 账号，直接返回结构化数据；199 条搜索结果筛选出 30 篇高相关帖子完整详情（18 个有值字段） |
-| 耗时与接口成本 | 0.67 分钟（仅探测即被拦截）；0 元 | 16.83 分钟（70 次任务分阶段并行完成）；2.67 元人民币 |
-| 长期复跑维护 | 需持续应对网络封锁与登录态 | 页面规则适配由 Data App 维护，每季度换词即可复跑 |
+| <strong>付费墙与迁移底线</strong> | “你上次决定彻底放弃一款常用笔记软件，是哪一项功能开始收费触发的？基础同步和跨端访问你最多愿意接受什么定价？” | 划清免费层底线，避免把基础多端访问锁进高价档位 |
+| <strong>跨端同步痛点</strong> | “你在 Windows 和手机端同时编辑笔记时，最常遇到的同步麻烦是冲突副本、打开慢还是配置太复杂？如果官方提供一键加密同步，你愿意为此单独付费吗？” | 评估内置免配置同步的工程优先级与独立付费意愿 |
+| <strong>离线与数据迁移</strong> | “如果一款工具支持离线编辑和一键导出标准 Markdown，你在日常工作里多久会用到离线模式？最担心迁移时丢失哪类格式（表格、双链还是附件）？” | 明确离线模式与数据导出需要优先保真的核心格式 |
+| <strong>AI 功能边界</strong> | “在记笔记和整理资料时，哪些 AI 弹窗或自动生成会让你觉得打扰？你更希望 AI 默认隐藏、按需唤起，还是直接嵌在编辑器里？” | 避开强塞 AI 带来的臃肿反感，设计克制可控的调用入口 |
 
-## 二、3 款 Reddit Data App 串联与成本
+</div>
 
-Codex 按三步串联 3 款 Reddit Data App：先用 5 组英文词限定过去一年检索（实测发现按 `Top` 排序会混入无关热帖，补查 `Relevance` 排序后精准筛出标题或链接命中笔记软件的 30 篇高相关帖子）；再逐篇拉取帖子正文与互动数；最后对这 30 篇帖子批量采集 883 条评论。
+## 五、查询范围、耗时和费用
 
-| 调用的 Data App | 调用方式与次数 | 返回条数 | 单次耗时（分钟） | 结算费用 |
-| :--- | :--- | :--- | :--- | :--- |
-| [Reddit 关键词列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-keyword-list) | 5 组词分别按 Top 与 Relevance 检索（10 次） | 199 条 | 0.69–1.30 | 0.81 元 |
-| [Reddit 帖子详情采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-detail) | 精选 30 篇笔记软件高相关帖拉正文（30 次） | 30 条 | 0.37–1.07 | 0.63 元 |
-| [Reddit 评论采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-comment) | 对 30 篇帖子逐篇拉取评论（30 次） | 883 条 | 0.35–2.37 | 1.23 元 |
-| **合计** | **70 次调用（0 失败）** | **1,112 条** | **整体 16.83 分钟** | **2.67 元** |
+针对同一组笔记软件英文检索词，对比未登录直接访问和让 AI Agent 接入八爪鱼 Data Hub 的实际表现：
 
-> **实操避坑**：Reddit 关键词搜索优先使用 **Relevance（相关性）** 排序而非 `Top` 排序，可大幅减少无关板块噪音，节省下游帖子详情与评论的采集费用。
+<div className="dh-article-table">
 
-## 三、热帖正文与嵌套评论真实返回样例
+| 对比维度 | 未登录直接访问 Reddit 网页 | AI Agent 接入八爪鱼 Data Hub |
+| :--- | :--- | :--- |
+| <strong>可获取数据</strong> | 测试 10 页全部返回 HTTP 4xx/5xx 与网络安全拦截，拿到 0 篇帖子与 0 条评论 | 免登录稳定取回 <strong>199 条</strong>列表、<strong>30 篇</strong>热帖正文与 <strong>883 条</strong>完整评论 |
+| <strong>分析可用性</strong> | 无法进入讨论串查看嵌套评论与父级关系 | 自带帖子编号、评论编号、父级编号、点赞数与删除标记，可直接清洗归因 |
+| <strong>耗时与数据费</strong> | 0.67 分钟即全部受阻 | 70 次调用（0 失败）总耗时 <strong>16.83 分钟</strong>，接口费 <strong>2.67 元</strong> |
+| <strong>季度复用成本</strong> | 需自行应对网络封锁与登录态变动 | 规则由 Data App 托管，每季度换词即可复跑追踪风向 |
 
-**1. 帖子详情（`Reddit 帖子详情采集`）**：拿齐完整吐槽正文、发帖时间、作者、评论数与点赞数，用来锁定高价值社区讨论（30 篇中节选 3 篇）：
+</div>
 
-| 帖子编号（点击看原帖） | 所属板块 | 帖子标题 | 发帖作者 | 发布日期 |
-| :--- | :--- | :--- | :--- | :--- |
-| [t3_1ye4mu1](https://www.reddit.com/r/Notion/comments/1ye4mu1/i_used_to_recommend_notion_to_everyone_this_week/) | `r/Notion` | I used to recommend Notion to everyone. This week I stopped. | `Stv_L` | 2026-12-06 |
-| [t3_1ws0mbj](https://www.reddit.com/r/Notion/comments/1ws0mbj/the_3_biggest_frustrations_with_notion_right_now/) | `r/Notion` | The 3 Biggest frustrations with Notion right now | `pelotonwifehusband` | 2026-09-28 |
-| [t3_1y62r5p](https://www.reddit.com/r/Evernote/comments/1y62r5p/alternative_to_evernote/) | `r/Evernote` | Alternative to evernote | `Vegetable_Stay_1511` | 2026-11-26 |
+本次共调用 3 款 Reddit Data App（2026 年 12 月 16 日结算，不含大模型费用），平均每篇热帖（含正文和全部评论）的深度调研数据成本不到 <strong>0.09 元</strong>：
 
-<Accordion title={"展开「Reddit 帖子详情采集」全部 18 个有值字段"}>
+<div className="dh-article-table">
 
+| 使用的 Data App | 查询范围与次数 | 实际返回 | 单次耗时（分钟） | 接口费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Reddit 关键词列表采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-keyword-list) | 5 组英文词检索过去一年（10 次） | 199 条 | 0.69–1.30 | 0.81 元 |
+| [Reddit 帖子详情采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-detail) | 精选 30 篇高相关讨论帖拉正文（30 次） | 30 条 | 0.37–1.07 | 0.63 元 |
+| [Reddit 评论采集](https://www.bazhuayu.com/apps/SpiderKing999/reddit-comment) | 30 篇讨论帖逐篇拉取评论（30 次） | 883 条 | 0.35–2.37 | 1.23 元 |
+| <strong>合计</strong> | <strong>70 次调用（0 失败）</strong> | <strong>1,112 条</strong> | <strong>整轮 16.83 分钟</strong> | <strong>2.67 元</strong> |
 
-账号头像链接、账号编号、账号名称、业务标识、评论数、帖子编号、帖子正文、帖子标题、帖子链接、采集时间、图片链接集合、采集目标、点赞数、内容类型、发布时间、标签集合、提交链接、是否无数据（列表采集另含 11 个检索定位字段）。
+</div>
 
+如果想查看这 3 款以及更多 Reddit Data App 的完整返回字段、参数选项与试查用法，可继续阅读对应应用介绍：[Reddit 帖子、评论与账号数据：AI Agent 接入指南](/zh/datahub/cases/social-media/reddit)。
 
-</Accordion>
+## 六、可复制的分析指令与定期更新
 
-**2. 评论原文（`Reddit 评论采集`）**：提取带父级编号、点赞数、发布时间与原评链接的真实讨论，直接做痛点聚类与竞品提及统计（883 条中节选 3 条）：
+### 可直接复制的分析指令
 
-| 评论编号（点击直达原评） | 所属帖子 | 发布日期 | 点赞数 | 评论原文摘录 |
-| :--- | :--- | :--- | :--- | :--- |
-| [t1_og903go](https://www.reddit.com/r/ObsidianMD/comments/1sgu0hb/comment/og903go/) | `t3_1sgu0hb` | 2026-04-15 | 1 | Should we wait for file duplication fix for iCloud on Windows? |
-| [t1_onfs6c0](https://www.reddit.com/r/ObsidianMD/comments/1sgu0hb/comment/onfs6c0/) | `t3_1sgu0hb` | 2026-05-23 | 2 | insane what they built with just 3 engineers |
-| [t1_ol1pxzo](https://www.reddit.com/r/ObsidianMD/comments/1sgu0hb/comment/ol1pxzo/) | `t3_1sgu0hb` | 2026-05-10 | 1 | A 33.33% increase in staff. Amazing growth opportunity. |
-
-<Accordion title={"展开「Reddit 评论采集」全部 19 个有值字段"}>
-
-
-业务标识、评论编号、评论正文、评论类型、评论链接、作者头像链接、作者编号、作者名称、帖子编号、采集时间、图片链接集合、是否删除、采集关键词、点赞数、父级编号、发布时间、提交链接、是否无数据、时区标记。
-
-
-</Accordion>
-
-## 四、857 条有效吐槽与 PRD 优先级结论
-
-筛选后的 30 篇核心帖子高度集中在 `r/Notion`（15 篇）、`r/ObsidianMD`（4 篇）、`r/Evernote`（2 篇）、`r/NoteTaking`（2 篇）、`r/noteapps`（2 篇）等垂类高活跃社区。剔除 26 条空文本或已删除记录与 2 条重复键后，对全部 **857 条有效评论**做多标签需求统计，结果直接给产品团队排出清晰优先级：
-
-### 高频吐槽与 PRD 排序
-
-| PRD 痛点 / 需求主题 | 提及评论数 | 占 857 条比例 | 下季度 PRD 校准动作 |
-| :--- | :--- | :--- | :--- |
-| **订阅涨价 / 付费墙 / 免费替代** | 184 | **21.5%** | 避免把基础多端访问或核心同步能力锁进高价付费墙，设计清晰友好的免费层 |
-| **多端同步 / iCloud 与移动端体验** | 155 | **18.1%** | 把 Windows/iOS/Android 跨端无冲突同步与移动端冷启动速度列为 P0 工程项 |
-| **离线可用 / 本地存储 / 数据主权** | 98 | **11.4%** | 支持标准 Markdown 导出与离线编辑，打消用户对云端锁死和停服的焦虑 |
-| **速度卡顿 / 臃肿与 AI 功能堆砌** | 15 | 1.8% | 警惕“AI Slop（强塞低质 AI 功能）”反感，优先做好核心数据库与基础体验打磨 |
-
-### 竞品心智迁徙
-
-统计全部 857 条评论中各笔记工具的真实提及频次，可以直观看到用户在吐槽旧工具时正在流向谁：
-- **核心被吐槽/对比主阵地**：`Notion`（**215 次**）、`Evernote`（**77 次**）——用户核心不满集中在基础功能欠债、订阅涨价与体验臃肿。
-- **承接流失用户的头部替代品**：`Obsidian`（**170 次**，遥遥领先）、`UpNote`（**37 次**）、`Joplin`（**25 次**）、`OneNote`（**23 次**）、`Anytype`（**23 次**）、`Apple Notes`（**15 次**）。这意味着产品如果要吃下 Notion/Evernote 的流失红利，**“本地/离线 + 丝滑多端同步 + 合理定价”** 是最容易打动海外用户的差异化切口。
-
-## 五、可复用 Agent 提示词与周期复跑方案
-
-### 可复用提示词
+把 `<占位项>` 换成你的产品赛道、竞品名称和预算上限，发给已接入八爪鱼 Data Hub 的 AI Agent 即可跑出完整的需求证据表和访谈提纲：
 
 <div className="agent-prompt">
 
 ```text
-请调用八爪鱼 Data Hub 的 Reddit Data App，帮我做一轮海外笔记软件用户吐槽调研，用来校准下季度 PRD：
-1. 用 5 组英文词（如 note taking app alternative、Notion frustration、Evernote alternative）按 Relevance 相关性排序检索过去一年的帖子；
-2. 筛选 30 篇标题或板块强相关的讨论帖，拉取帖子详情正文与全部评论；
-3. 剔除空文本和已删除记录后，按“价格与付费墙”“多端同步与移动端”“离线与本地数据主权”“速度与功能臃肿”统计提及占比，同时统计各替代竞品的提及排行，输出附原帖与原评链接的 PRD 优先级建议。
+请用八爪鱼 Data Hub 的 3 款 Reddit Data App，帮我从 Reddit 社区提炼「<填写产品赛道，如海外笔记软件/跨境ERP/设计工具>」的真实用户痛点与产品需求（总数据预算控制在 <如 4 元> 以内）。
+
+检索词建议（限定过去一年，统一按 Relevance 相关性排序）：
+- 品类替代词：<如 xxx alternative / best xxx app>
+- 竞品吐槽词：<如 竞品A frustration / switching from 竞品B>
+
+请按四步执行：
+1. 用 Reddit 关键词列表采集检索上述关键词，只保留标题或板块明确与本赛道相关的讨论串，挑选 <25–30> 篇高讨论帖子；
+2. 用 Reddit 帖子详情采集拉取正文，再用 Reddit 评论采集获取全部评论，按评论编号去重，剔除空文本和已删除记录；
+3. 将有效评论按具体使用场景归纳核心痛点，剥离纯附和短句（如 agreed / This），结合主帖上下文复核反讽或反例，同时统计各竞品与替代品的提及频次；
+4. 基于高频痛点和典型反例，输出可直接用于下一轮用户访谈的验证问题。
+
+请输出三张表，并附上本次实际数据费用与耗时：
+- 社区与数据清洗统计表（检索条数、入选帖数、原始评论数、剔除空删数与有效评论分母）；
+- 需求场景与证据表（场景描述、提及条数与占比、每条主题附 1–2 条可点击的原评链接，以及竞品迁徙排行）；
+- 下一轮用户访谈提纲（对应痛点、具体追问与待验证产品方向）。
 ```
 
 </div>
 
+### 定期更新建议
 
-### 周期复跑建议
+建议在<strong>每季度规划产品路线图前</strong>，或竞品发布大版本与调价公告后复跑一次。因为每条帖子（`t3_`）和评论（`t1_`）都有唯一编号，下次只需按编号去重追踪新增吐槽；直接采用 Relevance 排序跑 30 篇热帖，单次数据费约 <strong>2.2–2.7 元</strong>。
 
-由于每条帖子和评论均带有唯一的**帖子编号（`t3_`）与评论编号（`t1_`）**，每季度规划路线图或大版本发版前复跑同一组检索词，即可按编号去重追踪新增吐槽和竞品风向变化。
-如需查看本场景所涉各款 Data App 的完整字段说明、计费规则与更多业务用法，可继续阅读对应应用介绍：[AI Agent 接入 Reddit 帖子、评论与账号数据](/zh/datahub/cases/social-media/reddit)。
+## 七、常见问题
 
-## 六、Reddit 数据接入与复用常见问题
+**Q1：评论里有不少“已删除”或空文本记录，会拉偏统计比例吗？**
 
-**1. 批量采 30 篇 Reddit 帖子 + 近九百条评论大概要花多少钱？**
+不会。接口返回自带 `是否删除` 字段，清洗时直接剔除空文本、已删除和重复编号记录，再以剩余有效评论作为统一分母计算占比即可（本次从 883 条原始记录中筛出 857 条有效评论）。
 
-本次 199 条列表 + 30 篇详情 + 883 条评论共执行 70 次任务，八爪鱼 Data Hub 实际结算 **2.67 元人民币**（不含大模型费用），平均每篇帖子（含详情与全部评论）约 **0.089 元**；如果检索阶段直接只用 Relevance 排序不跑 Top，费用还能再省约 0.4 元。
+**Q2：除了做软件和 SaaS 用研，这套 Reddit 洞察方法适合消费硬件或跨境电商吗？**
 
-**2. 为什么 Reddit 搜索建议用 Relevance 而不是 Top？**
+非常适合。比如做咖啡机、耳机、露营装备或宠物用品，只需要把关键词换成对应品类词和垂类板块（如 `r/espresso`、`r/headphones`、`r/CampingGear`），一样能挖出比电商短评更深入的长期使用痛点和改装需求。
 
-实测发现按 `Top` 排序会召回全站高赞但与品类无关的娱乐帖（如 `r/meirl`、`r/cats`）；改用 `Relevance` 相关性排序并限定时间窗，能直接命中 `r/Notion`、`r/ObsidianMD` 等精准垂类板块。
+**Q3：如果只关注某 1–2 篇已知热帖，有必要接入 Data Hub 吗？**
 
-**3. 评论里的“缺文本”或“已删除”记录会影响统计吗？**
+如果只是临时看 1 篇已知帖子里的几条热评，在已登录浏览器里直接翻最快；但需要跨多组词扫盘、拉几十篇帖子近千条评论做主题聚类和竞品迁徙统计时，交给 AI Agent 搭配 Data Hub 批量拉取更省时也更稳定。
 
-不会。本次 883 条原始评论中有 26 条缺文本或已删除记录，接口自带 `是否删除` 标记，让 Agent 清洗剔除后再按有效样本（857 条）算占比即可。
+**Q4：除了 Codex，其他 AI Agent 也能用这套方法吗？**
 
-**4. 如果只想看某 1 篇已知 Reddit 帖子的几条热评，还需要接 Data Hub 吗？**
-
-单看 1 篇帖子在已登录的浏览器里直接打开最快；但涉及多关键词扫盘、批量采集几十篇帖子近千条评论做需求量化与竞品迁徙统计时，直接访问极易触发 Reddit 网络安全拦截，交给 AI Agent 搭配八爪鱼 Data Hub 批量执行更稳。
-
-**5. 除了 Codex，其他 AI Agent 也能复用这套流程吗？**
-
-可以。八爪鱼 Data Hub 并非 Codex 专属，**豆包工作、千问办公、WorkBuddy** 可通过内置连接器直接接入，**Claude Code、Cursor、Kimi Work、OpenClaw** 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用本文的 Data App 组合与提示词即可跑出同等结构化数据（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。
-
-## 相关推荐
-
-- [如何用 AI Agent 监测 Google Play 与 Trustpilot 竞品口碑？1,510 条评论实测](/zh/insights/app-review-analysis)
-
-- [如何用 AI Agent 批量做知乎蓝海选题与声量排查？330 条搜索热榜实测](/zh/insights/zhihu-topic-research)
-
-- [社媒运营 · 场景实战目录](/zh/insights/scenarios/social-media)
+可以。八爪鱼 Data Hub 并非 Codex 专属，<strong>豆包工作、千问办公、WorkBuddy</strong> 可通过内置连接器直接接入，<strong>Claude Code、Cursor、Kimi Work、OpenClaw</strong> 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用上面的 Data App 组合与分析指令（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。

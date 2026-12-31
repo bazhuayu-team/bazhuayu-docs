@@ -1,0 +1,152 @@
+---
+title: "政府采购与招投标商机数据：AI Agent 接入指南"
+sidebarTitle: "政府采购与招投标"
+og:description: "八爪鱼 Data Hub 提供覆盖拟建项目审批、招标公告、政府采购与中标结果的免登录 Data App，支持 AI Agent 全链路扫标找商机，附 AI 与算力 82 条实测样例（0.484 元）与试查指令。"
+keywords: ["政府采购爬虫", "招投标数据抓取", "中国政府采购网采集", "拟建项目审批查询", "中标结果批量导出", "政企商机监测 API", "八爪鱼 Data Hub"]
+---
+
+政企销售和售前团队想跑在同行前面：在发标前数月从 <strong>拟建审批</strong> 里锁定大额立项业主、标中实时盯住 <strong>中国政府采购网</strong> 和 <strong>161 家央企招标平台</strong> 的预算与截标日、标后一键复盘 <strong>中标结果</strong> 里的竞品报价，可以直接让 AI Agent 调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>20+ 款</strong>现成 <strong>招投标 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把分散在全国公共资源交易平台、政府采购网、央国企采购网和投资项目审批监管平台的公告封装成统一免登录取数小工具：把关键词、省份和日期范围交给 Agent，就能拿回带统一社会信用代码、预算金额、中标公司和公告正文 Markdown 的商机台账。
+
+![八爪鱼 Data Hub 中搜索「政府采购」的 Data App 列表](/assets/datahub/cases/gov-procurement/01.png)
+
+*图：八爪鱼 Data Hub 中的政府采购与招投标相关 Data App（平台目前已上架 20+ 款，覆盖标前、标中、标后全周期）*
+
+## 一、能查到哪些政府采购与招投标数据
+
+目前八爪鱼 Data Hub 提供 <strong>20+ 款</strong>免登录招投标与政府采购 Data App（全国综合库 4 款 + 央国企/省市专项库 15+ 款 + 海外美国联邦采购 1 款），下表梳理最核心的 <strong>7 款常用能力</strong>，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 核心 7 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 标前拟建审批 | [拟建项目审批公示](https://www.bazhuayu.com/apps/data_hunter/cn-proposed-projects) | 广东/浙江/全国投资审批监管平台 | 地区、行业关键词、最低总投资（万元）、天数 | 国家统一项目代码、项目名、建设单位、统一社会信用代码、总投资、审批阶段与结果 |
+| 标中综合招标 | [招标采购公告](https://www.bazhuayu.com/apps/data_hunter/cn-tender-notices) | 全国公共资源、161 家央企及电网/移动/能源 | 关键词、省份、来源平台、业务类型、是否读正文 | 标题、来源平台、招标人、代理机构、预算金额、投标截止时间、正文 Markdown |
+| 标中政府采购 | [政府采购公告](https://www.bazhuayu.com/apps/data_hunter/cn-gov-procurement) | 中国政府采购网中央与地方公开标讯 | 关键词、公告类型、中央/地方范围、地区、日期、是否读详情 | 采购人、预算金额、截标/开标时间、中标金额、中标供应商、正文 Markdown |
+| 标后中标复盘 | [中标结果](https://www.bazhuayu.com/apps/data_hunter/cn-tender-awards) | 全国与行业中标公示与成交额 | 关键词、省份、来源或指定项目链接 | 中标人明细（公司名、信用代码、标包、精确成交额）、招标人、正文 Markdown |
+| 运营商专项 | [中国移动采购与招标网-采购公告](https://www.bazhuayu.com/apps/slzc81gz/cmcc-procurement-app) / [中标结果公示](https://www.bazhuayu.com/apps/slzc81gz/cmcc-award-app) | 中国移动各省公司 ICT 采招 | 关键词 | 采购省公司、公告类型、标题、发布日期、正文 |
+| 能源石化专项 | [中国石化物资电子招投标交易平台招标公告](https://www.bazhuayu.com/apps/SpiderByte/epec-bidding-notices) | 中石化设备与数字化招标 | 关键词 | 公告编号、标题、发布时间、正文、附件名 |
+| 海外联邦政采 | [SAM.gov 美国联邦合同机会采集与监控](https://www.bazhuayu.com/apps/SpiderByte/sam-gov-scraper) | 出海 B2B 美国联邦政府标讯 | 查询条件 | 公告编号、标题、招标号、公告类型、原链接 |
+
+</div>
+
+## 二、适用业务场景与 Data App 选型
+
+招投标商机分「标前」「标中」「标后」三个黄金阶段。按团队职责挑对 1–4 款组合起来跑，可以把人工每天 2 小时的搜标压缩到几分钟：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐选用的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>标前 3–12 个月锁定大额立项业主提前切入</strong> | [拟建项目审批公示](https://www.bazhuayu.com/apps/data_hunter/cn-proposed-projects) | 用 `project_code`、建设单位和统一社会信用代码对接 CRM，在挂网招标前就切入方案交流（深入拆解可看 [政府采购与招投标全链商机扫描实战](/zh/insights/ai-procurement)） |
+| <strong>每日自动推送最新可投招标与政采商机</strong> | [招标采购公告](https://www.bazhuayu.com/apps/data_hunter/cn-tender-notices) + [政府采购公告](https://www.bazhuayu.com/apps/data_hunter/cn-gov-procurement) | 设近 1 天日期窗口 + 核心业务词，自动提取预算、采购人和投标截止日排期投标，单日全链成本不到 0.20 元 |
+| <strong>摸排竞品中标份额、成交价带与总包伙伴</strong> | [中标结果](https://www.bazhuayu.com/apps/data_hunter/cn-tender-awards) | 自动从长公告里拆出结构化中标公司名单与精确成交金额，识别直接对手和可合作供货的集成商 |
+| <strong>聚焦运营商、石化或海外联邦垂直大客户</strong> | [中国移动采购公告](https://www.bazhuayu.com/apps/slzc81gz/cmcc-procurement-app) / [中国石化招标公告](https://www.bazhuayu.com/apps/SpiderByte/epec-bidding-notices) + [SAM.gov 美国联邦合同机会](https://www.bazhuayu.com/apps/SpiderByte/sam-gov-scraper) | 针对重点垂直大客户单独盯标，不漏掉任何框架集采和标包动态 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>过滤空结果说明行</strong>：全国多源检索时，无命中的子来源会返回一行“没有结果”的说明（不计费），统计有效商机条数前让 AI Agent 自动滤除这类说明行即可。
+- <strong>警惕政采原网站偶发的「元/万元」单位误填</strong>：部分采购公告原文会把 600,000 元错写成 600,000 万元，建议让 Agent 汇总预算时对超过 1 亿元的单条异常值自动标红提醒人工核验原文。
+- <strong>高峰期部分详情未读到自动免扣费</strong>：中国政府采购网偶发单页限流时，`政府采购公告` 会返回已读到的全量列表与成功详情，未读到的详情条目<strong>不扣费</strong>，之后可直接传对应 `url` 单独补读。
+
+## 三、政府采购与招投标实测样例：拟建、招标与中标公告返回
+
+为了验证全生命周期三阶段雷达的实际产出，我们以 <strong>政企 AI、算力、大模型与服务器</strong> 为例，4 路并行拉取：广东/浙江近 30 天算力拟建审批（14 条）、大模型招标（7 条有效）、服务器政府采购（30 条有效）与人工智能中标结果（31 条有效）。共返回 <strong>82 条</strong>有效商机（另有 9 条无结果说明行），单条有效商机均价仅 <strong>0.0059 元</strong>，总费用 <strong>0.484 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 原始 / 有效条数 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [拟建项目审批公示](https://www.bazhuayu.com/apps/data_hunter/cn-proposed-projects) | 广东+浙江，`算力`，近 30 天 | 14 / 14 条 | 约 0.19 分钟 | 0.070 元 |
+| [招标采购公告](https://www.bazhuayu.com/apps/data_hunter/cn-tender-notices) | `大模型`，最多 15 条+正文 | 15 / 7 条有效（8 条说明行） | 约 1.05 分钟 | 0.023 元 |
+| [政府采购公告](https://www.bazhuayu.com/apps/data_hunter/cn-gov-procurement) | `服务器`，公开招标+中标+详情 | 30 / 30 条（22 详情成功，8 详情未读免扣） | 约 4.93 分钟 | 0.079 元 |
+| [中标结果](https://www.bazhuayu.com/apps/data_hunter/cn-tender-awards) | `人工智能`，最多 10 条 | 32 / 31 条有效（1 条说明行） | 约 2.55 分钟 | 0.312 元 |
+| <strong>合计</strong> | <strong>4 款 Data App 全周期并行</strong> | <strong>91 / 82 条有效商机</strong> | <strong>并行等待约 5.84 分钟</strong> | <strong>0.484 元</strong> |
+
+</div>
+
+### 三阶段代表商机样例（各节选 2–3 条）
+
+<div className="dh-article-table">
+
+| 商机阶段 | 地区 | 建设单位 / 采购人 | 项目名称或公告标题原文 | 关键金额 / 项目代码 |
+| :---: | :---: | --- | --- | --- |
+| 标前拟建 | 广东梅州 | 广东慧丰智算科技有限公司 | 广东省丰顺县慧丰算力中心项目 | 总投资 <strong>190,097.00 万元</strong> · `2612-441423-04-01-674410` |
+| 标前拟建 | 广东佛山 | 佛山市三水聚龙湾数智产业投资有限公司 | 产发聚龙湾·算力电力装备产业园项目 | 总投资 <strong>15,466.62 万元</strong> · `2612-440607-04-01-355290` |
+| 标中招标 | 山东省 | 山东省计算中心 | 行业大模型智能技术平台和海洋多源多变量数据系统的测试竞争性磋商公告 | 采购/资审公告 · `SDGP370000000202602011796` |
+| 标中政采 | 北京 | 清华大学 | 清华大学高性能GPU服务器及高性能并行存储系统采购项目（第二次）公开招标公告 | 公开招标（预算 242.5 万元） |
+| 标中政采 | 广东 | 深圳计算科学研究院 | 深圳计算科学研究院服务器项目（标一）（A）招标公告 | 公开招标（预算 540 万元） |
+| 标后中标 | 江西省 | 修元科技（江西）有限公司 | 修元科技江西有限公司修正BNCT核医疗AI医疗机器人和人工智能产业园项目EPC... | 交易结果公示（`2026-12-24`） |
+| 标后中标 | 重庆市 | 重庆商务职业学院 | 重庆商务职业学院产教融合实训基地设备更新项目第一批标包6（人工智能教科研平台） | 交易结果公示（成交 600.4 万元） |
+
+</div>
+
+*其余核心字段说明：拟建审批返回 24 个字段（含 `construction_unit_credit_code`、`scale_content`、`approval_result`）；政府采购返回 29 个字段（含 `url`、`agency`、`project_no`、`body_markdown`）；中标结果返回 22 个字段（含结构化中标人数组、精确成交额与 `url`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（拟建项目审批公示）"}>
+
+
+```json
+{
+  "province": "广东",
+  "city": "佛山",
+  "stage": "立项",
+  "project_code": "2612-440607-04-01-355290",
+  "project_name": "产发聚龙湾·算力电力装备产业园项目",
+  "construction_unit": "佛山市三水聚龙湾数智产业投资有限公司",
+  "construction_unit_credit_code": "91440607MAKULDLY21",
+  "total_investment_wan": 15466.62,
+  "approval_item": "企业投资项目备案",
+  "approval_result": "已备案",
+  "approval_date": "2026-12-24"
+}
+```
+
+
+</Accordion>
+
+## 四、招投标数据接入与收费常见问题
+
+**1. 调用政府采购与招投标 Data App 如何计费？**
+
+按实际成功获取的公告与详情条数透明计费：招标与政采列表 <strong>0.001 元/条</strong>（读正文加 0.002 元/条），中标结果 <strong>0.002 元/条</strong>（读正文加 0.008 元/条），拟建审批 <strong>0.005 元/条</strong>。本次全链拉取 82 条有效商机合计仅 <strong>0.484 元</strong>，无结果说明行和未读到的详情均不扣费。
+
+**2. 标前「拟建项目审批」里的项目代码有什么用？**
+
+国家统一项目代码（如 `2612-440607-04-01-355290`）会贯穿一个项目从立项备案、环评规划到后续公开招标的全流程，方便销售与 CRM 持续追踪同一大项目进展。
+
+**3. 需要注册各省交易中心或央企供应商账号才能查吗？**
+
+不需要。全部核心 Data App 均免登录读取公开挂网的审批公示、招标公告和中标结果。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查政府采购与招投标商机
+
+- <strong>直达核心 Data App</strong>：[拟建项目审批公示](https://www.bazhuayu.com/apps/data_hunter/cn-proposed-projects) · [招标采购公告](https://www.bazhuayu.com/apps/data_hunter/cn-tender-notices) · [政府采购公告](https://www.bazhuayu.com/apps/data_hunter/cn-gov-procurement) · [中标结果](https://www.bazhuayu.com/apps/data_hunter/cn-tender-awards)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的细分产品词即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的拟建项目审批公示、政府采购公告 与 中标结果 Data App：
+1. 查广东、浙江近 30 天含关键词「算力」的拟建审批项目（每省最多 10 条），输出建设单位、信用代码与总投资；
+2. 查中国政府采购网含关键词「服务器」的最新 15 条公开招标公告并读详情，剔除异常单位后列出采购人、预算与截标日；
+3. 查含关键词「人工智能」的最新 10 条中标结果，提取中标单位与成交金额，整理成三阶段商机台账。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：将拟建审批中的建设单位信用代码与标中采购人、标后高频中标总包商分别建档，既能抓直接投标机会，也能拓展生态集成商合作伙伴。
+- <strong>深入分析与关联平台</strong>：
+  - 完整全链商机雷达与异常预算清洗方法，见 [政府采购招投标商机建库：用 AI Agent 整理可跟进项目清单](/zh/insights/ai-procurement)
+  - 延伸查看其他商业情报平台接入：[东方财富与新浪财经 A 股投研能力](/zh/datahub/cases/eastmoney-sina) · [全网新闻与网页正文能力](/zh/datahub/cases/public-opinion/news) · [Google & Yahoo 地图门店拓客能力](/zh/datahub/cases/lead-generation/google-yahoo-maps)

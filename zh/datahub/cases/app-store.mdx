@@ -1,0 +1,171 @@
+---
+title: "App Store 榜单、评论与 ASO 排名数据：AI Agent 接入指南"
+sidebarTitle: "App Store"
+og:description: "八爪鱼 Data Hub 提供覆盖全球榜单、多地区用户评论、商店详情与 ASO 关键词排名追踪的 App Store 免登录 Data App，附美区 79 条实测样例（0.195 元）与试查指令。"
+keywords: ["App Store 爬虫", "App Store 评论导出", "App Store 榜单抓取", "ASO 关键词排名查询", "iOS 竞品评论采集", "AI Agent App Store API", "八爪鱼 Data Hub"]
+---
+
+出海 iOS 产品经理和增长团队想盯紧全球 <strong>App Store</strong> 免费/畅销榜新面孔、按版本号拆解竞品最新版本差评，同时追踪核心商业词的 ASO 排名占位，可以直接让 AI Agent 调用 <strong>八爪鱼 Data Hub</strong> 里的现成 <strong>App Store Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把苹果商店各国榜单、多地区评论接口和 ASO 词位查询封装好的免登录取数小工具：不用买昂贵的第三方 ASO 年费订阅，把 App ID、国家代码和关键词发给 Agent，就能一次拿回干净的结构化表格。
+
+![八爪鱼 Data Hub 中搜索「App Store」的 Data App 列表](/assets/datahub/cases/app-store/01.png)
+
+*图：八爪鱼 Data Hub 中的 App Store 相关 Data App（平台持续丰富，涵盖榜单、详情、评论与 ASO 全链路）*
+
+## 一、能查到哪些 App Store 榜单与评论数据
+
+目前八爪鱼 Data Hub 上架了覆盖全球 <strong>70+ 国家/地区</strong> 的多款免登录 App Store Data App，下表精选最常用的 <strong>7 款核心能力</strong>，覆盖「多国免费/付费/畅销榜单」「轻量多地区评论」「详情与评论一体采集」以及「ASO 关键词排名追踪」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 核心 7 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 全球榜单 | [App Store 榜单](https://www.bazhuayu.com/apps/data_hunter/app-store-charts) | 全球主流国家/地区 | 国家列表、榜单类型（免费/付费/畅销）、分类、前 N 名 | 排名、App ID、包名、应用名、开发者、主分类、评分、评分数、价格 |
+| 轻量评论 | [App Store 评论](https://www.bazhuayu.com/apps/data_hunter/app-store-reviews) | 全球多国公开评论（支持增量） | App ID 列表、国家列表、排序、条数上限、起始日期 `since` | 评论 ID、星级、标题、正文、应用版本号、作者、发布时间 |
+| 多区评论 | [App Store 评论采集（slzc81gz）](https://www.bazhuayu.com/apps/slzc81gz/appstore-reviews) / [App Store 用户评论采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/app-store-reviews) | 全球公开评论扩展字段 | App ID / 链接、国家代码、条数上限 | 标准化星级、评论标题与正文、版本号、投票与时间字段 |
+| 应用详情 | [App Store 应用数据采集](https://www.bazhuayu.com/apps/slzc81gz/appstore-scraper) | 商店详情元数据与更新记录 | App ID 或应用链接清单 | 应用名、开发者、描述、截图、定价、内购、最新版本与评分分布 |
+| 详情+评论 | [App Store 应用与评论采集](https://www.bazhuayu.com/apps/slzc81gz/apple-app-store-scraper) | 一站式拿详情与评论 | 应用链接或关键词 | 应用基础资料、描述、定价与评论列表 |
+| ASO 词位 | [App Store 关键词排名追踪（ASO Rank Tracker）](https://www.bazhuayu.com/apps/Matrix_He/appstore-keyword-tracker) | 70 个国家/地区 ASO 排位 | 最多 <strong>100 个</strong>关键词、地区、Top N（最多 50）及 `my_app_id` | 排名位置、App ID、应用名、开发者、评分、评分数、是否自家应用 |
+
+</div>
+
+## 二、适用业务场景与 Data App 选型
+
+App Store 生态的 Data App 数量多，选对「低成本高频」和「深度扩展」的组合，可以把每周竞品监控控制在几毛钱以内：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐选用的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>每日巡检美/日/欧各国榜单新面孔与爆品</strong> | [App Store 榜单](https://www.bazhuayu.com/apps/data_hunter/app-store-charts) | 按 `countries` 和 `top_free` / `top_grossing` 拉取前 20–100 名，低至 0.0005 元/条，快速发现冲榜新品 |
+| <strong>按版本号排查竞品发版差评与付费墙反弹</strong> | [App Store 评论](https://www.bazhuayu.com/apps/data_hunter/app-store-reviews) | 传多款竞品 `app_id` + 起始日期 `since`，低至 0.0003 元/条，重点看 `app_version` 与 1–2 星差评骤增点 |
+| <strong>监控核心商业词的 ASO 排名与新锐黑马</strong> | [App Store 关键词排名追踪（ASO Rank Tracker）](https://www.bazhuayu.com/apps/Matrix_He/appstore-keyword-tracker) | 传核心词看 Top 10–50 格局，或传入 `my_app_id` 定期追踪自家与竞品的词位升降 |
+| <strong>拉齐 iOS 与 Android 双端口碑对照</strong> | [App Store 评论](https://www.bazhuayu.com/apps/data_hunter/app-store-reviews) + [Google Play 应用评价采集](https://www.bazhuayu.com/apps/SpiderByte/google-play-reviews) | 同一版本发版后，同时看苹果端和安卓端差评是否一致，快速区分单端 Bug 还是通用体验问题 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>榜单和评论极便宜，ASO 词位按需精挑核心词</strong>：`App Store 榜单`（0.0005 元/条）与 `App Store 评论`（0.0003 元/条）几乎没有试错成本；`ASO Rank Tracker` 为 0.009 元/条，建议精选最核心的 10–30 个高转化词定期监控。
+- <strong>善用 `since` 参数做周更增量差评巡检</strong>：在 `App Store 评论` 里填上周日期作为 `since`，每次只拉新增评论，既不重复花钱也方便按周看差评走势。
+- <strong>ASO 排名不含 Apple 私有热度分</strong>：公开商店数据提供准确的 Top 50 排位、评分与评分数，但不含苹果后台私有 Search Popularity 指数。
+
+## 三、App Store 实测样例：三区榜单、应用详情与评论返回
+
+为了验证「榜单 + 竞品评论 + ASO 词位」三路并行能力，我们以美区效率与视频剪辑赛道为例，一次发起 3 个任务：拉取美区免费总榜前 20（另可扩展多国对比）、CapCut 与 Notion 美区最新评论各 20 条，以及 `video editor` 和 `ai notes` 两个商业词的美区 ASO Top 10。三路并行返回 <strong>79 条</strong>有效记录（榜单 20 + 评论 40 + ASO 19），实际等待约 <strong>1.16 分钟</strong>，总费用 <strong>0.195 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [App Store 榜单](https://www.bazhuayu.com/apps/data_hunter/app-store-charts) | 美区 iPhone 免费总榜前 20（`top_free`） | 20 条 | 约 0.57 分钟 | 0.010 元 |
+| [App Store 评论](https://www.bazhuayu.com/apps/data_hunter/app-store-reviews) | CapCut（`1500855883`）与 Notion（`1232780281`）美区各 20 条 | 40 条（1–2 星 28 条 + 3–5 星 12 条） | 约 0.46 分钟 | 0.014 元 |
+| [App Store 关键词排名追踪](https://www.bazhuayu.com/apps/Matrix_He/appstore-keyword-tracker) | `video editor`、`ai notes` 美区 Top 10 | 19 条 | 约 1.16 分钟 | 0.171 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 并行</strong> | <strong>79 条</strong> | <strong>并行等待约 1.16 分钟</strong> | <strong>0.195 元</strong> |
+
+</div>
+
+### 美区免费榜与 ASO 关键词排位样例（节选）
+
+<div className="dh-article-table">
+
+| 来源维度 | 排名 | App ID (`app_id`) | 应用名称 (`app_name`) | 开发者 | 评分 / 评分数 |
+| --- | :---: | :---: | --- | --- | :---: |
+| 美区免费总榜 | 1 | `6767364919` | Trump Accounts: Official App | U.S. Department of the Treasury | 4.90 / 111,918 |
+| 美区免费总榜 | 3 | `6760173601` | Muse from Meta | Meta Platforms, Inc. | 4.84 / 1,284,040 |
+| ASO `ai notes` | 1 | `1276437113` | Otter Transcribe Voice Notes | Otter.ai, Inc. | 4.80 / 93,313 |
+| ASO `ai notes` | 3 | `6739429409` | Granola - AI Meeting Notes | Granola inc | 4.96 / 14,858 |
+| ASO `ai notes` | 8 | `1232780281` | Notion: Notes, Tasks, AI | Notion Labs, Incorporated | 4.77 / 91,006 |
+
+</div>
+
+### 美区最新用户评论多形态样例（40 条中节选 4 条）
+
+40 条最新评论中 <strong>1–2 星占 70.0%（28 条，其中 1 星 25 条）</strong>，其余 3–5 星共 12 条（28+12 = 40 条）。下表展示付费墙反弹、UI 改版吐槽、生态集成缺口与中评反馈：
+
+<div className="dh-article-table">
+
+| 应用名称 | 评论 ID (`review_id`) | 星级 | 标题 (`title`) | 评论正文原文摘录 (`content`) | 商店页 |
+| --- | :---: | :---: | --- | --- | --- |
+| Notion | `14942381754` | 1 | Not Apple aligned | It doesn’t connect to any of Apples calendars, emails,notes witho... | [App Store](https://apps.apple.com/us/app/id1232780281) |
+| Notion | `14939287015` | 1 | new update | before the notion ui update, this app was perfect. i absolutely a... | [App Store](https://apps.apple.com/us/app/id1232780281) |
+| Notion | `14937729019` | 3 | LOVE! But.... | Really love this app, has decent flow, great programming that all... | [App Store](https://apps.apple.com/us/app/id1232780281) |
+| CapCut | `14950348456` | 1 | STOP MAKING EVERYTHING PRO | A lot of us editors have been using CapCut for years, it is unfair to... | [App Store](https://apps.apple.com/us/app/id1500855883) |
+
+</div>
+
+*其余核心字段说明：榜单另含 `bundle_id`、`price`、`release_date`、`app_url`；评论另含 `app_version`、`author`、`published_at`、`country`；ASO 词位另含 `genre`、`price`、`is_my_app`。*
+
+<Accordion title={"查看原始 JSON 返回示例（ASO 关键词排名 / 用户评论）"}>
+
+
+```json
+{
+  "aso_rank_item": {
+    "rank_id": "us:ai notes:6739429409",
+    "keyword": "ai notes",
+    "country": "us",
+    "position": 3,
+    "app_id": "6739429409",
+    "app_name": "Granola - AI Meeting Notes",
+    "rating": 4.95934,
+    "rating_count": 14858,
+    "is_my_app": false
+  },
+  "review_item": {
+    "app_id": "1232780281",
+    "app_name": "Notion: Notes, Tasks, AI",
+    "review_id": "14939287015",
+    "rating": "1",
+    "title": "new update",
+    "content": "before the notion ui update, this app was perfect...",
+    "published_at": "2026-12-21T03:29:52Z"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、App Store 数据接入与收费常见问题
+
+**1. 调用 App Store Data App 费用怎么算？部分失败或缺失怎么算？**
+
+均按实际成功返回的条数透明计费（榜单低至 <strong>0.0005 元/条</strong>、评论低至 <strong>0.0003 元/条</strong>、ASO 排名 <strong>0.009 元/条</strong>），未成功获取或缺失的项不收费。本次 3 路并行取回 79 条数据总计仅 <strong>0.195 元</strong>。
+
+**2. 能同时查美、日、韩、英、德等多国榜单和评论吗？**
+
+可以。`App Store 榜单` 与 `App Store 评论` 均支持在参数里一次性传入多个国家代码（如 `["us", "jp", "gb"]`），单次调用就能拉回多国对照表。
+
+**3. 需要苹果开发者账号或 App Store Connect 权限吗？**
+
+不需要。全部 Data App 均免登录读取公开商店榜单、评论与搜索结果，不涉及私有下载量或后台收入数据。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接调用。
+
+## 五、接入 AI Agent，试查 App Store 榜单与评论
+
+- <strong>直达核心 Data App</strong>：[App Store 榜单](https://www.bazhuayu.com/apps/data_hunter/app-store-charts) · [App Store 评论](https://www.bazhuayu.com/apps/data_hunter/app-store-reviews) · [App Store 关键词排名追踪](https://www.bazhuayu.com/apps/Matrix_He/appstore-keyword-tracker) · [App Store 应用数据采集](https://www.bazhuayu.com/apps/slzc81gz/appstore-scraper)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标 App ID 和核心词即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 App Store 榜单、评论与 ASO 排名追踪 Data App：
+1. 拉取美区（us）免费总榜前 20 名；
+2. 拉取 CapCut（1500855883）与 Notion（1232780281）美区最新评论各 20 条，按版本号归纳 Top 3 差评原因；
+3. 查询关键词 ai notes 在美区的前 10 名应用，列出评分最高的新锐竞品及差异化亮点。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：在 ASO 结果里把「评分数少于 2 万但排进前 5、评分高于 4.8」的应用标出来，通常就是赛道里增长最快的新锐黑马，非常适合马上补查它的最新评论和详情页卖点。
+- <strong>配套实践洞察</strong>：[App Store 出海应用差评怎么排查？用 AI Agent 结合榜单与 ASO 找机会](/zh/insights/app-store-aso)
+- <strong>延伸查看关联应用与口碑平台</strong>：[Google Play & Trustpilot 评论数据能力](/zh/datahub/cases/customer-feedback/google-play-trustpilot) · [Reddit 用户需求数据能力](/zh/datahub/cases/social-media/reddit) · [YouTube 竞品评测数据能力](/zh/datahub/cases/social-media/youtube)

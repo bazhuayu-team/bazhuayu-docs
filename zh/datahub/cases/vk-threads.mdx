@@ -1,0 +1,180 @@
+---
+title: "VK 与 Threads 海外社媒数据：AI Agent 接入指南"
+sidebarTitle: "VK & Threads"
+og:description: "八爪鱼 Data Hub 提供 8 款免登录 VK 与 Threads Data App，支持 AI Agent 获取俄语社媒社群、帖评、全站关键词舆情及 Threads 品牌账号动态，附真实样例（0.559 元）与试查指令。"
+keywords: ["VK 爬虫", "VK 社区数据抓取", "Threads 爬虫", "Threads 帖子采集", "俄语社媒舆情监测", "海外社媒数据接口", "八爪鱼 Data Hub"]
+---
+
+出海运营想在常规社媒之外，同时盯住俄语区最大社交平台 <strong>VK（ВКонтакте）</strong> 的百万级品牌社群与俄语评论，以及 Meta 旗下高增长对话社区 <strong>Threads</strong> 上的竞品发声，可以直接让 AI Agent 调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>8 款</strong>现成 <strong>Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把 VK 社群墙、全站俄语搜帖和 Threads 公开主页封装好的免登录取数小工具：不用申请俄区 API 审批、也不用搭海外环境，把社群短名、关键词或 Threads 账号发给 Agent，就能拿回结构化粉丝规模、帖子正文与互动数据。
+
+![八爪鱼 Data Hub 中搜索「VK」的 Data App 列表](/assets/datahub/cases/vk-threads/01.png)
+
+*图：八爪鱼 Data Hub 中的 VK 相关 Data App（搜索「Threads」可找到对应的 Threads 公开账号帖子 Data App）*
+
+## 一、能查到哪些 VK 与 Threads 社媒数据
+
+目前八爪鱼 Data Hub 提供 <strong>8 款</strong>免登录 VK 与 Threads Data App（7 款 VK + 1 款 Threads），覆盖俄语区社群档案与联系人、全站关键词舆情、主页帖子与评论、达人粉丝视频，以及 Threads 公开品牌/KOL 主页帖子，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 8 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| VK 社群档案 | [VK 社群详情采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-communities) | VK 公开社群与品牌主页 | 社群链接/短名/ID 数组（最多 <strong>5,000 个</strong>） | 社群 ID、名称、成员数、官方认证、行业类别、简介、官网、地址、公开联系邮箱/电话 |
+| VK 帖子评论 | [VK 帖子与评论采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-posts) | 指定 VK 社群或个人墙 | 最多 100 个链接、条数、日期过滤、每帖评论数 | 帖子 ID、正文、发布时间、点赞/评论/转发/阅读数、附件与评论数组 |
+| VK 墙帖采集 | [VK 帖子采集](https://www.bazhuayu.com/apps/donglichun/vk-posts) | 指定 VK 公开主页/社群墙 | 最多 100 个来源，每帖最多 100 条一级评论 | 帖子 ID、正文、转发原帖、互动指标、附件与一级评论 |
+| VK 全站搜词 | [VK 全站关键词帖子与深度评论搜索](https://www.bazhuayu.com/apps/biyu/vk-keyword-search) | 俄语区全站关键词舆情 | 核心关键词（支持品牌+机型/竞品对比/#话题），最多翻 10 页 | 命中帖子正文、时间、互动、单帖最多 50 条真实评论与嵌套回复 |
+| VK 达人档案 | [VK 用户资料采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-profiles) | 俄语区 KOL 个人资料背调 | 最多 <strong>5,000 个</strong>用户链接/短名/ID | 用户 ID、姓名、粉丝数、城市、职业、认证状态 |
+| VK 粉丝视频 | [VK 用户粉丝列表采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-followers) / [VK 视频与短视频采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-videos) | 个人粉丝名单 / VK 视频与 Clips | 最多 100 个用户 / 100 个频道或 50 个关键词 | 粉丝主页名单；视频标题、时长、播放与互动数、发布者 |
+| Threads 动态 | [Threads 公开账号帖子](https://www.bazhuayu.com/apps/data_hunter/threads-account-posts) | Meta Threads 公开品牌/KOL 主页 | 最多 <strong>50 个</strong>账号或主页链接（最多 10,000 条，可选起始日） | 帖子 ID、短码、正文、发布时间、点赞/回复/转发/引用/分享、图片视频与账号粉丝数 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+VK 负责吃透俄罗斯与独联体俄语私域阵地，Threads 负责补充欧美科技与消费品牌的新兴对话阵地。按出海区域把这组 Data App 组合起来，能高效支撑四类日常运营任务：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>俄语区竞品官号规模摸底与 BD 外联</strong> | [VK 社群详情采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-communities) + [VK 用户资料采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-profiles) | 批量拉取竞品或渠道社群的成员规模、官方认证、简介里的 Telegram 入口以及公开媒体/广告联系邮箱 |
+| <strong>追踪俄语区品牌声量、帖子互动与用户吐槽</strong> | [VK 帖子与评论采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-posts) + [VK 全站关键词帖子与深度评论搜索](https://www.bazhuayu.com/apps/biyu/vk-keyword-search) | 既能盯住已知竞品官号墙上的发帖和评论，也能按品牌+机型词全站搜俄语买家的真实反馈 |
+| <strong>俄语区短视频与 KOL 受众排查</strong> | [VK 视频与短视频采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-videos) + [VK 用户粉丝列表采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-followers) | 评估俄区科技/好物达人的视频播放互动与粉丝构成 |
+| <strong>监控欧美科技品牌与 KOL 的 Threads 活跃度</strong> | [Threads 公开账号帖子](https://www.bazhuayu.com/apps/data_hunter/threads-account-posts) | 批量传入 10–50 个竞品和行业领袖账号，按起始时间增量拉新帖，对比点赞、回复与转发热度 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>VK 帖子与评论分开计费，按需开关评论</strong>：`VK 帖子与评论采集` 对主帖和评论分别计费；如果只盯发帖频率和阅读点赞走势，把 `include_comments` 设为 `false` 能省下大部分费用。
+- <strong>Threads 批量查多账号时自动过滤状态行</strong>：如果清单里某个账号没开通 Threads、设为私密或暂无新帖，`Threads 公开账号帖子` 会返回一条不收费的状态行（如 `status: not_available`）。让 AI Agent 统计前先按 `post_code` 非空过滤即可。
+- <strong>按区域把两条监测线分开维护</strong>：VK 以俄语为主、偏重东欧电商与本土品牌生态；Threads 以英语及欧美受众为主，建议分别并入俄区社媒和欧美社媒两条监测流程。
+
+## 三、VK 与 Threads 实测样例：社区帖子与评论真实返回
+
+为了验证俄语区与欧美增量社媒的并行取数表现，我们同时发起 3 路测试：查 VK 官方及俄区两大电商（Wildberries、Ozon）共 4 个社群档案；拉取 VK 官方墙最新 10 帖及每帖 3 条评论（共 30 条评论）；拉取 Threads 上 `openai` 与 `anthropicai` 的公开帖子。三路并行返回 <strong>29 条有效主记录 + 30 条 VK 评论</strong>（另含 1 条不计费 Threads 状态行），实际等待约 <strong>1.53 分钟</strong>，总费用 <strong>0.559 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [VK 社群详情采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-communities) | VK 官方、Mini Apps、Wildberries、Ozon 共 4 个社群 | 4 个社群档案 | 约 0.07 分钟 | 0.044 元 |
+| [VK 帖子与评论采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-posts) | `vk.com/team` 最新 10 帖 × 每帖 3 评 | 10 帖 + 30 条评论 | 约 0.50 分钟 | 0.410 元 |
+| [Threads 公开账号帖子](https://www.bazhuayu.com/apps/data_hunter/threads-account-posts) | `openai` 与 `anthropicai` | 15 条有效帖 + 1 条 `not_available` 状态行 | 约 1.29 分钟 | 0.105 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 并行</strong> | <strong>29 条主记录 + 30 条评论</strong> | <strong>并行等待约 1.53 分钟</strong> | <strong>0.559 元</strong> |
+
+</div>
+
+### VK 4 大社群档案返回样例（完整 4 条）
+
+<div className="dh-article-table">
+
+| 社群 ID (`community_id`) | 社群名称 (`name`) | 成员数 (`members_count`) | 认证 | 原链接 |
+| :---: | --- | ---: | :---: | --- |
+| `22822305` | ВКонтакте（VK 官方主群） | 14,210,551 | 是 | [VK 主群](https://vk.com/vk) |
+| `15111376` | OZON | 2,004,668 | 是 | [OZON 社群](https://vk.com/ozon) |
+| `9695053` | WILDBERRIES | 1,162,157 | 是 | [WB 社群](https://vk.com/wildberries_shop) |
+| `166562603` | VK Mini Apps | 243,724 | 是 | [Mini Apps 社群](https://vk.com/vkappsdev) |
+
+</div>
+
+### VK 帖子与嵌套评论样例（10 帖 30 评中节选 3 组）
+
+<div className="dh-article-table">
+
+| 帖子 ID (`post_id`) | 主帖正文原文摘录 (`text`) | 首条用户评论原文摘录 | 原帖链接 |
+| :---: | --- | --- | --- |
+| `-22822305_1743994` | Встречайте совершенно новый ВКонтакте — это наше самое масштабное обновление... | `[id107501984\|Егор], а у вас регион какой? У меня просто Турция, я подумала...` | [VK 原帖](https://vk.com/wall-22822305_1743994) |
+| `-22822305_1764615` | Воздухан, Данил Колбасенко и «Сикс севен» — главные мемы 2026 😎 Вместе с сервис... | Мемы смешные только в вк в других приложениях посмешнее будет | [VK 原帖](https://vk.com/wall-22822305_1764615) |
+| `-22822305_1764187` | Новогодние статусы не стали ждать 31 декабря и уже пробрались в каталог 🎄 Устана... | Что произошло? Увидела только вернувшись домой с работы. Размеры фотографий умен... | [VK 原帖](https://vk.com/wall-22822305_1764187) |
+
+</div>
+
+### Threads 公开帖子多形态样例（16 行中节选 4 行，含 1 状态行）
+
+<div className="dh-article-table">
+
+| 账号 (`account`) | 状态 (`status`) | 点赞 / 回复 | 帖子正文原文 (`text`) | 原链接 |
+| --- | :---: | :---: | --- | --- |
+| `openai` | `ok` | 668 / 48 | What else can GPT-6.3 Astra do? | [Threads 原帖](https://www.threads.com/@openai/post/DhEpi-RnpTg) |
+| `openai` | `ok` | 423 / 44 | lol anyway here are more awesome Astra builds | [Threads 原帖](https://www.threads.com/@openai/post/DhPPXiDG5Gk) |
+| `openai` | `ok` | 287 / 43 | Skydive in action | [Threads 原帖](https://www.threads.com/@openai/post/Dg_xtGxCDiI) |
+| `anthropicai` | `not_available` | — | （无可用公开帖，不计费状态行） | — |
+
+</div>
+
+*其余核心字段说明：VK 社群档案返回 15 个字段（含 `website`、`address`、公开邮箱如 `press@vk.com`）；VK 帖子与评论还含阅读量、附件与楼层评论时间；Threads 帖子返回 25 个字段（含 `repost_count`、`quote_count`、`share_count`、`video_urls`、`is_pinned` 等）。*
+
+<Accordion title={"查看原始 JSON 返回示例（VK 社群 / Threads 帖子）"}>
+
+
+```json
+{
+  "vk_community": {
+    "community_id": 15111376,
+    "name": "OZON",
+    "screen_name": "ozon",
+    "is_verified": true,
+    "members_count": 2004668,
+    "website": "https://www.ozon.ru/",
+    "url": "https://vk.com/ozon"
+  },
+  "threads_post": {
+    "account": "openai",
+    "post_code": "DhEpi-RnpTg",
+    "status": "ok",
+    "posted_at": "2026-12-18T02:10:42Z",
+    "like_count": 668,
+    "reply_count": 48,
+    "text": "What else can GPT-6.3 Astra do?",
+    "url": "https://www.threads.com/@openai/post/DhEpi-RnpTg"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、VK 与 Threads 数据接入与收费常见问题
+
+**1. 调用 VK 与 Threads Data App 如何计费？空账号会收费吗？**
+
+均按实际成功返回的记录条数透明计费：VK 社群 <strong>0.008–0.009 元/个</strong>，VK 帖子 <strong>0.015 元/帖 + 0.008 元/评</strong>，VK 用户资料低至 <strong>0.0002 元/人</strong>，Threads 帖子 <strong>0.007 元/帖</strong>（无启动费）。本次 3 路并行合计 <strong>0.559 元</strong>；像 `anthropicai` 这类无公开帖的状态行不计费。
+
+**2. Threads 能按关键词搜索或抓取帖子下面的评论吗？**
+
+`Threads 公开账号帖子` 主打按公开账号拉取发帖流与互动指标（最多 50 个账号），不含全站关键词搜索和帖子评论区；如果需要看品牌在 Meta 系（含 Threads）投放的广告素材，可搭配使用 `Facebook 广告库`。
+
+**3. 俄语看不懂，VK 社群简介和俄语评论怎么快速消化？**
+
+Data App 会完整保留俄语原文、官网外链和公开邮箱，AI Agent 读取后可以直接翻译为中文、提炼核心吐槽点，并把公开联系邮箱与官网链接汇总成表。
+
+**4. 需要注册俄区 VK 账号或海外 Threads 账号吗？支持哪些 AI Agent？**
+
+全部 8 款 Data App 均免登录读取公开内容。支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接调用。
+
+## 五、接入 AI Agent，试查 VK 或 Threads 公开内容
+
+- <strong>直达核心 Data App</strong>：[VK 社群详情采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-communities) · [VK 帖子与评论采集](https://www.bazhuayu.com/apps/Mrbaibai/vk-posts) · [VK 全站关键词帖子与深度评论搜索](https://www.bazhuayu.com/apps/biyu/vk-keyword-search) · [Threads 公开账号帖子](https://www.bazhuayu.com/apps/data_hunter/threads-account-posts)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标俄区社群或 Threads 账号即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 VK 与 Threads Data App：
+1. 用 VK 社群详情采集核对 vk.com/wildberries_shop 与 vk.com/ozon 的成员数、官网和公开联系方式；
+2. 用 Threads 公开账号帖子拉取 openai 最新 10 条帖子，过滤状态行后统计点赞与回复中位数；
+3. 输出俄语社群量级与欧美品牌 Threads 活跃度简报，保留原文链接。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：在俄语区做跨境电商运营，可以把 `VK 社群与全站舆情` 和 [Wildberries 与 Avito 俄语电商数据](/zh/datahub/cases/wildberries-avito) 结合起来看，同时掌握站内商品评价与站外社群口碑。
+- <strong>配套实践洞察</strong>：[VK 和 Threads 品牌声量怎么监测？用 AI Agent 跟踪出海双平台动态](/zh/insights/vk-threads)
+- <strong>延伸查看其他海外社媒平台接入</strong>：[X（Twitter）数据能力](/zh/datahub/cases/social-media/x) · [Instagram 数据能力](/zh/datahub/cases/social-media/instagram) · [Facebook 数据能力](/zh/datahub/cases/social-media/facebook)

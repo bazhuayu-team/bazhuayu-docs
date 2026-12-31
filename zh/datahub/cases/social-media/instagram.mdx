@@ -1,66 +1,140 @@
 ---
-title: "为 AI Agent 接入 Instagram 账号、Reels 与评论数据"
-description: "八爪鱼 Data Hub（AI 原生数据平台）提供 4 款 Instagram Data App，支持豆包工作、千问办公、WorkBuddy、Claude Code、Codex、Cursor 等主流 Agent 一键接入，覆盖账号信息、Reels 列表、帖子详情与评论采集。本文包含能力速览、家居好物账号实战（3 个账号、20 条 Reels、108 条评论，共 0.280 元）及常见问题。"
+title: "Instagram 账号、Reels 与评论数据：AI Agent 接入指南"
 sidebarTitle: "Instagram"
+og:description: "八爪鱼 Data Hub 提供 10 款 Instagram Data App，支持 AI Agent 批量获取公开账号资料、Reels 列表、帖子详情、评论与粉丝关注列表，附 151 条实测样例（0.280 元）与试查指令。"
+keywords: ["八爪鱼 Data Hub", "AI Agent Instagram 数据接口", "INS Data App", "Instagram Reels 数据 API", "INS 达人数据导出", "Instagram 评论接口"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+手里有一批海外对标达人的 Instagram 用户名，想让 AI Agent 一次查清粉丝体量、近期 Reels 文案互动，并把评论区里的真实需求从领链接口令里剥离出来，可以直接接入 <strong>八爪鱼 Data Hub</strong> 里的 <strong>10 款</strong>现成 <strong>Data App</strong>。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Instagram 的公开账号信息、Reels 视频列表、帖子详情与评论数据，按实际成功获取的数据条数以人民币透明计费（任务失败不计费）。
+这里的 <strong>Data App</strong>，就是专门为 Agent 封装好的 Instagram 标准取数工具：把用户名或帖子短码传进去，不用自己研究网页抓取，就能直接拿回带账号 ID、点赞评论数、发布时间和评论正文的干净数据。
 
-本文先介绍 **4 款 Instagram Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以家居好物账号为例，演示一次完整的账号研究与评论分析（共获取 3 个账号资料、20 条 Reels、20 条帖子详情与 108 条评论，合计 151 条，总费用 **0.280 元**），附可直接复制的提示词、原始数据样本与分析结论。
+![八爪鱼 Data Hub 中的部分 Instagram Data App](/assets/datahub/cases/instagram/01.jpg)
 
-![Data Hub 中搜索 Instagram 的部分应用，包含账号、Reels、帖子详情与评论采集](/assets/datahub/cases/instagram/01.jpg)
+*图：八爪鱼 Data Hub 中的部分 Instagram Data App，目前已扩展至 10 款*
 
-*图：八爪鱼 Data Hub 中的 Instagram Data App，支持由 Agent 按社媒研究任务自动串联调用。*
+## 一、能查到哪些 Instagram 账号与 Reels 数据
 
-## 一、Instagram 数据能力速览
+目前八爪鱼 Data Hub 提供 <strong>10 款</strong> Instagram Data App，覆盖「账号背景核验」「Reels 与图文帖子列表」「实时与历史帖子详情」「评论读取」「粉丝与关注关系网络」和「关键词发现」六大环节，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| 采集内容 | 公开账号资料、Reels 视频列表、帖子正文与互动数据、帖子评论 |
-| 支持范围 | Instagram 公开账号与内容 |
-| 可用应用 | 共 4 款 Instagram Data App |
-| 批量能力 | 账号资料与帖子详情支持清单批量传入；Reels 列表单次 1–1000 条 |
-| 接入方式 | AI Agent（MCP）、API、SDK、网页端 |
-| 本篇实测规模 | 3 个账号资料、20 条 Reels、20 条帖子详情、108 条评论（共 151 条） |
-| 本篇实测费用 | **0.280 元** |
+### 10 款 Data App 概览
 
-### 4 款 Data App 能力矩阵
+<div className="dh-article-table">
 
-只需把目标账号用户名或研究需求发给 Agent，它会按「账号核验 → 拉取 Reels 短码 → 补齐帖子详情 → 采集评论」的链路自动调度，涉及多个账号或帖子时分次调用并汇总。
-
-| 场景分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| 账号资料 | [Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info) | 公开账号背景核验 | 用户名清单（不带 `@` 或主页链接） | 账号编号、展示名称、个人简介、粉丝数、关注数、认证状态 |
-| 视频列表 | [Instagram Reel列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list) | 获取账号近期短视频 | 单个账号编号、期望 1–1000 条 | Reel 编号、Reel 短码（shortcode）、账号 ID |
-| 帖子详情 | [Instagram 帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail) | 批量取文案与互动数据 | 帖子短码清单 | 帖子短码、账号名称、帖子正文、发布时间、点赞数、评论数 |
-| 评论采集 | [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 分析受众反馈与互动意图 | 单个帖子短码、期望条数 | 评论编号、评论正文、内容短码、发布时间、点赞数 |
+| 账号资料 | [Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info) | Instagram 公开账号 | 用户名清单（不带 `@` 或主页链接） | 账号 ID、展示全名、简介、粉丝数、关注数、认证状态、商业账号标记、主页外链 |
+| 视频列表 | [Instagram Reel列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list) | 公开账号近期 Reels | 单个账号 ID，期望 1–1,000 条 | Reel 编号、帖子短码（shortcode）、所属账号 ID |
+| 帖子列表 | [Instagram 账号帖子 ID 列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-post-ids) | 公开账号全量图文/视频 | 账号 ID、期望采集条数 | 帖子编号、帖子短码、发布时间、所属账号 ID |
+| 帖子详情 | [Instagram 帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail) | 公开帖子与 Reels 详情 | 帖子短码清单（支持批量） | 帖子短码、账号名、完整文案、发布时间、点赞数、评论数、话题标签、音视频链接 |
+| 历史回溯 | [Instagram 帖子详情历史查询](https://www.bazhuayu.com/apps/rookieyao/instagram-detail-history) | 归档历史帖子数据 | 帖子短码清单、分页参数 | 帖子短码、历史文案、点赞数、评论数与记录时间 |
+| 评论采集 | [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 公开帖子与 Reels 评论区 | 单个帖子短码、期望条数 | 评论 ID、评论正文、评论者用户名、点赞数、回复数、发布时间、父评论 ID |
+| 关键词发现 | [Instagram 关键词搜索（登录方案）](https://www.bazhuayu.com/apps/rookieyao/instagram-keyword-search) | 按词发现达人与内容 | 关键词、期望条数 | 命中账号、帖子短码、正文摘要与基础互动 |
+| 粉丝画像 | [Instagram 粉丝列表实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-fans) | 公开账号实时粉丝列表 | 账号 ID、期望条数 | 粉丝账号 ID、用户名、显示名称、私密/认证标记 |
+| 历史粉丝 | [Instagram 粉丝列表历史查询](https://www.bazhuayu.com/apps/rookieyao/instagram-fans-history) | 归档粉丝列表分页读取 | 账号 ID、分页参数 | 粉丝账号 ID、用户名、历史归档记录 |
+| 关注网络 | [Instagram 关注列表实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-follow-list) | 公开账号关注清单 | 账号 ID、期望条数 | 被关注账号 ID、用户名、名称与认证状态 |
 
-## 二、Data App 选用指南
+</div>
 
-1. **账号核验与 Reels 拉取**：先用 `Instagram 账号信息采集` 把公开用户名转为数字 `账号编号` 并核验粉丝量与简介，再将 `账号编号` 传给 `Instagram Reel列表采集` 获取每条视频的 `Reel 短码`。
-2. **帖子详情与评论深度拆解**：拿到 `Reel 短码`（如 `DgKzUTeB9xQ`）后，批量传入 `Instagram 帖子详情实时采集` 获取正文、点赞与评论数，再针对高互动内容调用 `Instagram 评论采集` 拆解受众真实反馈。
+## 二、适用业务场景与 Data App 选型
 
-<Accordion title={"查看帖子详情与评论 JSON 返回示例"}>
+10 款 Instagram Data App 按「账号 → 短码 → 详情 → 评论/关系」逐层衔接。按不同业务目标选对组合，既省调用步数又避免拿到冗余数据：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐选用的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>海外建联达人筛选与受众真伪核验</strong> | [Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info) + [Reel 列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list) + [帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail) + [评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 核对粉丝量、近期 Reels 互动稳定性，并从评论区区分真消费咨询与纯口令刷屏（深入拆解可看 [Instagram 达人批量筛选实战](/zh/insights/instagram-creator-screening)） |
+| <strong>拆解同行爆款短视频文案与钩子</strong> | [Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info) + [Reel 列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list) + [帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail) | 批量拉出竞品近 10–30 条 Reels 文案、话题标签、点赞与评论数，找出高转化内容结构 |
+| <strong>从评论区挖真实场景与新品选题</strong> | [Instagram 帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail) + [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 先剥离文案里引导的“回复 `DETAILS` / `LINK` 领链接”评论，再从剩余非口令评论里提取真实痛点与衍生需求 |
+| <strong>拓展同圈层合作达人或竞品矩阵</strong> | [Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info) + [关注列表实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-follow-list) / [粉丝列表实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-fans) | 通过头部达人的关注清单快速发现同品类腰部创作者或合作合作品牌 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>不需要手动找账号 ID 和帖子短码</strong>：把不带 `@` 的用户名发给 AI Agent，它会自动先跑 `Instagram 账号信息采集` 拿到数字 `account_id`，再交给 `Reel列表采集` 拿到 `shortcode`（帖子短码），一路串联到底。
+- <strong>区分短视频与全量图文入口</strong>：只看短视频互动选 `Instagram Reel列表采集`；如果目标账号以图文轮播为主，选 `Instagram 账号帖子 ID 列表采集`。
+- <strong>分析好物号评论前先过滤触发词</strong>：海外带货达人普遍使用 ManyChat 等工具引导粉丝评论指定单词领链接，单条视频里口令评论占比可能超过 90%。让 Agent 先拆分「口令领链评论」与「真实讨论评论」，才能既评估转化热度又不误判用户反馈。
+
+## 三、Instagram 实测样例：账号画像、Reels 互动与评论返回
+
+为了验证整条「账号 → Reels → 详情 → 评论」链路的字段完整度，我们以海外家居好物达人为例，先核验 3 个候选账号，再对 `brookes_buys` 和 `toponlinefinds` 各拉 10 条 Reels 及对应详情，最后挑选 4 条不同居家场景的 Reels 获取 108 条评论。全链路共返回 <strong>151 条</strong>记录，总费用 <strong>0.280 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info) | 3 个家居好物候选用户名 | 3 条 | 约 0.7 分钟 | 0.019 元 |
+| [Instagram Reel列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list) | 2 个账号各取 10 条 Reels | 20 条 | 约 0.7–0.9 分钟/次 | 0.026 元 |
+| [Instagram 帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail) | 批量传入 20 条 Reels 短码 | 20 条 | 约 1.0 分钟 | 0.121 元 |
+| [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 4 条场景 Reels 各期望 30 条评论 | 108 条（98 条口令 + 10 条非口令） | 约 0.5–1.2 分钟/次 | 0.114 元 |
+| <strong>合计</strong> | <strong>4 款 Data App</strong> | <strong>151 条</strong> | <strong>全链路约 7.2 分钟</strong> | <strong>0.280 元</strong> |
+
+</div>
+
+### 账号档案返回样例（3 个账号完整返回）
+
+<div className="dh-article-table">
+
+| 账号 ID (`account_id`) | 用户名 (`keyword`) | 展示全名 (`full_name`) | 粉丝数 (`fans_count`) | 认证 | 原主页 |
+| :---: | --- | --- | :---: | :---: | --- |
+| `32441089087` | `toponlinefinds` | CIARA ANDRUS ｜ AMAZON FINDS | 522,090 | 是 | [Instagram 主页](https://www.instagram.com/toponlinefinds) |
+| `18842162951` | `the_bargainsisters` | The Bargain Sisters® ｜ Amazon Deals & Steals | 987,740 | 是 | [Instagram 主页](https://www.instagram.com/the_bargainsisters) |
+| `56570975669` | `brookes_buys` | Brooke JuLyn | 889,064 | 是 | [Instagram 主页](https://www.instagram.com/brookes_buys) |
+
+</div>
+
+### Reels 详情返回样例（20 条中节选 3 条）
+
+<div className="dh-article-table">
+
+| 账号 (`account_name`) | 点赞数 (`like_count`) | 评论数 (`comment_count`) | 帖子文案原文摘录 (`content_text`) | 原链接 |
+| --- | :---: | :---: | --- | --- |
+| `brookes_buys` | 29,013 | 15,651 | Comment: CLEAN and I will send you my favorite kitchen cleaners. The yellow spray is a mul... | [Reels 原页](https://www.instagram.com/p/DLcnEBCuXd8) |
+| `brookes_buys` | 834 | 209 | Comment: WARM and stay warm and cozy while you work with this foldable leg warmer and soft... | [Reels 原页](https://www.instagram.com/p/DgTfl9kh3uH) |
+| `brookes_buys` | 212 | 18 | Comment: NEED and make your Tonies collection feel extra magical with this adorable reinde... | [Reels 原页](https://www.instagram.com/p/DgVGiIkhFHZ) |
+
+</div>
+
+### 评论多形态样例（108 条中节选 4 条）
+
+108 条评论中，<strong>98 条（90.7%）</strong>为直接触发领链接关键词的口令回复，其余 <strong>10 条（9.3%）</strong>包含具体居家场景兴趣与赞美反馈。下表并列展示两类原文：
+
+<div className="dh-article-table">
+
+| 评论 ID (`comment_id`) | 评论者 (`comment_user_name`) | 评论正文原文 (`comment_text`) | 评论形态 | 原链接 |
+| :---: | --- | --- | --- | --- |
+| `17954659311346414` | `anellyse_blushandbrush.ct` | Tray | 触发词领链接 | [Reels 原页](https://www.instagram.com/p/DcmZf_LKLS-) |
+| `18103729571391425` | `shahaakriti_` | tray | 认证账号领链接 | [Reels 原页](https://www.instagram.com/p/DcmZf_LKLS-) |
+| `18091479248315834` | `mainarosie728` | Okay I love the pot holders lol but also… I am now on the hunt for a microwave drawer😍 | 非口令衍生需求（微波炉抽屉） | [Reels 原页](https://www.instagram.com/p/DgKzUTeB9xQ) |
+| `18651328648046867` | `thedailydealsguide` | This would be perfect for apple cider at a fall party — love how the pumpkin shape actually looks like decor... | 非口令场景赞美（秋季聚会） | [Reels 原页](https://www.instagram.com/p/DdsEYQFuzVI) |
+
+</div>
+
+*其余核心字段说明：账号档案共返回 17 个字段（含 `links` 外链、`is_mail` 含邮箱、`is_youtube` 关联油管等）；帖子详情共返回 20 个字段（含 `video_urls`、`hashtags`、`mentions` 等）；评论共返回 22 个字段（含 `parent_comment_id`、`root_comment_id`、`publish_time` 等）。*
+
+<Accordion title={"查看原始 JSON 返回示例（Reels 详情 / 单条评论）"}>
 
 
 ```json
 {
-  "帖子详情": {
-    "帖子短码": "DgKzUTeB9xQ",
-    "账号名称": "brookes_buys",
-    "帖子正文": "Comment: DETAILS and keep your microwave clean! These 2-in-1 silicone lids are a total kitchen must-have! ...",
-    "发布时间": "2026-11-25T23:00:04",
-    "点赞数": 915,
-    "评论数": 138
+  "reel_detail": {
+    "content_url": "https://www.instagram.com/p/DgTfl9kh3uH",
+    "account_name": "brookes_buys",
+    "like_count": 834,
+    "comment_count": 209,
+    "publish_time": "2026-11-29T08:00:04",
+    "content_text": "Comment: WARM and stay warm and cozy while you work with this foldable leg warmer..."
   },
-  "单条评论": {
-    "评论编号": "18111563446960381",
-    "评论正文": "DETAILS",
-    "内容短码": "DgKzUTeB9xQ",
-    "发布时间": "2026-11-30T06:14:24",
-    "点赞数": 0
+  "comment_item": {
+    "comment_id": "18091479248315834",
+    "content_shortcode": "DgKzUTeB9xQ",
+    "comment_user_name": "mainarosie728",
+    "comment_text": "Okay I love the pot holders lol but also… I am now on the hunt for a microwave drawer😍",
+    "like_count": 0
   }
 }
 ```
@@ -68,114 +142,41 @@ sidebarTitle: "Instagram"
 
 </Accordion>
 
-## 三、实战演示：Instagram 账号与评论分析
+## 四、Instagram 数据接入与收费常见问题
 
-本节以**家居好物账号**为例，以下演示以 **Codex** 接入 Data Hub 执行，平台调用费用以人民币结算。
+**1. 调用这些 Instagram Data App 费用高吗？失败怎么算？**
 
-### 账号 Reels 与评论分析
+按实际成功返回的条数以人民币透明计费，任务失败不收费。例如本次串联 4 款 Data App，拉取 3 个账号档案、20 条 Reels 及详情、108 条评论共 151 条数据，总计仅 <strong>0.280 元</strong>。
 
-在策划新一期短视频内容时，运营需要了解头部账号如何在文案中设计互动钩子，并把“单纯领链接的评论”与“真实使用场景需求”区分开。
+**2. 账号数字 ID 和帖子短码必须自己先查好吗？**
 
-**可直接复用的提示词：**
+不用。只要把公开账号用户名（不带 `@`）发给 AI Agent，它会自动串联 `账号信息采集 → Reel/帖子列表采集 → 帖子详情 → 评论采集`，中间的编号和短码全部由 Agent 自动传递。
+
+**3. 这些 Data App 能抓私密账号或需要登录我的 Instagram 账号吗？**
+
+常规 9 款 Data App 均只读取公开账号与公开内容，全程免登录，无需绑定个人 Instagram 账号；仅 `Instagram 关键词搜索（登录方案）` 需按其页面说明传入授权配置。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也支持 MCP、API 和网页端直接运行。
+
+## 五、接入 AI Agent，试查 Instagram 账号与 Reels 数据
+
+- <strong>直达核心 Data App</strong>：[Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info) · [Instagram Reel列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list) · [Instagram 帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail) · [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你要研究的达人用户名即可试查：
 
 <div className="agent-prompt">
 
 ```text
-连接 Data Hub，帮我做一次 Instagram 社媒内容研究，以家居好物账号为例。研究 brookes_buys 和 toponlinefinds，各获取 10 条 Reels 及详情，再各选 2 条不同使用场景的内容，每条获取最多 30 条评论。结合账号定位、帖子文案和受众反馈，整理可以参考的内容表达，提出有原文依据的选题与文案方向。
+请调用八爪鱼 Data Hub 的 Instagram Data App：
+1. 核验账号 brookes_buys 与 toponlinefinds 的粉丝数和简介，并各拉取近期 5 条 Reels 及帖子详情；
+2. 挑出互动最高的 2 条 Reels，各拉取 20 条评论；
+3. 将评论拆分为「领链接口令回复」与「真实场景讨论」，列出非口令评论原文并提炼 3 个可执行选题方向。
 ```
 
 </div>
 
-
-**调用路径与费用统计：** Codex 先核验 3 个候选账号并选定 `brookes_buys` 与 `toponlinefinds`，拉取 20 条 Reels 及对应详情，最后针对 4 条不同场景的 Reels 获取 108 条评论，合计 **0.280 元**，整体耗时约 **7.2 分钟**。
-
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Instagram 账号信息采集](https://www.bazhuayu.com/apps/rookieyao/instagram-account-info) | 核验 3 个候选账号 | 3 条 | 0.019 元 | 约 0.7 分钟 |
-| [Instagram Reel列表采集](https://www.bazhuayu.com/apps/rookieyao/instagram-reel-list) | 2 个账号各取 10 条 Reels | 20 条 | 0.026 元 | 单次约 0.7–0.9 分钟 |
-| [Instagram 帖子详情实时采集](https://www.bazhuayu.com/apps/rookieyao/instagram-detail) | 批量获取 20 条 Reels 详情 | 20 条 | 0.121 元 | 约 1.0 分钟 |
-| [Instagram 评论采集](https://www.bazhuayu.com/apps/rookieyao/instagram-comment) | 4 条内容各期望 30 条评论 | 108 条 | 0.114 元 | 单次约 0.5–1.2 分钟 |
-
-**Instagram 账号信息原始数据样本（3 个账号）：**
-
-| 账号ID (`account_id`) | 搜索词 (`keyword`) | 全名 (`full_name`) | 粉丝数 (`fans_count`) | 关注数 (`follow_count`) | 认证标识 (`is_verified`) | 商业账号 (`is_business_account`) | 账号简介 (`account_signature`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 32441089087 | toponlinefinds | CIARA ANDRUS ｜ AMAZON FINDS | 522090 | 421 | `true` | `false` | • Sharing my favs that make life a little e… |
-| 18842162951 | the_bargainsisters | The Bargain Sisters® ｜ Amazon Deals & Steals | 987740 | 1656 | `true` | `false` | 💰 Amazon Deals & Discounts You Can’t Miss!… |
-| 56570975669 | brookes_buys | Brooke JuLyn | 889064 | 248 | `true` | `false` | Home Finds • Organization • Cleaning Tips 📧… |
-
-*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 17 个字段，另含 Facebook ID (`fbid`)、主页链接 (`account_home_url`)、私密账号 (`is_private`)、含邮箱 (`is_mail`)、关联YouTube (`is_youtube`)、主页外链 (`links`) 等核心返回字段。*
-
-**Instagram Reels 详情原始数据样本（前 3 条，共返回 20 条）：**
-
-| 内容ID (`content_id`) | 账号名称 (`account_name`) | 发布时间 (`publish_time`) | 媒体类型 (`media_type`) | 点赞数 (`like_count`) | 评论数 (`comment_count`) | 正文内容 (`content_text`) | 内容链接 (`content_url`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 3664975996584032124 | brookes_buys | 2025-06-28T22:00:00 | Video | 29013 | 15651 | Comment: CLEAN and I will send you my favorite kitchen cleaners. The ye… | https://www.instagram.com/p/DLcnEBCuXd8 |
-| 4041164974578749913 | brookes_buys | 2026-11-29T23:00:10 | Video | 212 | 18 | Comment: NEED and make your Tonies collection feel extra magical with t… | https://www.instagram.com/p/DgVGiIkhFHZ |
-| 4040712238855060359 | brookes_buys | 2026-11-29T08:00:04 | Video | 834 | 209 | Comment: WARM and stay warm and cozy while you work with this foldable… | https://www.instagram.com/p/DgTfl9kh3uH |
-
-*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 20 个字段，另含 视频链接 (`video_urls`)、音频链接 (`audio_urls`)、账号ID (`account_id`)、全名 (`full_name`)、个人主页 (`profile_url`)、话题标签 (`hashtags`)、提及账号 (`mentions`)、商品类型 (`product_type`) 等核心返回字段。*
-
-**Instagram 评论原始数据样本（前 3 条，共返回 108 条）：**
-
-| 评论ID (`comment_id`) | 帖子短码 (`content_shortcode`) | 评论用户名 (`comment_user_name`) | 点赞数 (`like_count`) | 回复数 (`reply_count`) | 认证标识 (`is_verified`) | 评论正文 (`comment_text`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 17954659311346414 | DcmZf_LKLS- | anellyse_blushandbrush.ct | 0 | — | `false` | Tray |
-| 18103729571391425 | DcmZf_LKLS- | shahaakriti_ | 0 | — | `true` | tray |
-| 18103228088377309 | DcmZf_LKLS- | nxmxbxx | 0 | — | `false` | Tray |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 22 个字段，另含 评论类型 (`comment_type`)、评论链接 (`comment_url`)、评论用户ID (`comment_user_id`)、内容ID (`content_id`)、搜索词 (`keyword`)、媒体ID (`media_id`)、父评论ID (`parent_comment_id`)、发布时间 (`publish_time`)、主评论ID (`root_comment_id`)、来源主页 (`root_content_url`) 等核心返回字段。*
-
-**108 条评论意图分布与选题落地方向：**
-
-| 观察维度 | 数据表现 / 代表依据 | 内容运营落地建议 |
-| --- | --- | --- |
-| 评论引导转化模式 | 108 条评论中 **98 条**回复了文案指定关键词，占 **90.7%** | 文案结构可复用「痛点场景 + 产品用途 + 评论区回复关键词领链接」 |
-| 选题方向 1：厨房微波炉收纳 | 对应评论原文编号 `C026`（提及微波炉抽屉场景） | 策划微波炉防溅/厨房收纳好物实测，突出省时清洁与空间安排 |
-| 选题方向 2：秋季聚会饮料台 | 对应评论原文编号 `C095`（提及秋季聚会场景） | 围绕聚会场景布置饮料台与收纳配件，观察后续领链与咨询转化 |
-
-**分析结论：**
-- **识别真实互动结构**：Instagram 爆款好物视频评论区往往高度集中在“回复关键词领链接”（本样本达 90.7%），分析受众痛点前需先剥离此类触发词，避免把纯领链互动误读为功能讨论。
-- **从非关键词评论挖选题**：剥离关键词后，剩余有效反馈直接指向具体居家场景（如微波炉抽屉、聚会饮料台），可作为下一批短视频的直接选题依据。
-
-![4条家居 Reels 的108条评论分类，包含获取商品链接的评论互动、场景兴趣与普通赞美](/assets/datahub/cases/instagram/05.png)
-
-*图：4 条家居好物 Reels 的 108 条评论分类构成，98 条为触发领链接关键词的互动评论。*
-
-![Instagram任务1的业务结论与后续行动，按来源编号回查证据](/assets/datahub/cases/instagram/07.png)
-
-*图：基于账号、Reels 文案与评论证据梳理的内容表达与选题落地建议。*
-
-## 四、常见问题
-
-**1. 八爪鱼 Data Hub 支持哪些 AI Agent 接入？**
-
-支持主流国内外 Agent 工具通过连接器一键接入，包括**豆包工作、千问办公、WorkBuddy、Kimi Work、Trae Work**，以及 **Claude Code、Claude Desktop、Codex、Cursor、OpenClaw** 等。
-
-**2. 调用 Instagram Data App 费用高吗？**
-
-按实际获取的数据条数以人民币计费（任务失败不计费）。例如本实战完成 3 个账号核验、20 条 Reels 详情及 108 条评论采集（共 151 条记录），总费用仅 **0.280 元**。
-
-**3. 账号编号和帖子短码怎么获取？需要自己手动找吗？**
-
-不需要手动查找。只需要把公开账号用户名（不带 `@`）告诉 Agent，它会自动调用 `Instagram 账号信息采集` 获取账号编号，再通过 `Instagram Reel列表采集` 自动拿到帖子短码，全程串联完成。
-
-**4. Instagram 评论区大量都是“DETAILS”“LINK”这类关键词回复，怎么做有效分析？**
-
-在提示词中要求 Agent 将“匹配帖子引导词的评论”与“包含具体使用场景或疑问的非关键词评论”分开统计，既能评估导流效果（如本例 90.7% 的领链率），也能精准提取真实用户需求。
-
-## 五、开始使用
-
-1. **直接体验应用**：点击上方能力矩阵中的任意 Instagram Data App 名称，即可在网页端试用或查看 API/MCP 参数。
-2. **接入你的 AI Agent**：只需几分钟按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接与授权，即可将上文的提示词发给 WorkBuddy、Codex、Claude Code 或千问办公，快速完成同类账号拆解、评论意图分类与下一批选题规划。
-3. **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [TikTok 数据能力](/zh/datahub/cases/social-media/tiktok)、[YouTube 数据能力](/zh/datahub/cases/social-media/youtube)、[Facebook 数据能力](/zh/datahub/cases/social-media/facebook)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 批量筛选 Instagram 达人？20 账号 1,956 条评论实测](/zh/insights/instagram-creator-screening)
-
-- [为 AI Agent 接入 TikTok 视频、评论与账号数据](/zh/datahub/cases/social-media/tiktok)
-
-- [为 AI Agent 接入 YouTube 视频、转写与评论数据](/zh/datahub/cases/social-media/youtube)
-
-- [社媒运营 · Data Hub 实战案例目录](/zh/datahub/cases/social-media)
+- <strong>结果核对小提示</strong>：看达人带货热度时同时关注「评论数 / 点赞数」比值和口令回复占比，既能衡量引导转化效率，也能把真正有价值的场景反馈从口令刷屏里筛出来。
+- <strong>深入分析与关联平台</strong>：
+  - 完整达人批量筛选与打分方法，见 [Instagram 达人筛选：用 AI Agent 4 步挑出高意向合作名单](/zh/insights/instagram-creator-screening)
+  - 延伸查看其他海外社媒平台接入：[TikTok 数据能力](/zh/datahub/cases/social-media/tiktok) · [YouTube 数据能力](/zh/datahub/cases/social-media/youtube) · [Facebook 数据能力](/zh/datahub/cases/social-media/facebook)

@@ -1,175 +1,163 @@
 ---
-title: "为 AI Agent 接入 Zillow 房源列表与详情数据"
-description: "本文围绕北美房源数据接入提供两部分内容：一是 2 款 Zillow Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认邮编检索与批量详情复核方式；二是 Zillow 区域房源供给筛选实测（以奥斯汀三个邮编区为例）（共获取 150 条列表、筛出 36 套候选并复核。"
+title: "Zillow 房源列表与详情数据：AI Agent 接入指南"
 sidebarTitle: "Zillow"
+og:description: "八爪鱼 Data Hub 提供 2 款免登录 Zillow Data App，支持 AI Agent 批量拉取美国邮编区在售房源列表与完整详情描述，附奥斯汀 168 条实测样例（0.270 元）与试查指令。"
+keywords: ["Zillow 爬虫", "Zillow 房源抓取", "美国房价数据采集", "Zillow 房源详情导出", "海外房产行情 API", "跨境置业数据", "八爪鱼 Data Hub"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+研究美国目标邮编区的住宅供给与挂牌行情，或者想让 AI Agent 按预算、户型和面积批量筛出可带看的候选房源、顺手把详情页里的未完工、止赎（Foreclosure）或按现状出售（As-is）等隐性条款提前排雷，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>2 款</strong>现成 <strong>Zillow Data App</strong>。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Zillow 美国公开的区域在售/出租房源列表与房源详情（挂牌价、户型、面积与描述全文）数据，按实际返回与调用规则以人民币透明计费。
+这里的 <strong>Data App</strong>，就是把 Zillow 区域搜索列表和单套房源详情页封装好的免登录取数小工具：把邮编、预算筛选条件或房源链接发给 Agent，就能拿回带挂牌价、在售天数、HOA 物业费和描述全文的结构化房源库。
 
-本文先介绍 **2 款 Zillow Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以奥斯汀三个邮编区为例，演示一次完整的区域房源供给研究（共获取 150 条列表、筛出 36 套候选并复核 18 套详情，总费用 **0.2700 元**），附可直接复制的提示词、原始数据样本与分析结论。
-
-![Zillow相关 Data App：官方应用目录截图](/assets/datahub/cases/zillow/01.png)
+![八爪鱼 Data Hub 中的 2 款 Zillow Data App](/assets/datahub/cases/zillow/01.png)
 
 *图：八爪鱼 Data Hub 中的 2 款 Zillow Data App*
 
-## 一、Zillow 房源数据能力速览
+## 一、能查到哪些 Zillow 房源与详情数据
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| **采集内容** | Zillow 区域在售/出租房源搜索列表、房源详情（挂牌价/户型/面积/描述全文/经纪人信息） |
-| **支持站点/范围** | Zillow.com 美国公开房源（支持按城市或邮编检索） |
-| **可用应用** | 2 款官方 Data App（分别负责区域广度搜索与候选房源详情复核） |
-| **批量能力** | 房源搜索支持按期望条数批量返回（如单区 50 条）；房源详情支持批量提交多个房源链接一次获取 |
-| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
-| **本篇实测规模** | 150 条在售房源列表（筛出 36 套符合条件候选）+ 18 套房源完整详情 |
-| **本篇实测费用** | 0.2700 元（列表 0.0900 元 + 详情 0.1800 元） |
+目前八爪鱼 Data Hub 提供 <strong>2 款</strong>上下游精准互补的免登录 Zillow Data App，覆盖「按城市/邮编广度搜索在售房源」和「批量深读候选房源完整详情与交易条款」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
 
-### 2 款 Data App 能力矩阵
+### 2 款 Data App 概览
 
-| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| **区域搜索** | [Zillow 房源搜索采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-search) | Zillow 美国站 | 城市或邮编（如 `78702`）+ 类型（`buy`）+ 期望条数 | 地址、挂牌价、房产类型、卧室数、面积（平方英尺）、房源编号 |
-| **详情复核** | [Zillow 房源详情采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-detail) | Zillow 美国站 | 房源详情页链接列表（支持批量提交） | 地址、挂牌价、卧室数、面积、描述全文、房源编号、经纪人信息 |
+| 区域搜索 | [Zillow 房源搜索采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-search) | Zillow 美国站公开房源 | 城市名或 5 位邮编（如 `78702`）+ 类型（`buy`）+ 期望条数 | 房源 ID、完整地址、挂牌价、状态、房屋类型（独栋/公寓）、卧室/卫浴数、居住面积、在售天数、经纬度（35 字段） |
+| 详情深读 | [Zillow 房源详情采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-detail) | Zillow 美国站公开详情页 | 房源详情页链接列表（支持批量提交） | 挂牌价与上次成交价、挂牌日期、HOA 物业费明细、建筑属性、描述全文、房贷利率、经纪人/机构信息（52 字段） |
 
-## 二、Data App 选用指南
+</div>
 
-把目标邮编/城市、预算上限、户型和面积要求告诉 Agent，它会按“先广度初筛、再精准复核”的顺序调用：
+## 二、适用业务场景与 Data App 组合
 
-1. **分区域批量拉取挂牌列表**：使用 **Zillow 房源搜索采集**，按邮编或城市分别拉取在售房源，按 `房源编号` 去重后，依据房产类型（如独栋 `SINGLE_FAMILY`）、卧室数、面积与挂牌价进行第一轮分组筛选。
-2. **批量核对详情与特殊交易条件**：将初筛通过的候选链接批量传入 **Zillow 房源详情采集**，通读 `描述全文` 排查未完工、止赎（Foreclosure）、按现状出售（As-is）或户型/面积口径不一致等风险项，再决定带看顺序。
+Zillow 列表页适合快速按邮编摸清供给规模和价格带，详情页则藏着影响买房决策的 HOA 费用与特殊交易说明。两款串起来用，能支撑四类海外置业与房产分析需求：
 
-<Accordion title={"查看 Zillow 房源搜索采集 JSON 返回示例"}>
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>监测美国目标邮编降价盘与在售供给行情</strong> | [Zillow 房源搜索采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-search) + [Zillow 房源详情采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-detail) | 按邮编分区拉在售列表，盯住高在售天数（`days_on_zillow`）房源并核对历史成交与调价动态（深入拆解可看 [Zillow 降价盘与学区行情监测实战](/zh/insights/zillow-price-tracking)） |
+| <strong>按固定预算与户型快速搭建可带看房源库</strong> | [Zillow 房源搜索采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-search) + [Zillow 房源详情采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-detail) | 先在列表里按独栋/公寓、卧室数、面积与预算初筛，再把候选链接批量送入详情排除未完工或按现状出售房源 |
+| <strong>横向对比同城多个邮编区的单价与供给结构</strong> | [Zillow 房源搜索采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-search) | 同城并行跑 3–5 个热门邮编，按 `home_type` 与 `bedroom_count` 分组对比挂牌中位价和每平方英尺单价 |
+| <strong>核查隐性持有成本（HOA）与经纪人信息</strong> | [Zillow 房源详情采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-detail) | 批量提取 `hoa_info` 物业费、`building_attributes` 和挂牌经纪人，降低跨国置业信息差 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>一定要走「先列表初筛 → 再批量查详情」</strong>：列表只看得到挂牌价和卧室数，未完工（Under construction）、止赎（Foreclosure）或按现状出售（As-is）等风险都写在详情描述原文里。先筛出 15–20 套最贴合预算的候选再补详情，既排雷又省钱。
+- <strong>跨邮编搜索记得按 `item_id` 去重并核对实际邮编</strong>：相邻邮编区搜索时边界房源可能重复出现，统计各区房源数前按房源 ID 去重，并按地址里的实际 5 位邮编归类。
+- <strong>同类房型分开比价</strong>：独栋住宅（`SINGLE_FAMILY`）和公寓（`CONDO`）在总价、占地面积和 HOA 物业费上差异很大，比价时按房屋类型和卧室数分组对比才准确。
+
+## 三、Zillow 实测样例：邮编挂牌列表与房源详情返回
+
+为了验证「多邮编搜索 + 候选批量详情排查」的完整链路，我们以美国得州奥斯汀三个热门邮编区（`78702`、`78704`、`78745`）为例，每区拉取 50 条在售房源（共 150 条），按预设预算与面积筛出 36 套候选，并批量提交其中 20 套链接补齐详情（实际取得 18 条完整详情）。总计返回 <strong>168 条</strong>记录，总费用 <strong>0.270 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Zillow 房源搜索采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-search) | 邮编 `78702`、`78704`、`78745` 在售搜索，各 50 条 | 150 条（初筛 36 套候选） | 约 0.7–1.7 分钟/区 | 0.090 元 |
+| [Zillow 房源详情采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-detail) | 批量提交 20 套候选房源链接 | 18 套完整详情 | 约 0.9 分钟 | 0.180 元 |
+| <strong>合计</strong> | <strong>2 款 Data App</strong> | <strong>168 条</strong> | — | <strong>0.270 元</strong> |
+
+</div>
+
+初筛的 36 套候选房源按房型构成为 <strong>三卧独栋 22 套 + 四卧独栋 11 套 + 两卧公寓 3 套 = 36 套</strong>；按邮编分布为 <strong>`78745` 区 25 套 + `78702` 区 7 套 + `78704` 区 4 套 = 36 套</strong>。
+
+### 在售房源列表返回样例（150 条中节选 3 条）
+
+<div className="dh-article-table">
+
+| 房源 ID (`item_id`) | 房屋类型 (`home_type`) | 户型 / 面积 | 挂牌价 (`listing_price`) | 在售天数 |
+| :---: | :---: | :---: | :---: | :---: |
+| `29490019` | 独栋 (`SINGLE_FAMILY`) | 3 卧 2 卫 · 1,116 平方英尺 | 315,000 美元 | 31 天 |
+| `119616666` | 公寓 (`CONDO`) | 3 卧 3 卫 · 1,335 平方英尺 | 189,900 美元 | 40 天 |
+| `29498840` | 独栋 (`SINGLE_FAMILY`) | 4 卧 2 卫 · 1,509 平方英尺 | 495,000 美元 | 6 天 |
+
+</div>
+
+### 房源详情深度核查样例（18 条中节选 4 条）
+
+<div className="dh-article-table">
+
+| 房源 ID (`item_id`) | 地址 / 邮编 | 挂牌价 | 户型与面积 | HOA 物业费 / 在售天数 |
+| :---: | --- | :---: | :---: | --- |
+| `2055186428` | `3010 Webberville Rd #1, Austin, TX 78702` | 649,900 美元 | 4 卧 · 2,067 平方英尺 | 详含东奥斯汀现代新建描述全文 |
+| `29385156` | `78702` 邮编区独栋住宅 | — | 3 卧独栋 | 无 HOA（`hasAssociation: false`）· 在售 21 天 |
+| `464578369` | `78702` 邮编区独栋住宅 | — | 3 卧独栋 | 有 HOA（`hasAssociation: true`）· 在售 115 天 |
+| `29387512` | `78702` 邮编区独栋住宅 | — | 4 卧独栋 | 有 HOA（`hasAssociation: true`）· 在售 196 天 |
+
+</div>
+
+*其余核心字段说明：房源列表返回 35 个字段（含 `property_url`、`lot_area`、`coordinates`、`photo_count`、`has_3d_model_flag`）；房源详情返回 52 个字段（含 `at_a_glance_facts`、`bathrooms_detail`、`last_sold_price`、`date_posted`、`agent_info`、`listing_photos`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（房源列表 / 房源详情）"}>
 
 
 ```json
 {
-  "地址": "1902 S L Davis Ave #2, Austin, TX 78702",
-  "挂牌价": "$699,000（USD）",
-  "房产类型": "独栋住宅（SINGLE_FAMILY）",
-  "卧室数": 3,
-  "面积（平方英尺）": 1253,
-  "房源编号": "305428727"
+  "listing_item": {
+    "item_id": "29498840",
+    "listing_status": "FOR_SALE",
+    "home_type": "SINGLE_FAMILY",
+    "bedroom_count": 4,
+    "bathroom_count": 2,
+    "living_area": 1509,
+    "days_on_zillow": 6,
+    "listing_price": { "amount": 495000, "currency": "USD" }
+  },
+  "detail_item": {
+    "item_id": "29387512",
+    "home_type": "SINGLE_FAMILY",
+    "bedroom_count": 4,
+    "days_on_zillow": 196,
+    "date_posted": "2026-05-25T00:00:00.000Z",
+    "hoa_info": { "hasAssociation": true, "fee": null }
+  }
 }
 ```
 
 
 </Accordion>
 
-<Accordion title={"查看 Zillow 房源详情采集 JSON 返回示例"}>
+## 四、Zillow 数据接入与收费常见问题
 
+**1. 调用 Zillow Data App 费用怎么算？**
 
-```json
-{
-  "地址": "3010 Webberville Rd #1, Austin, TX 78702",
-  "挂牌价": "$649,900（USD）",
-  "卧室数": 4,
-  "面积（平方英尺）": 2067,
-  "描述全文": "Welcome to 3010 Webberville Unit 1 — a modern East Austin masterpiece just steps from Austin Community College East Campus...",
-  "房源编号": "2055186428"
-}
-```
+按实际成功返回的房源条数透明计费。本次拉取 3 个邮编区 150 条房源列表（0.090 元）并批量深查 18 套完整详情（0.180 元），总计仅 <strong>0.270 元</strong>；未能读取的链接不收费。
 
+**2. 只看列表筛选不行吗？为什么建议再跑一遍详情？**
 
-</Accordion>
+列表只展示基础挂牌价与卧室数；未完工、止赎、按现状出售、HOA 物业费与真实可用面积等决定是否值得带看的关键条件，全都藏在详情描述原文和扩展字段里。
 
-## 三、实战演示：区域房源供给研究
+**3. 需要登录 Zillow 账号或配置美国代理吗？**
 
-本节以**奥斯汀三个邮编区**为例。本实战由 **Codex** 于 2026-12-08 执行完成，以经纪人初筛奥斯汀 `78702`、`78704` 和 `78745` 在售住宅为例（设定条件：三卧独栋 60 万美元以内、四卧独栋 80 万美元以内、两卧公寓 45 万美元以内，面积均不少于 1000 平方英尺）。
+不需要。两款 Data App 均免登录读取 Zillow 美国站公开房源，不用自备美国账号或代理环境。
 
-### 区域房源筛选与详情核查
+**4. 支持哪些 AI Agent 接入？**
 
-**需求：** 需要在三个目标邮编区内按固定预算、户型与面积条件筛出可比候选房源，并逐套核对详情中的特殊交易条件与缺失信息，交付可直接安排带看的房源库。
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
 
-**可复用的提示词：**
+## 五、接入 AI Agent，试查目标邮编 Zillow 房源
+
+- <strong>直达官方 Data App</strong>：[Zillow 房源搜索采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-search) · [Zillow 房源详情采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-detail)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你关注的美国邮编和预算即可试查：
 
 <div className="agent-prompt">
 
 ```text
-整理奥斯汀 78702、78704、78745 的 Zillow 在售住宅，每区最多 50 条。按房源编号去重，以相同住宅类型和卧室数组比较挂牌价，再按三组演示预算与面积条件筛选，最多补 20 套详情。列清特殊交易条件、缺失信息和联系前核实事项，交付可继续筛选的房源库。
+请调用八爪鱼 Data Hub 的 Zillow 房源搜索采集 与 Zillow 房源详情采集 Data App：
+1. 搜索奥斯汀邮编 78702 与 78745 的在售房源（buy）各 30 条，按房源 ID 去重；
+2. 筛选出 65 万美元以内、3 卧及以上的独栋住宅（SINGLE_FAMILY），挑出 5 套在售天数较长或性价比高的房源批量读取详情；
+3. 检查详情描述里是否存在未完工、止赎、按现状出售或高额 HOA，输出带看优先级和联系经纪人核查清单。
 ```
 
 </div>
 
-
-**取数与费用：** Codex 在三个邮编区各获取 50 条列表，随后批量提交 20 套初筛候选链接查询详情（实际取得 18 条），总计返回 168 条记录，总费用 **0.2700 元**。
-
-| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Zillow 房源搜索采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-search) | 78702、78704、78745 在售搜索，各最多 50 条 | 150 条 | 0.0900 元 | 约 0.7—1.7 分钟 |
-| [Zillow 房源详情采集](https://www.bazhuayu.com/apps/dataing11/zillow-property-detail) | 从初筛候选中批量提交 20 套链接补详情 | 18 条 | 0.1800 元 | 约 0.9 分钟 |
-
-**Zillow 房源列表原始数据样本（前 3 条，共返回 150 条）：**
-
-| 项目ID (`item_id`) | 房源地址 (`listing_address`) | 挂牌价 (`listing_price`) | 挂牌状态 (`listing_status`) | 房屋类型 (`home_type`) | 卧室数 (`bedroom_count`) | 卫生间数 (`bathroom_count`) | 居住面积 (`living_area`) | 在售天数 (`days_on_zillow`) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 29490019 | \{"city": "Austin", "fullAddress": "1209 S T… | \{"amount": 315000, "currency": "USD", "form… | FOR_SALE | SINGLE_FAMILY | 3 | 2 | 1116 | 31 |
-| 119616666 | \{"city": "Austin", "fullAddress": "512 Eber… | \{"amount": 189900, "currency": "USD", "form… | FOR_SALE | CONDO | 3 | 3 | 1335 | 40 |
-| 29498840 | \{"city": "Austin", "fullAddress": "6508 Sta… | \{"amount": 495000, "currency": "USD", "form… | FOR_SALE | SINGLE_FAMILY | 4 | 2 | 1509 | 6 |
-
-*注：本表展示 9 个关键原始字段；该 Data App 完整返回共 35 个字段，另含 搜索词 (`keyword`)、占地面积 (`lot_area`)、房源链接 (`property_url`)、检索页链接 (`source_search_url`)、图片数 (`photo_count`)、经纪机构 (`broker_info`)、经纬度 (`coordinates`)、含3D模型 (`has_3d_model_flag`)、含图片 (`has_image_flag`)、含视频 (`has_video_flag`) 等核心返回字段。*
-
-**Zillow 房源详情原始数据样本（前 3 条，共返回 18 条）：**
-
-| 项目ID (`item_id`) | 房屋类型 (`home_type`) | 卧室数 (`bedroom_count`) | 在售天数 (`days_on_zillow`) | 挂牌日期 (`date_posted`) | 上次成交价 (`last_sold_price`) | 物业费(HOA) (`hoa_info`) | 经纪机构 (`broker_info`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 29385156 | SINGLE_FAMILY | 3 | 21 | 2026-11-16T00:00:00.000Z | — | \{"hasAssociation":false,"fee":null,"feeFreq… | \{"buyerAgentName": null, "buyerBrokerName":… |
-| 464578369 | SINGLE_FAMILY | 3 | 115 | 2026-08-14T00:00:00.000Z | — | \{"hasAssociation":true,"fee":null,"feeFrequ… | \{"buyerAgentName": null, "buyerBrokerName":… |
-| 29387512 | SINGLE_FAMILY | 4 | 196 | 2026-05-25T00:00:00.000Z | — | \{"hasAssociation":true,"fee":null,"feeFrequ… | \{"buyerAgentName": null, "buyerBrokerName":… |
-
-*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 52 个字段，另含 经纪人信息 (`agent_info`)、房源速览 (`at_a_glance_facts`)、卫浴详情 (`bathrooms_detail`)、建筑属性 (`building_attributes`)、经纬度 (`coordinates`)、成交日期 (`date_sold`)、搜索词 (`keyword`)、房源地址 (`listing_address`)、房贷利率 (`listing_mortgage_rates`)、房源图片 (`listing_photos`) 等核心返回字段。*
-
-![房源详情复核表：展示6套房源的挂牌价、处理状态及核实事项](/assets/datahub/cases/zillow/02.png)
-
-*图：Zillow 房源详情复核表（挂牌价、状态与核实事项）*
-
-**分析结论与带看安排：** Codex 从 150 条列表中筛出 36 套符合条件候选（三卧独栋 22 套、四卧独栋 11 套、两卧公寓 3 套；分布为 78745 区 25 套、78702 区 7 套、78704 区 4 套），并结合详情复核调整了带看优先级：
-
-| 复核结果分类 | 涉及数量/案例 | 后续带看与核实动作 |
-| --- | --- | --- |
-| **剔除普通自住候选** | 如 `1706 Redd St #2` | 详情标注未完工，已明确移出普通自住带看名单 |
-| **保留并标记特殊条件** | 涉及止赎、按现状出售、卧室/面积口径差异 | 逐项列明待核实问题，联系经纪人确认房况与交易条款后再安排带看 |
-| **待补详情组** | 两卧公寓组（3 套） | 优先补齐详情信息，其余候选按区域分组推进核实 |
-
-![Zillow分析图：各邮编区符合演示条件的列表候选](/assets/datahub/cases/zillow/03.svg)
-
-*图：奥斯汀三个邮编区符合条件的房源候选分布*
-
-![Zillow分析图：详情复核后的交接顺序](/assets/datahub/cases/zillow/04.svg)
-
-*图：详情复核后的房源交接与带看顺序*
-
-## 四、常见问题
-
-**1. 哪些 AI Agent 可以调用这些 Zillow Data App？**
-
-八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
-
-**2. 调用 Zillow Data App 的费用是多少？**
-
-按实际返回记录透明计费。本次获取 150 条区域在售列表（0.0900 元）和 18 套房源完整详情（0.1800 元），全部调用合计仅 **0.2700 元**。
-
-**3. 为什么不自己写脚本获取 Zillow 数据，而要用 Data Hub？**
-
-Zillow 对自动化访问限制极严，且房源详情页包含建筑属性、经纪人信息与长文本描述，解析维护成本高。Data Hub 直接返回结构化字段，Agent 可立即按户型、面积与特殊条款进行筛选。
-
-**4. 为什么一定要做“详情复核”，而不能只看列表筛选结果？**
-
-列表页只展示基础挂牌价与卧室数，很多影响交易的隐性条件（如未完工、按现状出售、止赎或实际可使用面积口径）只写在详情描述原文中。通过 `Zillow 房源详情采集` 复核后，可以大幅减少无效带看。
-
-## 五、开始使用
-
-- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
-- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始北美区域房源筛选与供给分析。
-- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [Google & Yahoo 地图数据能力](/zh/datahub/cases/lead-generation/google-yahoo-maps)、[Google Hotels 酒店价格数据能力](/zh/datahub/cases/travel/google-hotels)、[Home Depot & Lowe's 数据能力](/zh/datahub/cases/ecommerce/home-depot-lowes)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 监测美国 Zillow 降价盘与学区行情？378 条房源实测](/zh/insights/zillow-price-tracking)
-
-- [为 AI Agent 接入 Google Hotels 酒店与价格数据](/zh/datahub/cases/travel/google-hotels)
-
-- [为 AI Agent 接入 Google、Yahoo 地图门店数据](/zh/datahub/cases/lead-generation/google-yahoo-maps)
-
-- [房产研究 · Data Hub 实战案例目录](/zh/datahub/cases/real-estate)
+- <strong>结果核对小提示</strong>：在详情结果里把 `days_on_zillow` 超过 90 天的房源单独标出来，往往具备更高的议价空间，但同时也要重点看描述里有没有房屋缺陷提示。
+- <strong>深入分析与关联平台</strong>：
+  - 完整美国降价盘与学区行情监测方法，见 [Zillow 降价房源怎么跟踪？用 AI Agent 监测调价与挂牌变化](/zh/insights/zillow-price-tracking)
+  - 延伸查看其他房产与地图平台接入：[贝壳与房天下国内房产能力](/zh/datahub/cases/ke-fang) · [Airbnb 房源与房价日历能力](/zh/datahub/cases/airbnb) · [Google & Yahoo 地图门店能力](/zh/datahub/cases/lead-generation/google-yahoo-maps)

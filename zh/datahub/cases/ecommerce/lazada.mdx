@@ -1,45 +1,107 @@
 ---
-title: "为 AI Agent 接入 Lazada 商品、SKU 详情与评论数据"
-description: "八爪鱼 Data Hub（AI 原生数据平台）提供 3 款 Lazada Data App，支持豆包工作、千问办公、WorkBuddy、Claude Code、Codex、Cursor 等主流 Agent 一键接入，覆盖类目商品列表、SKU 详情与买家评论采集。本文包含能力速览、马来西亚站快充充电器实战（175 条数据，费用 0.185 元）及常见问题。"
+title: "Lazada 商品、SKU 详情与评论数据：AI Agent 接入指南"
 sidebarTitle: "Lazada"
+og:description: "给 AI Agent 接入八爪鱼 Data Hub 的 3 款 Lazada Data App，覆盖东南亚多站点商品列表、多规格 SKU 价格与买家/商家回复评论。含马来站快充 175 条实测样例（0.185 元）与试查指令。"
+keywords: ["Lazada 爬虫", "Lazada 商品抓取", "Lazada 评论导出", "东南亚跨境选品数据", "Lazada 数据采集 API", "AI Agent Lazada", "八爪鱼 Data Hub"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+想让 AI Agent 调研 Lazada 东南亚各站点的商品价格、多规格 SKU 配置和本地买家评价，不需要自己写脚本，也不用注册海外站点账号。给 Agent 接上 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，调用 3 款现成的 Lazada <strong>Data App</strong>——把东南亚站点页面解析和多规格拆分都提前封装好的即用数据接口——就能一次拉回干净的商品与评论表。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Lazada 东南亚多站点的商品搜索列表、多规格 SKU 详情与买家评论数据，按实际成功获取的数据条数以人民币透明计费（任务失败不计费）。
+这 3 款 Data App 覆盖马来西亚、新加坡、泰国、越南、菲律宾、印尼等主流站点，按实际获取条数以人民币透明计费（查询失败不扣费）。下文先介绍它们覆盖哪些数据与字段，再讲东南亚选品和差评排查怎么组合使用，最后以马来站快充充电器 175 条实测样例（0.185 元）展示真实返回与试查指令。
 
-本文先介绍 **3 款 Lazada Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以马来西亚站快充充电器为例，演示一次完整的选品调研与口碑分析（共获取 20 条商品列表、5 款详情含 34 条 SKU 价格与 150 条评论，总费用 **0.185 元**），附可直接复制的提示词、原始数据样本与分析结论。
+![Data Hub 的 Lazada Data App：类目商品、商品详情与商品评论](/assets/datahub/cases/lazada/01.jpg)
 
-![Data Hub 的 Lazada 应用：类目商品、商品详情与商品评论](/assets/datahub/cases/lazada/01.jpg)
+*图：八爪鱼 Data Hub 中的 Lazada Data App，Agent 可按站点与任务自动组合调用*
 
-*图：八爪鱼 Data Hub 中的 Lazada Data App，支持由 Agent 按业务目标自动组合调用。*
+## 一、能查到哪些 Lazada 商品与评论数据
 
-## 一、Lazada 数据能力速览
+八爪鱼 Data Hub 为 Lazada 提供了 <strong>3 款免登录 Data App</strong>，按数据类型覆盖<strong>类目/搜索列表、多规格 SKU 详情与买家评论</strong>三大能力，支持在评论中自动区分买家原评与商家回复。支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 接入，也支持 MCP、API、SDK 与网页端直接调用。
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| 采集内容 | 类目/搜索商品列表、商品详情与全量 SKU 价格、买家评价与商家回复 |
-| 支持站点 | 马来西亚、新加坡、泰国、越南、菲律宾、印尼等 Lazada 站点 |
-| 可用应用 | 共 3 款 Lazada Data App |
-| 批量能力 | 商品详情支持 SPU 编号清单批量查询；评论自动标注买家评价/商家回复类型 |
-| 接入方式 | AI Agent（MCP）、API、SDK、网页端 |
-| 本篇实测规模 | 20 条商品列表、5 款详情（34 条 SKU 价格）、150 条评论记录 |
-| 本篇实测费用 | **0.185 元** |
+### 3 款 Lazada Data App 概览
 
-### 3 款 Data App 能力矩阵
+<div className="dh-article-table">
 
-| 场景分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
-| --- | --- | --- | --- | --- |
-| 商品搜索 | [Lazada 类目商品采集](https://www.bazhuayu.com/apps/SpiderKing999/lazada-category) | 获取列表页候选商品 | 列表页链接、期望条数 | 商品 SPU、标题、品牌、价格、销量、店铺名称 |
-| 商品详情 | [Lazada 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-detail) | 批量展开 SKU 规格与价格 | 站点、SPU 编号清单 | SPU 编号、标题、价格、颜色规格、评分、默认 SKU |
-| 商品评论 | [Lazada 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-comment) | 区分买家评价与商家回复 | 站点、SPU 编号、期望条数 | 评论编号、正文、评分、颜色规格、发布时间、评论类型 |
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| :--- | :--- | :--- | :--- | :--- |
+| 商品列表 | [Lazada 类目商品采集](https://www.bazhuayu.com/apps/SpiderKing999/lazada-category) | 马/新/泰/越/菲/印尼等站 | 列表页或搜索页链接、期望条数 | 商品 SPU、标题、品牌、展示价、销量、评分数、店铺名称、排名位次 |
+| SKU 详情 | [Lazada 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-detail) | 批量展开单品全量 SKU | 站点代码、SPU 编号清单 | SPU 编号、标题、全量 SKU 价格、颜色/规格明细、商品评分、默认 SKU |
+| 买家评论 | [Lazada 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-comment) | 拉取评价并区分商家回复 | 站点代码、SPU 编号、期望条数 | 评论编号、正文、评分、购买款式、发布时间、评论类型（买家评/商家回复） |
 
-## 二、Data App 选用指南
+</div>
 
-1. **按 SPU 串联列表与 SKU 详情**：先用 `Lazada 类目商品采集` 获取热销商品 SPU，再交给 `Lazada 商品详情` 展开同一商品下的不同功率、插头与线材 SKU 价格，避免把低配 SKU 的展示价误当成主力款报价。
-2. **用 `评论类型` 剥离商家回复**：调用 `Lazada 商品评论` 时，返回结果会同时包含买家评价与商家回复；通过 `评论类型` 字段筛选，可确保好评率统计不被商家回复稀释。
+## 二、适用业务场景与 Data App 组合
 
-<Accordion title={"查看 Lazada 商品详情与评论 JSON 返回示例"}>
+三款 Data App 通过 `SPU 编号` 贯通全流程，你可以按东南亚运营的具体问题选择单独查或串联查：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 怎么组合 Data App | 核心看什么 |
+| :--- | :--- | :--- |
+| <strong>东南亚新品选品，对比真实 SKU 定价带</strong> | [Lazada 类目商品采集](https://www.bazhuayu.com/apps/SpiderKing999/lazada-category) → [Lazada 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-detail) | 把列表里的起售价展开成各功率、插头、套装的真实 SKU 价格，避免拿低配引流价误判利润 |
+| <strong>排查站点转化下滑与本地化差评原因</strong> | 锁定头部 SPU 后调用 [Lazada 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-comment) | 按 `评论类型` 剥离商家回复，核对本地买家对插头制式、包装破损和发热的真实抱怨 → <strong>[查看 Lazada 选品与差评排查实战方法](/zh/insights/lazada-review-research)</strong> |
+| <strong>整理竞品卖点与多规格组合策略</strong> | 并行查 5–15 款竞品的 [Lazada 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-detail) | 对比竞品默认 SKU 配什么赠品/数据线、是否主打本地认证（如马来 SIRIM 认证） |
+
+</div>
+
+### 查 Lazada 时的 2 个避坑提醒
+
+- <strong>不要直接拿列表页价格横向比价</strong>：Lazada 列表页通常展示最低配 SKU 的起步价（如 30W 美规款），一定先调 `Lazada 商品详情` 展开每个 SKU 的具体配置和价格再对比。
+- <strong>统计好评率前先过滤商家回复</strong>：Lazada 商家回复非常活跃，一次返回 50 条评论记录里经常有一半是商家客套回复；直接让 Agent 按 `comment_type` 只留买家评价，统计才准确。
+
+## 三、Lazada 实测样例：商品 SKU、价格与多语种评论返回
+
+以 Lazada 马来西亚站快充充电器为例，我们用 Codex 串联 3 款 Data App 做了一次小规模测试：搜索 `gan charger` 取回 20 条列表（19 个独立 SPU），展开 5 款候选共 34 条 SKU 详情价格，再对 3 款代表商品各取 50 条评论记录（共 150 条，其中 76 条买家评价、74 条商家回复），合计 <strong>175 条</strong>记录，总费用仅 <strong>0.185 元</strong>。
+
+<div className="dh-article-table">
+
+| 调用的 Data App | 查询范围 | 实际返回 | 单次耗时 | 费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Lazada 类目商品采集](https://www.bazhuayu.com/apps/SpiderKing999/lazada-category) | 马来西亚站搜索 `gan charger` | 20 条（19 个 SPU） | 约 0.6 分钟 | 0.021 元 |
+| [Lazada 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-detail) | 批量查询 5 款候选 SPU 详情 | 5 款（含 34 条 SKU 价） | 约 4.8 分钟 | 0.101 元 |
+| [Lazada 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-comment) | UGREEN 65W、Uno、Vention 65W 各 50 条 | 150 条（76 买家评 / 74 商家回复） | 约 2.3–4.5 分钟 | 0.063 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 串联</strong> | <strong>175 条记录</strong> | <strong>单次均在 0.6–4.8 分钟内</strong> | <strong>0.185 元</strong> |
+
+</div>
+
+### 1. 商品列表代表样例（节选 3 条，价格单位：马来西亚林吉特 MYR）
+
+<div className="dh-article-table">
+
+| 商品标题 (`product_title`) | 品牌 (`brand_name`) | 展示价 (`price`) | 销量 (`sale_count`) | 评分数 (`rating_count`) | 排名位次 (`rank_index`) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| UGREEN 100W GaN Fast Charger 3C1A 4 Ports Charger 65W… | UGREEN | 148.39 MYR | 40,200 | 11,911 | 0 |
+| 【SIRIM Certificate】UGREEN 100W GaN Fast Charger 3C1A… | UGREEN | 75.66 MYR | 29,100 | 8,940 | 1 |
+| 【SIRIM Certificate】UGREEN 30W GaN Charger 3 Ports… | UGREEN | 23.90 MYR | 13,800 | 4,139 | 2 |
+
+</div>
+
+### 2. 商品详情代表样例（节选 3 条，核对默认 SKU 颜色与插头制式）
+
+<div className="dh-article-table">
+
+| 商品编号 (`goods_id`) | 品牌 (`brand_name`) | 类目 (`category_name`) | 商品评分 (`goods_rating`) | 默认 SKU (`default_sku_id`) | 颜色款式 (`color`) |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| `4506215065` | UGREEN | Wall Chargers | 5.0 | `25717969309` | 30W-Black |
+| `3337655824` | UGREEN | Wall Chargers | 5.0 | `128163840116` | 4 Ports+2M Cable |
+| `3779285867` | UGREEN | Wall Chargers | 5.0 | `26859338742` | Purple-30W-US Plug |
+
+</div>
+
+### 3. 买家评论代表样例（节选 3 条，直观对照买家原评与商家回复）
+
+<div className="dh-article-table">
+
+| 评论编号 (`comment_id`) | 购买款式 (`color`) | 记录性质 | 评论正文原文 (`comment_text`) |
+| :--- | :--- | :---: | :--- |
+| `473860975755824` | 3 Ports+1M Cable | 买家评价 | `Reliable and durable charger, Great for charging my iPad Pro 2021, Perf…` |
+| `473935752855824` | 3 Ports+1M Cable | 商家回复 | `Dear customer, I am glad that you like our products. Your praise is the…` |
+| `473686127655824` | 2C1A-3 Ports | 商家回复 | `We have received your praise. thank you and look forward to serving you…` |
+
+</div>
+
+从第 2、3 条可以一眼看出商家回复在原始返回里的形态；通过 `comment_type` 字段把 74 条商家回复剥离后，就能干净分析 76 条真实买家的星级与反馈。
+
+<Accordion title={"查看 Lazada 详情与评论 JSON 返回示例及完整字段说明"}>
 
 
 ```json
@@ -62,137 +124,43 @@ sidebarTitle: "Lazada"
 }
 ```
 
+*说明：类目商品列表共返回 22 个字段（另含店铺编号、店铺名与 SPU 编号）；商品详情共返回 45 个字段（另含类目路径、型号名称、价格明细与商品主图）；商品评论共返回 37 个字段（另含评论类型、点赞数、情感标签与商品标题等）。*
+
 
 </Accordion>
 
-## 三、实战演示：Lazada 选品与口碑分析
+## 四、Lazada 数据接入与收费常见问题
 
-本节以**马来西亚站快充充电器**为例，以下演示以 **Codex** 接入 Data Hub 执行，商品价格单位为马来西亚林吉特（MYR），调用费用以人民币结算。
+**1. 调用 Lazada Data App 费用高吗？**
 
-### 商品列表与 SKU 详情分析
+按实际成功获取的条数以人民币透明计费，任务失败不扣费。上面马来西亚站 20 条列表、5 款完整 SKU 详情和 150 条评论记录，总共只花了 <strong>0.185 元</strong>。
 
-运营在购样前需要先厘清不同品牌在各功率段的真实定价，确认包装内是否带线及插头规格。
+**2. 为什么列表页价格和点进去的 SKU 价格差距很大？**
 
-**可直接复用的提示词：**
+Lazada 习惯把同一商品下的不同功率、插头、单机和带线套装都挂在同一个 SPU 下，列表页只展示最低配起步价。调用 `Lazada 商品详情` 展开全部 SKU 后，就能按相同规格公平比价。
 
-<div className="agent-prompt">
+**3. 评论里商家回复很多，会不会把好评率算偏？**
 
-```text
-连接 Data Hub，帮我做 Lazada 马来西亚站快充充电器选品调研。搜索 gan charger，获取 20 条列表，从中选 5 款覆盖不同用途的商品，再读取详情。整理竞品清单，按具体款式比较配置和价格，告诉我哪些适合放在一起比较，以及购样前还需要核对什么。
-```
+不会。`Lazada 商品评论` 返回的每条记录都带有 `comment_type` 标识，Agent 自动过滤商家回复后，只统计真实买家评价。
 
-</div>
+**4. 我平时用千问办公、WorkBuddy 或 Claude Code，能接入吗？**
 
+可以。豆包工作、千问办公、WorkBuddy 支持内置连接器直接接入，Claude Code、Codex、Cursor、Kimi Work、OpenClaw 等支持 MCP 的 Agent 也能配置使用，同时支持网页端试用。
 
-**调用路径与费用统计：** Codex 先取得 20 条列表（对应 19 个 SPU），再针对 5 款候选展开 34 条 SKU 价格详情，合计 **0.122 元**，整体耗时约 **5.7 分钟**。
+## 五、接入 AI Agent，试查 Lazada 站点商品数据
 
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Lazada 类目商品采集](https://www.bazhuayu.com/apps/SpiderKing999/lazada-category) | 马来西亚站搜索 `gan charger` | 20 条列表（19 个 SPU） | 0.021 元 | 约 0.6 分钟 |
-| [Lazada 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-detail) | 复用 5 个商品编号 | 5 款详情（34 条 SKU 价格） | 0.101 元 | 约 4.8 分钟 |
-
-**Lazada 商品列表原始数据样本（前 3 条，共返回 20 条）：**
-
-| 商品标题 (`product_title`) | 品牌名 (`brand_name`) | 价格 (`price`) | 销量 (`sale_count`) | 评分数 (`rating_count`) | 排序位次 (`rank_index`) | 类目名称 (`category_name`) | 页码 (`page_num`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| UGREEN 100W GaN Fast Charger 3C1A 4 Ports Charger 65W GaN 2C1A compatib… | UGREEN | 148.39 | 40200 | 11911 | 0 | gan charger | 1 |
-| 【SIRIM Certificate】UGREEN 100W GaN Fast Charger 3C1A 4 Ports Charger 65… | UGREEN | 75.66 | 29100 | 8940 | 1 | gan charger | 1 |
-| 【SIRIM Certificate】UGREEN 30W GaN Charger 3 Ports 2*USB C +USB A for iP… | UGREEN | 23.9 | 13800 | 4139 | 2 | gan charger | 1 |
-
-*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 22 个字段，另含 类目ID (`category_id`)、店铺ID (`shop_id`)、店铺名称 (`shop_name`)、SPU编号 (`spu_id`) 等核心返回字段。*
-
-**Lazada 商品详情原始数据样本（前 3 条，共返回 5 条）：**
-
-| 商品ID (`goods_id`) | 品牌名 (`brand_name`) | 类目名称 (`category_name`) | 商品评分 (`goods_rating`) | 默认SKU (`default_sku_id`) | 颜色款式 (`color`) | 描述摘要 (`description`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 4506215065 | UGREEN | Wall Chargers | 5.0 | 25717969309 | 30W-Black | https://my-live-01.slatic.net/p/9bfa2ad1038e7c533c2daab2f84dc6db.jpg ht… |
-| 3337655824 | UGREEN | Wall Chargers | 5.0 | 128163840116 | 4 Ports+2M Cable | https://my-live-01.slatic.net/p/52570b6917d2062e74dbaa52f3ee58ef.jpg ht… |
-| 3779285867 | UGREEN | Wall Chargers | 5.0 | 26859338742 | Purple-30W-US Plug | https://my-live-01.slatic.net/p/2f07f642f665ccd032e6e04b77b16571.jpg ht… |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 45 个字段，另含 品牌 (`brand`)、品牌ID (`brand_id`)、类目ID (`category_id`)、类目路径 (`category_path`)、原始类目 (`category_raw`)、买家信息 (`customer`)、型号名称 (`model_name`)、价格 (`price`)、商品标题 (`product_title`) 等核心返回字段。*
-
-**分析结论与选品建议：**
-- **三类比较分组**：5 款候选分为手机充电（UGREEN 不同功率款）、多设备充电（UGREEN 65W vs Vention 65W 接口与套装）与高功率便携（Vention 100W、Uno）。
-- **先核对规格再比价**：例如 Uno 默认款为 **30W 美规插头**，不能直接与 65W 英规/马规款横向比价；购样前需将功率、插头标准与是否附带数据线逐一对应到具体 SKU。
-
-![5款充电器的列表价与默认SKU折后价对照，单位为马来西亚林吉特](/assets/datahub/cases/lazada/04.png)
-
-*图：5 款充电器的列表展示价与默认 SKU 折后价对照（单位：MYR）。*
-
-### 买家评论与履约分析
-
-选定 UGREEN 65W、Uno 与 Vention 65W 三款代表商品，各拉取 50 条评论记录，分析真实买家体验。
-
-**可直接复用的提示词：**
+打开 [Lazada 类目商品采集](https://www.bazhuayu.com/apps/SpiderKing999/lazada-category) 或 [Lazada 商品详情](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-detail) 可在网页端直接试用；按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 接好你的 AI Agent 后，复制下面这条指令先试查一个东南亚站点：
 
 <div className="agent-prompt">
 
 ```text
-继续研究前面的 UGREEN 65W、Uno 和 Vention 65W，各获取最多 50 条评论记录，区分买家评价与商家回复。结合购买款式整理受到认可的体验和出现的问题，告诉我样品应重点测试什么、商品页可以研究哪些卖点。保留评论原文，并把包装和配送问题单独列出。
+请用八爪鱼 Data Hub 的 Lazada Data App，帮我试查马来西亚站「<换成你的品类词，如 mini fan>」：
+1. 获取前 15 条商品列表，按销量挑出前 3 款 SPU，列出标题、展示价和销量；
+2. 查这 3 款的 SKU 详情和每款最新 20 条评论，剔除商家回复后，整理不同规格的真实价格和买家主要反馈。
 ```
 
 </div>
 
+查完核对 SKU 价格和买家原评即可确认效果。如果你想看如何系统化排查东南亚站点的多语种差评与本地化风险，可以继续阅读配套实战指南 → <strong>[Lazada 选品怎么排查风险？用 AI Agent 拆解商品与多语种差评](/zh/insights/lazada-review-research)</strong>。
 
-**调用路径与费用统计：** 复用商品编号调用评论 Data App，共返回 **150 条**记录（含 **76 条买家评价**与 **74 条商家回复**），合计 **0.063 元**，整体耗时约 **4.5 分钟**。
-
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Lazada 商品评论](https://www.bazhuayu.com/apps/SpiderKing999/lazada-product-comment) | UGREEN 65W、Uno、Vention 65W 各期望 50 条 | 150 条（76 买家评价 / 74 商家回复） | 0.063 元 | 单次约 2.3–4.5 分钟 |
-
-**Lazada 商品评论原始数据样本（前 3 条，共返回 150 条）：**
-
-| 评论ID (`comment_id`) | 品牌名 (`brand_name`) | 颜色款式 (`color`) | 规格配置 (`configuration`) | 情感标签 (`emotion_label`) | 评论正文 (`comment_text`) | 评论译文 (`comment_translation`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 473860975755824 | — | 3 Ports+1M Cable | — | — | Reliable and durable charger, Great for charging my iPad Pro 2021, Perf… | — |
-| 473935752855824 | — | 3 Ports+1M Cable | — | — | Dear customer, I am glad that you like our products. Your praise is the… | — |
-| 473686127655824 | — | 2C1A-3 Ports | — | — | We have received your praise. thank you and look forward to serving you… | — |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 37 个字段，另含 类目ID (`category_id`)、类目名称 (`category_name`)、原始类目 (`category_raw`)、评论类型 (`comment_type`)、点赞数 (`like_count`)、型号名称 (`model_name`)、语义标签 (`nlp_label`)、父评论ID (`parent_comment_id`)、商品图片 (`product_image_url`)、商品标题 (`product_title`) 等核心返回字段。*
-
-**76 条买家评价结构与核查重点：**
-- **星级与样本构成**：76 条买家评价中含 **75 条五星**、**1 条二星**；已将 74 条商家回复剥离，避免干扰口碑判断。
-- **样品测试与卖点方向**：折叠插脚、日常便携与多设备同时供电最受认可，可作为详情页卖点；同时 `Vention Black-65W` 的五星好评中也提到“充电偏慢”，样品测试时需固定设备、线材与端口重点实测充电速率与发热。
-- **履约问题独立排查**：二星评论中的封签质疑（100W 款）及包裹淋雨反馈已单独列出，分别交由出库质检与物流配送环节跟进。
-
-![3款充电器的评论记录构成与买家星级，共76条买家评价、74条商家回复](/assets/datahub/cases/lazada/07.png)
-
-*图：3 款充电器的评论记录构成（76 条买家评价与 74 条商家回复）。*
-
-![6条充电器买家评价原文，包含星级、款式、评论编号和后续核查动作](/assets/datahub/cases/lazada/08.png)
-
-*图：6 条代表性买家评价原文、款式与后续核查动作。*
-
-## 四、常见问题
-
-**1. 八爪鱼 Data Hub 支持哪些 AI Agent 接入？**
-
-支持主流国内外 Agent 工具通过连接器一键接入，包括**豆包工作、千问办公、WorkBuddy、Kimi Work、Trae Work**，以及 **Claude Code、Claude Desktop、Codex、Cursor、OpenClaw** 等。
-
-**2. 调用 Lazada Data App 怎么计费？**
-
-按实际获取的数据条数以人民币计费（任务失败不计费）。本实战获取 20 条列表、5 款详情与 150 条评论记录，总费用仅 **0.185 元**。
-
-**3. 为什么详情页展示的价格和点进去的 SKU 价格经常不一样？**
-
-Lazada 商品通常在同一个 SPU 下挂有多个功率、插头或带线套装 SKU，列表页常展示最低配 SKU 价格。通过 `Lazada 商品详情` 展开全量 SKU 价格后，Agent 才能按同一配置口径公平比价。
-
-**4. Lazada 评论里商家回复很多，会不会影响好评率统计？**
-
-不会。`Lazada 商品评论` 返回的每条记录都带有 `评论类型` 标识，Agent 会自动将买家评价与商家回复分开统计。
-
-## 五、开始使用
-
-1. **直接体验应用**：点击上方能力矩阵中的任意 Lazada Data App 名称，即可在网页端试用或查看 API/MCP 参数。
-2. **接入你的 AI Agent**：只需几分钟按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接与授权，即可将上文的提示词发给 WorkBuddy、Codex、Claude Code 或千问办公，快速完成东南亚站选品与口碑分析。
-3. **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [亚马逊（Amazon）数据能力](/zh/datahub/cases/ecommerce/amazon)、[TikTok Shop 数据能力](/zh/datahub/cases/ecommerce/tiktok-shop)、[速卖通（AliExpress）数据能力](/zh/datahub/cases/ecommerce/aliexpress)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 批量做 Lazada 东南亚选品与差评排查？1,750 条数据实测](/zh/insights/lazada-review-research)
-
-- [为 AI Agent 接入亚马逊商品、评论与榜单数据](/zh/datahub/cases/ecommerce/amazon)
-
-- [为 AI Agent 接入速卖通跨站点商品列表数据](/zh/datahub/cases/ecommerce/aliexpress)
-
-- [电商运营 · Data Hub 实战案例目录](/zh/datahub/cases/ecommerce)
+做东南亚及跨境多平台研究，也可延伸查看 [亚马逊数据能力](/zh/datahub/cases/ecommerce/amazon)、[TikTok Shop 数据能力](/zh/datahub/cases/ecommerce/tiktok-shop) 和 [速卖通数据能力](/zh/datahub/cases/ecommerce/aliexpress)。

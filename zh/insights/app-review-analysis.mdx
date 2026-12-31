@@ -1,159 +1,156 @@
 ---
-title: "如何用 AI Agent 监测 Google Play 与 Trustpilot 竞品口碑？1,510 条评论实测"
-description: "实测用 AI Agent 接入八爪鱼 Data Hub 串联 Google Play 与 Trustpilot 共 4 款 Data App，花费 1.016 元采集 1,510 条出海应用评论，定位评分背离与订阅扣费集中痛点。"
+title: "Google Play 与 Trustpilot 口碑监测：用 AI Agent 追踪竞品评分变化"
 sidebarTitle: "Play & Trustpilot 口碑"
+og:description: "用 AI Agent 接入八爪鱼 Data Hub 并行拉取 Google Play 多语种评价与 Trustpilot 商家评论，交叉拆穿单一商店高分幻觉，按月追踪竞品付费墙与闪退差评变化。"
+keywords: ["Google Play 口碑监测", "Trustpilot 竞品评论监控", "出海 App 评分背离", "SaaS 订阅差评监测", "AI Agent 口碑周报", "八爪鱼 Data Hub"]
 ---
 
-用 AI Agent 搭建 Google Play 与 Trustpilot 竞品口碑雷达，直接访问公开页时 Google Play 首屏仅露出极少评论、Trustpilot 亦存在访问受限；通过给 Agent 接入 **AI 原生数据平台**——**八爪鱼 Data Hub**，串联 4 款评论 **Data App**，就能批量拉齐跨平台多语种评论及商家回复。
+持续追踪出海竞品在 Google Play 和 Trustpilot 的口碑变化，用 AI Agent 按四步搭起监测雷达：先固定待监测的应用包名、多地区入口与品牌域名，再按周期同时保存最新评分分布、高赞长评与第三方原评，接着比对评论编号和日期识别重复冒头的新问题，最后输出口碑变化周报或月报并标明各入口覆盖缺口。
 
-本案例以 **Codex** 实测三款出海剪辑应用 **1,510 条**跨站评论为例（豆包工作、千问办公、WorkBuddy、Claude Code 等主流 Agent 均可复用）。数据拆穿了单一商店的“高分幻觉”：CapCut 在 Google Play 英语站均分达 **4.25 星**，在 Trustpilot 却暴跌至 **1.26 星（93.5% 为 1–2 星差评）**，全部 564 条差评中有 **67.4%** 直指付费墙收紧与订阅扣费争议。
+在这套流程里，<strong>Agent</strong> 负责按固定竞品清单调度四路查询、交叉对比跨平台评分背离、归因低星痛点并追踪周期增量。到了取数环节，让 Agent 接入 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，由 4 款现成的评论 <strong>Data App</strong>（即用型数据工具）免写脚本拉回 Google Play 多语种评价与 Trustpilot 商家评论。最后，出海产品和商业化团队只需对照口碑变化表制定定价与体验防御策略。
 
-| 实测维度 | 核心结果 |
-| :--- | :--- |
-| 数据规模 | 1,510 条跨平台评论（Google Play 英语版 600 条 + 全球版 340 条 + 法国站法语 60 条 + Trustpilot 510 条），覆盖 CapCut、Canva、Picsart 三款竞品 |
-| 成本与耗时 | 共调用 12 次，结算费用 **1.016 元**（单款竞品跨双平台多语种口碑扫描均价约 **0.339 元**），总耗时 **15.97 分钟** |
+下面我们用 <strong>Codex</strong> 接入 Data Hub 实测 CapCut、Canva、Picsart 三款出海剪辑应用的 <strong>1,510 条</strong>首期基线评论（总耗时 <strong>15.97 分钟</strong>，数据费 <strong>1.016 元</strong>），直接拆穿单一商店的高分幻觉：CapCut 在 Google Play 英语最新评高达 <strong>4.25 分</strong>，在 Trustpilot 却暴跌至 <strong>1.26 分（93.5% 为 1–2 星）</strong>，全部 564 条差评里 <strong>67.4%</strong> 直指付费墙收紧与订阅扣费争议。
 
-## 一、应用口碑对比：直接访问 vs Data Hub
+## 一、固定待监测的应用编号与品牌主页范围
 
-出海 App 的产品与用研团队自己有 Google Play Console 后台看自家评价，但要系统追踪**海外竞品的真实差评与商业化反噬**，必须跨应用商店与 Trustpilot 第三方口碑站采集公开数据：
+监测出海 App 竞品口碑，第一步最容易犯的错是只盯 Google Play 英语区的“最新评论”。新用户随手打的 5 星短评（如 *"easy to use"*）会迅速冲淡老用户对涨价、付费墙收紧和导出失败的长文投诉；反过来，只看 Trustpilot 又容易被个别品牌的邀评高分迷惑。
 
-| 对比维度 | 让 Agent 直接访问公开网页 | 接入八爪鱼 Data Hub（Data App） |
+最稳的首期监测设计是<strong>固定“1 组应用包名 + 4 个互补入口”</strong>，以后每期保持完全相同的范围：
+- <strong>Google Play 英语版最新评价</strong>：捕捉新版本上线后的实时情绪波动；
+- <strong>Google Play 全球版高赞热评</strong>：看老用户点赞最多、持续发酵的深度长评；
+- <strong>Google Play 非英语代表站（如法国站）</strong>：监测欧洲等核心非英语市场的本地化体验与定价敏感度；
+- <strong>Trustpilot 商家页面</strong>：专盯订阅扣费纠纷、退款难和客服失联等商业化红线。
+
+让 AI Agent 并行调用 [Google Play 应用评价采集(英语版）](https://www.bazhuayu.com/apps/SpiderByte/google-play-reviews)、[Google Play 应用评价采集(全球版）](https://www.bazhuayu.com/apps/SpiderNexus/google-play-reviews-global)、[Google Play 应用评价采集(法国站·法语)](https://www.bazhuayu.com/apps/SpiderNexus/google-play-reviews-fr) 与 [Trustpilot 商家评论采集](https://www.bazhuayu.com/apps/SpiderKing999/trustpilot-reviews)，一次建立三款竞品的首期基线（共 <strong>1,510 条</strong>评论）。核心返回字段样例如下（以 CapCut 为例节选）：
+
+<div className="dh-article-table">
+
+| 监测入口 | 评论者 / 编号 | 评分 | 发布日期 | 评论原文摘录 |
+| :--- | :--- | :---: | :---: | :--- |
+| Google Play 英语版 | HAILEY UNIDAD（[应用页](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas&hl=en&gl=US)） | 1 星 | 2026-12-15 | 近期最新评价，追踪版本实时情绪 |
+| Google Play 全球版 | Alston Tjhin | 2 星 | 2025-09-15 | 高赞长评，带 `有用票数` 与开发者回复 |
+| Trustpilot | `6b200d80...` | 1 星 | 2026-12-14 | `Cancelled subscription last year and they still write off a new payment.` |
+| Trustpilot | `6b1c6561...` | 1 星 | 2026-12-11 | `said the video was exported, but it really wasn't, and it consumed my one free monthly use...` |
+
+</div>
+
+## 二、按周期保存评分分布与新增低星原评
+
+建立首期基线表后，每期必须把<strong>各入口均分、1–2 星差评率、评论日期、评论编号与商家回复状态</strong>完整留存下来。把三款竞品在四个入口的首期基线摆在同一张表里，跨渠道的评分倒挂一目了然：
+
+<div className="dh-article-table">
+
+| 竞品应用 | Google Play 英语版（最新 200 条） | Google Play 全球版（热评） | Google Play 法国站（20 条） | Trustpilot（170 条） | 跨渠道基线判断 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| <strong>CapCut</strong> | 均分 <strong>4.25</strong>（1–2 星 16.5%） | 均分 <strong>1.84</strong>（1–2 星 <strong>74.7%</strong>） | 均分 <strong>2.25</strong>（1–2 星 65.0%） | 均分 <strong>1.26</strong>（1–2 星 <strong>93.5%</strong>） | <strong>极端倒挂</strong>：新评偏暖，长评与第三方全面差评爆发 |
+| <strong>Canva</strong> | 均分 <strong>4.42</strong>（1–2 星 10.5%） | 均分 <strong>3.29</strong>（1–2 星 37.1%） | 均分 <strong>3.25</strong>（1–2 星 35.0%） | 均分 <strong>3.68</strong>（1–2 星 28.2%） | <strong>最稳健</strong>：四个入口口碑一致性最高 |
+| <strong>Picsart</strong> | 均分 <strong>3.40</strong>（1–2 星 <strong>37.0%</strong>） | 暂无返回（记为覆盖缺口） | 均分 <strong>2.55</strong>（1–2 星 65.0%） | 均分 <strong>4.75</strong>（1–2 星 <strong>3.5%</strong>） | <strong>反向倒挂</strong>：商店差评最高，第三方靠邀评维稳 |
+
+</div>
+
+## 三、比对评论编号识别重复出现的新问题
+
+拿到首期全量记录后，让 AI Agent 对全部 <strong>564 条 1–2 星差评</strong>（Google Play 351 条 + Trustpilot 213 条）按固定标签体系归类；下期复查时，先按 `评论编号`（Trustpilot）或 `评论者 + 日期 + 正文`（Google Play）剔除历史已记录评论，再单独统计<strong>本期新增差评</strong>里哪一类标签占比突然跃升。
+
+在本次首期 564 条低星差评归因中，五大痛点已经非常集中，可直接作为后续每期追踪的固定观察指标：
+
+<div className="dh-article-table">
+
+| 监测痛点标签 | 合计命中（占 564 条） | Google Play | Trustpilot | 产品与商业化警示 |
+| :--- | :---: | :---: | :---: | :--- |
+| <strong>付费墙收紧 / 订阅扣费 / 涨价</strong> | <strong>380（67.4%）</strong> | 213 | 167 | <strong>首位爆雷点</strong>：原免费基础功能转付费、取消订阅仍扣款最易引爆差评潮 |
+| <strong>闪退 / 卡顿 / Bug 故障</strong> | <strong>148（26.2%）</strong> | 93 | 55 | 结合评论日期切片，可快速锁定某次版本更新引发的崩溃 |
+| <strong>导出失败 / 水印 / 免费限次</strong> | <strong>105（18.6%）</strong> | 77 | 28 | 剪完 2 小时到导出一步才阻断付费，用户愤怒度极高 |
+| <strong>客服失联 / 退款难</strong> | <strong>100（17.7%）</strong> | 35 | <strong>65</strong> | Trustpilot 投诉重灾区，510 条评论中商家回复率仅 <strong>3.3%（17 条）</strong> |
+| <strong>广告过多</strong> | 36（6.4%） | 28 | 8 | 集中在 Google Play 免费端 |
+
+</div>
+
+## 四、输出口碑变化周报并标明平台覆盖缺口
+
+本次完成的是<strong>首期口碑基线建表</strong>。后续按双周或每月复跑时，让 AI Agent 输出的周报/月报只需固定包含三块内容：
+1. <strong>变化异动区</strong>：对比上期与本期各入口均分、1–2 星差评率及五大痛点的新增占比，标出连续两期抬头的新问题（例如某竞品刚改完订阅方案后，付费墙差评是否从 30% 飙升到 70%）；
+2. <strong>覆盖缺口说明</strong>：如实记录某个入口某款应用暂未返回数据（比如本次 Picsart 在 Google Play 全球版暂无返回），不拿空值去拉低或补零；
+3. <strong>自家防御与营销动作</strong>：比如针对竞品“导出前才弹窗付费”的集中差评，自家在定价页与导出入口主打“免费基础导出 + 透明计费”，并在 Trustpilot 把公开回复率从行业平均 3.3% 拉高到主动响应。
+
+## 五、查询范围、耗时和费用
+
+对比直接访问网页与让 AI Agent 接入八爪鱼 Data Hub 搭建双平台口碑雷达的表现：
+
+<div className="dh-article-table">
+
+| 对比维度 | 直接访问公开网页 | AI Agent 接入八爪鱼 Data Hub |
 | :--- | :--- | :--- |
-| 可用数据与字段 | Google Play 首屏仅展示少量评论无法批量翻页，Trustpilot 触发 4xx 拦截；难以统一提取多语种评论正文、有用票数、评论人国家、验证级别与商家回复 | 稳定覆盖 Google Play（英语/全球/法语）与 Trustpilot 共 1,510 条评价；完整返回星级、评论正文、发布时间、有用票数、国家/语言及商家回复时间 |
-| 耗时与接口成本 | 0.40 分钟即因页面受限与翻页截断无法继续；本机未计费，但无法形成可用竞品分析样本 | 15.97 分钟跑通 3 款头部出海应用双平台千级口碑底表；**1.016 元**完成整套月度竞品口碑雷达 |
-| 长期复跑维护 | 跨商店与第三方点评站维护多套脚本成本极高 | 无需维护采集脚本，每月 1 号按固定应用链接与商家域名复跑即可 |
+| <strong>数据获取</strong> | Google Play 首屏翻页截断，Trustpilot 触发 4xx 拦截 | 拿全四路入口共 <strong>1,510 条</strong>多语种评论与商家回复 |
+| <strong>核心字段</strong> | 难统一提取有用票数、评论人国家、验证级别与商家回复 | 结构化输出星级、时间、有用票数、国家与商家回复时间 |
+| <strong>耗时与费用</strong> | 0.40 分钟即受阻无法成表 | 12 次调用总耗时 <strong>15.97 分钟</strong>，数据费 <strong>1.016 元</strong> |
+| <strong>长期月报维护</strong> | 跨商店与第三方点评站维护脚本极易失效 | 规则由 Data App 托管，每月 1 号按原清单复跑即可 |
 
-## 二、4 款 Play 与 Trustpilot App 串联与成本
+</div>
 
-在出海工具类 App 竞争中，**只看应用商店最新评论极易产生“幸存者幻觉”**——新下载用户的随手 5 星好评会迅速淹没老用户对涨价、付费墙收紧和导出失败的深度投诉。本实测并行调用 4 个入口构建交叉雷达：
+本次调用 4 款评论 Data App 的明细如下（合计 <strong>1.016 元</strong>，折合每千条约 <strong>0.67 元</strong>，不含大模型费用）：
 
-1. **Google Play 多口径覆盖**：同时拉取「英语版最新评价（600 条）」「全球版高赞热评（340 条）」与「法国站法语评价（60 条）」，既看最新情绪波动，也看老用户长期高赞痛点与欧洲非英语区本地化吐槽。
-2. **Trustpilot 第三方商业化口碑**：拉取三款产品在 Trustpilot 的 510 条评价（每款 170 条），重点捕捉订阅扣费纠纷、退款难与客服响应缺口。
+<div className="dh-article-table">
 
-| Data App | 调用次数 | 返回条数 | 单次耗时（分钟） | 结算费用（元） |
-| :--- | :--- | :--- | :--- | :--- |
-| [Google Play 应用评价采集(英语版）](https://www.bazhuayu.com/apps/SpiderByte/google-play-reviews) | 3 | 600 | 1.57–1.90 | 0.123 |
-| [Google Play 应用评价采集(全球版）](https://www.bazhuayu.com/apps/SpiderNexus/google-play-reviews-global) | 3 | 340 | 8.72–15.50 | 0.068 |
-| [Google Play 应用评价采集(法国站·法语)](https://www.bazhuayu.com/apps/SpiderNexus/google-play-reviews-fr) | 3 | 60 | 2.81–8.16 | 0.012 |
-| [Trustpilot 商家评论采集](https://www.bazhuayu.com/apps/SpiderKing999/trustpilot-reviews) | 3 | 510 | 1.33–3.80 | 0.813 |
-| **合计** | **12** | **1,510** | **总耗时 15.97** | **1.016** |
+| 使用的 Data App | 查询范围与次数 | 实际返回 | 单次耗时（分钟） | 接口费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Google Play 应用评价采集(英语版）](https://www.bazhuayu.com/apps/SpiderByte/google-play-reviews) | 3 款应用各取最新 200 条（3 次） | 600 条 | 1.57–1.90 | 0.123 元 |
+| [Google Play 应用评价采集(全球版）](https://www.bazhuayu.com/apps/SpiderNexus/google-play-reviews-global) | 3 款应用拉取高赞热评（3 次） | 340 条 | 8.72–15.50 | 0.068 元 |
+| [Google Play 应用评价采集(法国站·法语)](https://www.bazhuayu.com/apps/SpiderNexus/google-play-reviews-fr) | 3 款应用各取 20 条法语评（3 次） | 60 条 | 2.81–8.16 | 0.012 元 |
+| [Trustpilot 商家评论采集](https://www.bazhuayu.com/apps/SpiderKing999/trustpilot-reviews) | 3 家品牌域名各取 170 条（3 次） | 510 条 | 1.33–3.80 | 0.813 元 |
+| <strong>合计</strong> | <strong>12 次调用</strong> | <strong>1,510 条</strong> | <strong>整轮 15.97 分钟</strong> | <strong>1.016 元</strong> |
 
-*计费说明：按实际调用与返回条数结算，本次 1,510 条跨平台评论合计 1.016 元，折合每千条约 0.67 元。*
+</div>
 
-## 三、双平台多语种评论真实返回样例
+如果想查看这 4 款 Data App 的完整字段说明、参数配置与试查样例，可继续阅读对应应用介绍：[Google Play、Trustpilot 评论数据：AI Agent 接入指南](/zh/datahub/cases/customer-feedback/google-play-trustpilot)。
 
-#### 1. Google Play 应用评价采集（英语版 / 全球版 / 法国站）
+## 六、可复制的监测指令与定期更新
 
-英语版侧重最新实时情绪，全球版侧重高赞长评（带 `有用票数`），法国站用于验证非英语核心市场的本地化体验与定价敏感度。
+### 可直接复制的监测指令
 
-| 采集入口 | 应用名称 | 评论者 | 星级 | 评价时间 |
-| :--- | :--- | :--- | :--- | :--- |
-| 英语版 | [CapCut](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas&hl=en&gl=US) | HAILEY UNIDAD | 1 | 2026-12-15 |
-| 英语版 | [CapCut](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas&hl=en&gl=US) | John carlo Listangco | 4 | 2026-12-15 |
-| 全球版 | [CapCut](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas&hl=en) | Alston Tjhin | 2 | 2025-09-15 |
-
-<Accordion title={"展开查看：Google Play 三个入口全部有值字段"}>
-
-
-- **英语版（9 个）**：应用名称、开发者名称、评价链接、评论者、评价时间、评价内容、星级评分、开发者回复、回复时间。
-- **全球版（6 个）**：评论者、评论日期、评星、有用票数、评论正文、开发者回复。
-- **法国站·法语（5 个）**：评论者、评论日期、评星、有用票数、评论正文。
-
-
-</Accordion>
-
-#### 2. Trustpilot 商家评论采集
-
-用于采集海外用户在第三方消费点评站上的真实投诉，尤其集中暴露自动续费扣款、付费墙骤然收紧、导出限次与客服无回应等商业化红线问题。
-
-| 评论编号（节选） | 被评商家 | 评分 | 发布时间 | 评论正文（节选） |
-| :--- | :--- | :--- | :--- | :--- |
-| `6b200d80...` | CapCut | 1 | 2026-12-14 | Cancelled subscription last year and they still write off a new payment. Avoid like the plague. |
-| `6b1d0363...` | CapCut | 1 | 2026-12-12 | horrible software, overpriced junk thats full of bugs and glitches. |
-| `6b1c6561...` | CapCut | 1 | 2026-12-11 | said the video was exported, but it really wasn't, and it consumed my one free monthly use... |
-
-<Accordion title={"展开查看：Trustpilot 商家评论采集全部 26 个有值字段"}>
-
-
-评论编号、评论标题、评论正文、评论人编号、评论人姓名、评论人国家、商家域名、语言、发布时间、评分、被评商家名、商家总评分、回复时间、商家回复、验证级别、体验日期、采集时间、业务标识、评论人头像、商家分类、主页标记、是否验证、点赞数、商家头像、提交域名、无数据。
-
-
-</Accordion>
-
-## 四、1,510 条应用评分背离与差评结论
-
-对 1,510 条评论执行分产品、分渠道的星级与差评率交叉对比，并对全部 **564 条 1–2 星差评**（Google Play 351 条 + Trustpilot 213 条）进行多标签主题归因。
-
-### 跨渠道评分与差评对比
-
-| 竞品应用 | Google Play 英语版（最新 200 条） | Google Play 全球版（热评） | Google Play 法国站（20 条） | Trustpilot（170 条） | 渠道口碑反差 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **CapCut** | 均分 **4.25**（1–2 星 16.5%） | 均分 **1.84**（1–2 星 **74.7%**） | 均分 **2.25**（1–2 星 65.0%） | 均分 **1.26**（1–2 星 **93.5%**） | **极端倒挂**：最新短评偏暖，但长评与 Trustpilot 全面差评爆发 |
-| **Canva** | 均分 **4.42**（1–2 星 10.5%） | 均分 **3.29**（1–2 星 37.1%） | 均分 **3.25**（1–2 星 35.0%） | 均分 **3.68**（1–2 星 28.2%） | **三款中最稳健**：跨平台口碑一致性最高 |
-| **Picsart** | 均分 **3.40**（1–2 星 **37.0%**） | — | 均分 **2.55**（1–2 星 65.0%） | 均分 **4.75**（1–2 星 **3.5%**） | **反向倒挂**：商店差评率最高，但 Trustpilot 靠邀评维持高分 |
-
-### 564 条差评根因拆解
-
-| 痛点维度 | 合计命中条数 | 占全部差评比例 | Google Play 命中 | Trustpilot 命中 | 产品与商业化启示 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **付费墙收紧 / 订阅扣费 / 涨价** | **380** | **67.4%** | 213 | 167 | **首位集中痛点**：原免费功能转付费、取消订阅后仍扣款最易引爆口碑崩盘 |
-| **闪退 / 卡顿 / Bug 故障** | **148** | **26.2%** | 93 | 55 | 编辑卡死、照片不显示或版本更新后功能错乱 |
-| **导出失败 / 水印 / 免费限次** | **105** | **18.6%** | 77 | 28 | 用户剪辑 2 小时后到最后一步才被弹窗阻断导出，愤怒值极高 |
-| **客服失联 / 退款难 / 信任危机** | **100** | **17.7%** | 35 | **65** | Trustpilot 投诉重灾区，510 条评论中商家回复率仅 **3.3%（17 条）** |
-| **广告过多** | **36** | **6.4%** | 28 | 8 | 集中在 Google Play 免费端体验 |
-
-### 核心发现
-
-1. **只盯应用商店最新评分会严重误判竞品的真实口碑危机**：CapCut 在 Google Play 英语最新评论中仍有 4.25 分（多为“easy to use”这类极短好评），但一切换到按有用度排序的全球版长评（1.84 分）与 Trustpilot（1.26 分，93.5% 为 1–2 星），老用户对“原有免费基础功能（降噪、基础动画、字幕）被陆续划入 Pro/Standard 订阅”的集体反噬立刻暴露无遗。
-2. **Trustpilot 高分不等于产品零差评，必须与商店差评交叉核验**：Picsart 在 Trustpilot 拿下 4.75 分（94.1% 为 4–5 星），但在 Google Play 英语版与法国站 1–2 星差评率分别达到 **37.0%** 与 **65.0%**。跨平台比对能立刻识别哪些高分是主动邀评撑起来的，哪些是真实体验口碑。
-3. **“剪完才告诉你要付费导出”是最致命的商业化反模式**：在法语站与 Trustpilot 的典型 1 星长评中，高频出现“辛辛苦苦剪了 2 小时，最后点下载才提示付费/消耗唯一免费额度且导出失败”。竞品在这一体验节点上的失分，恰恰是同类出海应用在定价页与导出前做“透明提示 + 免费基础导出”的差异化突破口。
-
-## 五、可复用 Agent 提示词与周期复跑方案
-
-### 可直接复制的 Agent 提示词模板
+把 `<占位项>` 换成你要跟踪的 3–5 款出海应用包名与品牌域名，发给已接入八爪鱼 Data Hub 的 AI Agent 即可建立首期基线并按月更新：
 
 <div className="agent-prompt">
 
 ```text
-请通过八爪鱼 Data Hub 的 Google Play（英语/全球/法国站）与 Trustpilot Data App，帮我生成本月出海竞品应用口碑雷达：
-1. 针对「CapCut」「Canva」「Picsart」三款应用，分别拉取 Google Play 英语版、全球版、法国站评价与 Trustpilot 商家评论；
-2. 输出分应用、分平台的均分与 1–2 星差评率对照表，标出存在明显跨平台评分倒挂的竞品；
-3. 对全量 1–2 星差评按「付费墙/订阅扣费、闪退卡顿、导出失败/水印、客服退款、广告」做多标签归因，并统计 Trustpilot 商家回复率，提炼 3 条可直接落地的产品与定价防御建议。
+请用八爪鱼 Data Hub 的 Google Play（英语版 / 全球版 / 法国站）和 Trustpilot 共 4 款评论 Data App，帮我持续监测以下出海竞品的跨平台口碑变化（单次数据预算控制在 <如 2 元> 以内）。
+
+监测名单（应用名称 / Google Play 包名 / Trustpilot 域名）：
+- <竞品 1>
+- <竞品 2>
+- <竞品 3>
+
+历史基线表路径（首次运行可留空）：<历史表路径>
+
+请按四步执行：
+1. 并行调用四路入口拉取最新评价与高赞长评，如实记录任意入口无返回的覆盖缺口；
+2. 汇总分应用、分平台的平均星级与 1–2 星差评率，标出跨平台评分严重倒挂的竞品；
+3. 如有历史表，先按评论编号或「评论者+日期+正文」过滤历史评论，单独标出本期新增低星评价；对全部 1–2 星差评按「付费墙与扣费 / 闪退与 Bug / 导出限制 / 客服退款 / 广告」归类统计，并计算 Trustpilot 商家公开回复率；
+4. 输出口碑基线/变化对照表、差评归因表（附典型原评摘录）以及 3 条产品与定价防御建议。
+
+请附上本次调用的实际数据费用和总耗时。
 ```
 
 </div>
 
-### 周期复跑建议
+### 定期更新建议
 
-出海应用产品与运营团队可在每月 1 号固定复跑该流程，追踪竞品重大改版或调价策略上线后，商店热评与 Trustpilot 差评率是否同步异动。
-如需查看本场景所涉各款 Data App 的完整字段说明、计费规则与更多业务用法，可继续阅读对应应用介绍：[AI Agent 接入 Google Play、Trustpilot 评论数据](/zh/datahub/cases/customer-feedback/google-play-trustpilot)。
+建议出海应用产品与运营团队在<strong>每月 1 号</strong>，或头号竞品发布大版本更新与调价公告后 7 天内复跑一次；固定监测 5 款竞品约 2,500 条双平台评论，单月数据费不到 <strong>2 元</strong>。
 
-## 六、海外应用评论接入与复用常见问题
+## 七、常见问题
 
-**Q1：如果每月固定监测 5 款出海竞品、每款拉 500 条双平台评论，月度费用是多少？**
+**Q1：Google Play 评价里没有版本号字段，怎么判断差评是不是某个新版本引发的？**
 
-按本次 1,510 条评论花费 **1.016 元** 推算，5 款竞品每月共采集 2,500 条跨平台评论，单月接口费用不到 **2 元**，相比动辄数千元每月的第三方移动应用情报订阅极具性价比。
+直接按返回的 `评价时间` 字段按周或按月切片聚合，观察某一天之后“闪退/崩溃/导出失败”关键词占比是否突然跃升，再对照竞品公开的更新日志或调价时间点即可快速定位。
 
-**Q2：为什么做竞品口碑监测不能只采 Google Play 英语最新评论？**
+**Q2：为什么不能只看 Google Play 英语最新评论？**
 
-英语最新评论以一两句话的短评为主，容易被轻度新用户的随手好评拉高均分；而 Google Play 全球高赞评论、非英语区（如法语）评论以及 Trustpilot 评论，留存了更多付费重度用户关于涨价、扣费、导出失败与本地化 Bug 的长文反馈，组合采集才能看到真实全貌。
+最新英语评论大多是轻度新用户随手留的短句好评，容易掩盖真实危机；组合全球高赞长评、非英语区评论和 Trustpilot 商业化投诉一起看，才能提前发现竞品付费墙反噬和老用户流失。
 
-**Q3：自家 App 的评论也需要用外部采集吗？**
+**Q3：自家 App 的评价也需要这样采集吗？**
 
-不需要。自家 App 的完整版本评论与崩溃日志直接从 Google Play Console 官方后台导出即可；这套 Data Hub 方案的核心价值在于低成本、持续性地采集**自家后台看不到的竞品双平台公开口碑**。
+不需要。自家应用商店评价与崩溃日志直接从 Google Play Console 后台导出最全；这套监测方案的核心价值是低成本盯紧<strong>自家后台看不到的外部竞品双平台口碑变化</strong>。
 
-**Q4：Google Play 评价缺少版本号字段时，怎么判断某波差评是不是近期新版本引发的？**
+**Q4：除了 Codex，其他 AI Agent 也能用这套方法吗？**
 
-可结合 `评价时间` 字段按周/按月切片聚合，观察特定日期之后“闪退/导出失败/涨价”等关键词的命中率是否突然跃升，再对照竞品的公开更新日志或定价公告即可快速归因。
-
-**Q5：除了 Codex，其他 AI Agent 也能复用这套流程吗？**
-
-可以。八爪鱼 Data Hub 并非 Codex 专属，**豆包工作、千问办公、WorkBuddy** 可通过内置连接器直接接入，**Claude Code、Cursor、Kimi Work、OpenClaw** 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用本文的 Data App 组合与提示词即可跑出同等结构化数据（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。
-
-## 相关推荐
-
-- [如何用 AI Agent 批量挖掘 Reddit 社区用户痛点与需求？883 条评论实测](/zh/insights/reddit-product-feedback)
-
-- [如何用 AI Agent 批量排查 Target 与 BestBuy 跨渠道商品差评？2,134 条实测](/zh/insights/headphone-return-analysis)
-
-- [用户口碑分析 · 场景实战目录](/zh/insights/scenarios/customer-feedback)
+可以。八爪鱼 Data Hub 并非 Codex 专属，<strong>豆包工作、千问办公、WorkBuddy</strong> 可通过内置连接器直接接入，<strong>Claude Code、Cursor、Kimi Work、OpenClaw</strong> 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用上面的 Data App 组合与监测指令（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。

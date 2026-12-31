@@ -1,170 +1,168 @@
 ---
-title: "为 AI Agent 接入 Google Hotels 酒店与价格数据"
-description: "本文围绕 Google Hotels 数据接入提供两部分内容：一是 2 款 Google Hotels Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认按地名与按链接检索的适用场景；二是 Google Hotels 企业差旅酒店备选库建设实测（以巴塞罗那、柏林。"
+title: "Google Hotels 酒店与价格数据：AI Agent 接入指南"
 sidebarTitle: "Google Hotels"
+og:description: "八爪鱼 Data Hub 提供 2 款免登录 Google Hotels Data App，支持 AI Agent 批量拉取全球目的地酒店参考价、评分、设施与详情链接，附三城 180 条差旅实测样例（0.036 元）与试查指令。"
+keywords: ["Google Hotels 爬虫", "Google 酒店价格抓取", "海外酒店比价采集", "差旅酒店数据导出", "酒店动态调价监测 API", "八爪鱼 Data Hub"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+企业行政需要为海外参展、多城出差快速搭出酒店备选库，或者酒旅运营团队想监控旺季展会期间的动态房价与优惠标签，可以直接让 AI Agent 调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>2 款</strong>现成 <strong>Google Hotels Data App</strong>。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Google Hotels 的酒店名称、参考价格、评分与房型设施数据，按实际返回与调用规则以人民币透明计费。
+这里的 <strong>Data App</strong>，就是把 Google Hotels 复杂的 URL 参数解析与动态价格卡片封装好的免登录取数小工具：不用自己折腾日期编码或翻页抓取，把目标城市、入住日期或核验好的搜索链接交给 Agent，一分钟左右就能拿到结构化的酒店名称、参考报价、评分、优惠标签与详情链接。
 
-本文先介绍 **2 款 Google Hotels Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以巴塞罗那、柏林与巴黎差旅酒店为例，演示一次完整的差旅酒店备选库建设（共获取 180 条酒店记录，筛出每城 3 家已核官网酒店，总费用 **0.0360 元**），附可直接复制的提示词、原始数据样本与分析结论。
-
-![Google Hotels相关 Data App：官方应用目录截图](/assets/datahub/cases/google-hotels/01.png)
+![八爪鱼 Data Hub 中搜索「Google Hotels」的 Data App 列表](/assets/datahub/cases/google-hotels/01.png)
 
 *图：八爪鱼 Data Hub 中的 2 款 Google Hotels Data App*
 
-## 一、Google Hotels 能力速览
+## 一、能查到哪些 Google Hotels 酒店报价数据
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| **采集内容** | Google 酒店搜索结果列表（酒店名称、页面价格、评分、评价数、房型设施、详情链接） |
-| **支持站点/范围** | Google Travel / Google Hotels 全球目的地公开搜索结果 |
-| **可用应用** | 2 款官方 Data App（分别支持按目的地与日期检索、按完整搜索页链接检索） |
-| **批量能力** | 均支持按最多采集数量批量返回酒店列表（如单次 30 条），多城市或多组日期由 Agent 分次调用并汇总 |
-| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
-| **本篇实测规模** | 180 条酒店搜索记录（含三城共 90 条精选候选，最终每城选出 3 家已核官网地址酒店） |
-| **本篇实测费用** | 0.0360 元（共 6 次调用，平均每次仅 0.006 元） |
+目前八爪鱼 Data Hub 提供 <strong>2 款</strong>免登录 Google Hotels Data App，覆盖 Google Travel / Google Hotels 全球目的地公开搜索结果，按实际返回条数透明计费（每条低至 <strong>0.0002 元</strong>，失败不收费），支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
 
-### 2 款 Data App 能力矩阵
+### 2 款 Data App 概览
 
-| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| **按地名检索** | [谷歌酒店采集器（按目的地与日期）](https://www.bazhuayu.com/apps/SpiderNexus/google-hotels-barcelona) | Google Hotels 全球 | 目的地城市 + 开始/结束时间 + 最多采集条数 | 酒店名称、价格、评分、房型与设施、详情链接 |
-| **按链接检索** | [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search) | Google Hotels 全球 | 完整 Google Hotels 搜索页链接 + 最多采集条数 | 酒店名称、价格、评分、服务设施、酒店详情链接、入住/退房日期 |
+| 按地名与日期初筛 | [谷歌酒店采集器（按目的地与日期）](https://www.bazhuayu.com/apps/SpiderNexus/google-hotels-barcelona) | Google Hotels 全球目的地 | 目的地城市名 + 起止日期 + 条数上限（如 30 条/次） | 酒店名称、页面参考价、评分与评价数、房型与设施摘要、详情链接 |
+| 按精确搜索页深采 | [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search) | Google Hotels 全球（严格锁定城市/币种/筛选条件） | 完整 Google Hotels 搜索页链接 + 条数上限（如 30 条/次） | 酒店名称、页面参考价、评分与评价数、优惠标签（DEAL / GREAT DEAL）、环保认证标签、服务设施、详情链接、入住与退房日期 |
 
-## 二、Data App 选用指南
+</div>
 
-把差旅城市、入住日期、预算和业务会场地址告诉 Agent，它会灵活选择最精准的检索方式：
+## 二、适用业务场景与 Data App 组合
 
-1. **快速按城市与日期初筛**：使用 **谷歌酒店采集器（按目的地与日期）**，传入城市名与起止日期即可快速获取酒店清单。需注意其结束时间按前一天作为页面展示退房日（如输入 `2027-01-16` 对应 1 月 15 日退房），Agent 会在结果中自动核对实际日期。
-2. **精确锁定筛选条件与币种/城市**：当需要严格控制语言、筛选标签或精确锁定城市边界时，优先使用 **谷歌酒店搜索采集**，直接传入经浏览器核验的完整 Google Hotels 搜索链接，确保返回的酒店列表与实际差旅日期、城市完全一致。
+同样是查海外酒店，快速初筛多个城市和严格锁定展会日期、筛选条件的取数方式不同，按业务需要组合 2 款 Data App 最省心：
 
-<Accordion title={"查看谷歌酒店采集器（按目的地与日期）JSON 返回示例"}>
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>海外参展与多城企业差旅酒店建库</strong> | [谷歌酒店采集器（按目的地与日期）](https://www.bazhuayu.com/apps/SpiderNexus/google-hotels-barcelona) → [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search) | 先按城市快速扫出候选清单，再用精确搜索页链接锁定目标城市、日期与房型条件，筛出可进入官网询价的酒店 |
+| <strong>展会季 / 淡旺季酒店动态房价对比</strong> | [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search)（双日期窗口对比） | 固定同一城市的精确搜索链接，分别查询淡季与展会期窗口的页面参考价、优惠标签（`GREAT DEAL`）与可订供给 |
+| <strong>海外目的地酒店供给与设施分层调研</strong> | [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search) | 批量提取星级、评分、评价基数、是否含早、泳池与停车等设施标签，快速摸清各价格带的代表酒店 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>按地名查询时注意核对退房日期</strong>：`谷歌酒店采集器（按目的地与日期）` 会按结束日期的前一天作为页面展示退房日（例如传入 `2027-01-16` 对应 `1 月 15 日` 退房），Agent 拿到结果后应核对一次实际展示日期与城市。
+- <strong>需要严控筛选条件时优先传搜索链接</strong>：如果要锁定具体行政区、星级、含早筛选或确保城市边界不漂移，直接把在 Google Hotels 选好条件后的完整搜索页链接传给 `谷歌酒店搜索采集` 最准确。
+- <strong>页面参考价与企业正式报价分开核实</strong>：Google Hotels 默认展示的多为双人入住不含税美元参考价，正式提报企业差旅预算前，需结合候选酒店官网进一步确认单人房含税欧元/当地币种正式报价及取消条款。
+
+## 三、Google Hotels 实测样例：同城双窗口酒店房价返回
+
+为了验证多城差旅备选库的真实拉取效果，我们以 <strong>巴塞罗那、柏林、巴黎</strong> 三座欧洲会展城市（`2027-01-12` 至 `2027-01-15`）为例，先按地名检索三城共 <strong>90 条</strong>记录，核验日期与城市后再改用精确搜索链接拉取三城 <strong>90 条</strong>候选入库，共获取 <strong>180 条</strong>酒店记录，6 次调用合计仅 <strong>0.036 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 单次耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [谷歌酒店采集器（按目的地与日期）](https://www.bazhuayu.com/apps/SpiderNexus/google-hotels-barcelona) | 巴塞罗那 / 柏林 / 巴黎三城首次查询（各 30 条） | 90 条 | 约 1.3–1.8 分钟 | 0.018 元 |
+| [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search) | 三城核验后的精确搜索链接（各最多 30 条） | 90 条 | 约 0.9–1.2 分钟 | 0.018 元 |
+| <strong>合计</strong> | <strong>2 款 Data App · 共 6 次调用</strong> | <strong>180 条</strong> | — | <strong>0.036 元</strong> |
+
+</div>
+
+### 精确搜索链接返回样例（90 条中节选巴塞罗那 4 家）
+
+<div className="dh-article-table">
+
+| 酒店名称 (`hotel_name`) | 参考价 (`price`) | 评分与评价数 (`rating`) | 优惠与认证标签 | 设施服务 (`services`) |
+| --- | :---: | --- | :---: | --- |
+| `Hotel Duquesa de Cardona Barcelona` | 98 美元 | 4.5 / 5（1,857 条评价） | `Eco-certified` · `GREAT DEAL` | 4 星酒店 · 付费早餐 · 免费 Wi-Fi · 室外泳池 |
+| `Room Mate Anna, Barcelona` | 102 美元 | 4.6 / 5（1,487 条评价） | `Eco-certified` · `GREAT DEAL` | 4 星酒店 · 含早餐 · 免费 Wi-Fi · 停车位 |
+| `H10 Montcada` | 85 美元 | 4.6 / 5（1,461 条评价） | `Eco-certified` · `DEAL` | 3 星酒店 · 付费早餐 · 免费 Wi-Fi · 热水浴缸 |
+| `Hotel REC Barcelona` | 73 美元 | 4.7 / 5（2,356 条评价） | `Eco-certified` · `GREAT DEAL` | 3 星酒店 · 含早餐 · 免费 Wi-Fi · 停车位 |
+
+</div>
+
+*注：`谷歌酒店搜索采集` 完整返回 15 个字段，另含 `date_from`、`date_to`、`page_url`、`tab`、`total_result`、`hotel_details_url`、`label_2` 等。*
+
+### 按地名轻量检索返回样例（90 条中节选 3 条）
+
+<div className="dh-article-table">
+
+| 酒店名称 (`hotel_name`) | 参考价 (`price`) | 评分与评价数 (`rating`) | 房型与设施摘要 (`service`) |
+| --- | :---: | --- | --- |
+| `Cheery, Peaceful Water Front Cabin on Winery Grounds` | 219 美元 | 4.9 / 5（371 条评价） | 客舱 · 入住 4 晚 · 2 卧 1 卫 3 床 · 空调 · 阳台 · 壁炉 |
+| `Secluded 1940s Romantic Tiny House on the...` | 97 美元 | 4.8 / 5（184 条评价） | 客舱 · 入住 2 晚 · 1 卧 2 卫 1 床 · 空调 · 供暖 · 厨房 |
+| `A-Frame Hideaway at Buckridge Mountain Resort` | 92 美元 | 4.5 / 5（40 条评价） | 客舱 · 入住 4 晚 · 2 卧 1 卫 2 床 · 供暖 · 厨房 · 室外烧烤 |
+
+</div>
+
+### 筛出的差旅候选酒店与官网核查示例（每城 3 家中节选 6 家）
+
+<div className="dh-article-table">
+
+| 城市 | 候选酒店名称 | 页面参考价 | 官网地址 | 行政询价前重点核查 |
+| --- | --- | :---: | --- | --- |
+| 巴塞罗那 | `Hotel 1898` | 124 美元 | La Rambla 109, Barcelona | 市中心备选；另核至 Fira Gran Via 会场路线 |
+| 巴塞罗那 | `Andante` | 71 美元 | Av. Drassanes 23–25, Barcelona | 确认官网全称 `Andante Drassanes` 及单人房型 |
+| 巴塞罗那 | `Hotel Catalonia Barcelona Plaza` | 115 美元 | Plaça Espanya 6–8, Barcelona | 区分 Gran Via 馆与邻近 Montjuïc 馆通勤路线 |
+| 柏林 | `Mercure Hotel Berlin Wittenbergplatz` | 65 美元 | Wittenbergplatz 3, 10789 Berlin | 核实至 Messe Berlin 指定展馆入口交通 |
+| 柏林 | `25hours Hotel Bikini Berlin` | 91 美元 | Budapester Strasse 40, 10787 Berlin | 结合地铁站路线核对早晚高峰通勤时长 |
+| 柏林 | `Hotel Riu Plaza Berlin` | 77 美元 | Martin-Luther-Str. 1, 10777 Berlin | 确认所订含税企业报价是否包含早餐 |
+
+</div>
+
+<Accordion title={"查看原始 JSON 返回示例（按链接深采 / 按地名初筛）"}>
 
 
 ```json
 {
-  "酒店名称": "Cheery, Peaceful Water Front Cabin on Winery Grounds",
-  "价格": "US$219",
-  "评分": "4.9 星（最高 5 星），根据 371 条评价得出",
-  "房型与设施": "客舱 入住 4 晚 2 间卧室 1 个洗手间 3 张床 空调 阳台 适合携儿童入住 壁炉",
-  "详情链接": "https://www.google.com/travel/search?q=Barcelona..."
+  "google_hotel_search": {
+    "hotel_name": "Hotel 1898",
+    "price": "$124",
+    "rating": "4.6 out of 5 stars from 3,588 reviews",
+    "services": "4-star hotel Breakfast ($) Free Wi-Fi Parking ($) Outdoor pool Hot tub",
+    "hotel_details_url": "https://www.google.com/travel/hotels/entity/ChgInb-W8vGlzs-3ARoLL2cvMTIwempwbmMQAQ"
+  },
+  "google_hotels_by_destination": {
+    "酒店名称": "Cheery, Peaceful Water Front Cabin on Winery Grounds",
+    "价格": "US$219",
+    "评分": "4.9 星（最高 5 星），根据 371 条评价得出",
+    "房型与设施": "客舱 入住 4 晚 2 间卧室 1 个洗手间 3 张床 空调 阳台 适合携儿童入住 壁炉"
+  }
 }
 ```
 
 
 </Accordion>
 
-<Accordion title={"查看谷歌酒店搜索采集 JSON 返回示例"}>
+## 四、Google Hotels 数据接入与收费常见问题
 
+**1. 调用 Google Hotels Data App 的费用怎么算？**
 
-```json
-{
-  "酒店名称": "Hotel 1898",
-  "价格": "$124",
-  "评分": "4.6 out of 5 stars from 3,588 reviews",
-  "服务设施": "4-star hotel Breakfast ($) Free Wi-Fi Parking ($) Outdoor pool Hot tub...",
-  "酒店详情链接": "https://www.google.com/travel/hotels/entity/ChgInb-W8vGlzs-3ARoLL2cvMTIwempwbmMQAQ"
-}
-```
+按实际返回的酒店记录数透明计费，单价极低。本次三城共获取 <strong>180 条</strong>酒店记录，6 次调用合计仅花费 <strong>0.036 元</strong>（平均每次 0.006 元），失败或空结果不收费。
 
+**2. 为什么需要两款 Google Hotels Data App，不直接只用按地名查询？**
 
-</Accordion>
+按地名查询适合快速试探或大范围扫盘；但在做企业差旅建库、展会淡旺季对比时，Google Hotels 搜索链接里包含了精确的城市边界、入住退房日期和星级/含早筛选条件，用 `谷歌酒店搜索采集` 直接传链接可以避免结果漂移到周边郊区或其它住宿类型。
 
-## 三、实战演示：差旅酒店备选库建设
+**3. 页面拿到的价格可以直接当企业差旅报销标准吗？**
 
-本节以**巴塞罗那、柏林与巴黎差旅酒店**为例。本实战由 **Codex** 于 2026-12-08 执行完成，为巴塞罗那（Fira Gran Via）、柏林（Messe Berlin）与巴黎（Paris Expo Porte de Versailles）三组独立差旅行程（均为 2027-01-12 至 01-15，3 间单人房，每房每晚预算 200 欧元以内）建设候选库。
+不能直接替代最终合同价。Google Hotels 返回的是双人入住不含税参考价（常为美元），适合做初筛与价格带排序；进入订房环节前，应根据 Agent 整理的官网地址和酒店列表，统一确认单人房含税当地币种报价、早餐与免费取消政策。
 
-### 三城差旅酒店检索与筛选
+**4. 支持哪些 AI Agent 接入？需要配置 Google 账号吗？**
 
-**需求：** 行政团队需要为三组独立海外出差分别准备住宿备选，核对实际城市、日期、币种及房量条件，查明候选酒店官网地址，整理下一步向酒店确认正式报价、交通路线与取消条款的清单。
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，全程免登录、免自配代理或 API Key，也可在网页端直接在线试跑。
 
-**可复用的提示词：**
+## 五、接入 AI Agent，试查目标城市酒店动态报价
+
+- <strong>直达官方 Data App</strong>：[谷歌酒店采集器（按目的地与日期）](https://www.bazhuayu.com/apps/SpiderNexus/google-hotels-barcelona) · [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标城市和出差日期即可试查：
 
 <div className="agent-prompt">
 
 ```text
-为三种独立差旅行程整理巴塞罗那、柏林、巴黎的酒店备选，日期均为 2027-01-12 至 01-15，每城最多 30 条。目标为 3 间单人房，每房每晚 200 欧元以内。先核对实际城市、日期、币种及房量条件，再查候选酒店官网地址，整理行政人员下一步确认报价、交通和取消条款的清单。
+请调用八爪鱼 Data Hub 的谷歌酒店搜索采集 Data App，查询巴塞罗那、柏林、巴黎（入住 2027-01-12 至 2027-01-15）各前 30 家酒店：
+1. 核对实际展示城市、日期、参考价、评分与评价数；
+2. 筛出每城评分 ≥ 4.5 且价格适中的 5 家高性价比候选酒店，列出设施亮点与优惠标签；
+3. 整理一份包含酒店名称、参考价、详情链接和行政询价前核对事项的差旅备选表。
 ```
 
 </div>
 
-
-**取数与费用：** Codex 先按目的地查询 90 条，核验城市与日期条件后，改用精确搜索页链接获取三城共 90 条候选入库，总计 180 条记录，总费用 **0.0360 元**。
-
-| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [谷歌酒店采集器（按目的地与日期）](https://www.bazhuayu.com/apps/SpiderNexus/google-hotels-barcelona) | 三城首次查询，各 30 条（未通过城市/日期校验的批次不入库） | 90 条 | 0.0180 元 | 约 1.3—1.8 分钟 |
-| [谷歌酒店搜索采集](https://www.bazhuayu.com/apps/SpiderByte/google-hotel-search) | 使用核验后的三城搜索链接，各最多 30 条 | 90 条 | 0.0180 元 | 约 0.9—1.2 分钟 |
-
-**Google Hotels 列表原始数据样本（前 4 条，共返回 90 条）：**
-
-| 酒店名称 (`hotel_name`) | 入住日期 (`date_from`) | 离店日期 (`date_to`) | 价格 (`price`) | 评分 (`rating`) | 标签1 (`label_1`) | 优惠信息 (`offer`) | 设施服务 (`services`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Hotel Duquesa de Cardona Barcelona | — | — | \$98 | 4.5 out of 5 stars from 1,857 reviews | Eco-certified | GREAT DEAL | 4-star hotel Breakfast ($) Free Wi-Fi Outdo… |
-| Room Mate Anna, Barcelona | — | — | \$102 | 4.6 out of 5 stars from 1,487 reviews | Eco-certified | GREAT DEAL | 4-star hotel Breakfast Free Wi-Fi Parking O… |
-| H10 Montcada | — | — | \$85 | 4.6 out of 5 stars from 1,461 reviews | Eco-certified | DEAL | 3-star hotel Breakfast ($) Free Wi-Fi Hot t… |
-| Hotel REC Barcelona | — | — | \$73 | 4.7 out of 5 stars from 2,356 reviews | Eco-certified | GREAT DEAL | 3-star hotel Breakfast Free Wi-Fi Parking O… |
-
-*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 15 个字段，另含 页面链接 (`page_url`)、页签分类 (`tab`)、总结果数 (`total_result`)、酒店详情页 (`hotel_details_url`)、标签2 (`label_2`) 等核心返回字段。*
-
-**Google Hotels 轻量检索原始数据样本（前 3 条，共返回 90 条）：**
-
-| 酒店名称 (`hotel_name`) | 价格 (`price`) | 评分 (`rating`) | 设施服务 (`service`) | 详情链接 (`detail_url`) |
-| --- | --- | --- | --- | --- |
-| Cheery, Peaceful Water Front Cabin on Winer… | US\$219 | 4.9 星（最高 5 星），根据 371 条评价得出 | 客舱 入住 4 晚 2 间卧室 1 个洗手间 3 张床 空调 阳台 适合携儿童入住 壁炉 | https://www.google.com/travel/search?q=Barc… |
-| ️ Secluded 1940s Romantic Tiny House on the… | US\$97 | 4.8 星（最高 5 星），根据 184 条评价得出 | 客舱 入住 2 晚 1 间卧室 2 个洗手间 1 张床 空调 供暖设施 厨房 微波炉 | https://www.google.com/travel/search?q=Barc… |
-| A-Frame Hideaway at Buckridge Mountain Reso… | US\$92 | 4.5 星（最高 5 星），根据 40 条评价得出 | 客舱 入住 4 晚 2 间卧室 1 个洗手间 2 张床 供暖设施 厨房 微波炉 室外烧烤 | https://www.google.com/travel/search?q=Barc… |
-
-*注：本表已展示该 Data App 返回的全部 5 个核心业务字段（完整返回共 5 个字段）。*
-
-![差旅酒店候选表：展示6条候选的页面价格、官网地址与位置核查事项](/assets/datahub/cases/google-hotels/02.png)
-
-*图：差旅酒店候选表（含页面价格、官网地址与位置核查事项）*
-
-**分析结论与行政询价清单：** Codex 最终筛选出每城 3 家、共 9 家已核官网地址的酒店候选，并逐一标注会影响企业报批的细节，方便行政直接推进询价：
-
-| 城市与业务会场 | 入选候选规模 | 行政询价前重点核查事项 |
-| --- | --- | --- |
-| **巴塞罗那（Fira Gran Via）** | 3 家已核官网酒店 | 区分 Gran Via 与 Montjuïc 会场位置，将页面美元/2 人价换算为 3 间单人房含税欧元报价 |
-| **柏林（Messe Berlin）** | 3 家已核官网酒店 | 核对对应会场入口交通，并将周边 Potsdam 酒店与柏林市区候选明确分开 |
-| **巴黎（Porte de Versailles）** | 3 家已核官网酒店 | 核实至 Porte de Versailles 通勤路线，单列如 Quinzerie 等酒店的停车及取消条款 |
-
-![Google Hotels分析图：从住宿列表到企业可用报价](/assets/datahub/cases/google-hotels/03.svg)
-
-*图：从 Google Hotels 列表到企业可用报价的核实流程*
-
-## 四、常见问题
-
-**1. 哪些 AI Agent 可以调用这些 Google Hotels Data App？**
-
-八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
-
-**2. 调用 Google Hotels Data App 的费用是多少？**
-
-费用极低，按实际返回记录结算。本次三城共获取 180 条酒店数据，全部 6 次调用合计仅 **0.0360 元**。
-
-**3. 为什么不自己写脚本获取 Google Hotels 数据，而要用 Data Hub？**
-
-Google Hotels 的搜索 URL 参数（`ts`、`qs` 等编码字段）和动态价格卡片解析复杂。Data Hub 提供了免维护的标准化 Data App，Agent 可直接拿到结构化的酒店名称、价格、评分与设施列表。
-
-**4. 页面返回的价格能直接作为企业报销预算吗？**
-
-Google Hotels 页面默认展示的多为双人入住不含税美元参考价（且不含企业协议折扣或特殊取消条款）。行政人员应以 Agent 整理的清单与官网地址为基础，进一步确认 3 间单人房的含税欧元正式报价后再提交审批。
-
-## 五、开始使用
-
-- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
-- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始海外差旅酒店筛选与比价。
-- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [Google & Yahoo 地图数据能力](/zh/datahub/cases/lead-generation/google-yahoo-maps)、[Zillow 房源数据能力](/zh/datahub/cases/real-estate/zillow)、[Google Play & Trustpilot 评论数据能力](/zh/datahub/cases/customer-feedback/google-play-trustpilot)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 批量做 Google Hotels 酒店比价与旺季溢价监测？371 条实测](/zh/insights/google-hotels-price-comparison)
-
-- [为 AI Agent 接入 Zillow 房源列表与详情数据](/zh/datahub/cases/real-estate/zillow)
-
-- [为 AI Agent 接入 Google、Yahoo 地图门店数据](/zh/datahub/cases/lead-generation/google-yahoo-maps)
-
-- [酒店比价 · Data Hub 实战案例目录](/zh/datahub/cases/travel)
+- <strong>看完整实战拆解</strong>：想了解如何用 Google Hotels 371 条真实数据做淡旺季展会溢价监测与同城比价，可进一步阅读配套场景实战 [Google Hotels 酒店动态比价：用 AI Agent 对比展会周与平日报价](/zh/insights/google-hotels-price-comparison)。
+- <strong>延伸查看其他酒旅与地图平台接入</strong>：[Google & Yahoo 地图门店能力](/zh/datahub/cases/lead-generation/google-yahoo-maps) · [Zillow 房源数据能力](/zh/datahub/cases/real-estate/zillow) · [Google Play & Trustpilot 口碑能力](/zh/datahub/cases/customer-feedback/google-play-trustpilot)

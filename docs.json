@@ -212,87 +212,111 @@
               },
               {
                 "group": "Data Hub 实战案例",
+                "root": "zh/datahub/cases",
                 "pages": [
-                  {
-                    "group": "电商运营",
-                    "pages": [
-                      "zh/datahub/cases/ecommerce/amazon",
-                      "zh/datahub/cases/ecommerce/tiktok-shop",
-                      "zh/datahub/cases/ecommerce/lazada",
-                      "zh/datahub/cases/ecommerce/ebay",
-                      "zh/datahub/cases/ecommerce/rakuten",
-                      "zh/datahub/cases/ecommerce/home-depot-lowes",
-                      "zh/datahub/cases/ecommerce/target-bestbuy",
-                      "zh/datahub/cases/ecommerce/coupang",
-                      "zh/datahub/cases/ecommerce/aliexpress"
-                    ],
-                    "root": "zh/datahub/cases/ecommerce"
-                  },
-                  {
-                    "group": "社媒运营",
-                    "pages": [
-                      "zh/datahub/cases/social-media/instagram",
-                      "zh/datahub/cases/social-media/reddit",
-                      "zh/datahub/cases/social-media/tiktok",
-                      "zh/datahub/cases/social-media/youtube",
-                      "zh/datahub/cases/social-media/x",
-                      "zh/datahub/cases/social-media/facebook",
-                      "zh/datahub/cases/social-media/zhihu"
-                    ],
-                    "root": "zh/datahub/cases/social-media"
-                  },
-                  {
-                    "group": "SEO 与 GEO",
-                    "pages": [
-                      "zh/datahub/cases/seo-geo/ai-visibility",
-                      "zh/datahub/cases/seo-geo/google-bing"
-                    ],
-                    "root": "zh/datahub/cases/seo-geo"
-                  },
-                  {
-                    "group": "舆情分析",
-                    "pages": [
-                      "zh/datahub/cases/public-opinion/news"
-                    ],
-                    "root": "zh/datahub/cases/public-opinion"
-                  },
-                  {
-                    "group": "企业与招聘研究",
-                    "pages": [
-                      "zh/datahub/cases/recruiting/linkedin-indeed"
-                    ],
-                    "root": "zh/datahub/cases/recruiting"
-                  },
-                  {
-                    "group": "商家拓客",
-                    "pages": [
-                      "zh/datahub/cases/lead-generation/google-yahoo-maps"
-                    ],
-                    "root": "zh/datahub/cases/lead-generation"
-                  },
-                  {
-                    "group": "酒店比价",
-                    "pages": [
-                      "zh/datahub/cases/travel/google-hotels"
-                    ],
-                    "root": "zh/datahub/cases/travel"
-                  },
-                  {
-                    "group": "房产研究",
-                    "pages": [
-                      "zh/datahub/cases/real-estate/zillow"
-                    ],
-                    "root": "zh/datahub/cases/real-estate"
-                  },
-                  {
-                    "group": "用户口碑分析",
-                    "pages": [
-                      "zh/datahub/cases/customer-feedback/google-play-trustpilot"
-                    ],
-                    "root": "zh/datahub/cases/customer-feedback"
-                  }
-                ],
-                "root": "zh/datahub/cases"
+                  "zh/datahub/cases/ecommerce/amazon",
+                  "zh/datahub/cases/ecommerce/tiktok-shop",
+                  "zh/datahub/cases/ecommerce/lazada",
+                  "zh/datahub/cases/ecommerce/ebay",
+                  "zh/datahub/cases/ecommerce/rakuten",
+                  "zh/datahub/cases/ecommerce/home-depot-lowes",
+                  "zh/datahub/cases/ecommerce/target-bestbuy",
+                  "zh/datahub/cases/ecommerce/coupang",
+                  "zh/datahub/cases/ecommerce/aliexpress",
+                  "zh/datahub/cases/etsy",
+                  "zh/datahub/cases/shopify",
+                  "zh/datahub/cases/wildberries-avito",
+                  "zh/datahub/cases/mercadolibre-zalando",
+                  "zh/datahub/cases/social-media/instagram",
+                  "zh/datahub/cases/social-media/reddit",
+                  "zh/datahub/cases/social-media/tiktok",
+                  "zh/datahub/cases/social-media/youtube",
+                  "zh/datahub/cases/social-media/x",
+                  "zh/datahub/cases/social-media/facebook",
+                  "zh/datahub/cases/social-media/zhihu",
+                  "zh/datahub/cases/bilibili",
+                  "zh/datahub/cases/substack",
+                  "zh/datahub/cases/vk-threads",
+                  "zh/datahub/cases/seo-geo/ai-visibility",
+                  "zh/datahub/cases/seo-geo/google-bing",
+                  "zh/datahub/cases/ad-libraries",
+                  "zh/datahub/cases/public-opinion/news",
+                  "zh/datahub/cases/customer-feedback/google-play-trustpilot",
+                  "zh/datahub/cases/app-store",
+                  "zh/datahub/cases/podcasts-imdb",
+                  "zh/datahub/cases/douban",
+                  "zh/datahub/cases/crunchbase-patents",
+                  "zh/datahub/cases/eastmoney-sina",
+                  "zh/datahub/cases/auto-market",
+                  "zh/datahub/cases/recruiting/linkedin-indeed",
+                  "zh/datahub/cases/global-jobs",
+                  "zh/datahub/cases/gov-procurement",
+                  "zh/datahub/cases/lead-generation/google-yahoo-maps",
+                  "zh/datahub/cases/baidu-maps-yelp",
+                  "zh/datahub/cases/real-estate/zillow",
+                  "zh/datahub/cases/ke-fang",
+                  "zh/datahub/cases/travel/google-hotels",
+                  "zh/datahub/cases/airbnb",
+                  "zh/datahub/cases/global-travel",
+                  "zh/datahub/cases/china-travel",
+                  "zh/datahub/cases/github-hacker-news",
+                  "zh/datahub/cases/product-hunt",
+                  "zh/datahub/cases/steam"
+                ]
+              },
+              {
+                "group": "Data Hub 实践洞察",
+                "root": "zh/insights/scenarios",
+                "pages": [
+                  "zh/insights/tiktok-shop-product-selection",
+                  "zh/insights/lazada-review-research",
+                  "zh/insights/rakuten-product-selection",
+                  "zh/insights/power-tool-pricing",
+                  "zh/insights/aliexpress-price-analysis",
+                  "zh/insights/shopify-sku-reviews",
+                  "zh/insights/latam-eu-pricing",
+                  "zh/insights/etsy-pricing",
+                  "zh/insights/ru-ecommerce",
+                  "zh/insights/amazon-review-analysis",
+                  "zh/insights/headphone-return-analysis",
+                  "zh/insights/coupang-product-reviews",
+                  "zh/insights/reddit-product-feedback",
+                  "zh/insights/app-review-analysis",
+                  "zh/insights/steam-player-reviews",
+                  "zh/insights/app-store-aso",
+                  "zh/insights/car-price-reviews",
+                  "zh/insights/podcast-imdb",
+                  "zh/insights/douban-reviews",
+                  "zh/insights/instagram-creator-screening",
+                  "zh/insights/tiktok-video-planning",
+                  "zh/insights/youtube-review-research",
+                  "zh/insights/zhihu-topic-research",
+                  "zh/insights/bilibili-earbud-ads",
+                  "zh/insights/product-hunt-launch",
+                  "zh/insights/substack-picks",
+                  "zh/insights/x-brand-monitoring",
+                  "zh/insights/facebook-community-planning",
+                  "zh/insights/launch-media-analysis",
+                  "zh/insights/vk-threads",
+                  "zh/insights/ai-brand-visibility",
+                  "zh/insights/bing-seo-audit",
+                  "zh/insights/ad-competitor-analysis",
+                  "zh/insights/ebay-price-monitoring",
+                  "zh/insights/google-hotels-price-comparison",
+                  "zh/insights/zillow-price-tracking",
+                  "zh/insights/airbnb-osaka-pricing",
+                  "zh/insights/flight-hotel-reviews",
+                  "zh/insights/china-travel",
+                  "zh/insights/fang-prices",
+                  "zh/insights/recruitment-benchmarking",
+                  "zh/insights/japan-store-prospecting",
+                  "zh/insights/ai-stock-analysis",
+                  "zh/insights/ai-procurement",
+                  "zh/insights/github-hn-trends",
+                  "zh/insights/startup-patents",
+                  "zh/insights/tech-salaries",
+                  "zh/insights/baidu-map-sites"
+                ]
               }
             ]
           },
@@ -948,96 +972,6 @@
                     "pages": [
                       "zh/cli/reference/command-cheatsheet",
                       "zh/cli/reference/output-and-exit-codes"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "实践洞察",
-            "pages": [
-              "zh/insights/index",
-              {
-                "group": "场景实战",
-                "root": "zh/insights/scenarios",
-                "pages": [
-                  {
-                    "group": "电商运营",
-                    "root": "zh/insights/scenarios/ecommerce",
-                    "pages": [
-                      "zh/insights/amazon-review-analysis",
-                      "zh/insights/tiktok-shop-product-selection",
-                      "zh/insights/lazada-review-research",
-                      "zh/insights/ebay-price-monitoring",
-                      "zh/insights/rakuten-product-selection",
-                      "zh/insights/coupang-product-reviews",
-                      "zh/insights/aliexpress-price-analysis",
-                      "zh/insights/power-tool-pricing",
-                      "zh/insights/headphone-return-analysis"
-                    ]
-                  },
-                  {
-                    "group": "社媒运营",
-                    "root": "zh/insights/scenarios/social-media",
-                    "pages": [
-                      "zh/insights/instagram-creator-screening",
-                      "zh/insights/reddit-product-feedback",
-                      "zh/insights/tiktok-video-planning",
-                      "zh/insights/youtube-review-research",
-                      "zh/insights/x-brand-monitoring",
-                      "zh/insights/facebook-community-planning",
-                      "zh/insights/zhihu-topic-research"
-                    ]
-                  },
-                  {
-                    "group": "SEO 与 GEO",
-                    "root": "zh/insights/scenarios/seo-geo",
-                    "pages": [
-                      "zh/insights/bing-seo-audit",
-                      "zh/insights/ai-brand-visibility"
-                    ]
-                  },
-                  {
-                    "group": "舆情分析",
-                    "root": "zh/insights/scenarios/public-opinion",
-                    "pages": [
-                      "zh/insights/launch-media-analysis"
-                    ]
-                  },
-                  {
-                    "group": "企业与招聘研究",
-                    "root": "zh/insights/scenarios/recruiting",
-                    "pages": [
-                      "zh/insights/recruitment-benchmarking"
-                    ]
-                  },
-                  {
-                    "group": "商家拓客",
-                    "root": "zh/insights/scenarios/lead-generation",
-                    "pages": [
-                      "zh/insights/japan-store-prospecting"
-                    ]
-                  },
-                  {
-                    "group": "酒店比价",
-                    "root": "zh/insights/scenarios/travel",
-                    "pages": [
-                      "zh/insights/google-hotels-price-comparison"
-                    ]
-                  },
-                  {
-                    "group": "房产研究",
-                    "root": "zh/insights/scenarios/real-estate",
-                    "pages": [
-                      "zh/insights/zillow-price-tracking"
-                    ]
-                  },
-                  {
-                    "group": "用户口碑分析",
-                    "root": "zh/insights/scenarios/customer-feedback",
-                    "pages": [
-                      "zh/insights/app-review-analysis"
                     ]
                   }
                 ]

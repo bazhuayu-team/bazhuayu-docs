@@ -1,217 +1,163 @@
 ---
-title: "为 AI Agent 接入 TikTok Shop 商品、详情与评论数据"
-description: "八爪鱼 Data Hub（AI 原生数据平台）提供 3 款 TikTok Shop Data App，支持豆包工作、千问办公、WorkBuddy、Claude Code、Codex、Cursor 等主流 Agent 一键接入，覆盖商品搜索、详情与评论采集。本文包含能力速览、美国站充电宝选品与 177 条评论分析实战（共 210 条数据，费用 0.206 元）及常见问题。"
+title: "TikTok Shop 商品、详情与评论数据：AI Agent 接入指南"
 sidebarTitle: "TikTok Shop"
+og:description: "给 AI Agent 接入八爪鱼 Data Hub 的 3 款 TikTok Shop Data App，覆盖关键词搜品、批量查 SKU 详情与拉取买家评论。含美国站充电宝 210 条实测样例（0.206 元）与试查指令。"
+keywords: ["TikTok Shop 爬虫", "TikTok Shop 商品抓取", "TikTok Shop 评论导出", "TK 小店选品数据", "TikTok Shop API", "AI Agent 跨境选品", "八爪鱼 Data Hub"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+想让 AI Agent 批量查 TikTok Shop 的热销商品、具体 SKU 规格和买家评论，不需要自己写脚本，也不用登录海外小店账号。给 Agent 接上 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，就能直接调用 3 款现成的 TikTok Shop <strong>Data App</strong>——每款 Data App 都封装好了小店公开页的取数规则，Agent 发一句话就能拉回整齐的选品和评价表。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 TikTok Shop 的商品搜索列表、商品详情与买家评论数据，按实际成功获取的数据条数以人民币透明计费（任务失败不计费）。
+这 3 款 Data App 按实际拿到的条数以人民币透明计费（查询失败不扣费）。下文先介绍它们覆盖哪些数据与字段，再说明选品和查差评时怎么组合调用，最后以美国站充电宝 210 条实测样例（共 0.206 元）展示返回效果并附可复制的试查指令。
 
-本文先介绍 **3 款 TikTok Shop Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以美国站充电宝为例，演示一次完整的选品调研与口碑分析（共获取 28 条列表、5 条详情、177 条评论，合计 210 条，总费用 **0.206 元**），附可直接复制的提示词、原始数据样本与分析结论。
+![Data Hub 的 TikTok Shop Data App：商品搜索、商品详情与商品评论](/assets/datahub/cases/tiktok-shop/01.jpg)
 
-![Data Hub 的 TikTok Shop 应用：商品搜索、商品详情与商品评论](/assets/datahub/cases/tiktok-shop/01.jpg)
+*图：八爪鱼 Data Hub 中的 TikTok Shop Data App，Agent 可按选品与口碑需求组合调用*
 
-*图：八爪鱼 Data Hub 中的 TikTok Shop Data App，支持由 Agent 按业务目标自动组合调用。*
+## 一、能查到哪些 TikTok Shop 商品数据
 
-## 一、TikTok Shop 数据能力速览
+八爪鱼 Data Hub 为 TikTok Shop 提供了 <strong>3 款免登录 Data App</strong>，按数据类型完整覆盖<strong>商品搜索、商品详情与买家评论</strong>三大环节。支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 接入，也支持 MCP、API、SDK 与网页端直接调用。
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| 采集内容 | 商品搜索列表、商品详情与规格、买家评论（含购买 SKU） |
-| 支持范围 | TikTok Shop 公开商品页面与评论（本篇以美国站为例） |
-| 可用应用 | 共 3 款 TikTok Shop Data App |
-| 批量能力 | 搜索单次 1–300 条；详情单次 1–200 个商品；评论单次 1–4500 条 |
-| 接入方式 | AI Agent（MCP）、API、SDK、网页端 |
-| 本篇实测规模 | 28 条商品列表、5 条商品详情、177 条买家评论（共 210 条） |
-| 本篇实测费用 | **0.206 元** |
+### 3 款 TikTok Shop Data App 概览
 
-### 3 款 Data App 能力矩阵
+<div className="dh-article-table">
 
-将选品或调研需求发给 Agent 后，它会按「搜索找候选 → 详情看规格 → 评论挖痛点」的顺序自动匹配 Data App；涉及多个关键词或商品时，Agent 会分次调用并自动汇总结果。
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| :--- | :--- | :--- | :--- | :--- |
+| 商品搜索 | [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) | TikTok Shop 公开搜索结果 | 1 个关键词、期望 1–300 条（每页 30 条） | 商品编号、标题、品牌、售价、销量、评分数、搜索排名、店铺编号与名称 |
+| 商品详情 | [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) | 批量补齐商品规格与 SKU | 商品编号清单（单次 1–200 个） | 商品编号、标题、售价信息、已售数量、默认 SKU、卖家与物流信息、规格参数列表 |
+| 商品评论 | [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | 拉取单品买家评价与款式 | 商品编号、期望 1–4,500 条（每页 30 条） | 评论编号、星级、正文、发布时间、购买 SKU 规格、用户昵称、点赞数与追评标记 |
 
-| 场景分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
-| --- | --- | --- | --- | --- |
-| 商品搜索 | [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) | 按品类关键词搜商品 | 1 个关键词、期望 1–300 条（每页 30 条） | 商品编号、标题、价格、销量、品牌、店铺名称、搜索排名 |
-| 商品详情 | [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) | 批量补齐规格与 SKU | 商品编号清单（单次 1–200 个） | 商品编号、标题、售价、已售数量、默认 SKU 编号、规格列表 |
-| 商品评论 | [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | 拉取单品买家口碑 | 商品编号、期望 1–4500 条（每页 30 条） | 评论编号、评分、正文、发布时间、SKU 规格、用户昵称 |
+</div>
 
-## 二、Data App 选用指南
+## 二、适用业务场景与 Data App 组合
 
-1. **商品搜索与详情组合**：先用 `TikTok Shop 关键词搜索` 按品类词拉取候选商品编号与销量，再把筛选出的编号批量交给 `TikTok Shop 商品详情`（单次最多 200 个），补齐容量、功率、SKU 列表与卖家信息。
+三款 Data App 通过同一个 `product_id`（商品编号）串联起来，你可以按手头的跨境选品或运营问题直接组合调用：
 
-<Accordion title={"查看商品详情 JSON 返回示例"}>
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 怎么组合 Data App | 核心看什么 |
+| :--- | :--- | :--- |
+| <strong>大促前快速测绘类目价格带与热销款</strong> | 先用 [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) 扫盘，再用 [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) 补齐头部款参数 | 对比主流售价区间、销量分布、容量/功率规格和物流时效 → <strong>[查看美区大促选品排查实战方法](/zh/insights/tiktok-shop-product-selection)</strong> |
+| <strong>给达人带货脚本提炼高转化卖点</strong> | 从高销量商品取 `product_id` 交给 [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | 从 4–5 星好评中提炼真实使用场景和买家高频夸奖点，直接转成前 3 秒视频钩子 |
+| <strong>提前排雷退货重灾区与履约隐患</strong> | 用 [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) 拉取竞品低星评论并结合 `SKU 规格` 归类 | 把产品硬件故障（如充电线不工作）和仓库错发/漏件分开排查，避免盲目改产品 |
+
+</div>
+
+### 查 TikTok Shop 时的 2 个避坑提醒
+
+- <strong>先筛代表商品再查详情和评论</strong>：一次搜关键词最多能拿 300 条，直接把全部商品都查详情和评论会浪费预算；先让 Agent 按销量和价格带挑出 5–20 款代表款，再批量传给详情和评论 Data App 更划算。
+- <strong>分析评论时一定带上 `SKU 规格` 字段</strong>：TikTok Shop 很多链接下同时挂着单品和套装，把评论对应到具体款式，才能准确分辨是哪一个 SKU 出了问题。
+
+## 三、TikTok Shop 实测样例：商品列表、详情与评论返回
+
+以 TikTok Shop 美国站充电宝为例，我们用 WorkBuddy 串联 3 款 Data App 做了一次小规模测试：搜索 `power bank` 取回 28 条列表，挑出 5 款不同定位的商品查详情，再对销量最高的 3 款各取最多 60 条评论，共拿到 <strong>210 条</strong>结构化数据，总费用仅 <strong>0.206 元</strong>。
+
+<div className="dh-article-table">
+
+| 调用的 Data App | 查询范围 | 实际返回 | 单次耗时 | 费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) | 搜索 `power bank`（期望 20 条） | 28 条 | 约 0.9 分钟 | 0.019 元 |
+| [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) | 批量获取 5 款代表商品详情 | 5 条 | 约 1.4 分钟 | 0.076 元 |
+| [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | XMWUS、RORRY、Anker 3 款各期望 60 条 | 177 条 | 约 0.7–2.1 分钟 | 0.111 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 串联</strong> | <strong>210 条</strong> | <strong>单次均在 0.7–2.1 分钟内</strong> | <strong>0.206 元</strong> |
+
+</div>
+
+### 1. 关键词列表代表样例（节选 3 条，覆盖高价快充套装与中价磁吸款）
+
+<div className="dh-article-table">
+
+| 商品编号 (`product_id`) | 商品标题 (`product_title`) | 品牌 (`brand_name`) | 售价 (`price`) | 销量 (`sale_count`) | 评分数 (`rating_count`) |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `1732280256843780176` | Anker 3-in-1 Ultimate Charging Bundle (Multi-Options) ｜ 165W 25,000mAh… | ANKER | 179.99 美元 | 8,971 | 465 |
+| `1732314483674157549` | Digiera 3-in-1 Magnetic Chargeable Power Bank (5000mAh-10000mAh)… | DIGIERA | 68.99 美元 | 5,412 | 482 |
+| `1732392955436437584` | Anker Portable Laptop Power Bank with Built-In Cables, 25000mAh… | ANKER | 255.80 美元 | 841 | 36 |
+
+</div>
+
+### 2. 商品详情代表样例（节选 3 条，核对 `1732314483674157549` 等款的规格与已售数量）
+
+<div className="dh-article-table">
+
+| 商品编号 (`product_id`) | 商品标题 (`product_title`) | 已售数量 (`sold_count`) | 默认 SKU (`default_sku_id`) | 规格与物流摘录 (`specification_list` / `shipping_info`) |
+| :--- | :--- | :---: | :--- | :--- |
+| `1730436551858622544` | 【Power Bank】Anker 165W 25,000mAh Laptop Power Bank… | 22,708 | `1730436745171079248` | 品牌：ANKER；25000mAh；4 接口；最长配送 9 天 |
+| `1732314483674157549` | Digiera 3-in-1 Magnetic Chargeable Power Bank… | 5,412 | `1732434431279075821` | 品牌：DIGIERA；磁吸三合一；最长配送 12 天 |
+| `1729401429231833191` | GOODaaa Solar Power Bank with Built-In Charging Cables… | 8,783 | `1729484079792164967` | 品牌：GOODaaa；户外太阳能自带线；最长配送 12 天 |
+
+</div>
+
+### 3. 买家评论代表样例（节选 3 条，覆盖 1 星故障与 5 星复购原话）
+
+<div className="dh-article-table">
+
+| 评论编号 (`comment_id`) | 评分 (`rating_score`) | 评论正文原文 (`comment_text`) | 业务观察 |
+| :--- | :---: | :--- | :--- |
+| `7710900384134366990` | 1 星 | `El cable principal no genera carga` | 西语差评反映主线无法充电，指向自带线品控 |
+| `7711216737080952589` | 5 星 | `Truly game changers for trips and travel. And in end times :)` | 差旅出行场景高度认可，适合提炼视频卖点 |
+| `7711921178658735903` | 5 星 | `Its the second one I have bought it works great` | 买家二次复购好评，可用于核验高留存款型 |
+
+</div>
+
+<Accordion title={"查看 TikTok Shop 详情与评论 JSON 返回示例及完整字段说明"}>
 
 
 ```json
-{
-  "商品编号": "1730436551858622544",
-  "商品标题": "【Power Bank】Anker 165W 25,000mAh Laptop Power Bank, Portable Charger with Built-In Retractable USB-C Cable",
-  "价格信息": "155.99 USD（售价）",
-  "已售数量": 22708,
-  "默认SKU编号": "1730436745171079248",
-  "规格列表": "品牌：ANKER；Battery capacity：25000mAh；Number of ports：4"
-}
+[
+  {
+    "商品编号": "1730436551858622544",
+    "商品标题": "【Power Bank】Anker 165W 25,000mAh Laptop Power Bank, Portable Charger with Built-In Retractable USB-C Cable",
+    "价格信息": "155.99 USD（售价）",
+    "已售数量": 22708,
+    "默认SKU编号": "1730436745171079248"
+  },
+  {
+    "评论编号": "7710900384134366990",
+    "评分": 1,
+    "评论正文": "El cable principal no genera carga",
+    "发布时间": "2026-11-22T15:52:42",
+    "SKU规格": "Anker Special Bundle"
+  }
+]
 ```
+
+*说明：关键词搜索与商品详情均返回 20 个字段（另含排序位次、店铺编号、SKU 列表、SPU 编号与完整商品描述）；商品评论共返回 33 个字段（另含评论链接、点赞数、是否追评与商品总评分等）。*
 
 
 </Accordion>
 
-2. **商品评论按 SKU 归因**：将高销量竞品的商品编号传给 `TikTok Shop 商品评论`（单次最多 4500 条），返回的每条评论都带有 `SKU 规格` 字段，可直接区分产品硬件体验问题与错发/漏发等履约问题。
+## 四、TikTok Shop 数据接入与收费常见问题
 
-<Accordion title={"查看商品评论 JSON 返回示例"}>
+**1. 批量查 TikTok Shop 商品和评论怎么收费？贵吗？**
 
+按实际成功获取的数据条数以人民币透明计费，查询失败不扣费。上面 28 条搜索列表 + 5 款详情 + 177 条买家评论（共 210 条数据），总共只花了 <strong>0.206 元</strong>。
 
-```json
-{
-  "评论编号": "7710900384134366990",
-  "评分": 1,
-  "评论正文": "El cable principal no genera carga",
-  "发布时间": "2026-11-22T15:52:42",
-  "SKU规格": "Anker Special Bundle",
-  "用户昵称": "T**Z"
-}
-```
+**2. 单次最多能查多少个商品或多少条评论？**
 
+`TikTok Shop 关键词搜索` 单次支持 1–300 条（每页 30 条）；`TikTok Shop 商品详情` 单次支持批量传入 1–200 个商品编号；`TikTok Shop 商品评论` 单次支持 1–4,500 条（每页 30 条）。
 
-</Accordion>
+**3. 评论里能区分买家买的是哪个款式或套装吗？**
 
-## 三、实战演示：TikTok Shop 选品与口碑分析
+可以。每条评论都会返回对应的 `SKU 规格` 字段，Agent 能直接把产品硬件故障、套装配件问题和发货漏件分开归类。
 
-本节以**美国站充电宝**为例，以下演示以 **WorkBuddy** 接入 Data Hub 执行，商品售价以美元计价，平台调用费用以人民币结算。
+**4. 支持哪些 AI Agent 接入？**
 
-### 竞品列表与价格带分析
+豆包工作、千问办公、WorkBuddy 可通过内置连接器直接接入，Claude Code、Codex、Cursor、Kimi Work、OpenClaw 等支持 MCP 的 Agent 也能配置调用，免登录即可查数。
 
-在新品选品阶段，运营需要摸清目标关键词下的主流售价区间、热销规格与不同价位对应的使用场景，缩小后续购样范围。
+## 五、接入 AI Agent，试查 TikTok Shop 商品数据
 
-**可直接复用的提示词：**
+打开 [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) 或 [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) 可在网页端直接体验；按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 接好你的 AI Agent 后，复制下面这条指令先试查一个小类目：
 
 <div className="agent-prompt">
 
 ```text
-连接 Data Hub，帮我做一轮 TikTok Shop 美国站充电宝选品调研。搜索 power bank，先获取 20 条结果，再从中选 5 款覆盖不同价格和用途的商品，结合详情比较容量、功率和具体款式。整理竞品清单，说明各自适合研究哪种需求，以及下一步应该优先核查什么。
+请用八爪鱼 Data Hub 的 TikTok Shop Data App，帮我试查「<换成你的英文品类词，如 portable blender>」：
+1. 搜索前 20 条商品列表，按销量挑出前 3 款，输出商品编号、标题、售价和销量；
+2. 查这 3 款的商品详情和每款最新 10 条评论，汇总核心规格参数、常见好评点与低星吐槽（附评论原文和 SKU 规格）。
 ```
 
 </div>
 
+查完核对商品编号、价格和评论原文即可确认可用性。如果你想看如何把大促选品做成系统化的筛品清单，可以继续阅读配套实战指南 → <strong>[TikTok Shop 美区大促选品：用 AI Agent 筛选高潜候选商品](/zh/insights/tiktok-shop-product-selection)</strong>。
 
-**调用路径与费用统计：** WorkBuddy 先调用搜索 Data App 获取候选商品，再从中挑选 5 款覆盖不同价位与用途的商品编号批量查询详情，共取得 28 条列表、5 条详情，合计 **0.095 元**，整体耗时约 **2.7 分钟**。
-
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [TikTok Shop 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-keyword-list) | 搜索 `power bank`（期望 20 条） | 28 条 | 0.019 元 | 约 0.9 分钟 |
-| [TikTok Shop 商品详情](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-detail) | 批量获取 5 款候选商品详情 | 5 条 | 0.076 元 | 约 1.4 分钟 |
-
-**关键词列表原始数据样本（前 3 条，共返回 28 条）：**
-
-| 商品ID (`product_id`) | 商品标题 (`product_title`) | 品牌名 (`brand_name`) | 价格 (`price`) | 销量 (`sale_count`) | 评分数 (`rating_count`) | 排序位次 (`rank_index`) | 店铺ID (`shop_id`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1732280256843780176 | Anker 3-in-1 Ultimate Charging Bundle (Multi-Options) ｜ 165W 25,000mAh… | ANKER | 179.99 | 8971 | 465 | 0 | 7495149889289422928 |
-| 1732314483674157549 | Digiera 3-in-1 Magnetic Chargeable Power Bank (5000mAh-10000mAh) - Buil… | DIGIERA | 68.99 | 5412 | 482 | 3 | 7496110703965604333 |
-| 1732392955436437584 | Anker Portable Laptop Power Bank with Built-In Cables, 25000mAh High-Ca… | ANKER | 255.80 | 841 | 36 | 6 | 7495149889289422928 |
-
-*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 20 个字段，另含 搜索词 (`keyword`)、页码 (`page_num`)、店铺名称 (`shop_name`) 等核心返回字段。*
-
-**商品详情原始数据样本（前 3 条，共返回 5 条）：**
-
-| 商品ID (`product_id`) | 商品标题 (`product_title`) | 价格信息 (`price_info`) | 已售数量 (`sold_count`) | 默认SKU (`default_sku_id`) | 卖家信息 (`seller_info`) | 物流信息 (`shipping_info`) | 规格清单 (`specification_list`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1730436551858622544 | 【Power Bank】Anker 165W 25,000mAh Laptop Power Bank, Portable Charger wi… | \{"currency": "USD", "currencySymbol": "$",… | 22708 | 1730436745171079248 | \{"avatar": "https://p16-oec-general-useast5… | \{"delivery_max_days": 9, "delivery_min_days… | [\{"name": "品牌", "value": "ANKER"\}, \{"name":… |
-| 1732314483674157549 | Digiera 3-in-1 Magnetic Chargeable Power Bank (5000mAh-10000mAh) - Buil… | \{"currency": "USD", "currencySymbol": "$",… | 5412 | 1732434431279075821 | \{"avatar": "https://p16-oec-general-useast5… | \{"delivery_max_days": 12, "delivery_min_day… | [\{"name": "品牌", "value": "DIGIERA"\}, \{"name… |
-| 1729401429231833191 | GOODaaa Solar Power Bank with Built-In Charging Cables, USB-C and USB-A… | \{"currency": "USD", "currencySymbol": "$",… | 8783 | 1729484079792164967 | \{"avatar": "https://p16-oec-general-useast5… | \{"delivery_max_days": 12, "delivery_min_day… | [\{"name": "品牌", "value": "GOODaaa"\}, \{"name… |
-
-*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 20 个字段，另含 项目ID (`item_id`)、商品详情描述 (`product_desc_detail`)、规格属性 (`sale_props`)、SKU列表 (`sku_list`)、SPU编号 (`spu_id`) 等核心返回字段。*
-
-**分析结论与选品方向：**
-- **主流价格带分布**：在返回的 28 条充电宝商品中，**20 至 50 美元以下区间共占 10 条**，是样本内竞争最集中的主力价格带，适合作为第一轮横向比价基准。
-- **5 款代表商品的场景分层**：筛选出的 5 款候选覆盖了**日常手机补电、手机与手表随身充、户外出行、笔记本及多设备高功率快充**四大场景；其中销量最高的 3 个品牌（**XMWUS、RORRY、Anker**）可作为下一阶段深挖买家评论的重点对象。
-
-![28条充电宝列表的售价分布，20至低于50美元区间有10条](/assets/datahub/cases/tiktok-shop/04.png)
-
-*图：28 条充电宝列表的售价区间分布，20–50 美元区间集中了 10 款商品。*
-
-![5款候选的使用场景、容量功率依据与配置核查项](/assets/datahub/cases/tiktok-shop/05.png)
-
-*图：5 款代表候选商品的场景定位、容量功率参数与购样核查重点。*
-
-### 买家评论与售后分析
-
-选定高销量对标款后，需要结合买家购买的具体款式（SKU）分析真实好评点与差评诱因，同时把产品缺陷与物流错发问题分开处理。
-
-**可直接复用的提示词：**
-
-<div className="agent-prompt">
-
-```text
-继续用 Data Hub，研究前面 5 款充电宝中已售数量最高的 3 款，各获取最多 60 条评论。结合买家购买的具体款式，整理受到认可的体验和出现的问题，告诉我样品应该重点测试什么、商品页可以研究哪些卖点。保留对应评论原文，并把发货和售后问题单独列出。
-```
-
-</div>
-
-
-**调用路径与费用统计：** 复用前一步得到的商品编号，调用评论 Data App 分别拉取 XMWUS、RORRY、Anker 三款商品评论，共获取 **177 条**评论，合计 **0.111 元**，整体耗时约 **2.1 分钟**。
-
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [TikTok Shop 商品评论](https://www.bazhuayu.com/apps/mona_kk/tiktok-shop-comment) | XMWUS、RORRY、Anker 各期望 60 条 | 177 条 | 0.111 元 | 单次约 0.7–2.1 分钟 |
-
-**商品评论原始数据样本（前 3 条，共返回 177 条）：**
-
-| 评论ID (`comment_id`) | 评分 (`rating_score`) | 评论时间 (`comment_time_text`) | 评论正文 (`comment_text`) | 认证买家 (`is_owner`) | 是否匿名 (`is_anonymous`) | 评论来源 (`comment_source_name`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 7710900384134366990 | 1 | — | El cable principal no genera carga | — | — | — |
-| 7711216737080952589 | 5 | — | Truly game changers for trips and travel. And in end times :) | — | — | — |
-| 7711921178658735903 | 5 | — | Its the second one I have bought it works great | — | — | — |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 33 个字段，另含 来源类型 (`comment_source_type`)、评论类型 (`comment_type`)、评论链接 (`comment_url`)、是否点赞 (`is_digged`)、是否追评 (`is_updated`)、项目ID (`item_id`)、点赞数 (`like_count`)、父评论ID (`parent_comment_id`)、商品ID (`product_id`)、商品评分 (`product_rating`) 等核心返回字段。*
-
-**3 款热销充电宝评论样本概况（共 177 条）：**
-
-| 品牌 | 评论样本数 | 重点观察方向 |
-| --- | --- | --- |
-| XMWUS | 59 条 | 日常手机补电与便携性反馈 |
-| RORRY | 58 条 | 手机与手表随身充兼容性、线材体验 |
-| Anker | 60 条 | 高功率多设备快充发热与自带线耐用性 |
-
-**分析结论与业务落地建议：**
-- **样品测试重点**：优先验证**快充发热控制、磁吸吸附稳定性、手表充电兼容性、实际携带重量以及自带线材弯折耐用性**，并按不同容量与 SKU 分别测试。
-- **详情页卖点方向**：围绕买家认可的**多设备差旅补电、手机与手表二合一随身充、日常轻便补电**提炼场景卖点，在文案中写清适用机型与使用条件。
-- **履约问题独立剥离**：评论中涉及**错发、漏发少件与退款体验**的负反馈已单独归类，交由仓储发货与售后客服环节排查，不与产品硬件改进混淆。
-
-![3款充电宝的卖点研究方向与后续实测清单](/assets/datahub/cases/tiktok-shop/09.png)
-
-*图：3 款充电宝的买家反馈转化清单，区分产品测试方向、卖点提炼与发货售后排查。*
-
-## 四、常见问题
-
-**1. 八爪鱼 Data Hub 支持哪些 AI Agent 接入？**
-
-支持主流国内外 Agent 工具通过连接器一键接入，包括**豆包工作、千问办公、WorkBuddy、Kimi Work、Trae Work**，以及 **Claude Code、Claude Desktop、Codex、Cursor、OpenClaw** 等。
-
-**2. 调用 TikTok Shop Data App 怎么计费？贵吗？**
-
-按实际获取的数据条数以人民币计费（任务失败不计费）。例如本实战中拉取 28 条商品列表、5 条详情和 177 条评论，共 210 条真实数据，总费用仅 **0.206 元**。
-
-**3. 批量查询商品详情和评论时，单次上限是多少？**
-
-`TikTok Shop 商品详情` 单次支持提交 **1–200 个**商品编号；`TikTok Shop 关键词搜索` 单次支持 **1–300 条**（每页 30 条）；`TikTok Shop 商品评论` 单次支持 **1–4500 条**（每页 30 条）。
-
-**4. 评论数据里包含款式（SKU）信息吗？**
-
-包含。每条评论都会返回对应的 `SKU 规格` 字段，因此可以让 Agent 自动区分“特定套装/线材故障”与“发货错发/漏件问题”，避免误判整款产品的口碑。
-
-## 五、开始使用
-
-1. **直接体验应用**：点击上方能力矩阵中的任意 TikTok Shop Data App 名称，即可在网页端试用或查看 API/MCP 参数。
-2. **接入你的 AI Agent**：只需几分钟按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接与授权，即可将上文的提示词发给 WorkBuddy、Codex、Claude Code 或千问办公，快速完成竞品筛选、价格带划分与评论归因分析。
-3. **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [亚马逊（Amazon）数据能力](/zh/datahub/cases/ecommerce/amazon)、[TikTok 数据能力](/zh/datahub/cases/social-media/tiktok)、[Lazada 数据能力](/zh/datahub/cases/ecommerce/lazada)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 拆解 TikTok Shop 美区大促选品？80 条商品详情实测](/zh/insights/tiktok-shop-product-selection)
-
-- [为 AI Agent 接入亚马逊商品、评论与榜单数据](/zh/datahub/cases/ecommerce/amazon)
-
-- [为 AI Agent 接入 TikTok 视频、评论与账号数据](/zh/datahub/cases/social-media/tiktok)
-
-- [电商运营 · Data Hub 实战案例目录](/zh/datahub/cases/ecommerce)
+做跨境社媒电商多平台调研，也可延伸查看 [亚马逊数据能力](/zh/datahub/cases/ecommerce/amazon)、[TikTok 短视频数据能力](/zh/datahub/cases/social-media/tiktok) 和 [Lazada 数据能力](/zh/datahub/cases/ecommerce/lazada)。

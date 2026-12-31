@@ -1,0 +1,215 @@
+---
+title: "海外竞品广告监测：用 AI Agent 每周跟踪三大广告库素材"
+sidebarTitle: "海外广告投放监测"
+og:description: "用 AI Agent 接入八爪鱼 Data Hub 批量拉取 Google、Facebook 和 LinkedIn 在投广告，建立首期跟踪表、筛选常青高复用素材并跨平台对比卖点表达，附 5 家品牌 531 条美区实测。"
+keywords: ["海外竞品广告监测", "Google 广告透明度采集", "Facebook 广告库监测", "LinkedIn 广告库情报", "AI Agent 广告周报", "八爪鱼 Data Hub"]
+---
+
+做海外竞品广告监测，用 AI Agent 第一次先把各家竞品的官网域名、官方主页和广告编号存成首期跟踪表，再按投放天数和同素材组数筛出最值得拆解的素材，以后每周按相同条件复查，只盯“这周新出现”和“连续跑了很久”的两类广告。按这套节奏跑，团队每周十分钟就能拿出带原广告链接的创意周报。
+
+在这套流程里，<strong>Agent</strong> 负责调度查询、核对广告主、筛选常青素材并按周比对编号。到了取数环节，让 Agent 接入 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，由 3 款现成的海外广告库 <strong>Data App</strong>（即用型数据工具）免登录拉回三端在投素材与原链接。最后，投放团队只需在选题会上挑出可借鉴的创意方向。
+
+下面我们用 <strong>Codex</strong> 接入 Data Hub 实测 Canva、Figma、Notion、Miro、Adobe 5 家设计协作软件的美区 <strong>531 条</strong>广告（实际等待 <strong>8.79 分钟</strong>，数据费 <strong>2.208 元</strong>），不仅跑通了首期跟踪表与 7 组核心优先创意，还发现 5 家巨头几乎都不打折（仅 <strong>2.3%</strong>），把 <strong>53.3%</strong> 的文案火力全押在了 AI 功能上。
+
+## 一、先固定竞品域名、官方主页与广告主编号
+
+做跨渠道广告监测，第一步不是急着拉几千条数据，而是把每家竞品在三个平台的<strong>唯一入口</strong>认准。如果第一步没锁好，后面每周更新都会混进同名杂牌，甚至盯错旧域名而误判对手没投广告。
+
+具体认准方法很简单，三个平台各有最稳的入口：
+- <strong>Meta（Facebook / Instagram）</strong>：优先传竞品的<strong>官方主页链接或主页编号</strong>，不要直接搜英文品牌词（比如搜 `Canva` 容易混进卖帆布画的商家）；如果某个主页链接查不到，先用品牌词试查 5 条拿到真实主页编号再换进去；
+- <strong>Google 广告透明度</strong>：直接传竞品<strong>官网主域名</strong>，但一定要顺手核对 Meta 广告里的实际落地页域名，防止对手换了新域名；
+- <strong>LinkedIn 广告库</strong>：按公司名称查询并开启详情，同时记录返回里的广告主编号，方便下周精准复用。
+
+让 AI Agent 同时调用 [Google 广告透明度采集](https://www.bazhuayu.com/apps/Mrbaibai/google-ads-transparency)、[Facebook 广告库](https://www.bazhuayu.com/apps/data_hunter/facebook-ads-library) 和 [LinkedIn 广告库](https://www.bazhuayu.com/apps/data_hunter/linkedin-ad-library) 建立 5 家竞品的首期跟踪表（2026 年 12 月 25 日美区在投数据），刚跑完第一步就抓出了两个实战中极容易漏盯的细节：
+
+这 3 款广告库 Data App 返回的核心追踪字段样例如下（531 条中各平台节选 1 条）：
+
+<div className="dh-article-table">
+
+| 平台 | 品牌 | 广告编号（点击看原广告） | 格式与关键指标 | 文案摘录 |
+| :--- | :--- | :--- | :--- | :--- |
+| Google 广告透明度 | Canva | [CR08222614188388777985](https://adstransparency.google.com/advertiser/AR06374349942554624001/creative/CR08222614188388777985?region=anywhere) | 视频｜累计展示 <strong>94 天</strong> | `Manage all brand materials in one place Go global...` |
+| Facebook 广告库 | Canva | [2384862032336883](https://www.facebook.com/ads/library/?id=2384862032336883) | 动态创意｜已投 <strong>11 天</strong> / 同素材 <strong>5 组</strong> | `Cora helps research, write, design, and build your ideas...` |
+| LinkedIn 广告库 | Notion | [1735430876](https://www.linkedin.com/ad-library/detail/1735430876) | 视频｜按钮 `Learn more` | `When agents can reach the knowledge behind the work, task success rose 58%...` |
+
+</div>
+1. <strong>反查发现域名迁移</strong>：在 Google 查旧域名 `notion.so` 只看到 <strong>3 条</strong>广告，但对照 Meta 广告落地页立刻发现 Notion 早已切换为 `www.notion.com` 投放——下周复查把域名换成新域即可补全；
+2. <strong>主页链接异常自动隔离</strong>：Miro 的备选主页链接 `mirohq` 返回未找到（系统自动不扣费），把这条状态行单列进待核实清单，不影响其余品牌分析。
+
+排除 1 条状态提示行后，首期跟踪表共沉淀 <strong>531 条</strong>纯净美区广告（Google 163 条 + Meta 218 条 + LinkedIn 150 条），三端广告编号全部无重复，5 家品牌的渠道重心一眼分明：
+
+<div className="dh-article-table">
+
+| 竞品品牌 | Google（抽样主格式 / 中位与最长天数） | Meta 美区在投总量 | LinkedIn 美区在投总量 | 渠道投放特征 |
+| :--- | :--- | :---: | :---: | :--- |
+| <strong>Canva</strong> | <strong>85% 视频</strong> / 中位 37 天（最长 1,121 天） | 约 <strong>765 条</strong> | <strong>9,017 条</strong>（93% 视频） | 全渠道重仓视频，高频测试创意的主力 |
+| <strong>Figma</strong> | <strong>88% 文字</strong> / 中位 219 天（最长 512 天） | 约 <strong>191 条</strong> | <strong>1,099 条</strong>（43% 图 + 27% 视频） | 搜索端长线守词，信息流猛推 AI 新功能 |
+| <strong>Notion</strong> | 旧域 `notion.so` 仅 3 条（已迁 `notion.com`） | 约 <strong>45 条</strong> | <strong>2,289 条</strong>（60% 视频） | 重兵压在职场端和企业级 AI 知识库 |
+| <strong>Miro</strong> | <strong>100% 文字</strong> / 中位 206 天（最长 1,544 天） | 待补主页编号 | <strong>883 条</strong>（60% 图 + 40% 视频） | 搜索常青文字词 + 职场大客户案例 |
+| <strong>Adobe</strong> | 63% 文字 + 35% 视频 / 中位 <strong>386 天</strong>（最长 <strong>1,742 天</strong>） | 约 <strong>13 条</strong> | <strong>250 条</strong>（77% 视频） | 搜索近 5 年常青词 + 职场品牌视频 |
+
+</div>
+
+## 二、按投放天数与同素材组数筛出优先拆解素材
+
+五百多条广告如果让团队逐条翻看，开一整个下午都看不完。公开广告库虽不披露竞品的具体花费和转化率，但有两个现成字段能帮你把范围迅速缩到最值得看的一小撮：<strong>累计投放天数</strong>和<strong>同素材投放组数</strong>。一条广告能连续投满 30 天以上、还被对手复制铺开 3 组以上同时跑，大概率是经过市场验证的常青主力创意。
+
+筛选顺序可以直接交给 AI Agent 自动跑漏斗：
+- <strong>Meta 信息流</strong>：先按 `投放天数 ≥ 30 天` 过滤掉短期测试素材，再叠加 `同素材广告组数 ≥ 3 组` 筛出重仓素材，最后把正文完全相同的广告合并成一组阅读（同时保留全部原链接，方便查看不同画面版本）；
+- <strong>Google 广告透明度</strong>：按 `累计展示天数 ≥ 90 天` 挑出长跑搜索词与常青视频；
+- <strong>LinkedIn 职场端</strong>：重点看同品牌反复高频出现的 B2B 案例视频与文档白皮书。
+
+用这套规则对本次 218 条 Meta 广告跑完筛选，阅读负担立刻从 218 条降到 <strong>7 种核心文案</strong>：
+1. <strong>原始有效广告</strong>：<strong>218 条</strong>；
+2. <strong>筛出投放 ≥ 30 天</strong>：剩余 <strong>127 条</strong>（占 58.3%）；
+3. <strong>叠加同素材组数 ≥ 3 组</strong>：收口到 <strong>17 条</strong>高复用常青广告；
+4. <strong>合并相同正文</strong>：最终只需精读 <strong>7 种独立文案</strong>。
+
+挑出其中几条带原广告链接的代表素材，投放团队点开就能直接拆前 3 秒钩子和落地页设计：
+
+<div className="dh-article-table">
+
+| 平台 | 品牌 | 格式 | 已投天数 / 组数 | 文案摘录（点击核对原广告） |
+| :--- | :--- | :---: | :---: | :--- |
+| Meta | Figma | 动态创意 | <strong>60 天</strong> / 3 组 | [Designers, meet Figma’s AI agent. Explore ideas, make bulk edits...](https://www.facebook.com/ads/library/?id=1172413565219359) |
+| Meta | Figma | 动态创意 | <strong>60 天</strong> / 3 组 | [Create customizable effects with AI-generated shaders...](https://www.facebook.com/ads/library/?id=1840193100507011) |
+| Meta | Notion | 动态创意 | <strong>44 天</strong> / 3 组 | [The AI workspace enterprise teams already trust...](https://www.facebook.com/ads/library/?id=1138935592168775) |
+| Google | Adobe | 图片 | <strong>1,388 天</strong> | [Adobe Creative Cloud Pro for Students & Teachers...](https://adstransparency.google.com/advertiser/AR15000638237259595777/creative/CR05779703199208308737?region=anywhere) |
+| Google | Figma | 文字 | <strong>290 天</strong> | [Figma Make: Create with AI-Powered Design Tools...](https://adstransparency.google.com/advertiser/AR15466204033491927041/creative/CR09557443397820612609?region=anywhere) |
+
+</div>
+
+<Tip>
+
+<strong>筛选提醒</strong>：除了长跑超 30 天的常青款，如果在 Meta 发现刚起投不久但同素材已经铺开 4–5 组的新广告（例如 Canva 刚跑 11 天就铺了 5 组的 [Cora AI 广告](https://www.facebook.com/ads/library/?id=2384862032336883)，以及 Figma 跑了 25 天铺了 4 组的 [Figma Make 视频](https://www.facebook.com/ads/library/?id=1409683994571660)），也值得单独放进“新起量观察池”下周重点回看。
+
+</Tip>
+
+## 三、围绕同一卖点对比搜索、信息流与职场三端写法
+
+挑出优先素材后，下一步最有价值的是<strong>跨平台对照同一家竞品的说话方式</strong>。很多出海团队容易犯的错，是把同一套文案直接往三个平台群发，结果信息流没人停下来、职场端没人点表单。
+
+让 AI Agent 把全部 <strong>426 条含文案广告</strong>按核心卖点打标统计后，三端话术分化一目了然：
+
+<div className="dh-article-table">
+
+| 核心卖点方向 | Google 搜索（58 条） | Meta 信息流（218 条） | LinkedIn 职场（150 条） | 全渠道合计（426 条） |
+| :--- | :---: | :---: | :---: | :---: |
+| <strong>AI 功能主打</strong> | 37.9% | <strong>57.3%</strong> | <strong>53.3%</strong> | <strong>53.3%</strong> |
+| <strong>团队协作 / 提效</strong> | 22.4% | 39.0% | <strong>54.0%</strong> | <strong>42.0%</strong> |
+| <strong>模板 / 省时</strong> | <strong>25.9%</strong> | 14.7% | 19.3% | 17.8% |
+| <strong>免费试用</strong> | <strong>20.7%</strong> | 12.4% | 4.0% | 10.6% |
+| <strong>打折促销</strong> | 1.7% | 3.7% | 0.7% | <strong>2.3%</strong> |
+
+</div>
+
+再把目光缩到同一产品线——以 <strong>Figma 推 AI 设计与开发能力</strong>为例，看它在三个渠道怎么针对不同读者换说法：
+
+<div className="dh-article-table">
+
+| 平台 | 目标读者 | 真实广告原句（点击核对） | 核心卖点与引导动作 |
+| :--- | :--- | :--- | :--- |
+| <strong>Google 搜索</strong> | 正在找 AI 设计工具的精准搜索者 | [Figma Make: Create with AI-Powered Design Tools...](https://adstransparency.google.com/advertiser/AR15466204033491927041/creative/CR09557443397820612609?region=anywhere) | 直给功能名与搜索意图，用文字词长跑 290 天稳定承接需求 |
+| <strong>Meta 信息流</strong> | 刷社媒的设计师与个人创作者 | [Prompt your ideas to life with Figma Make. No more explaining your vision in a doc.](https://www.facebook.com/ads/library/?id=1409683994571660) | 痛点钩子切入（“不用再写文档解释想法”），配合视频演示 + `Learn more` 软转化 |
+| <strong>LinkedIn 职场</strong> | 研发负责人与企业团队管理者 | [Connect your AI coding tools to your actual design system, so developers spend less time correcting UI...](https://www.linkedin.com/ad-library/detail/1740319206) | 切到团队协作和减少返工成本，少谈免费试用，靠工作流价值打动决策人 |
+
+</div>
+
+拿到这张对照表后，自家增长团队写下一轮测试脚本就有直接抓手：信息流测“直观效果 + 痛点钩子”的动态视频，搜索端守核心品类与 AI 场景词，职场端则改写为“团队提效与客户案例”，三端都用 `Learn more` 先降低点击阻力。
+
+## 四、保持相同条件每周复查，按广告编号识别变化
+
+本次实测完成的是<strong>首期跟踪表建表</strong>（尚未经过连续多周追踪）。要想让这套方法真正变成每周自动运转的监测雷达，关键在于下周复查时<strong>严格保持相同的查询条件</strong>（同样的域名、主页编号、地区和条数上限），然后让 AI Agent 按「平台 + 广告编号」和上周全量表做自动比对。
+
+比对逻辑不需要复杂模型，只要把每条广告自动分进四类状态：
+- <strong>首次看到</strong>：本周新出现的广告编号，重点看对手是不是刚上线了新产品卖点、新视频钩子或大促活动；
+- <strong>连续两期看到</strong>：上周和本周都在投，且如果同素材组数上升，说明对手正在加预算放量，直接标星进拆解会；
+- <strong>再次看到</strong>：隔了一段时间重新出现的老编号，往往是对手测试有效后重新拉起的节日或常青素材；
+- <strong>本期未见</strong>：上周在投、本周未返回——可能是停投，也可能是本周触及了每家条数上限，按需点开原广告链接核实即可。
+
+如果某一周调整了竞品域名（比如把 `notion.so` 换成了 `www.notion.com`）或补入了新主页，记得在变更说明里标出，这家的首周作为新的基线起点，从下一周起再算增量变化。
+
+## 五、查询范围、耗时和费用
+
+跨三个官方广告库同时盯 5 家竞品，人工翻查和让 AI Agent 接入八爪鱼 Data Hub 的效率差距非常直接：
+
+<div className="dh-article-table">
+
+| 对比维度 | 手工翻看 / 直接访问广告库 | AI Agent 接入八爪鱼 Data Hub |
+| :--- | :--- | :--- |
+| <strong>拿数范围</strong> | 三端均为动态加载，文案、起投天数与职场详情需逐条点开抄录 | 一次同时拉齐三端 <strong>531 条</strong>广告、格式、投放天数、同素材组数与原链 |
+| <strong>避噪精度</strong> | 在 Meta 直接搜品牌词容易混入同名杂牌，人工筛除费时 | 直接传官方主页精准盯盘，无无关商家干扰 |
+| <strong>耗时与费用</strong> | 人工整理 5 家 × 3 端 500 多条素材并归类卖点常需 1–2 天 | 4 组任务同时提交，实际等待 <strong>8.79 分钟</strong>，接口费 <strong>2.208 元</strong> |
+| <strong>每周维护</strong> | 页面频繁更新，手工记录难与上周比对编号 | 规则由 Data App 托管，每周按原指令跑一次即可出变化表 |
+
+</div>
+
+本次共调用 3 款 Data App（2026 年 12 月 25 日结算，拆 4 组同时提交，平均每千条有效广告约 <strong>4.16 元</strong>，不含大模型费用）：
+
+<div className="dh-article-table">
+
+| 使用的 Data App | 查询范围与次数 | 有效返回 | 单次耗时（分钟） | 接口费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Google 广告透明度采集](https://www.bazhuayu.com/apps/Mrbaibai/google-ads-transparency) | 5 家美区域名，每家上限 40 条含文案（1 次） | 163 条 | 1.97 | 1.304 元 |
+| [Facebook 广告库](https://www.bazhuayu.com/apps/data_hunter/facebook-ads-library) | 5 家官方主页美区在投，每家上限 80 条（1 次） | 218 条 | 4.64 | 0.109 元 |
+| [LinkedIn 广告库](https://www.bazhuayu.com/apps/data_hunter/linkedin-ad-library) | 5 家美区含详情，拆 2 组每家上限 30 条（2 次） | 150 条 | 6.57–8.78 | 0.795 元 |
+| <strong>合计</strong> | <strong>4 次同时提交</strong> | <strong>531 条</strong> | <strong>实际等待 8.79 分钟</strong> | <strong>2.208 元</strong> |
+
+</div>
+
+如果想查看这 3 款以及全部 4 款海外广告库 Data App 的完整字段说明、试查样例与最新计费方式，可以继续阅读对应的应用介绍：[Google、Facebook、LinkedIn 广告库数据：AI Agent 接入指南](/zh/datahub/cases/ad-libraries)。
+
+## 六、可复制的监测指令与定期更新
+
+### 可直接复制的监测指令
+
+把 `<占位项>` 换成你的 3–5 家海外竞品清单和预算上限，发给已接入八爪鱼 Data Hub 的 AI Agent 即可建立首期表并每周更新：
+
+<div className="agent-prompt">
+
+```text
+请用八爪鱼 Data Hub 的 Google、Facebook 和 LinkedIn 广告库 Data App，帮我监测以下海外竞品在「<目标国家/地区，如美国 US>」的在投广告（单次数据预算控制在 <如 5 元> 以内）。
+
+竞品清单（域名 / Facebook 官方主页链接或编号 / LinkedIn 公司名）：
+- <竞品 1>
+- <竞品 2>
+- <竞品 3>
+
+历史跟踪表路径（首次运行可留空）：<历史表文件路径>
+
+请按四步执行：
+1. 在 Facebook 广告库按官方主页查在投广告（每家上限 80 条），顺手核对落地页里的最新主域名；若主页链接未命中，先用品牌词试查 5 条确认主页编号后再查或单列待核实；
+2. 用核对后的主域名在 Google 广告透明度查在投广告并开启文案提取（每家上限 40 条）；
+3. 在 LinkedIn 广告库按公司名查在投广告并开启详情（每家上限 30 条，竞品超过 3 家时拆成两组同时提交以缩短等待时间）；
+4. 过滤状态提示行，按「平台 + 广告编号」去重，保存完整首期/本期跟踪表。
+
+请输出四张表，并附上本次实际数据费用与耗时：
+- 竞品三端跟踪表：含查询日期、平台、品牌、广告编号、原链接、格式、文案、按钮、落地页、投放天数与同素材组数；
+- 变化对比表：如有历史表，先对全量记录按广告编号标出「首次看到 / 连续两期看到 / 再次看到 / 本期未见」，无历史表则注明首期建表；
+- 优先素材清单：筛出 Meta 投放 ≥ 30 天且同素材 ≥ 3 组（报告每步剩余条数，相同正文归组但保留全部链接）以及 Google 投放 ≥ 90 天的常青素材，并单列新起量多组素材；
+- 跨平台创意对照表：挑 1–2 个高频核心卖点，对比同一竞品在三端的原句、目标读者与引导动作，给出可测试的脚本方向。
+```
+
+</div>
+
+### 定期更新建议
+
+建议<strong>每两周或每周固定一天</strong>按相同条件更新一次；只要保持域名、主页和上限不变，就能持续追踪竞品新起量的爆款视频与长跑素材。盯 3–5 家核心竞品，单次更新的数据费仅约 <strong>2–3 元</strong>。
+
+## 七、常见问题
+
+**Q1：只有 1 家竞品、只投 Meta 一个渠道，也能用这套监测方法吗？**
+
+完全可以。只盯 1 个主页更省事、费用不到 0.1 元，同样按广告编号每周记下新增与长跑素材，把第三节的跨平台对照改成“同一品牌在不同时间的创意迭代对照”即可。
+
+**Q2：Google 广告透明度里为什么有些广告没有返回文字文案？**
+
+主要是纯视频或纯图片展示广告，文字做在画面或视频里，广告库本身不提供纯文本字段；这类广告可以直接点开返回的 `YouTube 视频链接` 或 `预览链接` 查看原素材。
+
+**Q3：如果两条广告正文完全一样，需要删掉重复的吗？**
+
+开创意会读文案时可以把相同正文归成一组看，省时间；但做跟踪表和下周比对变化时，建议保留各自的广告编号、素材格式和原链接，因为同一段文案常常配着不同的视频或图片画面在跑测试。
+
+**Q4：除了 Codex，其他 AI Agent 也能用这套方法吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，<strong>豆包工作、千问办公、WorkBuddy</strong> 可通过内置连接器直接接入，<strong>Claude Code、Cursor、Kimi Work、OpenClaw</strong> 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用上面的 Data App 组合与监测指令（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。

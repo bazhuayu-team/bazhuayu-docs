@@ -1,0 +1,160 @@
+---
+title: "Crunchbase 与 Google Patents 投研专利数据：AI Agent 接入指南"
+sidebarTitle: "Crunchbase & Google Patents"
+og:description: "八爪鱼 Data Hub 提供 3 款免登录 Crunchbase 与 Google Patents Data App，支持 AI Agent 穿透企业融资并购图谱与全球专利 PDF 说明书，附 54 条实测样例（0.348 元）与试查指令。"
+keywords: ["Crunchbase 爬虫", "Crunchbase 投融资数据导出", "Google Patents 专利抓取", "全球专利批量检索 API", "硬科技尽调数据", "AI Agent 投研接口", "八爪鱼 Data Hub"]
+---
+
+做一级市场硬科技尽调、海外大客户背调或赛道技术壁垒摸底，想让 AI Agent 一次穿透目标企业的 <strong>Crunchbase</strong> 融资并购与相似竞品图谱，同时扫完 <strong>Google Patents</strong> 全球专利分布并拿回说明书 PDF 链接，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>3 款</strong>现成 <strong>Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把全球企业投融资档案库和专利检索库封装好的免登录取数小工具：不用购买动辄数万元的商业数据库席位，把公司英文名或技术关键词交给 Agent，就能直接拿到融资轮次、投资机构、专利权人和 PDF 原文链接。
+
+![八爪鱼 Data Hub 中搜索「Crunchbase」的 Data App 列表](/assets/datahub/cases/crunchbase-patents/01.png)
+
+*图：八爪鱼 Data Hub 中的 Crunchbase Data App（搜索「谷歌专利」可找到对应的 2 款 Google Patents Data App）*
+
+## 一、能查到哪些 Crunchbase 与 Google Patents 数据
+
+目前八爪鱼 Data Hub 提供 <strong>3 款</strong>免登录投研专利 Data App（1 款 Crunchbase 企业穿透 + 2 款 Google Patents 全球专利检索），覆盖美、中、欧、PCT、日、韩等全球公开专利与科技企业档案，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 3 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 企业投融资穿透 | [Crunchbase 全球企业投融资与背景穿透档案](https://www.bazhuayu.com/apps/biyu/crunchbase-company-intel) | 全球公开科技与企业档案 | 1–5 家公司英文 slug + 自动展开相似竞品数（`expand_similar` 0–4，封顶 6 家） | 公司名、总部、员工规模、上市状态、融资轮次、代表投资方、并购数、网站技术栈、全球热度排名与相似竞品 |
+| 专利批量检索 | [谷歌专利搜索采集（按关键词）](https://www.bazhuayu.com/apps/SpiderNexus/google-patents-ai) | 全球公开专利大样本扫盘 | 技术关键词 + 条数上限（最多 <strong>100,000 条</strong>） | 专利号、名称、摘要、发明人/权利人、申请机构、申请与授权时间线、受理国家、PDF 说明书链接 |
+| 专利快速抽查 | [谷歌专利搜索采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3407-google-patent) | 小批量快速抽查代表专利 | 关键词数组（约 0.2 分钟快速返回） | 专利号、名称、摘要、申请机构、结构化时间线、PDF 链接、专利详情页链接 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+资本版图和技术护城河合在一起，才是完整的硬科技竞品画像。按不同尽调阶段把 3 款 Data App 组合起来用，效率最高：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>VC / FA 尽调与相似竞品资本图谱穿透</strong> | [Crunchbase 全球企业投融资与背景穿透档案](https://www.bazhuayu.com/apps/biyu/crunchbase-company-intel) | 输入 1–2 家标杆公司 slug 并开启 `expand_similar`，一次看清融资轮次、头部投资机构、历史并购次数与 90 天热度变化 |
+| <strong>硬科技赛道千级专利地图测绘</strong> | [谷歌专利搜索采集（按关键词）](https://www.bazhuayu.com/apps/SpiderNexus/google-patents-ai) | 低至 0.0002 元/条（1,000 条仅 2 毛钱），大批量拉回核心技术词的全球专利分布与 PDF 说明书链接 |
+| <strong>会前快速抽查核心技术代表专利</strong> | [谷歌专利搜索采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3407-google-patent) | 约 0.2 分钟极速返回，适合临时会议前快速抽看 10–20 条代表性专利和权利人 |
+| <strong>并购前“资本实力 + 技术专利”交叉背调</strong> | [Crunchbase 企业背景穿透](https://www.bazhuayu.com/apps/biyu/crunchbase-company-intel) + [谷歌专利搜索采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3407-google-patent) | 同时比对目标公司的融资体量、官网技术栈信号以及名下核心专利布局 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>自动展开相似竞品后用 `categories` 校验同行业</strong>：Crunchbase 的 `expand_similar` 按英文 slug 自动顺藤摸瓜，偶尔会撞上同名异业公司（例如本次实测中按 `cohere` 命中了同名欧洲能源企业）。让 AI Agent 用 `categories` 行业标签做一次过滤，就能保住图谱纯度。
+- <strong>统计专利权利人份额前先合并中英文别名</strong>：全球专利的 `organization` 字段经常同时出现同一巨头的中文名和英文名（如 `宁德时代新能源科技股份有限公司` 与 `Contemporary Amperex Technology Co., Limited`），让 Agent 做别名归并后再排机构占比。
+- <strong>按时效和规模选两款 Google Patents 入口</strong>：大批量建专利库选 `谷歌专利搜索采集（按关键词）`（单条 0.0002 元）；追求交互式快查选 `谷歌专利搜索采集`（约 0.2 分钟出结果）。
+
+## 三、Crunchbase 与 Google Patents 实测样例：融资与专利记录返回
+
+为了验证资本穿透和专利检索的实际产出，我们并行发起三项测试：以 `openai` 与 `anthropic` 为种子在 Crunchbase 展开共 4 家企业档案，同时分别用批量版（40 条）与快速版（10 条）检索固态电池（`solid state battery`）全球专利。全流程返回 <strong>54 条</strong>记录，总费用仅 <strong>0.348 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Crunchbase 全球企业投融资与背景穿透档案](https://www.bazhuayu.com/apps/biyu/crunchbase-company-intel) | `openai`、`anthropic` + `expand_similar=2` | 4 家企业档案 | 约 1.48 分钟 | 0.240 元 |
+| [谷歌专利搜索采集（按关键词）](https://www.bazhuayu.com/apps/SpiderNexus/google-patents-ai) | 关键词 `solid state battery`，40 条 | 40 件专利（37 件带 PDF 直链） | 适合成批异步检索 | 0.008 元 |
+| [谷歌专利搜索采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3407-google-patent) | 关键词 `solid state battery`，10 条 | 10 件专利 | 约 0.20 分钟 | 0.100 元 |
+| <strong>合计</strong> | <strong>3 款 Data App</strong> | <strong>54 条</strong> | — | <strong>0.348 元</strong> |
+
+</div>
+
+### Crunchbase 企业投融资穿透样例（4 家中节选 3 家核心企业）
+
+<div className="dh-article-table">
+
+| 公司名 (`company_name`) | 总部 (`headquarters`) | 员工规模 | 融资轮次 / 投资方数 | 并购数 (`num_acquisitions`) | 原档案 |
+| --- | --- | :---: | :---: | :---: | --- |
+| OpenAI | San Francisco, California, US | 1,001–5,000 | 15 轮 / 127 家 | 28 次 | [Crunchbase](https://www.crunchbase.com/organization/openai) |
+| Anthropic | San Francisco, California, US | 501–1,000 | 21 轮 / 159 家 | 9 次 | [Crunchbase](https://www.crunchbase.com/organization/anthropic) |
+| Google | Mountain View, California, US | 10,001+ | 3 轮 / 6 家 | 269 次 | [Crunchbase](https://www.crunchbase.com/organization/google) |
+
+</div>
+
+### Google Patents 固态电池专利样例（40 件中节选 3 件）
+
+40 件批量专利中，合并中英文机构别名后宁德时代合计占 <strong>10 件（25.0%）</strong>、通用汽车占 <strong>6 件（15.0%）</strong>，且 <strong>37/40 件（92.5%）</strong>直接附带 Google Storage 说明书 PDF 原文链接：
+
+<div className="dh-article-table">
+
+| 专利号 (`patent_number`) | 专利名称原文 (`patent_name`) | 申请机构 (`organization`) | 说明书原文 |
+| :---: | --- | --- | --- |
+| `WO2013104046A1` | A system and method for assuring operational readiness... | Panacis Inc. | [Google Patents PDF](https://patents.google.com/patent/WO2013104046A1) |
+| `EP4270718A1` | Battery pack master-slave dynamic parallel operation method... | Dongguan Poweramp Technology Limited | [Google Patents PDF](https://patents.google.com/patent/EP4270718A1) |
+| `US11239459B2` | Low-expansion composite electrodes for all-solid-state... | GM Global Technology Operations LLC | [Google Patents PDF](https://patents.google.com/patent/US11239459B2) |
+
+</div>
+
+*其余核心字段说明：Crunchbase 完整返回 23 个字段（含 `recent_investors`、`tech_stack_signals`、`rank_org`、`rank_delta_d90`、`website`）；Google Patents 完整返回 8 个字段（含 `patent_abstract`、`patent_holder`、`history`、`country_or_area`、`pdf_url`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（Crunchbase / Google Patents）"}>
+
+
+```json
+{
+  "crunchbase_company": {
+    "company_name": "Anthropic",
+    "headquarters": "San Francisco, California, United States, North America",
+    "num_employees_range": "c_00501_01000",
+    "num_funding_rounds": 21,
+    "num_investors": 159,
+    "recent_investors": ["Microsoft", "NVIDIA", "AMD", "Google", "Temasek"],
+    "num_acquisitions": 9,
+    "tech_stack_signals": ["Cloudflare", "Cloudflare CDN", "HSTS", "nginx"]
+  },
+  "google_patent": {
+    "patent_number": "US11239459B2",
+    "patent_name": "Low-expansion composite electrodes for all-solid-state...",
+    "organization": "GM Global Technology Operations LLC",
+    "patent_holder": "Thomas A. Yersak"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、Crunchbase 与 Google Patents 数据接入与收费常见问题
+
+**1. 调用这 3 款投研专利 Data App 如何计费？**
+
+按实际返回条数透明计费：Crunchbase 企业穿透 <strong>0.06 元/企</strong>，Google Patents 批量版低至 <strong>0.0002 元/条</strong>、快速版 <strong>0.01 元/条</strong>。本次共取 4 家企业档案加 50 件专利仅花费 <strong>0.348 元</strong>，未返回或失败不扣费。
+
+**2. 批量拉专利为什么只要 8 厘钱，两款 Google Patents 有什么区别？**
+
+`谷歌专利搜索采集（按关键词）` 面向大样本异步测绘（最多 10 万条），单价压至 0.0002 元/条；`谷歌专利搜索采集` 面向实时交互抽查，约 0.2 分钟即可返回带结构化时间线的小样本。
+
+**3. 需要购买 Crunchbase Pro 会员账号才能用吗？**
+
+不需要。3 款 Data App 均免登录读取公开企业档案和公开专利库，无需订阅昂贵的海外会员账号。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查海外公司融资与专利信息
+
+- <strong>直达官方 Data App</strong>：[Crunchbase 全球企业投融资与背景穿透档案](https://www.bazhuayu.com/apps/biyu/crunchbase-company-intel) · [谷歌专利搜索采集（按关键词）](https://www.bazhuayu.com/apps/SpiderNexus/google-patents-ai) · [谷歌专利搜索采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3407-google-patent)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你关心的公司英文名或技术词即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 Crunchbase 与 谷歌专利搜索采集 Data App：
+1. 在 Crunchbase 查 openai 与 anthropic（开启 expand_similar=2），按行业标签剔除异业同名公司，输出融资轮次、投资方数、并购数与网站技术栈；
+2. 在 Google Patents 搜索关键词 solid state battery 前 30 件专利，合并中英文申请机构别名后，输出头部权利人排行与 PDF 链接清单。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：做跨境并购或技术尽调时，先核查 Crunchbase 返回的 `categories` 与 `website` 域名是否和目标实体一致，再把核心公司的英文全称代回 Google Patents 定向查名下专利。
+- <strong>配套实践洞察</strong>：[Crunchbase 创投与专利建库：用 AI Agent 搭建竞品融资与专利档案库](/zh/insights/startup-patents)
+- <strong>延伸查看其他投研与商业情报平台</strong>：[东方财富与新浪财经 A 股投研能力](/zh/datahub/cases/eastmoney-sina) · [Google & Bing 搜索数据能力](/zh/datahub/cases/seo-geo/google-bing) · [LinkedIn & Indeed 招聘数据能力](/zh/datahub/cases/recruiting/linkedin-indeed)

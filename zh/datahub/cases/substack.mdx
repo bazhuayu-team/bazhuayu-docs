@@ -1,0 +1,172 @@
+---
+title: "Substack 专栏与文章洞察数据：AI Agent 接入指南"
+sidebarTitle: "Substack"
+og:description: "八爪鱼 Data Hub 提供 6 款免登录 Substack Data App，支持 AI Agent 获取出版物洞察、批量文章清单、读者评论与作者商务联系方式，附 33 条实测样例（0.233 元）与试查指令。"
+keywords: ["Substack 爬虫", "Substack 文章抓取", "Newsletter 数据采集", "海外科技专栏导出", "Substack API", "AI Agent 内容选题", "八爪鱼 Data Hub"]
+---
+
+海外 SaaS 投放想挑高净值 Newsletter 赞助，或者想让 AI Agent 定期追踪硅谷头部科技专栏的最新选题、互动效率和作者联系方式，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>6 款</strong>现成 <strong>Substack Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是专门把 Substack 独立域名站点和专栏页面封装好的免登录取数小工具：把专栏网址列表交给 Agent，不用一个个打开网页手动抄数据，就能一次拿回订阅量级、周更频率、付费比例、文章清单和作者 X 账号。
+
+![八爪鱼 Data Hub 中搜索「Substack」的 Data App 列表](/assets/datahub/cases/substack/01.png)
+
+*图：八爪鱼 Data Hub 中的 6 款 Substack Data App*
+
+## 一、能查到哪些 Substack 专栏与文章数据
+
+目前八爪鱼 Data Hub 提供 <strong>6 款</strong>免登录 Substack Data App，兼容原生 `.substack.com` 地址与自定义独立域名（如 `lennysnewsletter.com`、`oneusefulthing.org`），覆盖「出版物投放洞察」「文章清单批量拉取」「评论区回复树」「作者联系方式发现」「专栏内关键词检索」与「三合一采集」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 6 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 投放选号 | [Substack Newsletter 出版物洞察](https://www.bazhuayu.com/apps/SpiderNexus/substack-insights-scraper) | 批量评估专栏规模与互动质量 | 最多 <strong>20 个</strong>专栏域名/链接 + 采样篇数 | 订阅量原文、畅销标、付费比例、周更频率、篇均点赞/评论/转发/字数、最热文章、作者 X 账号 |
+| 文章批量 | [Substack Newsletter 文章批量采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-scraper) | 追踪专栏最新选题与付费墙分布 | 最多 <strong>10 个</strong>专栏 × 各 100 篇（可选含正文） | 文章 ID、标题、副标题、发布时间、受众（免费/仅付费）、字数、点赞/评论/转发数、原链接 |
+| 读者评论 | [Substack 文章评论与回复采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-comments-scraper) | 深挖单篇公开文章评论讨论 | 最多 <strong>50 篇</strong>文章链接，每篇最多 1,000 条评论 | 评论 ID、作者、正文、时间、点赞数、回复父/根/层级关系 |
+| BD 建联 | [Substack Newsletter 档案采集（含联系方式发现）](https://www.bazhuayu.com/apps/SpiderNexus/substack-newsletter-scraper) | 批量提取作者公开邮箱与社媒 | 最多 <strong>20 个</strong>专栏链接（可选带近期 12 篇） | 出版物档案、作者信息、About 页公开联系邮箱、各平台社媒链接 |
+| 精准搜词 | [Substack 文章关键词搜索](https://www.bazhuayu.com/apps/SpiderNexus/substack-posts-scraper) | 限定专栏范围内按词筛文章 | 最多 10 个关键词（每词 200 条）+ 推荐指定专栏域名 | 命中关键词、文章标题、作者、互动数、播客标记与原链接 |
+| 综合采集 | [Substack 三合一采集器（文章/评论/出版物信息）](https://www.bazhuayu.com/apps/SpiderNexus/substack-multi-scraper) | 单次切换文章/评论/档案模式 | 采集类型 + 最多 20 个刊物（单次最多 500 条） | 按所选模式输出结构化文章、评论或出版物信息 |
+
+</div>
+
+## 二、适用业务场景与 Data App 选型
+
+6 款 Substack Data App 分别服务「投放前选号」「日常选题追踪」「商务建联」和「读者讨论深挖」四个动作，选对入口几分钟就能跑出完整评估表：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐选用的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>海外 Newsletter 赞助选号与 ROI 预判</strong> | [Substack Newsletter 出版物洞察](https://www.bazhuayu.com/apps/SpiderNexus/substack-insights-scraper) | 横向对比一批候选专栏的公开订阅量、畅销标、免费/付费比例与篇均点赞转发，区分「高传播曝光号」与「高决策付费号」 |
+| <strong>拆解行业顶流爆款标题与长文节奏</strong> | [Substack Newsletter 文章批量采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-scraper) | 批量拉取头部专栏近 15–50 篇文章，看高点赞文章的选题方向、中位字数与免费/付费分层 |
+| <strong>批量整理海外 KOL 公开商务邮箱与社媒</strong> | [Substack Newsletter 档案采集（含联系方式发现）](https://www.bazhuayu.com/apps/SpiderNexus/substack-newsletter-scraper) | 直接扫描 About 页公开邮箱与 X/LinkedIn 入口，省去人工逐站翻找联系方式的时间 |
+| <strong>从高净值读者评论里找产品需求与争论</strong> | [Substack 文章评论与回复采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-comments-scraper) | 传入免费爆文链接，拉出带楼层关系的深度评论（付费帖评论上游不公开，优先挑免费爆文） |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>优先传具体专栏域名，少走全网泛搜</strong>：直接把目标出版物域名传给 `出版物洞察` 或 `文章批量采集`，不到半分钟就能稳定返回；使用 `文章关键词搜索` 时也建议填入 `publications` 域名白名单，命中准、不撞限流。
+- <strong>部分专栏隐藏精确订阅人数属正常现象</strong>：约一半 Substack 作者在后台关闭了订阅数公开展示（返回空串或 0）。遇到隐藏订阅数的专栏，结合 `is_bestseller` 畅销标和 `avg_reactions_per_post` / `avg_comments_per_post` 一样能判断真实体量。
+- <strong>付费墙文章的正文与评论受上游限制</strong>：仅付费订阅可见的文章（`audience: only_paid`）可以稳定拿到标题、字数和互动数，但付费墙后的完整正文和评论区上游不公开。
+
+## 三、Substack 实测样例：专栏文章、评论与作者档案返回
+
+为了验证出版物档案洞察与文章批量采集的返回质量，我们并行测试了海外三大顶流科技/AI 专栏：<strong>Lenny's Newsletter</strong>（产品增长）、<strong>One Useful Thing</strong>（AI 应用）和 <strong>Astral Codex Ten</strong>（深度思辨），先拉取 3 家专栏的出版物与作者洞察，再批量获取前两家最新各 15 篇文章（共 30 篇）。两路并行返回 <strong>33 条</strong>记录，实际等待约 <strong>0.41 分钟</strong>，总费用 <strong>0.233 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Substack Newsletter 出版物洞察](https://www.bazhuayu.com/apps/SpiderNexus/substack-insights-scraper) | 3 家顶流域名，各采样近 20 篇 | 3 条出版物洞察 | 约 0.19 分钟 | 0.103 元 |
+| [Substack Newsletter 文章批量采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-scraper) | 2 家顶流域名，各最新 15 篇 | 30 篇文章（19 免费 + 11 仅付费） | 约 0.09 分钟 | 0.130 元 |
+| <strong>合计</strong> | <strong>2 款 Data App 并行</strong> | <strong>33 条</strong> | <strong>并行等待约 0.41 分钟</strong> | <strong>0.233 元</strong> |
+
+</div>
+
+### 专栏洞察与作者档案样例（3 家完整返回）
+
+下表同时展示三家专栏的公开订阅量、付费比例、篇均点赞与篇均评论（如需进一步抓单篇文章的楼层评论原文，可把下文拿到的免费文章链接直接传给 `Substack 文章评论与回复采集`）：
+
+<div className="dh-article-table">
+
+| 专栏名 (`name`) | 订阅规模 (`subscriber_count_text`) | 周更频率 | 付费比例 | 篇均点赞 / 评论 / 转发 | 作者 / X 账号 | 原站点 |
+| --- | :---: | :---: | :---: | :---: | --- | --- |
+| Lenny's Newsletter | 1.2M+ | 0.80 篇/周 | 75% | 476.9 / 11.5 / 33.1 | Lenny Rachitsky | [专栏主页](https://www.lennysnewsletter.com) |
+| One Useful Thing | 534K+ | 0.35 篇/周 | 0% | 1,229.1 / 140.6 / 122.8 | Ethan Mollick (`emollick`) | [专栏主页](https://www.oneusefulthing.org) |
+| Astral Codex Ten | 隐藏（畅销标） | 6.36 篇/周 | 15% | 244.4 / 365.3 / 16.7 | Scott Alexander | [专栏主页](https://www.astralcodexten.com) |
+
+</div>
+
+### 专栏文章多形态样例（30 篇中节选 4 篇）
+
+30 篇文章包含 <strong>19 篇公开免费文 + 11 篇仅付费订阅文</strong>（合计 30 篇），中位字数 2,227 词。下表覆盖两千赞爆款免费长文、千赞深度思辨、短篇读者征集帖与四千词付费墙深文四类形态：
+
+<div className="dh-article-table">
+
+| 文章 ID (`post_id`) | 所属专栏 | 受众 (`audience`) | 字数 (`wordcount`) | 点赞 / 评论 | 文章标题原文 (`title`) | 原链接 |
+| :---: | --- | :---: | :---: | :---: | --- | --- |
+| `201177025` | `oneusefulthing.org` | 免费 (`everyone`) | 1,856 | 2,221 / 210 | What it feels like to work with Mythos | [阅读原文](https://www.oneusefulthing.org/p/what-it-feels-like-to-work-with-mythos) |
+| `220479835` | `oneusefulthing.org` | 免费 (`everyone`) | 3,170 | 1,599 / 280 | Fable 5.2 and Jagged AGI | [阅读原文](https://www.oneusefulthing.org/p/fable-52-and-jagged-agi) |
+| `228611103` | `lennysnewsletter.com` | 免费 (`everyone`) | 135 | 287 / 14 | I want your feedback | [阅读原文](https://www.lennysnewsletter.com/p/we-want-your-feedback) |
+| `226532625` | `lennysnewsletter.com` | 仅付费 (`only_paid`) | 4,357 | 386 / 2 | The management training you never got | [阅读原文](https://www.lennysnewsletter.com/p/the-management-training-you-never) |
+
+</div>
+
+*其余核心字段说明：出版物洞察完整返回 29 个字段（含 `description`、`has_podcast`、`is_bestseller`、`author_twitter`、`top_post` 等）；文章批量采集完整返回 19 个字段（含 `subtitle`、`published_at`、`post_type`、`restacks`、`cover_image` 等）。*
+
+<Accordion title={"查看原始 JSON 返回示例（出版物洞察 / 专栏文章）"}>
+
+
+```json
+{
+  "publication_insight": {
+    "handle": "oneusefulthing.org",
+    "name": "One Useful Thing",
+    "subscriber_count_text": "534K+",
+    "is_bestseller": true,
+    "author_name": "Ethan Mollick",
+    "author_twitter": "emollick",
+    "avg_reactions_per_post": 1229.1,
+    "avg_comments_per_post": 140.6,
+    "avg_restacks_per_post": 122.8,
+    "paid_post_ratio": 0.0
+  },
+  "article_item": {
+    "post_id": "201177025",
+    "publication_domain": "www.oneusefulthing.org",
+    "title": "What it feels like to work with Mythos",
+    "audience": "everyone",
+    "wordcount": 1856,
+    "reaction_count": 2221,
+    "comment_count": 210,
+    "url": "https://www.oneusefulthing.org/p/what-it-feels-like-to-work-with-mythos"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、Substack 数据接入与收费常见问题
+
+**1. 调用 Substack Data App 费用怎么算？**
+
+每次运行收 <strong>0.10 元</strong>受理费，外加每条记录 <strong>0.001 元</strong>（单次把 10–20 个专栏合在一起跑非常划算）。例如本次分析 3 家头部专栏加 30 篇文章，合计仅 <strong>0.233 元</strong>，失败不收费。
+
+**2. 独立域名的 Substack 专栏（网址里不带 `substack.com`）也能查吗？**
+
+可以。像 `www.lennysnewsletter.com`、`www.oneusefulthing.org`、`www.astralcodexten.com` 这类绑定自定义域名的 Substack 出版物均直接支持，把域名或主页链接丢给 AI Agent 即可。
+
+**3. 为什么有的专栏抓不到联系邮箱，或者抓不到评论？**
+
+公开联系邮箱来自作者 About 页，如果作者本身未公开邮箱则字段为空；评论区仅支持免费公开文章，部分将读者讨论迁移到独立社区的专栏或付费墙文章评论会返回 0 条。
+
+**4. 需要注册 Substack 账号吗？支持哪些 AI Agent？**
+
+全部 6 款 Data App 均免登录读取公开信息。支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接调用。
+
+## 五、接入 AI Agent，试查 Substack 专栏与文章
+
+- <strong>直达官方 Data App</strong>：[Substack Newsletter 出版物洞察](https://www.bazhuayu.com/apps/SpiderNexus/substack-insights-scraper) · [Substack Newsletter 文章批量采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-scraper) · [Substack Newsletter 档案采集（含联系方式发现）](https://www.bazhuayu.com/apps/SpiderNexus/substack-newsletter-scraper) · [Substack 文章评论与回复采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-comments-scraper)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令把域名换成你所在赛道的海外专栏即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 Substack Newsletter 出版物洞察 与 文章批量采集 Data App：
+1. 分析 www.lennysnewsletter.com、www.oneusefulthing.org、www.astralcodexten.com 的订阅量级、周更频率、付费比例与篇均互动；
+2. 拉取前两家专栏各最新 10 篇文章的标题、受众类型、字数与点赞评论数；
+3. 按「品牌曝光」与「B2B 高净值决策触达」两个维度给出投放推荐顺序，并总结 5 个高互动选题规律。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：因为每次调用有 0.10 元受理费，建议把你要对比的 10–20 个行业 Newsletter 域名整理成一份清单一次性提交，半分钟就能跑完一整张 KOL 选号表。
+- <strong>配套实践洞察</strong>：[Substack 科技专栏怎么选号？用 AI Agent 筛选高互动可投放 Newsletter](/zh/insights/substack-picks)
+- <strong>延伸查看其他海外内容与舆情平台</strong>：[X（Twitter）数据能力](/zh/datahub/cases/social-media/x) · [Reddit 数据能力](/zh/datahub/cases/social-media/reddit) · [全网新闻与正文数据能力](/zh/datahub/cases/public-opinion/news)

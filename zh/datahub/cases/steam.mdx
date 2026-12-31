@@ -1,0 +1,165 @@
+---
+title: "Steam 商店、玩家评价与社区数据：AI Agent 接入指南"
+sidebarTitle: "Steam"
+og:description: "八爪鱼 Data Hub 提供 3 款免登录 Steam Data App，支持 AI Agent 批量拉取商店定价、多语种玩家评价与游玩时长、社区 Bug 讨论，附 74 条实测样例（0.1869 元）与试查指令。"
+keywords: ["Steam 爬虫", "Steam 评论导出", "Steam 玩家评价抓取", "Steam 商店数据采集", "游戏出海差评分析", "AI Agent Steam API", "八爪鱼 Data Hub"]
+---
+
+游戏立项策划、出海发行团队或版本 QA 运营想同时看清 Steam 细分品类的跨区定价带、玩家评价里的“2 小时退款吐槽”与“50 小时深度复盘”，以及社区讨论区集中爆发的闪退报错帖，可以直接让 AI Agent 并行调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>3 款</strong>现成 <strong>Steam Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把 Steam 商店列表、多语种玩家评价接口和 Steam 社区讨论区封装好的免登录取数小工具：不用自己写翻页脚本或处理跨区币种切换，把品类关键词、游戏 App ID 或社区讨论网址发给 Agent，两分钟左右就能拿到带价格折扣、游玩分钟数和社区报错回复的结构化数据表。
+
+![八爪鱼 Data Hub 中搜索「Steam」的 Data App 列表](/assets/datahub/cases/steam/01.png)
+
+*图：八爪鱼 Data Hub 中的 3 款 Steam Data App*
+
+## 一、能查到哪些 Steam 商店与玩家评价数据
+
+目前八爪鱼 Data Hub 提供 <strong>3 款</strong>免登录 Steam Data App，完整覆盖「商店扫盘 → 多语种玩家评价 → 社区讨论排错」三层数据，按实际返回条数透明计费（玩家评价低至 <strong>0.000575 元/条</strong>、商店游戏低至 <strong>0.0009 元/款</strong>、社区讨论 <strong>0.01 元/帖</strong>），支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 3 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用场景 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 商店扫盘与定价 | [Steam 商店采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-store-js-data) | 细分标签/品类竞品跨区定价、折扣率与发行商格局调研 | 关键词或搜索链接、排序、国家代码（`countryCode`）、仅看折扣/已发行（单次最多 50,000 款） | App ID、标题、现价/原价/折扣、发行日、开发商/发行商、支持语言、标签、成就数、Metacritic 分、系统配置（46+ 字段） |
+| 多语种玩家评价 | [Steam 游戏评价采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-reviews-js-data) | 按语种、情感与游玩时长拆解退坑痛点与长尾口碑 | App ID 列表或游戏名、语种、好评/差评筛选、条数上限 | 评价 ID、语种、好评标记、正文、总游玩分钟数（`playtimeForeverMinutes`）、发评时分钟数（`playtimeAtReviewMinutes`）、Steam Deck 标记、有用投票 |
+| 社区讨论与排错 | [steam-社区讨论](https://www.bazhuayu.com/apps/海色心情/steam-community-3323) | 监控发售期或版本更新后的闪退、优化与联机 Bug 反馈 | Steam 社区讨论区网址数组、翻页次数（1–5 页，最多 200 帖） | 讨论 ID、标题、首帖正文、回复数、作者、发布/最后回复时间、版块名 |
+
+</div>
+
+## 二、适用业务场景与 Data App 选型
+
+Steam 商店、玩家评价和社区论坛三类数据共同用 <strong>`appId`（游戏唯一编号）</strong> 打通，按研发与发行的不同阶段选择对应工具最清晰：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐选用的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>立项期的品类定价锚点与出海语言规划</strong> | [Steam 商店采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-store-js-data) | 切换 `countryCode`（如 `us`/`jp`/`cn`）批量扫描同标签新作定价区间、折扣力度、发行节奏与多语言支持度 |
+| <strong>按游玩时长拆解竞品差评与退坑节点</strong> | [Steam 游戏评价采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-reviews-js-data) | 用 `playtimeAtReviewMinutes` 把评价分为「2 小时内退款期」「2–20 小时中段体验」「20 小时以上终局内容」三层归因 |
+| <strong>出海多语种本地化口碑与翻译排雷</strong> | [Steam 游戏评价采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-reviews-js-data) | 按 `schinese`、`english`、`spanish`、`russian` 等语种分别统计好评率与高频差评原因，定位海外本地化短板 |
+| <strong>上线首周 / 大版本热修 Bug 预警</strong> | [steam-社区讨论](https://www.bazhuayu.com/apps/海色心情/steam-community-3323) + [Steam 游戏评价采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-reviews-js-data) | 同步拉取社区讨论区置顶与高回复报错帖、最新差评，按报错频次排定显卡兼容、着色器闪退和数值热修优先级 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>用 `appId` 串联三款工具最稳妥</strong>：在商店页拿到目标游戏的纯数字 `appId`（例如《黑神话：悟空》为 `2358720`）后，既可直接传给玩家评价 Data App，也能直接拼出社区讨论 URL（`https://steamcommunity.com/app/2358720/discussions/0/?l=english`）。
+- <strong>做差评分析一定要带上时长分层</strong>：2 小时以内差评多指向闪退、黑屏、优化和引导劝退；20 小时以上的深度差评往往暴露后期数值崩坏、重复度高或终局内容空洞，两者对应的研发改动完全不同。
+- <strong>大规模拉评成本极低</strong>：玩家评价每千条仅需 <strong>0.575 元</strong>，非常适合对 5–10 款核心竞品批量拉取千条级多语种样本。
+
+## 三、Steam 实测样例：商店详情、按时长分层评价与社区讨论返回
+
+为了验证「商店扫盘 + 玩家评价 + 社区排错」全栈拉取质量，我们同步拉取了 <strong>美区 `roguelike` 已发行商店 9 款作品</strong>、<strong>《黑神话：悟空》（App ID `2358720`）全球最新 50 条全语种评价</strong>，以及 <strong>英文主讨论区 15 条热门帖子</strong>。3 路并行实际等待约 <strong>2.38 分钟</strong>，共获取 <strong>74 条</strong>记录，总费用仅 <strong>0.1869 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 维度 | 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | --- | :---: | :---: | :---: |
+| 商店扫盘 | [Steam 商店采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-store-js-data) | `roguelike`、美区 `us`、已发行 | 9 款游戏 | 约 1.04 分钟 | 0.0081 元 |
+| 玩家评价 | [Steam 游戏评价采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-reviews-js-data) | App ID `2358720`、全语种 50 条 | 50 条评价（43 好评 / 7 差评） | 约 0.41 分钟 | 0.0288 元 |
+| 社区讨论 | [steam-社区讨论](https://www.bazhuayu.com/apps/海色心情/steam-community-3323) | 英文主讨论区第 1 页，限 15 帖 | 15 条社区热帖 | 约 1.93 分钟 | 0.1500 元 |
+| <strong>合计</strong> | <strong>3 款全栈并行</strong> | <strong>商店 + 玩家评价 + 社区讨论</strong> | <strong>74 条记录</strong> | <strong>并行等待约 2.38 分钟</strong> | <strong>0.1869 元</strong> |
+
+</div>
+
+### 美区肉鸽品类商店返回样例（9 款中节选 3 款）
+
+<div className="dh-article-table">
+
+| App ID | 游戏名称 (`title`) | 发行日期 (`releaseDate`) | 美区参考价 | 支持语言 (`supportedLanguages`) |
+| :---: | --- | :---: | :---: | --- |
+| `3784030` | `RACCOIN: Coin Pusher Roguelike` | Mar 31, 2026 | 8.39 美元 | English, Simplified Chinese, Traditional Chinese... |
+| `4075620` | `Combolands: Roguelike Citybuilder` | Aug 24, 2026 | 7.99 美元 | English, French, Italian, German... |
+| `4142520` | `MANIFESTO: The Capitalism Roguelike` | Dec 2, 2026 | 9.99 美元 | English, Italian, German, Spanish... |
+
+</div>
+
+*美区独立肉鸽新作普遍集中在 <strong>7.99–9.99 美元</strong> 轻量化甜点区；每款游戏完整返回 46 个商店字段（含详情、标签、平台与配置）。*
+
+### 《黑神话：悟空》多语种玩家评价返回样例（50 条中节选 4 条）
+
+<div className="dh-article-table">
+
+| 语种 (`language`) | 评价倾向 (`positive`) | 总游玩时长 | 评价原文节选 (`review`) |
+| :---: | :---: | :---: | --- |
+| `english` | 好评 | 60.2 小时 | Very good game. I love the graphics and style. Also there are boss fights around every corner. |
+| `schinese` | 好评 | 63.1 小时 | 剧情见仁见智……美术与大场面演出无比惊艳，再加上孙悟空这个独特 IP 的加成，确实让人激动 |
+| `english` | 差评 | 6.0 小时 | really unfun so far. bosses have been cool, like the fire/wind bear but too many abilities... |
+| `schinese` | 差评 | 11.9 小时 | 难打完了 |
+
+</div>
+
+*50 条最新评价整体好评率 <strong>86.0%（43/50）</strong>，玩家累计游玩时长中位数高达 <strong>27.6 小时</strong>；语种分布涵盖简体中文 26 条（好评率 88.5%）、英文 15 条（86.7%）、西班牙语 3 条（66.7%）、繁中与俄语等 6 条。*
+
+### Steam 社区讨论热帖返回样例（15 帖中节选 3 帖）
+
+<div className="dh-article-table">
+
+| 讨论标题 (`discussion_title`) | 回复数 (`reply_count`) | 发布时间 (`publish_time`) | 议题归类 |
+| --- | :---: | :---: | :---: |
+| The game crashes during shader compilation. How can I fix this? | 453 | Aug 19, 2024 | 着色器编译闪退排错 |
+| 更新后出现顿卡/闪退/无法进入游戏的解决方案 (Troubleshooting Post-Patch...) | 711 | Aug 29, 2024 | 更新后顿卡与启动故障 |
+| Is this game never going to go on sale? | 15 | Dec 2, 2026 | 玩家促销售价诉求 |
+
+</div>
+
+<Accordion title={"查看原始 JSON 返回示例（Steam 玩家评价）"}>
+
+
+```json
+{
+  "appId": 2358720,
+  "gameName": "Black Myth: Wukong",
+  "language": "schinese",
+  "positive": true,
+  "playtimeForeverMinutes": 1656,
+  "playtimeAtReviewMinutes": 1420,
+  "steamPurchase": true,
+  "steamDeck": false
+}
+```
+
+
+</Accordion>
+
+## 四、Steam 数据接入与收费常见问题
+
+**1. 批量拉取几千条多语种 Steam 玩家评价大概需要多少钱？**
+
+按实际返回条数透明计费：玩家评价仅 <strong>0.000575 元/条</strong>（拉满 1,000 条只需 <strong>0.575 元</strong>），商店游戏 <strong>0.0009 元/款</strong>，社区讨论 <strong>0.01 元/帖</strong>。本次全栈 74 条记录总计花费 <strong>0.1869 元</strong>，失败不收费。
+
+**2. 怎么区分“玩不到 2 小时就退款”的差评和“打通关后的深度批评”？**
+
+`Steam 游戏评价采集` 原生返回 `playtimeForeverMinutes`（累计游玩分钟数）和 `playtimeAtReviewMinutes`（发评时游玩分钟数），让 Agent 按 `< 120 分钟`、`120–1200 分钟`、`> 1200 分钟` 自动分组即可精准归因。
+
+**3. 可以查不同国家/地区的 Steam 商店定价差异吗？**
+
+可以。在 `Steam 商店采集（JavaScript 页面版）` 中切换 `countryCode` 参数（如 `us`、`jp`、`gb`、`cn`）即可查看对应区域的公开定价与折扣表现。
+
+**4. 支持哪些 AI Agent 接入？需要登录 Steam 账号吗？**
+
+不需要登录 Steam 账号或配代理。支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查 Steam 游戏评价与社区数据
+
+- <strong>直达官方 Data App</strong>：[Steam 商店采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-store-js-data) · [Steam 游戏评价采集（JavaScript 页面版）](https://www.bazhuayu.com/apps/scrapingfrog/steam-reviews-js-data) · [steam-社区讨论](https://www.bazhuayu.com/apps/海色心情/steam-community-3323)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标品类词或游戏 App ID 即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 3 款 Steam Data App：
+1. 查美区（us）已发行的 roguelike 游戏定价与支持语言，汇总主流定价甜点区；
+2. 查 App ID 2358720 最新 50 条全语种玩家评价，按语种和游玩时长（<2h / 2–20h / >20h）统计好评率与差评痛点；
+3. 查该游戏英文主社区讨论区首页 15 帖，提取高频闪退与优化报错清单。
+```
+
+</div>
+
+- <strong>看完整实战拆解</strong>：想看如何用 520 条生存游戏真实数据按游玩时长拆解竞品差评与社区 Bug，可进一步阅读配套场景实战 [Steam 玩家差评怎么排查？用 AI Agent 按游玩时长定位社区问题](/zh/insights/steam-player-reviews)。
+- <strong>延伸查看其他玩家社区与口碑平台接入</strong>：[Reddit 社区讨论能力](/zh/datahub/cases/social-media/reddit) · [YouTube 视频与转写能力](/zh/datahub/cases/social-media/youtube) · [Google Play & Trustpilot 口碑能力](/zh/datahub/cases/customer-feedback/google-play-trustpilot)

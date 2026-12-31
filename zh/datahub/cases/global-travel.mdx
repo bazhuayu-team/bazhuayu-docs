@@ -1,0 +1,166 @@
+---
+title: "Google Flights、Booking 与 TripAdvisor 酒旅数据：AI Agent 接入指南"
+sidebarTitle: "Google Flights & Booking"
+og:description: "八爪鱼 Data Hub 提供 4 款免登录海外酒旅 Data App，支持 AI Agent 并行拉取 Google Flights 历史价水位、Booking 房期房价与 TripAdvisor 酒店口碑，附新加坡 45 条实测样例与试查指令。"
+keywords: ["Google Flights 爬虫", "机票历史价格抓取", "Booking 酒店数据采集", "TripAdvisor 评论导出", "海外酒旅比价 API", "AI Agent 酒旅数据", "八爪鱼 Data Hub"]
+---
+
+出境游产品团队测算目的地自由行套餐成本，或者企业商旅管理想同步对比国际航线实时票价、对应房期的酒店报价与跨平台住客口碑，可以直接让 AI Agent 并行调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>4 款</strong>现成 <strong>海外酒旅 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把 Google Flights 航线与历史价格曲线、Booking.com 房期报价和 TripAdvisor 全球酒店口碑封装好的免登录取数小工具：不用手工切换三家网站比价，把机场三字码、入住日期和目的地城市交给 Agent，不到一分钟就能拿齐直飞中转对比、当期房价和跨平台评分。
+
+![八爪鱼 Data Hub 中搜索「Google Flights」的 Data App 列表](/assets/datahub/cases/global-travel/01.png)
+
+*图：八爪鱼 Data Hub 中与「Google Flights」相关的 Data App（搜索「Booking」「TripAdvisor」可找到对应酒店 Data App）*
+
+## 一、能查到哪些 Google Flights、Booking 与 TripAdvisor 酒旅数据
+
+目前八爪鱼 Data Hub 提供 <strong>4 款</strong>免登录海外酒旅 Data App（Google Flights 1 款 + Booking.com 1 款 + TripAdvisor 2 款），覆盖全球主流机场三字码航线及热门国际城市酒店公开页面，按实际返回条数透明计费（机票 <strong>0.004 元/班次</strong>、酒店 <strong>0.015 元/家</strong>、猫途鹰评论 <strong>0.01 元/条</strong>），支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 4 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 平台 | Data App 名称 | 适用场景 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| Google Flights | [Google 航班机票价格采集](https://www.bazhuayu.com/apps/Mrbaibai/google-flights) | 国际/国内航线比价、直飞中转对比与当前票价高低水位判断 | 航线三字码列表、出发/返程日期（支持 `+30` 相对天）、舱位、币种、历史价开关 | 航司、航班号、起降时间、中转详情、总时长、票价、官方价格水位（low/typical/high）、常规价区间、近 61 天历史价曲线、碳排放 |
+| Booking.com | [Booking.com 缤客全球酒店搜索与比价情报](https://www.bazhuayu.com/apps/biyu/booking-hotels-search) | 按具体入住退房日期监控海外酒店参考价与商圈评分 | 英文城市名、入住/退房日期、人数、币种、排序与最低评分过滤（最多 75 家） | 酒店名、商圈、距市中心距离、10 分制综合分、位置分、评论数、当期参考价、平台优选标识 |
+| TripAdvisor | [TripAdvisor 全球酒店搜索与报价情报](https://www.bazhuayu.com/apps/biyu/tripadvisor-hotels-search) | 跨平台高样本量口碑交叉验证与经纬度地址落图 | 热门英文城市名或酒店列表链接（单次 1–3 个，最多 100 家） | 酒店 ID、名称、5 分制评分、评论数、价格档位（`€`/`€€`/`€€€`）、详细地址、经纬度坐标、联系电话 |
+| TripAdvisor | [猫途鹰评论采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3340-tripadvisor) | 针对重点酒店深挖住客文字评价与服务短板 | 目标酒店评论入口 | 评论人、评价等级、评论正文、发布时间 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+三家海外酒旅平台各有所长：Google Flights 擅长看<strong>机票与历史价水位</strong>，Booking 擅长看<strong>具体房期报价与商圈位置分</strong>，TripAdvisor 擅长看<strong>数千条级别口碑基数与坐标电话</strong>。按场景组合一次跑通最有效率：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>出境游机酒自由行套餐成本测算与定价</strong> | [Google 航班机票价格采集](https://www.bazhuayu.com/apps/Mrbaibai/google-flights) + [Booking.com 全球酒店搜索](https://www.bazhuayu.com/apps/biyu/booking-hotels-search) | 并行拿到往返机票直飞/中转价差与同一房期的酒店报价中位数，快速测算双人机酒打包底价 |
+| <strong>企业海外商旅锁票时机与直飞性价比评估</strong> | [Google 航班机票价格采集](https://www.bazhuayu.com/apps/Mrbaibai/google-flights)（开启历史价） | 结合 `price_level`、常规价区间与 61 天历史最低价曲线，判断现在锁票是否划算、直飞是否比中转更值 |
+| <strong>海外合作酒店筛选与跨平台口碑防踩雷</strong> | [Booking.com 全球酒店搜索](https://www.bazhuayu.com/apps/biyu/booking-hotels-search) + [TripAdvisor 全球酒店搜索](https://www.bazhuayu.com/apps/biyu/tripadvisor-hotels-search)（+ [猫途鹰评论采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3340-tripadvisor)） | 先用 Booking 按房期预算和位置分圈出商圈候选，再用 TripAdvisor 大样本评分、经纬度和文字点评排查服务短板 |
+| <strong>海外展会 / 节假日旺季目的地价格预警</strong> | [Google 航班机票价格采集](https://www.bazhuayu.com/apps/Mrbaibai/google-flights) + [Booking.com 全球酒店搜索](https://www.bazhuayu.com/apps/biyu/booking-hotels-search)（多日期窗口复跑） | 按周追踪高频航线和展会城市酒店价格波动，提前识别淡旺季溢价拐点 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>查机票务必开启历史价开关</strong>：调用 `Google 航班机票价格采集` 时把 `include_price_history` 设为 `true`，一次就能同时拿到 `lowest_price`、`usual_price_min/max` 和近 61 天价格走势；注意往返模式下返回的 `price` 为往返合计票价。
+- <strong>Booking 查报价需成对传入住与退房日期</strong>：同时传 `checkin` 和 `checkout` 才会返回当期房期参考价；部分非核心商圈酒店不展示 `location_score` 位置专项分，筛选时以综合 `rating` 和 `review_count` 为主。
+- <strong>TripAdvisor 用档位标签分层再回 Booking 核价</strong>：TripAdvisor 城市列表页更适合看 5 分制大样本口碑、经纬度和 `price_range` 档位（`€`/`€€`/`€€€`），锁定具体房期价格仍以 Booking 为准。
+
+## 三、Google Flights、Booking 与 TripAdvisor 实测样例：航班、房价与口碑返回
+
+为了验证三平台并行做海外机酒调研的真实效果，我们以 <strong>上海浦东 ↔ 新加坡 5 晚双人行程（`2027-01-24` 至 `2027-01-29`）</strong> 为例，同步拉取 <strong>Google Flights 15 个往返班次</strong>、<strong>Booking 新加坡 15 家当期酒店</strong> 和 <strong>TripAdvisor 新加坡 15 家口碑酒店</strong>。3 路并行实际等待约 <strong>0.89 分钟</strong>，共返回 <strong>45 条</strong>记录，账面合计 <strong>0.510 元</strong>（含平台促销抵扣后实付 <strong>0.285 元</strong>）。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 平台 | 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | --- | :---: | :---: | :---: |
+| Google Flights | [Google 航班机票价格采集](https://www.bazhuayu.com/apps/Mrbaibai/google-flights) | `PVG-SIN`、`+30` 至 `+35`、CNY、含历史价 | 15 个往返班次 | 约 0.46 分钟 | 0.060 元 |
+| Booking.com | [Booking.com 缤客全球酒店搜索与比价情报](https://www.bazhuayu.com/apps/biyu/booking-hotels-search) | `Singapore`、`2027-01-24~01-29`、2 成人、USD | 15 家酒店（100% 含报价） | 约 0.36 分钟 | 0.225 元（促销抵扣） |
+| TripAdvisor | [TripAdvisor 全球酒店搜索与报价情报](https://www.bazhuayu.com/apps/biyu/tripadvisor-hotels-search) | `Singapore`、前 15 家酒店 | 15 家酒店（100% 含坐标电话） | 约 0.62 分钟 | 0.225 元 |
+| <strong>合计</strong> | <strong>3 平台并行</strong> | <strong>1 条国际航线 + 1 座热门城市双源交叉</strong> | <strong>45 条记录</strong> | <strong>并行等待约 0.89 分钟</strong> | <strong>账面 0.510 元（实付 0.285 元）</strong> |
+
+</div>
+
+### Google Flights 往返班次返回样例（15 个班次中节选 4 班）
+
+<div className="dh-article-table">
+
+| 航司 (`airlines`) | 航班号 (`flight_numbers`) | 中转 (`stops`) | 总时长 | 往返票价 (`price`) | 官方价格水位 (`price_level`) | 常规价区间 |
+| --- | --- | :---: | :---: | :---: | :---: | :---: |
+| 深航 | `ZH9512 / ZH227` | 1 次（深圳） | 825 分钟 | 2,137 元 | `typical`（正常） | 1,650–3,050 元 |
+| 深航 | `ZH9514 / ZH227` | 1 次（深圳） | 755 分钟 | 2,137 元 | `typical`（正常） | 1,650–3,050 元 |
+| 国泰航空 | `CX381 / CX691` | 1 次（香港） | 1,005 分钟 | 2,209 元 | `typical`（正常） | 1,650–3,050 元 |
+| 春航 | `9C8551` | <strong>直飞</strong> | <strong>360 分钟</strong> | <strong>2,365 元</strong> | `typical`（正常） | 1,650–3,050 元 |
+
+</div>
+
+*15 个班次含 1 班直飞与 14 班 1 次中转，直飞仅比最便宜中转贵 228 元却节省 6.5 小时以上；每条记录完整返回 32 个业务字段（含近 61 天 `price_history` 与 `carbon_grams`）。*
+
+### Booking.com 与 TripAdvisor 新加坡酒店返回样例（各 15 家中节选 5 家）
+
+<div className="dh-article-table">
+
+| 来源平台 | 酒店名称 (`name`) | 商圈 / 位置 | 评分与评论数 | 价格参考 / 档位 |
+| --- | --- | --- | --- | :---: |
+| Booking | `Mercure ICON Singapore City Centre` | Outram（距市中心 0.6 mi） | 8.2 / 10（7,017 条，位置 9.5） | 161 美元 |
+| Booking | `Paradox Singapore` | Clarke Quay | 8.7 / 10（7,889 条，位置 9.6） | 223 美元 |
+| Booking | `Dusit Thani Laguna Singapore` | Singapore | 8.8 / 10（3,700 条） | 159 美元 |
+| TripAdvisor | `Crowne Plaza Changi Airport By IHG` | 樟宜机场（1.3586, 103.986） | 4.4 / 5（7,579 条） | `€`（经济档） |
+| TripAdvisor | `Marina Bay Sands` | 滨海湾（1.2838, 103.860） | 4.8 / 5（2,828 条） | `€€€`（奢华档） |
+
+</div>
+
+*Booking 15 家酒店参考价区间 <strong>67–413 美元</strong>、中位数 <strong>180 美元</strong>、10 分制均分 <strong>8.55</strong>（14/15 家为平台优选）；TripAdvisor 15 家酒店 5 分制均分 <strong>4.41</strong>、中位评论数 <strong>5,796 条</strong>，完整返回 15 个字段（含地址、经纬度与联系电话）。*
+
+<Accordion title={"查看原始 JSON 返回示例（Google Flights 直飞班次）"}>
+
+
+```json
+{
+  "origin": "PVG",
+  "destination": "SIN",
+  "departure_date": "2027-01-24",
+  "return_date": "2027-01-29",
+  "trip_type": "round_trip",
+  "currency": "CNY",
+  "price_level": "typical",
+  "lowest_price": 2137,
+  "usual_price": 1803,
+  "usual_price_min": 1650,
+  "usual_price_max": 3050,
+  "price": 2365,
+  "airlines": ["春航"],
+  "flight_numbers": "9C8551",
+  "duration_minutes": 360,
+  "stops": 0,
+  "carbon_grams": 291000
+}
+```
+
+
+</Accordion>
+
+## 四、海外酒旅数据接入与收费常见问题
+
+**1. 并行调用 Google Flights、Booking 和 TripAdvisor 如何计费？**
+
+按实际成功返回的班次或酒店数量透明计费：Google Flights <strong>0.004 元/班次</strong>，Booking 与 TripAdvisor 酒店均为 <strong>0.015 元/家</strong>，猫途鹰评论 <strong>0.01 元/条</strong>。本次三平台共取回 45 条记录账面 <strong>0.510 元</strong>（活动抵扣后实付 <strong>0.285 元</strong>），无结果不收费。
+
+**2. 跨平台比对时，机票价格和酒店报价的单位有什么区别？**
+
+`Google 航班机票价格采集` 在往返模式下返回的是<strong>全程往返合计票价</strong>；`Booking.com` 展示参考价受页面所选币种与入住晚数影响，做最终结算或套餐打包预算时需统一折算单晚/多晚及税费。
+
+**3. 为什么 TripAdvisor 返回的酒店字段和 Booking 不一样？**
+
+两家平台本身的数据侧重点不同：Booking 强在具体入住日期的实时价格、10 分制综合分和核心商圈位置分；TripAdvisor 强在累计评论体量、5 分制评分、档位标签以及可直接落图的经纬度与联系电话，因此适合并行互补。
+
+**4. 支持哪些 AI Agent 接入？需要登录海外账号吗？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，全程免登录直接调用，也支持通过 MCP、API 或网页端运行。
+
+## 五、接入 AI Agent，试查海外航班与酒店报价
+
+- <strong>直达官方 Data App</strong>：[Google 航班机票价格采集](https://www.bazhuayu.com/apps/Mrbaibai/google-flights) · [Booking.com 全球酒店搜索](https://www.bazhuayu.com/apps/biyu/booking-hotels-search) · [TripAdvisor 全球酒店搜索](https://www.bazhuayu.com/apps/biyu/tripadvisor-hotels-search) · [猫途鹰评论采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3340-tripadvisor)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标航线和目的地即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 Google 航班机票价格采集、Booking.com 全球酒店搜索与 TripAdvisor 全球酒店搜索 Data App：
+1. 查 PVG-SIN（2027-01-24 至 2027-01-29，CNY，开启历史价）前 15 个往返班次，对比直飞与中转的价差和时长；
+2. 查 Singapore 对应 5 晚的 Booking 前 15 家酒店报价与商圈评分，以及 TripAdvisor 前 15 家口碑酒店；
+3. 输出机票水位判断、跨平台酒店筛选清单和双人机酒总预算参考。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：如果要做多日期机票价格监控，可以按未来 60 天每隔 3 天设置一组出发日期批量跑 Google Flights，快速画出淡旺季票价曲线。
+- <strong>配套实践洞察</strong>：[Google Flights 与 Booking 怎么比价？用 AI Agent 交叉对比机票与酒店口碑](/zh/insights/flight-hotel-reviews)
+- <strong>延伸查看其他酒旅与本地商家平台接入</strong>：[Google Hotels 酒店报价能力](/zh/datahub/cases/travel/google-hotels) · [Google & Yahoo 地图门店能力](/zh/datahub/cases/lead-generation/google-yahoo-maps) · [Google Play & Trustpilot 口碑能力](/zh/datahub/cases/customer-feedback/google-play-trustpilot)

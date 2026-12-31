@@ -1,59 +1,117 @@
 ---
-title: "为 AI Agent 接入全网新闻与网页正文数据"
-description: "八爪鱼 Data Hub（AI 原生数据平台）提供全网资讯条件检索与网页转 Markdown 2 款 Data App，支持豆包工作、千问办公、WorkBuddy、Claude Code、Codex、Cursor 等主流 Agent 一键接入。本文包含能力速览、OPPO Reno17 口碑与华为 Mate X8 舆情实战（共 258 条数据，费用 0.226 元）及常见问题。"
+title: "全网新闻与网页正文数据：AI Agent 接入指南"
 sidebarTitle: "新闻资讯"
+og:description: "八爪鱼 Data Hub 提供全网资讯条件检索与网页转 Markdown 2 款免登录 Data App，支持 AI Agent 批量拉取报道清单与网页全文，附 258 条新品舆情实测样例（0.226 元）与试查指令。"
+keywords: ["八爪鱼 Data Hub", "AI Agent 新闻数据接口", "全网新闻 API", "网页正文提取接口", "品牌舆情监控 Data App", "行业新闻批量导出"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+新品发布期或竞品动态爆发时，想让 AI Agent 先按时间范围把全网媒体报道和评测扫一遍，再自动打开重点文章读完完整正文、核对渠道报价与参数说法，可以直接接入 <strong>八爪鱼 Data Hub</strong> 里的 <strong>2 款</strong>现成 <strong>Data App</strong>。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取全网新闻资讯检索列表与网页正文数据，按实际成功获取的数据条数以人民币透明计费（任务失败不计费）。
+这里的 <strong>Data App</strong>，就是专门给 Agent 配好的「搜资讯 + 读全文」双件套工具：一个负责按关键词和时间范围批量筛新闻线索，另一个负责把最多 100 个网页链接一次性转成干净的 Markdown 正文，省去人工翻网页和去广告的麻烦。
 
-本文先介绍 **2 款新闻与网页 Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以手机新品为例，演示一次完整的新闻口碑研究与舆情监控（共获取 248 条资讯检索记录与 10 篇网页正文，总费用 **0.226 元**），附可直接复制的提示词、原始数据样本与分析结论。
+![八爪鱼 Data Hub 中的全网资讯检索与网页正文 Data App](/assets/datahub/cases/news/01.jpg)
 
-![Data Hub 的全网资讯检索应用：关键词检索、一句话检索与条件检索](/assets/datahub/cases/news/01.jpg)
+*图：八爪鱼 Data Hub 中的全网资讯检索与网页读取 Data App，支持由 Agent 自动组合调用*
 
-*图：八爪鱼 Data Hub 中的全网资讯检索与网页读取 Data App，支持由 Agent 自动组合调用。*
+## 一、能查到哪些全网新闻与网页正文数据
 
-## 一、新闻与网页数据能力速览
+目前八爪鱼 Data Hub 提供 <strong>2 款</strong>上下游高度互补的免登录新闻与网页 Data App，覆盖「按时间与关注点做全网新闻检索」和「批量网页转 Markdown 正文提取」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| 采集内容 | 全网公开新闻/评测检索清单、网页全文（Markdown 格式）与来源元信息 |
-| 支持范围 | 公开可访问的新闻报道、评测文章与品牌官网页面 |
-| 可用应用 | 共 2 款全网资讯与网页读取 Data App |
-| 批量能力 | 条件检索单次最多 200 条；网页转 Markdown 单次支持 1–100 个网址 |
-| 接入方式 | AI Agent（MCP）、API、SDK、网页端 |
-| 本篇实测规模 | 248 条资讯检索记录、10 篇网页正文读取 |
-| 本篇实测费用 | **0.226 元** |
+### 2 款 Data App 概览
 
-### 2 款 Data App 能力矩阵
+<div className="dh-article-table">
 
-| 场景分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| 资讯检索 | [Data Hub全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public) | 按时间与关注点搜公开资料 | 关键词、时间范围、关注点（单次最多 200 条） | 排序标识、标题、摘要、发布时间、跳转链接 |
-| 正文提取 | [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) | 批量读取网页完整正文 | 网页链接清单（单次 1–100 个网址） | 标题、站点名、发布时间、Markdown 正文、正文字数、状态 |
+| 资讯检索 | [Data Hub全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public) | 全网公开新闻、媒体报道与评测 | 关键词 + 时间范围 + 关注点（单次最多 <strong>200 条</strong>） | 排序 ID、报道标题、发布日期、摘要、跳转链接（共 5 个核心字段） |
+| 正文提取 | [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) | 任意公开新闻页、评测页与官网页面 | 网页链接清单（单次 <strong>1–100 个</strong>网址） | 标题、作者/媒体、发布时间、站点名、Markdown 正文、正文字数、状态与最终 URL（共 17 个字段） |
 
-## 二、Data App 选用指南
+</div>
 
-1. **先筛线索，再读全文**：先用 `Data Hub全网资讯 · 条件检索` 按关键词、时间区间和关注点（如“使用体验、优缺点”）拉取报道清单，再让 Agent 挑选高相关网址批量交给 `网页转 Markdown` 读取全文，避免只看摘要导致信息失真。
+## 二、适用业务场景与 Data App 组合
 
-<Accordion title={"查看资讯检索与网页正文 JSON 返回示例"}>
+只看搜索摘要容易漏掉关键参数、发布日期和真实报价。把「条件检索」和「网页转 Markdown」串成两步流水线，能支撑四类高频公关与市场研究场景：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>新品发布期全网舆情监控与渠道溢价排查</strong> | [Data Hub 全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public) + [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) | 按发布前后 1–2 周扫全网媒体与渠道报道，挑关键报道读全文核对官方定价、黄牛溢价与开售节奏（深入拆解可看 [全网新闻舆情监测与报道拆解实战](/zh/insights/launch-media-analysis)） |
+| <strong>竞品上市初期的媒体口碑与评测汇总</strong> | [Data Hub 全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public) + [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) | 分别按“使用体验”“优缺点”“场景评测”做条件检索，批量读取核心媒体全文并区分标准版与高配版评价 |
+| <strong>搭建行业周报与政策/融资资讯摘要</strong> | [Data Hub 全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public) + [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) | 固定每周跑一次行业关键词检索，把高相关报道批量转成 Markdown 交给 Agent 生成带原链接的行业周报 |
+| <strong>批量把一批已知参考链接洗成干净正文</strong> | [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) | 手里已有几十个官网帮助页、财报公告或文章链接时，单次最多提交 100 个网址直接出无广告 Markdown |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>先筛高相关链接，再批量送进正文提取</strong>：全网检索单次可返回上百条标题摘要，让 AI Agent 先按媒体权威度、发布时间和标题去重筛出 5–20 篇高价值链接，再一次性提交给 `网页转 Markdown` 读全文，既快又干净。
+- <strong>重点看 `status` 与 `char_count` 核验正文是否完整</strong>：个别新闻站点偶有跳转失败或仅返回极短引导语，检查 `status == "ok"` 且字数正常（如 500 字以上）再纳入引用证据。
+- <strong>用关注点拆分多组检索词更全面</strong>：查一款新品口碑时，把“使用体验”“优缺点”“价格供货”拆成 2–3 次条件检索，比只搜单一型号名更容易覆盖多角度报道。
+
+## 三、全网新闻与正文实测样例：资讯列表与正文 Markdown 返回
+
+为了验证「条件检索 → 批量读全文」在真实业务里的表现，我们并行测试了两个手机新品场景：<strong>OPPO Reno17 系列上市口碑</strong>（127 条检索 + 5 篇全文）与 <strong>华为 Mate X8 发布期舆情</strong>（121 条检索 + 5 篇全文）。两组共返回 <strong>248 条资讯清单 + 10 篇网页全文</strong>（其中 8 篇全文完整可用），总费用仅 <strong>0.226 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 实测场景 | 调用 Data App | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| OPPO Reno17 口碑 | [Data Hub全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public)（3 次） + [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown)（5 篇） | 127 条检索 + 5 篇正文（4 篇可用） | 约 6.4 分钟 | 0.113 元 |
+| 华为 Mate X8 舆情 | [Data Hub全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public)（3 次） + [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown)（5 篇） | 121 条检索 + 5 篇正文（4 篇可用） | 约 6.2 分钟 | 0.113 元 |
+| <strong>合计</strong> | <strong>2 款 Data App · 2 组场景</strong> | <strong>258 条（248 检索 + 10 正文）</strong> | — | <strong>0.226 元</strong> |
+
+</div>
+
+### 全网资讯条件检索样例（248 条中节选 4 条）
+
+<div className="dh-article-table">
+
+| 场景 | 报道标题原文 (`name`) | 发布时间 (`date_published`) | 摘要原文摘录 (`summary`) |
+| --- | --- | :---: | --- |
+| Reno17 口碑 | OPPO Reno17 Pro首发体验：既能拍，还够好玩 | `2026-11-26 20:26:58` | OPPO Reno17 Pro首发体验：既能拍，还够好玩大家好我是市井杂谈，每天给大家... |
+| Reno17 口碑 | OPPO Reno17 Pro 实测｜用满 5 天，它到底 | `2026-11-28 15:22:38` | 很多人挑选手机时，总在轻薄手感、好看影像和长续航之间左右为难。最近我拿到OPPO Reno... |
+| Mate X8 舆情 | 华为发布最薄大折叠Mate X8 | `2026-11-24 18:23:39` | 华为11月24日发布折叠手机Mate X8，展开态4.2mm，是其史上最薄大折叠，起售价12999元... |
+| Mate X8 舆情 | 华为Mate X8折痕对比X7，折叠屏升级有多大 | `2026-11-26 06:29:00` | 2026年11月24日，华为正式发布Mate X8折叠屏手机，这款新机最受关注的升级之一就是折... |
+
+</div>
+
+### 网页转 Markdown 正文提取样例（10 篇中节选 4 篇）
+
+<div className="dh-article-table">
+
+| 站点 (`site_name`) | 标题原文 (`title`) | 发布日期 | 正文字数 (`char_count`) | 最终链接 (`final_url`) |
+| :---: | --- | :---: | :---: | --- |
+| 腾讯新闻 | Reno17系列正式开售，叠加国补3099元起主打长续航久用流畅 | `2026-11-27` | 2,253 | [腾讯新闻原文](https://news.qq.com/rain/a/20261127A0BJ8R00) |
+| IT168 | 2026年实测4款4000-5000元新机，续航、AI功能、游戏首推OPPO Reno17 Pro | `2026-11-24` | 2,110 | [IT168 原文](https://mobile.it168.com/a2026/1124/6958/0000006958001.shtml) |
+| PCPOP 泡泡网 | 还没开售就溢价！华为Mate X8预售火热，黄牛订单溢价数百至千元 | `2026-11-26` | 791 | [泡泡网原文](https://www.pcpop.com/article/6959245.shtml) |
+| 今日头条 | 华为Mate X8突然炒到14500元，黄牛今年又杀疯了 | `2026-11-28` | 2,124 | [今日头条原文](https://www.toutiao.com/article/77129565862/) |
+
+</div>
+
+*其余核心字段说明：`网页转 Markdown` 共返回 17 个字段，完整输出清洗后的 Markdown 正文内容，同时保留 `author`、`description`、`input_url`、`language` 与 `status` 状态字段。*
+
+<Accordion title={"查看原始 JSON 返回示例（条件检索 / 网页转 Markdown）"}>
 
 
 ```json
 {
-  "资讯检索": {
-    "排序标识": 0,
-    "标题": "OPPO Reno17 Pro首发体验：既能拍，还够好玩",
-    "发布时间": "2026-11-26 20:26:58",
-    "跳转链接": "https://url.sz.dataduoduo.com/link?url=..."
+  "news_search_item": {
+    "id": 1,
+    "name": "华为发布最薄大折叠Mate X8",
+    "date_published": "2026-11-24 18:23:39",
+    "summary": "华为11月24日发布折叠手机Mate X8，展开态4.2mm，是其史上最薄大折叠，起售价12999元..."
   },
-  "网页转Markdown": {
-    "标题": "HUAWEI Mate X8购买指引",
-    "站点名": "HUAWEI Support",
-    "发布时间": "2026-11-16",
-    "正文字数": 1463,
-    "状态": "ok"
+  "markdown_item": {
+    "title": "Reno17系列正式开售，叠加国补3099元起主打长续航久用流畅",
+    "author": "IT168",
+    "site_name": "腾讯新闻",
+    "published_at": "2026-11-27",
+    "char_count": 2253,
+    "status": "ok",
+    "final_url": "https://news.qq.com/rain/a/20261127A0BJ8R00"
   }
 }
 ```
@@ -61,152 +119,41 @@ sidebarTitle: "新闻资讯"
 
 </Accordion>
 
-## 三、实战演示：新闻口碑与品牌舆情监控
+## 四、新闻与网页数据接入与收费常见问题
 
-本节以**手机新品**为例，以下演示以 **Codex** 接入 Data Hub 执行，价格与开售信息对应当时公开资料，调用费用以人民币结算。
+**1. 搜全网新闻再批量读全文，费用高吗？**
 
-### OPPO 新品口碑研究
+非常便宜。本次完成两组手机新品调研，共拉取 248 条资讯检索记录与 10 篇网页全文，合计仅 <strong>0.226 元</strong>，任务失败不收费。
 
-产品内容团队需要摸清新品上市初期的认可点与待核实说法，为产品介绍与实机评测安排准备依据。
+**2. 为什么不能只看资讯检索摘要，还要搭配 `网页转 Markdown`？**
 
-**可直接复用的提示词：**
+搜索摘要通常只有百余字，很容易截断具体配置价格、测试条件和渠道溢价细节。把筛出来的 5–20 个高相关链接批量交给 `网页转 Markdown`，Agent 才能逐句核对官方价格与渠道报道的真实差异。
 
-<div className="agent-prompt">
+**3. `网页转 Markdown` 能不能直接读我自己收集的网页链接？**
 
-```text
-连接 Data Hub，帮我做一次 Reno17 系列的产品口碑研究。查找 2026 年 11 月 20 日至 12 月 1 日的使用体验、优缺点和场景评测，挑选相关报道与官方资料读取原文。归纳受到认可的体验、被讨论的问题和需要进一步验证的事项，注明机型、时间与来源，再整理可用于产品介绍和评测安排的重点。
-```
+可以。它不限于读取全网资讯返回的链接，单次最多支持传入 <strong>100 个</strong>任意公开网页地址（如品牌官网、新闻稿、行业博客或帮助文档），统一洗成干净的 Markdown 正文。
 
-</div>
+**4. 支持哪些 AI Agent 接入？**
 
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
 
-**调用路径与费用统计：** Codex 检索返回 127 条资讯，再读取 5 篇重点网页全文（核查后 4 篇可用），合计 **0.113 元**，整体耗时约 **6.4 分钟**。
+## 五、接入 AI Agent，试查全网新闻与网页正文
 
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Data Hub全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public) | 使用体验/优缺点/场景评测 3 次检索 | 127 条标题、摘要与链接 | 0.093 元 | 约 1.2 分钟 |
-| [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) | 批量读取 5 个网页原文 | 5 篇正文（4 篇可用） | 0.020 元 | 约 1.7 分钟 |
-
-**新闻检索原始数据样本（前 3 条）：**
-
-| 记录ID (`id`) | 名称/标题 (`name`) | 发布日期 (`date_published`) | 新闻摘要 (`summary`) | 链接 (`url`) |
-| --- | --- | --- | --- | --- |
-| 0 | OPPO Reno17 Pro首发体验：既能拍，还够好玩 | 2026-11-26 20:26:58 | OPPO Reno17 Pro首发体验：既能拍，还够好玩OPPO Reno17 Pro首发体验：既能拍，还够好玩大家好我是市井杂谈，每天给大家… | https://url.sz.dataduoduo.com/link?url=eWsK… |
-| 1 | OPPO Reno17 Pro 实测｜用满 5 天，它到底 | 2026-11-28 15:22:38 | OPPO Reno17 Pro实测｜用满5天，它到底很多人挑选手机时，总在轻薄手感、好看影像和长续航之间左右为难。最近我拿到OPPO Reno… | https://url.sz.dataduoduo.com/link?url=Ka0F… |
-| 2 | Reno17值不值得入手 全都说明白了 | 2026-11-25 11:55:09 | Reno17值不值得入手全都说明白了最近特意抽时间去线下体验店摸了真机，也翻了不少实际用机用户的反馈，发现Reno17这次真不是单点挤牙膏式升… | https://url.sz.dataduoduo.com/link?url=rjGL… |
-
-*注：本表已展示该 Data App 返回的全部 5 个核心业务字段（完整返回共 5 个字段）。*
-
-**新闻正文原始数据样本（前 3 条）：**
-
-| 标题 (`title`) | 作者/媒体 (`author`) | 发布时间 (`published_at`) | 站点名称 (`site_name`) | 正文字数 (`char_count`) | 描述摘要 (`description`) | 正文链接 (`final_url`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| Reno17系列正式开售，叠加国补3099元起主打长续航久用流畅 | IT168 | 2026-11-27 | 腾讯新闻 | 2253 | Reno17系列正式开售，叠加国补3099元起主打长续航久用流畅近日，OPPO 正式推出 Reno17 新机，这款定位「随手出片的实况神机」的… | https://news.qq.com/rain/a/20261127A0BJ8R00 |
-| 2026年实测4款4000-5000元新机，续航、AI功能、游戏首推OPPO Reno17 Pro | 钟钧渤 | 2026-11-24 | IT168 | 2110 | 2026年年底了，不少上班族、游戏玩家和摄影爱好者在选购4000-5000元档位手机时，都有着高度重合的诉求：拍照体验优秀、游戏运行流畅、续航… | https://mobile.it168.com/a2026/1124/6958/00… |
-| OPPO Reno17 Pro首发体验：既能拍，还够好玩 - 今日头条 | 书卷伴清风 | 2026-11-26 | 今日头条 | 1772 | OPPO Reno17 Pro首发体验：既能拍，还够好玩 大家好我是市井杂谈，每天给大家带来最新动态，内容随缘更，如果你觉得这些信息对生活有用… | https://www.toutiao.com/article/77124555956… |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 17 个字段，另含 输入链接 (`input_url`)、语言 (`language`) 等核心返回字段。*
-
-**分析结论：**
-- **内容与评测聚焦点**：围绕**拍照、续航和游戏需求**整理用户反馈；实机评测优先验证大型游戏、持续使用与发热表现，并标注具体机型、画质设置与测试时长。
-- **型号口径核对**：标准版与 Pro 版规格分开归档，其中 Pro 无线充电相关说法需继续对照官方资料确认。
-
-![Reno17资料核查：上方5条网页返回，下方5类检索资料的筛选统计](/assets/datahub/cases/news/03.png)
-
-*图：Reno17 资料核查统计与可用来源筛选。*
-
-![新闻数据任务1的业务结论与后续行动，按来源编号回查证据](/assets/datahub/cases/news/05.png)
-
-*图：Reno17 产品口碑结论与后续评测验证清单。*
-
-### 华为新品舆情监控
-
-品牌传播团队需要在新品发布期跟踪媒体与渠道讨论，及时核对价格差异、开售安排与产品焦点话题。
-
-**可直接复用的提示词：**
+- <strong>直达官方 Data App</strong>：[Data Hub全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public) · [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你关注的品牌或新品名称即可试查：
 
 <div className="agent-prompt">
 
 ```text
-连接 Data Hub，帮我做一次华为 Mate X8 的品牌舆情监控，范围为 2026 年 11 月 16 日至 12 月 1 日。检索新品发布期间的报道与讨论，重点关注价格、供货和折痕等话题，并结合官方资料核对原文。整理主要关注点、需要核实的说法和后续监控事项，保留对应来源与时间，为品牌沟通提供依据。
+请调用八爪鱼 Data Hub 的 Data Hub全网资讯 · 条件检索 与 网页转 Markdown Data App：
+1. 按近两周时间范围检索「华为 Mate X8」的发布预售、渠道价格与折痕体验报道，取前 30 条去重；
+2. 挑选 5 篇不同权威媒体的报道批量读取 Markdown 全文；
+3. 整理官方价格、渠道溢价差异与产品争议焦点，每条结论附上媒体名、发布日期和原文链接。
 ```
 
 </div>
 
-
-**调用路径与费用统计：** Codex 围绕发布安排、价格与供货进行 3 次检索取得 121 条记录，再读取 5 篇重点网页（4 篇可用），合计 **0.113 元**，整体耗时约 **6.2 分钟**。
-
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Data Hub全网资讯 · 条件检索](https://www.bazhuayu.com/apps/DataHub/data-hub-web-search-intent-rerank-public) | 预热/发布预售/价格供货与折痕 3 次检索 | 121 条标题、摘要与链接 | 0.093 元 | 约 1.2 分钟 |
-| [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) | 批量读取 5 个网页原文 | 5 篇正文（4 篇可用） | 0.020 元 | 约 1.6 分钟 |
-
-**新闻检索原始数据样本（前 3 条）：**
-
-| 记录ID (`id`) | 名称/标题 (`name`) | 发布日期 (`date_published`) | 新闻摘要 (`summary`) | 链接 (`url`) |
-| --- | --- | --- | --- | --- |
-| 0 | 华为Mate X8折痕对比X7，折叠屏升级有多大 | 2026-11-26 06:29:00 | 华为Mate X8折痕对比X7，折叠屏升级有多大2026年11月24日，华为正式发布Mate X8折叠屏手机，这款新机最受关注的升级之一就是折… | https://url.sz.dataduoduo.com/link?url=SOOw… |
-| 1 | 华为发布最薄大折叠Mate X8 | 2026-11-24 18:23:39 | 华为发布最薄大折叠Mate X8华为11月24日发布折叠手机Mate X8，展开态4.2mm，是其史上最薄大折叠，起售价12999元，当晚开启… | https://url.sz.dataduoduo.com/link?url=c2HB… |
-| 2 | Mate X8发布，5页PPT拆新变化 | 2026-11-27 19:43:21 | Mate X8发布， 5页PPT拆新变化11月24日，华为Mate X8正式发布并开启预售，官网公布12999元起的价格，主要版本计划12月4… | https://url.sz.dataduoduo.com/link?url=g0pR… |
-
-*注：本表已展示该 Data App 返回的全部 5 个核心业务字段（完整返回共 5 个字段）。*
-
-**新闻正文原始数据样本（前 3 条）：**
-
-| 标题 (`title`) | 作者/媒体 (`author`) | 发布时间 (`published_at`) | 站点名称 (`site_name`) | 正文字数 (`char_count`) | 描述摘要 (`description`) | 正文链接 (`final_url`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 还没开售就溢价！华为Mate X8预售火热，黄牛订单溢价数百至千元-泡泡网 | 王原 | 2026-11-26 | PCPOP泡泡网 | 791 | 华为于11月24日发布新一代横向大折叠旗舰Mate X8，起售价12999元，与上代持平，已开启预订。门店样机已上架，工作人员预计初期现货有限… | https://www.pcpop.com/article/6959245.shtml |
-| 华为Mate X8突然炒到14500元，黄牛今年又杀疯了 - 今日头条 | 机玩新篇 | 2026-11-28 | 今日头条 | 2124 | 华为Mate X8这波定价，确实有点出乎意料。今年内存价格涨得离谱，小编原本以为Mate X8起售价大概率要往上走。结果11月24日发布的新机… | https://www.toutiao.com/article/77129565862… |
-| 12999 元起，华为 Mate X8 用磁控展平把折痕压到 15 微米 | 网易 | 2026-11-25 | — | 2137 | 12999 元起，华为 Mate X8 用磁控展平把折痕压到 15 微米,弯折,蜂窝,磁控展平,折叠屏手机,mate x,华为matex8 | https://www.163.com/dy/article/LCIVLE9M0511… |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 17 个字段，另含 输入链接 (`input_url`)、语言 (`language`) 等核心返回字段。*
-
-**舆情关注点与核查汇总：**
-
-| 关注维度 | 截至 2026-12-01 资料核查结论 | 品牌后续监控动作 |
-| --- | --- | --- |
-| 开售与供货 | 标准版及典藏版 512GB/1TB 计划 12 月 4 日开售 | 持续核对各渠道实际到货与交付周期 |
-| 渠道报价差异 | 渠道报道中 12GB+512GB 紫色版挂牌 **14500 元**，较官方 **13999 元**高 501 元 | 跟踪同版本渠道报价与实际成交情况 |
-| 折痕反馈 | 媒体与门店观察存在不同表述 | 结合官方资料、门店实测与长期使用反馈分别核查 |
-
-![Mate X8分析依据与后续工作：上方6项原句与判断，下方3项业务结论和待执行工作](/assets/datahub/cases/news/08.png)
-
-*图：Mate X8 发布期价格、供货与折痕原句证据及核查安排。*
-
-![新闻数据任务2的业务结论与后续行动，按来源编号回查证据](/assets/datahub/cases/news/09.png)
-
-*图：Mate X8 品牌舆情监控结论与沟通材料准备方向。*
-
-## 四、常见问题
-
-**1. 八爪鱼 Data Hub 支持哪些 AI Agent 接入？**
-
-支持主流国内外 Agent 工具通过连接器一键接入，包括**豆包工作、千问办公、WorkBuddy、Kimi Work、Trae Work**，以及 **Claude Code、Claude Desktop、Codex、Cursor、OpenClaw** 等。
-
-**2. 检索全网资讯并读取网页正文，费用高吗？**
-
-按实际获取的数据条数以人民币计费（任务失败不计费）。本实战完成 248 条资讯检索与 10 篇网页正文提取，总费用仅 **0.226 元**。
-
-**3. 为什么不直接用搜索引擎只看摘要，还要接 `网页转 Markdown`？**
-
-搜索摘要往往会截断关键参数、价格对比与发布时间。通过 `网页转 Markdown` 一次读取最多 100 个网页的结构化正文，Agent 才能逐句核对官方口径与渠道报道的差异。
-
-**4. 条件检索和网页读取的单次上限是多少？**
-
-`Data Hub全网资讯 · 条件检索` 单次最多返回 **200 条**；`网页转 Markdown` 单次可批量提交 **1–100 个**网址。
-
-## 五、开始使用
-
-1. **直接体验应用**：点击上方能力矩阵中的任意 Data App 名称，即可在网页端试用或查看 API/MCP 参数。
-2. **接入你的 AI Agent**：只需几分钟按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接与授权，即可将上文的提示词发给 WorkBuddy、Codex、Claude Code 或千问办公，自动化完成产品口碑与品牌舆情追踪。
-3. **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [Google & Bing 搜索数据能力](/zh/datahub/cases/seo-geo/google-bing)、[AI 平台 GEO 监测数据能力](/zh/datahub/cases/seo-geo/ai-visibility)、[知乎（Zhihu）内容搜索能力](/zh/datahub/cases/social-media/zhihu)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 批量做全网新闻舆情监测与报道拆解？939 条资讯实测](/zh/insights/launch-media-analysis)
-
-- [为 AI Agent 接入 X 帖子、评论与账号数据](/zh/datahub/cases/social-media/x)
-
-- [为 AI Agent 接入豆包、ChatGPT、Claude、Gemini 回答数据](/zh/datahub/cases/seo-geo/ai-visibility)
-
-- [舆情分析 · Data Hub 实战案例目录](/zh/datahub/cases/public-opinion)
+- <strong>结果核对小提示</strong>：在新品舆情监控里，建议同时把一篇品牌官网说明页放进 `网页转 Markdown` 一并读取，让 Agent 自动对照媒体报道与官方参数，第一时间发现误传或渠道异常报价。
+- <strong>深入分析与关联平台</strong>：
+  - 完整新品发布期全网舆情监控方法，见 [企业新闻舆情怎么持续跟踪？用 AI Agent 归组报道变化](/zh/insights/launch-media-analysis)
+  - 延伸查看其他搜索与舆情平台接入：[Google & Bing 搜索数据能力](/zh/datahub/cases/seo-geo/google-bing) · [AI 平台 GEO 监测数据能力](/zh/datahub/cases/seo-geo/ai-visibility) · [知乎内容搜索能力](/zh/datahub/cases/social-media/zhihu)

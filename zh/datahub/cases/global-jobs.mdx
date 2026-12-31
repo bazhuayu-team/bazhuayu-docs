@@ -1,0 +1,156 @@
+---
+title: "Wellfound、Jobicy 与猎聘招聘数据：AI Agent 接入指南"
+sidebarTitle: "Wellfound & 猎聘"
+og:description: "八爪鱼 Data Hub 提供 12 款免登录海内外招聘 Data App，覆盖 Wellfound 硅谷创业岗、Jobicy 远程岗与猎聘/智联/前程无忧国内岗位，附 45 条跨国实测样例（0.741 元）与试查指令。"
+keywords: ["Wellfound 爬虫", "硅谷招聘薪资抓取", "Jobicy 远程岗位采集", "猎聘职位数据抓取", "海内外招聘对标 API", "AI Agent 招聘数据", "八爪鱼 Data Hub"]
+---
+
+做全球科技人才定薪对标、抓海外远程研发扩招线索，或者盯紧国内一线城市中高端 AI 岗位的月薪与发薪月数，可以直接让 AI Agent 并行调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>12 款</strong>现成 <strong>海内外招聘 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把硅谷创业招聘站 <strong>Wellfound</strong>、全球远程招聘站 <strong>Jobicy</strong> 以及国内 <strong>猎聘 / 智联 / 前程无忧</strong> 封装好的免登录取数小工具：把角色词、城市和页数发给 Agent，不到半分钟就能拉齐三地薪酬、远程标记和企业融资阶段。
+
+![八爪鱼 Data Hub 中搜索「Wellfound」的 Data App 列表](/assets/datahub/cases/global-jobs/01.png)
+
+*图：八爪鱼 Data Hub 中的 Wellfound 相关 Data App（搜索「Jobicy」「猎聘」可找到对应的远程岗与国内中高端招聘 Data App）*
+
+## 一、能查到哪些 Wellfound、Jobicy 与猎聘招聘数据
+
+目前八爪鱼 Data Hub 提供 <strong>12 款</strong>免登录海内外扩展招聘 Data App（Wellfound 5 款 + Jobicy 2 款 + 猎聘 2 款 + 智联 2 款 + 前程无忧 1 款），下表精选最常用的 <strong>7 款核心能力</strong>，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 核心 7 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 硅谷初创岗 | [Wellfound 职位搜索采集（角色搜索·真分页）](https://www.bazhuayu.com/apps/marshall9/wellfound-jobs-memo23) | 硅谷与海外初创科技公司 | 角色页链接、关键词、地点、远程/薪资筛选与页数 | 职位 ID、标题、年薪上下限与币种、是否含股权、远程标记、公司名、投递链接（共 50 字段） |
+| 初创背调与 JD | [Wellfound 创业公司目录采集](https://www.bazhuayu.com/apps/marshall9/wellfound-startup-scraper) / [Wellfound 职位完整详情采集](https://www.bazhuayu.com/apps/marshall9/wellfound-full-details) | 创业公司目录 / 单岗完整 JD | 筛选条件或职位链接 | 公司规模、融资背景、完整岗位职责与技能要求 |
+| 全球远程岗 | [Jobicy 远程职位采集](https://www.bazhuayu.com/apps/slzc81gz/jobicy-jobs) | 全球分布式远程团队岗位 | 关键词、行业（如 `dev`）、地区、职级、发布日期 | 职位 ID、公司、行业、用工类型、职级、开放时区、薪资区间与完整描述 |
+| 国内中高端 | [猎聘网职位列表采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/liepin-job-list) / [猎聘职位详情](https://www.bazhuayu.com/apps/zhouzhouRPA/liepin-job-details-zh) | 国内一线/新一线中高端社招 | 关键词数组（最多 100 词）、城市、页数（每页 40 条） | 职位名、城市区域、月薪与几薪（如 `40-70k·16薪`）、公司行业、规模、融资/上市阶段 |
+| 国内综合社招 | [智联招聘-关键词采集招聘信息列表](https://www.bazhuayu.com/apps/zhouzhouRPA/zhilian-keyword-search-zh) / [前程无忧职位JD数据采集](https://www.bazhuayu.com/apps/xzs-data/qiancheng-jd-collector) | 国内常规社招列表与 JD 补充 | 城市与关键词或列表链接 | 职位名称、薪资、公司与岗位职责正文 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+三个圈层分别对应「硅谷高薪初创」「全球远程用工」和「国内中高端产业渗透」。按调研目的把这组 Data App 拼起来，能很快算出跨国人才成本与扩张趋势：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>建立海外科技研发定薪基准</strong> | [Wellfound 职位搜索采集](https://www.bazhuayu.com/apps/marshall9/wellfound-jobs-memo23) + [Wellfound 职位完整详情采集](https://www.bazhuayu.com/apps/marshall9/wellfound-full-details) | Wellfound 薪资披露率高且单岗低至 0.001 元，可大批量按资历（Senior/Staff）、远程与股权拆解年薪中位数 |
+| <strong>挖掘全球正在扩招远程研发的企业名单</strong> | [Jobicy 远程职位采集](https://www.bazhuayu.com/apps/slzc81gz/jobicy-jobs) | 按行业和开放地区（`usa / europe / apac`）拉取最新远程岗位，同时提取英文 JD 技术栈用于优化自家招聘文案 |
+| <strong>监测国内城市 AI / 高端岗位薪资与行业流向</strong> | [猎聘网职位列表采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/liepin-job-list) + [猎聘职位详情](https://www.bazhuayu.com/apps/zhouzhouRPA/liepin-job-details-zh) | 拆解「月薪 × 发薪月数」年包区间，并从公司行业与上市阶段看出哪些传统行业正在高薪抢人 |
+| <strong>B2B 销售通过扩招信号识别高增长买方</strong> | [Wellfound 职位搜索采集](https://www.bazhuayu.com/apps/marshall9/wellfound-jobs-memo23) + [猎聘网职位列表采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/liepin-job-list) | 谁在密集招安全、数据、AI 或海外增长团队，往往对应新预算落地，适合作为 B2B 获客线索 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>按单价搭配大样本扫盘与精准采样</strong>：`Wellfound` 仅 0.001 元/岗，适合一次拉 100–300 个岗位做分布建模；`猎聘` 单岗 0.04 元、`Jobicy` 0.0315 元，建议先锁定精准城市与核心词并设好 `max_records` 控预算。
+- <strong>统一换算复合薪资格式</strong>：猎聘返回的是 `30-50k·13薪` 这类复合字符串，让 AI Agent 用规则拆出月薪下限、上限和发薪月数（默认 12 薪），统一折算为「万元/年」再与海外美元年薪并排对比。
+- <strong>Jobicy 薪资披露率低于 Wellfound 属常规现象</strong>：部分全球远程岗位不公开写死薪资范围，更适合结合 `geo`（允许工作地区）和完整描述分析技术栈与用工模式。
+
+## 三、Wellfound、Jobicy 与猎聘实测样例：职位与薪资字段返回
+
+为了验证三地并行取数的速度和字段差异，我们同时发起 3 路测试：拉取 Wellfound 软件工程师最新 25 岗、Jobicy 全球远程开发（`dev`）最新 10 岗，以及猎聘深圳「AI 产品经理」前 10 岗。三路并行返回 <strong>45 个岗位</strong>，实际等待仅 <strong>0.32 分钟</strong>，总费用 <strong>0.741 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Wellfound 职位搜索采集（角色搜索·真分页）](https://www.bazhuayu.com/apps/marshall9/wellfound-jobs-memo23) | 软件工程师角色页，最新 25 岗 | 25 岗（23 岗披露年薪） | 不到 0.05 分钟 | 0.025 元 |
+| [Jobicy 远程职位采集](https://www.bazhuayu.com/apps/slzc81gz/jobicy-jobs) | 行业 `dev`，最新 10 岗 | 10 岗（100% 远程，2 岗披露薪资） | 约 0.07 分钟 | 0.315 元 |
+| [猎聘网职位列表采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/liepin-job-list) | 城市 `深圳`，关键词 `AI产品经理`，10 岗 | 10 岗（100% 披露薪资，5 家已上市） | 不到 0.05 分钟 | 0.401 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 并行</strong> | <strong>45 岗</strong> | <strong>并行等待约 0.32 分钟</strong> | <strong>0.741 元</strong> |
+
+</div>
+
+### 三平台代表性岗位多形态样例（各节选 3 条）
+
+<div className="dh-article-table">
+
+| 平台 | 职位名称原文 (`job_title` / `title`) | 公开薪资 / 远程特征 | 公司与行业 / 融资阶段 | 原链接 |
+| :---: | --- | --- | --- | --- |
+| Wellfound | Staff Software Engineer, Full Stack | 200k–240k 美元/年 · 线下 | Verse Medical | [Wellfound 职位](https://wellfound.com/jobs/5389719-staff-software-engineer-full-stack) |
+| Wellfound | Senior Software Engineer, Full Stack | 160k–220k 美元/年 · 线下 | Verse Medical | [Wellfound 职位](https://wellfound.com/jobs/5389717-senior-software-engineer-full-stack) |
+| Wellfound | Software Engineer, Full Stack | 130k–160k 美元/年 · 线下 | Verse Medical | [Wellfound 职位](https://wellfound.com/jobs/5389718-software-engineer-full-stack) |
+| Jobicy | Engineering Manager - Distributed Systems, Python / Go | 100% 远程开发岗 | 分布式远程团队 | [Jobicy 职位](https://jobicy.com/jobs/171455-engineering-manager-distributed-systems-python-go) |
+| Jobicy | Engineering Manager, Commercial Systems | 100% 远程开发岗 | 分布式远程团队 | [Jobicy 职位](https://jobicy.com/jobs/171454-engineering-manager-commercial-systems) |
+| 猎聘 | AI产品经理(业务赋能方向) | 30–50k · 13 薪 | 某知名公司 · 机械/设备 | [猎聘职位](https://www.liepin.com/a/80691779.shtml) |
+| 猎聘 | AI产品经理 | 25–40k | 某深圳计算机软件公司 · 计算机软件 | [猎聘职位](https://www.liepin.com/a/83157561.shtml) |
+| 猎聘 | AI产品经理 急急急 流程快 | 20–30k | 深圳市龙观人才交流有限公司 · 人力资源服务 | [猎聘职位](https://www.liepin.com/job/1987403677.shtml) |
+
+</div>
+
+*其余核心字段说明：Wellfound 完整返回 50 个字段（含 `compensation_min/max`、`has_equity`、`accepted_remote_locations`、`wfh_flexible`）；Jobicy 返回 `industries`、`jobTypes`、`jobLevel`、`geo` 与完整描述；猎聘返回 12 个字段（含 `company_scale`、`company_financing_stage`、`location`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（Wellfound / 猎聘）"}>
+
+
+```json
+{
+  "wellfound_job": {
+    "job_id": "5389719",
+    "job_title": "Staff Software Engineer, Full Stack",
+    "company_name": "Verse Medical",
+    "compensation": "$200k – $240k",
+    "has_equity": false,
+    "remote": false
+  },
+  "liepin_job": {
+    "id": "81044475",
+    "keyword": "AI产品经理",
+    "job_title": "AI产品经理&AI产品专家（AI办公、协同办公、智能办公）",
+    "location": "深圳",
+    "salary": "40-70k·16薪",
+    "company_industry": "家电",
+    "company_scale": "500-999人",
+    "company_financing_stage": "已上市"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、海内外招聘数据接入与收费常见问题
+
+**1. 调用这组招聘 Data App 费用怎么算？**
+
+按实际返回的岗位数透明计费：Wellfound 低至 <strong>0.001 元/岗</strong>，Jobicy 远程岗 <strong>0.0315 元/岗</strong>，猎聘列表 <strong>0.001 元/次 + 0.04 元/岗</strong>。本次 3 平台共取 45 岗花费 <strong>0.741 元</strong>，失败不收费。
+
+**2. 这篇里的平台和 LinkedIn、Indeed 怎么配合？**
+
+想查跨国大厂与欧美东南亚常规白领岗，用 [LinkedIn & Indeed](/zh/datahub/cases/recruiting/linkedin-indeed)；想查硅谷创业公司年薪、全球远程开发团队和国内中高端猎聘薪资，则用本篇这组 Data App，两边互补覆盖全球主流人才市场。
+
+**3. 需要注册猎聘企业版或海外招聘平台账号吗？**
+
+不需要。全部 12 款招聘 Data App 均免登录读取公开岗位页，不消耗招聘网站查看额度。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查海内外招聘岗位数据
+
+- <strong>直达核心 Data App</strong>：[Wellfound 职位搜索采集](https://www.bazhuayu.com/apps/marshall9/wellfound-jobs-memo23) · [Jobicy 远程职位采集](https://www.bazhuayu.com/apps/slzc81gz/jobicy-jobs) · [猎聘网职位列表采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/liepin-job-list) · [智联招聘-关键词采集](https://www.bazhuayu.com/apps/zhouzhouRPA/zhilian-keyword-search-zh)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标岗位词和城市即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 Wellfound、Jobicy 与猎聘 Data App：
+1. 拉取 Wellfound 软件工程师最新 30 岗，计算有薪资岗位的年薪上下限中位数和远程占比；
+2. 拉取 Jobicy 远程开发（dev）最新 10 岗，总结开放时区与高频技术栈；
+3. 拉取猎聘「深圳 + AI产品经理」前 10 岗，把月薪与发薪月数统一折算成人民币年包，并统计上市公司占比。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：在猎聘结果里重点看 `company_industry` 和 `company_financing_stage` 两列，经常能发现制造、家电或金融大厂正在高薪跨界招 AI 人才，是极好的 B2B 行业趋势信号。
+- <strong>配套实践洞察</strong>：[Wellfound 与猎聘薪资对标：用 AI Agent 对比海内外技术岗位薪酬](/zh/insights/tech-salaries)
+- <strong>延伸查看关联招聘与商业情报平台</strong>：[LinkedIn & Indeed 招聘数据能力](/zh/datahub/cases/recruiting/linkedin-indeed) · [Crunchbase 与 Google Patents 投研能力](/zh/datahub/cases/crunchbase-patents) · [全网新闻与网页正文能力](/zh/datahub/cases/public-opinion/news)

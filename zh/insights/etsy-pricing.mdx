@@ -1,0 +1,155 @@
+---
+title: "Etsy 手作定制选品：用 AI Agent 筛选高毛利低广告词"
+sidebarTitle: "Etsy 手作定制选品与广告测绘"
+og:description: "用 AI Agent 接入八爪鱼 Data Hub 双模式调用 Etsy 关键词商品 Data App，仅花 3.484 元筛选 520 条海外定制商品，拆清 96% 打折红海与高客单非标蓝海词。"
+keywords: ["Etsy 手作定制选品", "Etsy 高毛利低广告词筛选", "Etsy 广告位密度测绘", "POD 定制礼品定价", "Etsy 关键词商品采集", "AI Agent Etsy 选品", "八爪鱼 Data Hub"]
+---
+
+做 Etsy 手作定制选品，用 AI Agent 按四步筛选：先确定候选选品词并关闭广告扫出纯净自然排位，再核算各词价格带、打折力度、包邮比例与店铺分散度，接着开启广告模式对照付费广告位密度和客单价，最后按“高客单 + 低折扣 + 店铺分散”输出蓝海词优先级与定价清单。
+
+在这套流程里，<strong>Agent</strong> 负责双模式并行调度、按中位数核算价格与折扣、对比广告密度并排序选品清单。到了取数环节，让 Agent 接入 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，由现成的 Etsy 关键词 <strong>Data App</strong>（即用型数据工具）免登录拉回自然位和广告位商品明细。最后，跨境选品团队只需按蓝海词清单备货上架。
+
+下面我们用 <strong>Codex</strong> 接入 Data Hub 实测了 4 大海外手作定制热门词的 <strong>520 条</strong>商品数据（2 路并行等待 <strong>5.46 分钟</strong>，数据费 <strong>3.484 元</strong>），发现定制霓虹灯有 <strong>96.0%</strong> 打折、<strong>33.3%</strong> 坑位被付费广告占满，而手工陶瓷杯（<strong>\$35.05</strong>）与亚麻托特包（<strong>\$37.44</strong>）仅约四成打折且分散在 <strong>93–95 家</strong>店铺，毛利空间更健康。
+
+## 一、确定候选选品词与自然排位扫盘范围
+
+跨境卖家切入 Etsy 时，最容易把所有“定制/手作”词一概而论。实际上，工业化 POD 定制词和手工非标设计词的竞争生态完全不同。第一步应该把 4–6 个不同客单段与制作难度的候选词放进同一张表里，<strong>先关闭广告开关（`include_ads: false`）扫出各词前 100 名纯净自然排位</strong>，避免付费推广卡片扰乱大盘均价。
+
+直接访问 Etsy 搜索页翻页容易受风控拦截，也很难把折前原价、包邮标签和店铺评价数全部对齐。让 AI Agent 调用 [Etsy 关键词商品](https://www.bazhuayu.com/apps/data_hunter/etsy-keyword-products)，一次性传入 `linen tote bag`、`ceramic mug`、`custom neon sign`、`personalized dog collar` 4 个候选词，拿回 <strong>400 条</strong>美国访客视角自然位记录。
+
+`Etsy 关键词商品` 返回的核心排名、售价、折扣与店铺口碑样例如下（400 条自然位中节选 4 条）：
+
+<div className="dh-article-table">
+
+| 选品关键词 | 自然排名 | 商品售价 / 包邮 | 店铺评分 / 评价数 | 商品原链接（点击核对） |
+| :--- | :---: | :---: | :---: | :--- |
+| `linen tote bag` | #1 | \$36.99 / 否 | 4.88 / 1,200 | [100% Natural Linen Tote Bag](https://www.etsy.com/listing/4307844664/100-natural-linen-tote-bag-everyday) |
+| `ceramic mug` | #1 | \$33.50 / 否 | 4.93 / 17,500 | [Handmade Ceramic Coffee Mug](https://www.etsy.com/listing/986959096/handmade-ceramic-coffee-mug) |
+| `custom neon sign` | #1 | \$68.31（31% OFF）/ 包邮 | 4.92 / 1,800 | [Custom Neon Sign Business Logo](https://www.etsy.com/listing/4592451520/custom-neon-sign-business-logo-light) |
+| `personalized dog collar` | #1 | \$16.90 / 否 | 4.90 / 151 | [Embroidered Dog Name Collar](https://www.etsy.com/listing/4487788328/embroidered-dog-name-collar-for-dog) |
+
+</div>
+
+## 二、核算各词价格带、打折力度与店铺分散度
+
+拿齐 400 条自然排位后，第二步是量化每个词的利润健康度。在 Etsy 上判断一个词卷不卷，不要只看最低价（很多定制卖家会放一个 \$1–\$5 的定金或小配件规格拉低卡片展示价），而是要看四个硬指标：<strong>售价中位数、打折商品占比与中位折扣、包邮占比、前 100 名覆盖的独立店铺数及老店评价中位数</strong>。
+
+把 4 个候选词的 400 条自然商品汇总对比，红海与蓝海的分水岭一目了然：
+
+<div className="dh-article-table">
+
+| 候选选品词 | 样本 / 独立店铺数 | 现价中位数（区间） | 打折占比（中位折扣） | 包邮占比 | 店铺评分 / 评价中位 | 竞争格局判断 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| <strong>`linen tote bag`</strong>（亚麻托特包） | 100 / <strong>95 店</strong> | <strong>\$37.44</strong>（\$12–\$185） | 43.0%（40%） | 45.0% | 4.90 / 1,000 | <strong>高客单 + 店铺极分散，设计溢价强</strong> |
+| <strong>`ceramic mug`</strong>（手工陶瓷杯） | 100 / <strong>93 店</strong> | <strong>\$35.05</strong>（\$4–\$105） | <strong>40.0%</strong>（<strong>25%</strong>） | 45.0% | <strong>4.93</strong> / <strong>922</strong> | <strong>折扣最克制 + 评价门槛最低，非标缝隙佳</strong> |
+| <strong>`custom neon sign`</strong>（定制霓虹灯） | 100 / 94 店 | \$36.41（\$5–\$280） | <strong>96.0%</strong>（<strong>50%</strong>） | <strong>89.0%</strong> | 4.88 / 1,200 | 强促销 + 全员包邮，靠对折划线卷转化 |
+| <strong>`personalized dog collar`</strong>（定制项圈） | 100 / 88 店 | <strong>\$16.05</strong>（\$1–\$53） | <strong>77.0%</strong>（40%） | <strong>28.0%</strong> | 4.88 / <strong>1,650</strong> | 低客单 + 老店壁垒最厚，新店突围难 |
+
+</div>
+
+两个细节值得选品团队重点留意：第一，4 个词前 100 名覆盖 <strong>88–95 家</strong>独立店铺，说明 Etsy 几乎不存在单店霸屏，新卖家靠差异化审美有机会出单；第二，4 词店铺评分中位数全部高达 <strong>4.88–4.93</strong>，发货履约与实物还原度是不可碰的生存红线。
+
+## 三、对比广告位占比与广告商品定价区间
+
+自然位看清折扣和客单后，第三步专门验证热门词的流量采买成本。同一款 `Etsy 关键词商品` 只需把广告开关切换为 `include_ads: true`，就能在 2 分钟内精准统计出首页前 60 个坑位里付费广告占了多少、以及投广告的卖家都在卖什么价位。
+
+对 `custom neon sign` 与 `personalized dog collar` 两个高促销词各取前 60 坑位（共 <strong>120 条</strong>）对比结果如下：
+
+<div className="dh-article-table">
+
+| 候选词 | 前 60 坑位总数 | 付费广告位数量（占比） | 广告商品中位价 | 自然商品中位价 | 投放盈利空间评估 |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| <strong>`custom neon sign`</strong> | 60 | <strong>20 个（33.3%）</strong> | <strong>\$31.06</strong> | \$29.43 | 每 3 个坑位有 1 个广告，广告客单略高于自然位 |
+| <strong>`personalized dog collar`</strong> | 60 | <strong>20 个（33.3%）</strong> | <strong>\$16.75</strong> | \$16.41 | 同样占满 1/3 坑位，低客单品投广告利润率严重承压 |
+
+</div>
+
+两个热门定制词的广告密度全部拉满到 <strong>33.3%</strong>。尤其是中位价仅 \$16.75 的定制宠物项圈，叠加 77% 的打折率和老店 1,650 条评价壁垒，新店若贸然烧 Etsy Ads 抢词，很容易陷入亏本换单。
+
+## 四、输出高毛利蓝海词优先级与上架定价清单
+
+最后一步，把自然位与广告位测绘结果收口成一张选品团队可直接立项的<strong>蓝海词优先级与定价策略表</strong>：
+
+<div className="dh-article-table">
+
+| 选品优先级 | 对应候选词方向 | 筛选依据（基于 520 条实测） | 上架定价与运营建议 |
+| :--- | :--- | :--- | :--- |
+| <strong>优先切入</strong> | `ceramic mug`（手工陶瓷杯） | 中位价 <strong>\$35.05</strong>、仅 <strong>40.0%</strong> 打折（中位 25%）、老店评价中位最低（922 条）、覆盖 93 家店铺 | 切 \$30–\$50 中高客单差异化设计款，用 15%–25% 轻折扣守住毛利 |
+| <strong>优先切入</strong> | `linen tote bag`（亚麻托特包） | 中位价最高（<strong>\$37.44</strong>）、店铺最分散（95 家）、仅 43.0% 打折 | 主打面料质感与个性化刺绣设计，避开低价帆布袋红海 |
+| <strong>谨慎评估</strong> | `custom neon sign`（定制霓虹灯） | 中位价 \$36.41，但 <strong>96.0%</strong> 打折（50% OFF）、<strong>89.0%</strong> 包邮、广告占 <strong>33.3%</strong> | 若有强供应链优势才考虑入场，定价必须提前预留 50% 划线折扣与包邮成本 |
+| <strong>建议暂缓</strong> | `personalized dog collar`（定制项圈） | 客单最低（<strong>\$16.05</strong>）、评价壁垒最厚（1,650 条）、广告密度 <strong>33.3%</strong> | 新店切勿硬冲泛词，如需切入宠物类目应改测 \$35+ 高客单定制牵引礼盒长尾词 |
+
+</div>
+
+## 五、查询范围、耗时和费用
+
+针对 4 大选品词 400 条自然位 + 2 大热门词 120 条含广告位对照的完整测绘，手工翻页抄表与接入八爪鱼 Data Hub 的对比如下：
+
+<div className="dh-article-table">
+
+| 对比维度 | 手工翻页抄录与区分广告 | AI Agent 接入八爪鱼 Data Hub |
+| :--- | :--- | :--- |
+| <strong>数据完整度</strong> | 翻页易受风控拦截，卡片原价、折扣、包邮与店铺评分数难批量对齐 | 一次拿齐排名、广告标记、现价/原价、折扣、包邮与店铺口碑 18 项字段 |
+| <strong>执行耗时</strong> | 人工整理 520 条商品并统计店铺去重与广告占比通常需 1–2 天 | 2 路并行调用，实际等待仅 <strong>5.46 分钟</strong> |
+| <strong>费用与复用</strong> | 换季或节日前重评 10 个词人工成本极高 | 520 条完整底表接口费仅 <strong>3.484 元</strong>（状态行不计费） |
+
+</div>
+
+本次测试调用的 Data App 与费用明细如下（2026 年 12 月 30 日实测结算，不含大模型费用）：
+
+<div className="dh-article-table">
+
+| 使用的 Data App | 查询范围与模式 | 实际返回 | 单次耗时（分钟） | 接口费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Etsy 关键词商品](https://www.bazhuayu.com/apps/data_hunter/etsy-keyword-products) | 4 大选品词各前 100 名自然排位（`include_ads: false`） | 400 条 | 5.46 | 2.680 元 |
+| [Etsy 关键词商品](https://www.bazhuayu.com/apps/data_hunter/etsy-keyword-products) | 2 大高竞争词各前 60 名含广告对照（`include_ads: true`） | 120 条 | 2.33 | 0.804 元 |
+| <strong>合计</strong> | <strong>2 路并行调用</strong> | <strong>520 条</strong> | <strong>实际等待 5.46 分钟</strong> | <strong>3.484 元</strong> |
+
+</div>
+
+如果想查看 Etsy 关键词与商品详情 Data App 的完整字段、参数说明和更多用法，可以继续阅读对应的应用介绍：[Etsy 关键词商品、详情与店铺数据：AI Agent 接入指南](/zh/datahub/cases/etsy)。
+
+## 六、可复制的筛选指令与定期更新
+
+### 可直接复制的筛选指令
+
+把下面指令里的 `<占位项>` 替换成你的英文选品词库、目标客单带和预算上限，发给已接入八爪鱼 Data Hub 的 AI Agent 即可一键复跑：
+
+<div className="agent-prompt">
+
+```text
+请并行调用 2 次八爪鱼 Data Hub 的「Etsy 关键词商品」Data App，帮我筛选最具毛利空间的海外手作/定制选品词（总数据预算控制在 <如 4 元> 以内）。
+候选词库：<填写 4–6 个英文选品词，如 ceramic mug, linen tote bag, custom neon sign, personalized dog collar>
+
+请按四步执行：
+1. 第一组调用设 include_ads=false、每词取前 100 名自然排位（如需限定中高端可加 min_price/max_price），统计各词现价中位数、价格区间、打折占比与中位折扣、包邮率、覆盖独立店铺数及店铺评分/评价数中位数；
+2. 第二组调用挑出前 2–3 个高关注词设 include_ads=true、每词取前 60 坑位，统计付费广告位占比与广告商品 vs 自然商品的中位价差；
+3. 按「高客单（如 ≥$30）+ 低折扣 + 低广告密度 + 店铺分散」给全部候选词分出「优先切入 / 谨慎评估 / 建议暂缓」三档；
+4. 输出「蓝海词自然位对标表」「广告密度对照表」和「上架定价与折扣策略清单」（保留每个词代表商品原链接）。
+
+请附上本次实际调用次数、耗时与接口费用。
+```
+
+</div>
+
+### 定期更新建议
+
+建议跨境卖家在情人节、母亲节、万圣节、圣诞节等大促节点前 <strong>45 天</strong>，一次性批量扫 10 个节日长尾词（每词前 50 名共 500 条，数据费仅约 <strong>3.35 元</strong>），提前锁定低广告密度、高毛利的潜力词备货上架。
+
+## 七、常见问题
+
+**Q1：为什么 Etsy 搜索结果里有的定制商品售价低至 1–5 美元？**
+
+Etsy 搜索卡片默认展示该多规格链接里的<strong>最低规格价</strong>，不少定制卖家会放一个 \$1–\$5 的定金、刻字费或小配件选项拉低展示价。因此核算品类价格带时，一律用<strong>售价中位数</strong>（如 \$35.05 / \$37.44）而非最低价才准确。
+
+**Q2：如果只想看 \$30–\$80 中高端客单段的竞品，能直接过滤吗？**
+
+可以。`Etsy 关键词商品` 支持传入 `min_price`、`max_price` 以及排序方式（如按评价最多或最新上架），直接框定你的目标价位带即可把低价配件和引流款提前滤掉。
+
+**Q3：一次筛查 10 个新选品词大概需要多少数据费？**
+
+该 Data App 按实际返回的商品数计费（0.0067 元/条，状态行不扣费）。10 个候选词每词采前 50 名自然排位共 500 条商品，总费用仅 <strong>3.35 元</strong>。
+
+**Q4：除了 Codex，其他 AI Agent 也能用这套方法吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，<strong>豆包工作、千问办公、WorkBuddy</strong> 可通过内置连接器直接接入，<strong>Claude Code、Cursor、Kimi Work、OpenClaw</strong> 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用上面的 Data App 与筛选指令（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。

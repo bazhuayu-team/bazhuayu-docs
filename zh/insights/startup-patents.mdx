@@ -1,0 +1,161 @@
+---
+title: "Crunchbase 创投与专利建库：用 AI Agent 搭建竞品融资与专利档案库"
+sidebarTitle: "Crunchbase创投与全球专利布局"
+og:description: "用 AI Agent 接入八爪鱼 Data Hub 并行调用 Crunchbase 与 Google Patents 2 款 Data App，仅花 1.24 元搭建 15 家创投档案与 1,389 件全球硬科技专利库。"
+keywords: ["Crunchbase 创投建库", "Google Patents 专利建库", "竞品融资与专利档案库", "全球硬科技专利地图", "AI 创投背调采集", "AI Agent 投研建库", "八爪鱼 Data Hub"]
+---
+
+搭建竞品创投融资与全球专利档案库，用 AI Agent 按四步建库：先按目标赛道限定企业主体名单与专利检索关键词，再统一保存融资轮次、并购背景与专利申请公开号并做同名实体消歧，接着按主体与赛道关联资本进度和专利布局密度，最后按技术壁垒分级交付可定期更新的投研档案库。
+
+在这套流程里，<strong>Agent</strong> 负责七路并行调度、核验总部网址完成同名消歧、按专利号去重并关联资本与技术版图。到了取数环节，让 Agent 接入 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，由 2 款现成的创投与专利 <strong>Data App</strong>（即用型数据工具）免手工翻页拉回企业资本档案与上千件全球专利。最后，投研与战略团队只需据此做靶向尽调。
+
+下面我们用 <strong>Codex</strong> 接入 Data Hub 实测了 <strong>15 家</strong>全球科技企业档案与 4 大硬科技赛道 <strong>1,389 件</strong>去重专利（7 组并行等待 <strong>3.19 分钟</strong>，数据费仅 <strong>1.238 元</strong>），不仅剔除了 3 家同名误匹配实体，还量化出激光雷达专利授权率高达 <strong>89.0%</strong>、而 LLM Agent 专利 <strong>96.4%</strong> 集中爆发于 2024–2026 年。
+
+## 一、按目标赛道限定企业主体与专利检索关键词
+
+一级市场投研与企业战略部搭建赛道档案库时，最容易陷入“只看融资新闻不看专利护城河”或“只搜一堆专利不看背后资本实力”的割裂状态。第一步需要同时锁定<strong>企业主体清单</strong>与<strong>细分技术专利词</strong>两组检索边界：
+1. <strong>资本端主体清单</strong>：用 [Crunchbase Company Intel](https://www.bazhuayu.com/apps/biyu/crunchbase-company-intel) 分 3 组拉取大模型、自动驾驶、AI 防务与算力芯片领域共 <strong>15 家</strong>去重企业档案（开启相似企业拓展，共返回 16 条原始记录）；
+2. <strong>技术端四大赛道专利词</strong>：用 [Google Patents AI](https://www.bazhuayu.com/apps/SpiderNexus/google-patents-ai) 并行检索 4 个硬科技精准技术词——`humanoid robot actuator`（人形机器人执行器，400 件）、`large language model agent`（LLM 智能体，391 件）、`solid state battery electrolyte`（固态电池电解质，298 件）、`autonomous driving lidar perception`（自动驾驶激光雷达感知，300 件），合计 <strong>1,391 条（去重 1,389 件）</strong>。
+
+## 二、统一保存融资轮次、机构背景与专利申请编号
+
+跨库建档的第二步，是把两类核心字段规范入库并先做<strong>同名实体消歧</strong>——绝不能把简称相同的无关公司混进主库。
+
+本次拉回 15 家 Crunchbase 企业档案后，Agent 通过自动核验 `headquarters`（总部）、`website`（官网）与 `permalink`，精准保留了 <strong>11 家</strong>目标科技巨头，同时成功揪出并剔除了 3 家同名冲突实体（`cursor` 指向老牌数据分析公司、`scale-ai` 指向加拿大联盟、`cohere` 指向荷兰能源公司），保证主库 100% 干净。
+
+`Crunchbase Company Intel` 返回的核心资本档案字段样例如下（11 家精准命中巨头中节选 4 家）：
+
+<div className="dh-article-table">
+
+| 企业名称（点击看档案页） | 总部所在地 | CB 排名 | 融资轮次 / 最新类型 | 投资方数 | 累计并购数 |
+| :--- | :--- | :---: | :--- | :---: | :---: |
+| [OpenAI](https://www.crunchbase.com/organization/openai) | 美国旧金山 | <strong>#3</strong> | 15 轮 · `series_unknown` | <strong>127 家</strong> | <strong>28 次</strong> |
+| [Anthropic](https://www.crunchbase.com/organization/anthropic) | 美国旧金山 | <strong>#98</strong> | <strong>21 轮</strong> · `post_ipo_equity` | <strong>160 家</strong> | 9 次 |
+| [Databricks](https://www.crunchbase.com/organization/databricks) | 美国旧金山 | #2,006 | <strong>18 轮</strong> · `private_equity` | <strong>116 家</strong> | <strong>20 次</strong> |
+| [Waymo](https://www.crunchbase.com/organization/waymo) | 美国山景城 | #637 | 6 轮 · `debt_financing` | 34 家 | 1 次 |
+
+</div>
+
+同步来看，`Google Patents AI` 直接返回唯一专利公开号、标题、摘要、权利人机构、法律状态历史与 PDF 原文直链（1,389 件去重专利中节选 3 件）：
+
+<div className="dh-article-table">
+
+| 所属赛道 | 专利公开号（点击看 PDF 原文） | 主公开专利局 | 建库保留字段用途 |
+| :--- | :--- | :---: | :--- |
+| LLM Agent 智能体 | [US20250217753A1](https://patentimages.storage.googleapis.com/d6/7f/23/18fc402b599b4c/US20250217753A1.pdf) | US | 关联 2024–2026 爆发期专利与权利人 |
+| 自动驾驶激光雷达 | [US20210300238A1](https://patentimages.storage.googleapis.com/51/8f/8d/64a85322c3f221/US20210300238A1.pdf) | US | 核验已授权状态与海外 FTO 专利壁垒 |
+| 固态电池电解质 | [US9692078](https://patentimages.storage.googleapis.com/c7/3c/4e/94354895cd93e5/US9692078.pdf) | US | 追踪核心基础专利权属与同族分布 |
+
+</div>
+
+## 三、按主体名称关联企业融资进度与专利布局密度
+
+基础表清洗入库后，第三步把<strong>资本端的融资并购图谱</strong>与<strong>专利端的授权壁垒密度</strong>放到一起交叉审视，立刻看清各赛道的竞争阶段与头部玩家的打法差异：
+
+### 1. 11 家硬科技巨头资本图谱关键特征
+- <strong>高频并购锁定上下游</strong>：除上市巨头 Google（269 次并购）外，<strong>NVIDIA（42 次并购、CB #27）</strong>、<strong>OpenAI（28 次并购）</strong>、<strong>Databricks（20 次并购）</strong> 与 <strong>Anduril Industries（14 轮融资、87 家投资方、10 次并购）</strong> 均通过高频并购卡位生态；
+- <strong>成熟期转向低稀释债权</strong>：欧洲大模型代表 <strong>Mistral AI（CB #6、11 轮）</strong> 与自动驾驶龙头 <strong>Waymo（6 轮）</strong> 最新轮次均已切入 `debt_financing`；<strong>Perplexity（CB #22、12 轮、72 投资方）</strong>、<strong>SpaceXAI（CB #107、11 轮、82 投资方）</strong> 与 <strong>Hugging Face（6 轮、5 次并购）</strong> 则持续保持高密度机构背书。
+
+### 2. 四大硬科技赛道 1,389 件去重专利布局矩阵（按专利号前两位统一主公开局）
+
+<div className="dh-article-table">
+
+| 硬科技赛道（去重件数） | 已授权率 | 2024–2026 活跃占比 | 主公开专利局 Top 3 | 头部权利人机构（件数） | 技术壁垒阶段 |
+| :--- | :---: | :---: | :--- | :--- | :--- |
+| <strong>自动驾驶激光雷达</strong>（300 件） | <strong>89.0%</strong> | 39.7% | <strong>US 209（69.7%）</strong>、CN 32（10.7%）、EP 27（9.0%） | <strong>百度美国（93）</strong>、<strong>NVIDIA（40）</strong>、Waymo（19）、UATC（17） | <strong>成熟壁垒期</strong>：授权近九成，头部断层 |
+| <strong>固态电池电解质</strong>（298 件） | 64.4% | 28.5% | <strong>US 127（42.6%）</strong>、CN 87（29.2%）、EP 28（9.4%） | <strong>宁德时代（40）</strong>、<strong>通用汽车（40）</strong>、东芝（10） | <strong>五强贴身期</strong>：中美欧日韩并列卡位 |
+| <strong>LLM Agent 智能体</strong>（391 件） | 60.1% | <strong>96.4%</strong> | <strong>US 300（76.7%）</strong>、CN 70（17.9%）、EP 8（2.0%） | Qomplx（17）、花旗银行（14）、Amazon（12）、Microsoft（10）、Shopify（9） | <strong>爆发拐点期</strong>：美国云厂与金融巨头狂抢注 |
+| <strong>人形机器人执行器</strong>（400 件） | 47.5% | 35.5% | <strong>CN 152（38.0%）</strong>、JP 84（21.0%）、US 81（20.3%） | Sanctuary Cognitive（10）、川崎重工（8）、浙江科技学院（7）、佳能（7） | <strong>东亚主导期</strong>：中日韩合计占 <strong>66.5%</strong> |
+
+</div>
+
+把两端交叉关联就能看到极具价值的投研信号：例如 <strong>NVIDIA</strong> 与 <strong>Waymo</strong> 不仅在 Crunchbase 拥有强资本与高频并购背书，同时在自动驾驶激光雷达核心专利榜双双稳居前列（40 件与 19 件），属于典型的“资本 + 硬专利”双护城河主体。
+
+## 四、按技术壁垒分级并交付可定期更新的投研档案库
+
+建库最后一步，把 1,404 条去重档案按技术成熟度与跟进动作分级，交付给投资分析师或研发法务团队持续使用：
+
+<div className="dh-article-table">
+
+| 壁垒分级 | 对应赛道 / 标的池 | 建库交付物与核查重点 | 定期更新方式 |
+| :--- | :--- | :--- | :--- |
+| <strong>高壁垒成熟池</strong> | 自动驾驶激光雷达（授权率 89.0%）、固态电池（64.4%） | 输出头部权利人专利清单与 PDF 链接，出海产品立项前先做 FTO 侵权预筛 | 每季度按权利人名称定向增量追踪新增授权专利 |
+| <strong>高速爆发跟踪池</strong> | LLM Agent（96.4% 集中于近三年）、人形机器人执行器（中日韩占 66.5%） | 结合 Crunchbase 相似公司拓展，监控大厂与新锐独角兽并购动向及专利抢注方向 | 每月追踪 Crunchbase 90 天排名异动与新增公开专利号 |
+| <strong>同名待核对清单</strong> | 简称冲突或同族多局布局记录 | 单列已剔除的同名冲突主体与多国同族专利（`WO/EP/US/CN/JP`），防止自动入库污染 | 新增主体入库前强制过「总部 + 官网」双字段校验 |
+
+</div>
+
+## 五、查询范围、耗时和费用
+
+针对 15 家创投企业档案与 4 大硬科技赛道 1,391 条全球专利的建库任务，手工翻页整理与接入八爪鱼 Data Hub 的对比如下：
+
+<div className="dh-article-table">
+
+| 对比维度 | 手工翻查 Crunchbase 与专利网 | AI Agent 接入八爪鱼 Data Hub |
+| :--- | :--- | :--- |
+| <strong>双库覆盖规模</strong> | 手工抄录 15 家并购投资方与近 1,400 件专利法律状态几乎难以完成 | 一次建成 15 家去重企业档案 + 1,389 件带摘要与 PDF 直链的专利主库 |
+| <strong>执行耗时</strong> | 人工整理通常需 3–5 个工作日 | 7 组并行提交，实际等待仅 <strong>3.19 分钟</strong> |
+| <strong>费用与复用</strong> | 商业专利与创投数据库年费动辄数万元 | 1,407 条双库数据仅花 <strong>1.238 元</strong>（专利单价低至 <strong>¥0.0002/条</strong>） |
+
+</div>
+
+本次测试调用的 2 款 Data App 与费用明细如下（2026 年 12 月 31 日实测结算，不含大模型费用）：
+
+<div className="dh-article-table">
+
+| 使用的 Data App | 查询范围与次数 | 实际返回 | 单次耗时（分钟） | 接口费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Crunchbase Company Intel](https://www.bazhuayu.com/apps/biyu/crunchbase-company-intel) | 3 组共 15 家硬科技企业档案与相似公司拓展（3 次） | 16 条（去重 15 家） | 2.51 | 0.9600 元 |
+| [Google Patents AI](https://www.bazhuayu.com/apps/SpiderNexus/google-patents-ai) | 4 大硬科技赛道各 300–400 件专利检索（4 次） | 1,391 条（去重 1,389 件） | 3.19 | 0.2782 元 |
+| <strong>合计</strong> | <strong>7 组并行调用</strong> | <strong>1,407 条</strong> | <strong>实际等待 3.19 分钟</strong> | <strong>1.2382 元</strong> |
+
+</div>
+
+如果想查看这 2 款创投与专利 Data App 的完整字段、参数说明和更多用法，可以继续阅读对应的应用介绍：[Crunchbase & Google Patents 投研专利场景指南](/zh/datahub/cases/crunchbase-patents)。
+
+## 六、可复制的建库指令与定期更新
+
+### 可直接复制的建库指令
+
+把下面指令里的 `<占位项>` 替换成你关注的硬科技赛道、目标企业列表和专利检索词，发给已接入八爪鱼 Data Hub 的 AI Agent 即可一键建库：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的「Crunchbase Company Intel」和「Google Patents AI」2 款 Data App，帮我搭建一份「<填写赛道，如：人形机器人 / 固态电池 / AI Agent / 半导体>」竞品融资与全球专利档案库（总数据预算控制在 <如 3 元> 以内）。
+建库范围：
+- 目标企业列表：<填写 8–15 家企业 Crunchbase slug 或全称，开启 expand_similar=1>
+- 专利检索词：<填写 2–4 个精准英文技术关键词，每词 300–400 件>
+
+请按四步执行：
+1. 分组调用「Crunchbase Company Intel」获取企业总部、官网、CB 排名、融资轮次、投资方数与累计并购数，务必按总部与官网核验剔除同名冲突实体并单列异常名单；
+2. 并行调用「Google Patents AI」拉取各赛道专利公开号、标题、摘要、权利人机构、法律状态与 PDF 链接，按专利公开号去重；
+3. 按专利号前两位统一主公开专利局，统计各赛道已授权率、近三年活跃占比与 Top 权利人机构，并与 Crunchbase 企业主库交叉关联；
+4. 输出「创投融资与并购档案表」「分赛道专利壁垒矩阵」和「按壁垒分级的跟进清单」（保留企业主页与专利 PDF 链接）。
+
+请附上本次实际调用次数、耗时与接口费用。
+```
+
+</div>
+
+### 定期更新建议
+
+由于 `Google Patents AI` 单价低至 <strong>¥0.0002/条</strong>（花不到 <strong>1 元</strong>就能扫 3,000–5,000 件专利），建议投研与知识产权团队每月初固定复跑一次核心企业档案与新增专利号，持续追踪融资异动与竞争对手在欧美日韩的新增专利申请。
+
+## 七、常见问题
+
+**Q1：如果想定向查某一家特定公司（如宁德时代或波士顿动力）的全部专利，怎么操作？**
+
+直接把 `Google Patents AI` 的检索词换成目标公司的英文权利人名称（如 `"Contemporary Amperex"` 或 `"Boston Dynamics"`），即可定向拉取该企业的全球专利列表、授权状态与 PDF 原文链接。
+
+**Q2：为什么专利记录里的国家代码字段有时会同时列出 `WO, EP, US, CN, JP` 多个地区？**
+
+这代表同一项技术发明在多个司法管辖区做了同族专利布局。建库统计“主公开专利局分布”时，建议统一取专利公开号前两位字母（如 `US`、`CN`、`JP`、`EP`）；评估某家公司的“全球出海保护广度”时，再展开全部国家代码统计。
+
+**Q3：按简称查 Crunchbase 时怎么防止拉错同名公司？**
+
+千万不要只凭企业简称直接入库。本次 15 家原始记录里就有 3 家常见简称命中了同名历史实体；只需让 Agent 固定核对返回的 `headquarters`（总部城市）和 `website`（官网域名），几秒钟就能把错误实体隔离出来。
+
+**Q4：除了 Codex，其他 AI Agent 也能用这套方法吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，<strong>豆包工作、千问办公、WorkBuddy</strong> 可通过内置连接器直接接入，<strong>Claude Code、Cursor、Kimi Work、OpenClaw</strong> 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用上面的 Data App 组合与建库指令（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。

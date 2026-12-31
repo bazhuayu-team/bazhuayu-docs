@@ -1,0 +1,151 @@
+---
+title: "Shopify 独立站商品与评论数据：AI Agent 接入指南"
+sidebarTitle: "Shopify 独立站"
+og:description: "给 AI Agent 接入八爪鱼 Data Hub 的 2 款 Shopify Data App，自动识别 Judge.me、Yotpo、Okendo、Loox 等 10 种评论插件并统一输出字段。含 Brooklinen 55 条实测样例与试查指令。"
+keywords: ["Shopify 爬虫", "Shopify 独立站商品抓取", "Shopify 评论导出", "Yotpo 评论采集", "Judge.me 评论抓取", "DTC 独立站竞品分析", "八爪鱼 Data Hub"]
+---
+
+想让 AI Agent 调研海外 Shopify 独立站的在售货盘和买家评价，最头疼的是每家店装的评论插件都不一样（Yotpo、Judge.me、Okendo、Loox 各用各的），很难拉到同一张表里比较。给 Agent 接上 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，调用 2 款现成的 Shopify <strong>Data App</strong>（预先封装好插件适配与取数规则的取数小工具，Agent 传入域名就能直接拿回整齐表格），无需登录或写代码就能同时拉齐商品和评论。
+
+这两款 Data App 单次最多支持传入 200 个独立站域名，按实际拿到的条数透明计费。下文介绍一个店铺域名能查到哪些信息、两款 Data App 怎样配合，并附上北美家居品牌 Brooklinen 的 55 条实测样例（耗时 0.8 分钟、费用 0.115 元）与可直接复制的试查指令。
+
+![八爪鱼 Data Hub 首页搜索「Shopify」的 Data App 列表](/assets/datahub/cases/shopify/01.png)
+
+*图：八爪鱼 Data Hub 中与「Shopify」相关的 Data App*
+
+## 一、能查到哪些 Shopify 独立站数据
+
+八爪鱼 Data Hub 为 Shopify 独立站提供了 <strong>2 款免登录 Data App</strong>，覆盖<strong>独立站商品目录</strong>与<strong>跨插件买家评论</strong>两大能力（评论 Data App 自动识别 Judge.me、Yotpo、Okendo、Loox、Klaviyo Reviews、Stamped、Junip、Fera、Growave、Rivyo 共 10 种主流插件）。支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 接入，也支持 MCP、API 与网页端直接调用。
+
+### 2 款 Shopify Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| :--- | :--- | :--- | :--- | :--- |
+| 商品目录 | [Shopify 独立站商品](https://www.bazhuayu.com/apps/data_hunter/shopify-products) | 任意公开 Shopify 独立站 | 独立站域名清单、每店最多商品数 | 商品编号、标题、品牌、类型、最低/最高售价、划线原价、规格数与明细、库存状态、标签、商品链接 |
+| 买家评论 | [Shopify 店铺评论采集](https://www.bazhuayu.com/apps/data_gogetter/shopify-store-reviews) | 10 种主流评论插件站点 | 独立站域名清单（最多 200 站）、起始日期、上限（每站最多 10,000 条） | 评论编号、识别到的插件名、商品编号与名称、评分、评论标题与正文、发布时间、已验证买家标记、店铺回复 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+两款 Data App 的输入对象都是独立站域名，返回的表头都自带 `product_id`（商品编号）与 `product_url`（商品链接），既能单独查，也能同时提交后按商品编号串在一起看：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 怎么组合两款 Data App | 核心看什么 |
+| :--- | :--- | :--- |
+| <strong>摸清多家 DTC 竞品的定价带与打折力度</strong> | 单独调用 [Shopify 独立站商品](https://www.bazhuayu.com/apps/data_hunter/shopify-products)，一次填入 3–10 家同行域名 | 剔除 0 元占位项后，对比最低/最高售价、划线原价与规格数量 |
+| <strong>跨插件拉齐多家独立站的真实口碑</strong> | 单独调用 [Shopify 店铺评论采集](https://www.bazhuayu.com/apps/data_gogetter/shopify-store-reviews)（插件参数保持默认 `auto` 自动识别） | 统一对比不同店铺的好差评比例、已验证买家占比和店铺公开回复率 |
+| <strong>同时对比竞品的折扣策略与低星痛点</strong> | 同一批域名并行调用 [Shopify 独立站商品](https://www.bazhuayu.com/apps/data_hunter/shopify-products) + [Shopify 店铺评论采集](https://www.bazhuayu.com/apps/data_gogetter/shopify-store-reviews)，按 `product_id` 对应商品与评论 | 看打折款是否伴随更高差评、锁定高频退换货雷区 → <strong>[查看完整 5 站对标分析方法](/zh/insights/shopify-sku-reviews)</strong> |
+| <strong>定期跟踪对手上新、调价与热卖缺货款</strong> | 每月固定传入竞品域名调用 [Shopify 独立站商品](https://www.bazhuayu.com/apps/data_hunter/shopify-products)，对比商品编号与库存 | 第一时间发现竞品主推新品、清仓款与断货爆款 |
+
+</div>
+
+### 查 Shopify 独立站时的 3 个避坑提醒
+
+- <strong>统计价格带前，先过滤掉 0 元占位项</strong>：很多 Shopify 品牌会把专题活动卡片、电子礼品卡说明甚至结账辅助项也建在商品库里（常见类型为 `Content` 或售价为 0），让 Agent 先剔除再算均价和中位价。
+- <strong>不确定对方装了哪个评论插件，保持 `auto` 即可</strong>：`Shopify 店铺评论采集` 会自动探测 10 种主流插件并输出统一表头，无需提前排查网页源码。
+- <strong>遇到非支持插件的站点怎么补</strong>：如果某家竞品独立站用的是 REVIEWS.io 或非 Shopify 建站，Data App 会返回明确状态提示而不编造数据；此时可以改用 [Trustpilot 评价数据](/zh/datahub/cases/customer-feedback/google-play-trustpilot) 补充站外口碑。
+
+## 三、Shopify 独立站实测样例：商品目录、占位项与评论返回
+
+以北美家居独立站 <strong>Brooklinen（`www.brooklinen.com`）</strong> 为例，我们同时调用两款 Data App，拉取前 25 款商品和最新 30 条评论（合计 <strong>55 条</strong>），<strong>实际等待约 0.80 分钟，总费用 0.115 元</strong>。商品返回 28 个字段，评论自动识别出 `Yotpo` 插件并返回 16 个字段。
+
+<div className="dh-article-table">
+
+| 调用的 Data App | 测试输入 | 实际返回 | 耗时 | 费用 | 实测观察 |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| [Shopify 独立站商品](https://www.bazhuayu.com/apps/data_hunter/shopify-products) | `www.brooklinen.com` 前 25 款 | 25 条 | 0.41 分钟 | 0.075 元 | 含 17 款正常标价商品（最高 258.00 美元）与 8 条 0 元占位记录（7 条 `Content` + 1 条结账占位项） |
+| [Shopify 店铺评论采集](https://www.bazhuayu.com/apps/data_gogetter/shopify-store-reviews) | `www.brooklinen.com` 最新 30 条 | 30 条 | 0.80 分钟 | 0.040 元 | 自动识别 `Yotpo`（均指向热销款 Luxe Sateen 被套），80.0% 为已验证买家，含店铺回复字段 |
+| <strong>合计</strong> | <strong>2 路同时提交</strong> | <strong>55 条</strong> | <strong>约 0.80 分钟</strong> | <strong>0.115 元</strong> | — |
+
+</div>
+
+### 1. 商品目录代表样例（节选 4 条，展示单规格、多规格清仓、高价套装与 0 元占位项）
+
+<div className="dh-article-table">
+
+| 商品编号 (`product_id`) | 商品标题（点击看原页） | 类型 (`product_type`) | 售价区间 (`price_min`–`price_max`) | 划线原价 (`compare_at_price_max`) | 规格数 (`variant_count`) |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `15624312291418` | [Pride Stripe Beach Towel - Last Call](https://www.brooklinen.com/products/pride-stripe-beach-towel-last-call) | Towels | 41.40 美元 | 69.00 美元 | 1 |
+| `15603663011930` | [Pop Check Sham Set - Last Call](https://www.brooklinen.com/products/pop-check-sham-set-last-call) | Shams | 22.25–24.75 美元 | 99.00 美元 | 4 |
+| `15579804008538` | [Mine and Yours Super-Plush Shorty Robe Bundle](https://www.brooklinen.com/products/mine-and-yours-super-plush-shorty-robe-bundle) | Robes | 258.00 美元 | — | 48 |
+| `15484917940314` | [Content: E-Gift Card](https://www.brooklinen.com/products/content-bfcm-black-friday)（占位项） | Content | 0.00 美元 | — | 1 |
+
+</div>
+
+第 4 条是典型的站内内容占位记录（`product_type` 为 `Content` 且售价 0 美元）；同批里还有 1 条名为 `Bundle Checkout` 的 0 元结账占位项，统计实体商品价格带时同时按“价格 > 0 且非 Content”过滤最稳妥。
+
+### 2. 店铺评论代表样例（节选 4 条，覆盖 5 星好评、细节提醒、3 星色差与带店铺回复的 2 星差评）
+
+<div className="dh-article-table">
+
+| 评论编号 (`review_id`) | 插件 (`plugin`) | 被评商品 (`product_title`) | 星级 (`rating`) | 已验证 (`verified_buyer`) | 店铺回复 (`store_reply`) | 评论内容摘录 (`body`) |
+| :--- | :---: | :--- | :---: | :---: | :---: | :--- |
+| `944433158` | Yotpo | [Original Luxe Sateen Duvet Cover](https://www.brooklinen.com/products/luxe-duvet-cover) | 5.0 | 是 | 无 | `This is the easiest duvet cover to use and change out.` |
+| `943075259` | Yotpo | [Original Luxe Sateen Duvet Cover](https://www.brooklinen.com/products/luxe-duvet-cover) | 5.0 | 是 | 无 | `Nice color. Get duller with washing` |
+| `941950697` | Yotpo | [Original Luxe Sateen Duvet Cover](https://www.brooklinen.com/products/luxe-duvet-cover) | 3.0 | 是 | 无 | `I got the Madison Stripe in Aegean and it's much more...` |
+| `942932327` | Yotpo | [Original Luxe Sateen Duvet Cover](https://www.brooklinen.com/products/luxe-duvet-cover) | 2.0 | 是 | <strong>有回复</strong> | `Colors are… off. I purchased the full/queen sized luxe...` |
+
+</div>
+
+每条评论都自带 `product_id` 和商品链接，能直接与商品表关联，也能看出品牌在 2 星色差反馈下是否有公开回复处理。
+
+<Accordion title={"查看 Shopify 评论 JSON 返回示例与两款 Data App 的完整字段说明"}>
+
+
+```json
+{
+  "record_id": "www.brooklinen.com:yotpo:942932327",
+  "store": "www.brooklinen.com",
+  "plugin": "Yotpo",
+  "review_type": "product",
+  "product_title": "Original Luxe Sateen Duvet Cover",
+  "rating": 2.0,
+  "verified_buyer": true,
+  "title": "Colors are… off."
+}
+```
+
+*说明：`Shopify 独立站商品` 共返回 28 个字段，另包含品牌 (`vendor`)、标签 (`tags`)、商品描述 (`description`)、有货规格 (`in_stock_variants`)、规格明细 (`variants`)、主图与全部图片 (`main_image`/`image_urls`) 及上下架时间等；`Shopify 店铺评论采集` 共返回 16 个字段，另包含商品短名 (`product_handle`)、发布时间 (`created_at`) 与评论类型 (`review_type`) 等。*
+
+
+</Accordion>
+
+## 四、Shopify 数据接入、插件识别与收费常见问题
+
+**1. 批量查多家 Shopify 独立站大概多少钱？**
+
+商品按 <strong>0.003 元/款</strong>计费，评论按 <strong>0.01 元启动费 + 0.001 元/条</strong>计费。上面查 25 款商品 + 30 条评论总共只花了 <strong>0.115 元</strong>；一次对比 5 家独立站各 100 款商品和 200 条评论，接口费也只需要两三元。
+
+**2. 怎么知道一家独立站是不是 Shopify、装了哪个评论插件？**
+
+不需要提前人工排查。把域名交给 `Shopify 店铺评论采集` 并保持 `plugin` 为默认的 `auto`，Data App 会自动检测 10 种主流插件；若站点不是 Shopify 或暂不支持该插件，会明确返回状态提示。
+
+**3. 商品目录里的 0 元商品是怎么回事？**
+
+不少海外 DTC 独立站会把专题卡片、礼品卡或结账辅助项建在商品库里（常见类型为 `Content` 或价格为 0）。让 Agent 汇总价格带和折扣率前，先按“价格大于 0 且排除 Content”筛一遍即可。
+
+**4. 我用的是 Cursor 或 WorkBuddy，可以直接接入吗？**
+
+可以。豆包工作、千问办公、WorkBuddy 可通过内置连接器直接接入，Cursor、Claude Code、Codex、Kimi Work、OpenClaw 等支持 MCP 的 Agent 也能配置使用，免登录即可查数。
+
+## 五、接入 AI Agent，试查任意 Shopify 独立站
+
+点击 [Shopify 独立站商品](https://www.bazhuayu.com/apps/data_hunter/shopify-products) 或 [Shopify 店铺评论采集](https://www.bazhuayu.com/apps/data_gogetter/shopify-store-reviews) 可在网页端直接试用；按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 接好你的 AI Agent 后，复制下面这条指令即可先试查一家独立站：
+
+<div className="agent-prompt">
+
+```text
+请用八爪鱼 Data Hub 的「Shopify 独立站商品」和「Shopify 店铺评论采集」Data App，试查独立站「<换成你的目标域名，如 www.brooklinen.com>」：
+1. 获取前 10 款商品，列出商品编号、标题、类型、售价区间、原价和规格数，标出 0 元或 Content 占位记录；
+2. 自动识别评论插件并拉取最新 10 条评论，列出识别到的插件名、被评商品、星级、是否已验证买家和评论摘要。
+```
+
+</div>
+
+查完核对商品链接和评论插件名称即可确认数据可用。如果想把 5 家以上竞品独立站的折扣与低星痛点做系统横向对标，可以接着看配套实战指南 → <strong>[Shopify 独立站怎么对标竞品？用 AI Agent 对比折扣与低星反馈](/zh/insights/shopify-sku-reviews)</strong>。
+
+做跨境电商与独立站研究，也可延伸查看 [Amazon 数据能力](/zh/datahub/cases/ecommerce/amazon)、[TikTok Shop 数据能力](/zh/datahub/cases/ecommerce/tiktok-shop) 和 [Google Play & Trustpilot 口碑数据能力](/zh/datahub/cases/customer-feedback/google-play-trustpilot)。

@@ -1,0 +1,175 @@
+---
+title: "美客多与 Zalando 跨境电商数据：AI Agent 接入指南"
+sidebarTitle: "美客多 & Zalando"
+og:description: "八爪鱼 Data Hub 提供美客多（MX/BR/CL/CO/AR）与 Zalando（DE/UK/FR/IT/ES）2 款免登录 Data App，支持 AI Agent 批量拉取拉美与欧洲选品定价数据，附 40 款实测样例（0.540 元）与试查指令。"
+keywords: ["美客多爬虫", "Mercado Libre 商品抓取", "拉美跨境选品数据", "Zalando 爬虫", "欧洲时尚电商采集", "AI Agent 跨境电商 API", "八爪鱼 Data Hub"]
+---
+
+想从卷成红海的北美电商转向拉美和欧洲增量市场，让 AI Agent 一次拉出 <strong>美客多（Mercado Libre）</strong> 五国站点和 <strong>Zalando</strong> 欧洲五国的在售价格、折扣率与品牌格局，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>2 款</strong>现成 <strong>Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把拉美与欧洲本地电商搜索页封装好的免登录取数小工具：不用配当地网络、也不用逐国手动切站抄价格，把关键词和国家代码交给 Agent，就能拿回带本地币种现价、原价、折扣、包邮和品牌字段的结构化清单。
+
+![八爪鱼 Data Hub 中搜索「美客多」的 Data App 列表](/assets/datahub/cases/mercadolibre-zalando/01.png)
+
+*图：八爪鱼 Data Hub 中的美客多 Data App（搜索「Zalando」可找到对应的欧洲时尚电商 Data App）*
+
+## 一、能查到哪些美客多与 Zalando 跨境电商数据
+
+目前八爪鱼 Data Hub 提供 <strong>2 款</strong>免登录蓝海跨境电商 Data App，分别覆盖拉美第一综合电商美客多（墨西哥 `MX`、巴西 `BR`、智利 `CL`、哥伦比亚 `CO`、阿根廷 `AR`）与欧洲头部时尚平台 Zalando（德国 `DE`、英国 `UK`、法国 `FR`、意大利 `IT`、西班牙 `ES`），支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 2 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 拉美综合电商 | [美客多 Mercado Libre 拉美跨境商品选品与比价](https://www.bazhuayu.com/apps/biyu/mercadolibre-products-search) | 美客多 5 国站点（`MX / BR / CL / CO / AR`） | 西语/葡语或英文关键词 + 站点代码（最多 3 页 150 条去重商品） | 商品 ID、站点、标题、品牌、当地币种现价/原价/折扣率、5 分评分、评价数、包邮与现货标记、主图与链接 |
+| 欧洲时尚电商 | [Zalando 欧洲时尚服饰鞋包选品与定价情报](https://www.bazhuayu.com/apps/biyu/zalando-fashion-search) | Zalando 5 国站点（`DE / UK / FR / IT / ES`） | 英文或当地服饰关键词 + 站点代码（最多 3 页 90 条去重商品） | SKU 标识、排名、品牌、品名与配色、欧元/英镑现价/参考原价、特惠标记（`is_deal`）、赞助位标记、主图与链接 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+两款 Data App 分别对应「拉美综合消费品」和「欧洲垂类时尚服饰」，既可以针对单一区域做多国横比，也能并行评估不同海外市场的毛利空间：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>拉美多国 3C / 家居选品与开站评估</strong> | [美客多 Mercado Libre 拉美跨境商品选品与比价](https://www.bazhuayu.com/apps/biyu/mercadolibre-products-search) | 并行跑 `MX / BR / CL` 同一品类，对比折后价格带、包邮渗透率与头部品牌评价体量（深入拆解可看 [美客多与 Zalando 跨国定价实战](/zh/insights/latam-eu-pricing)） |
+| <strong>欧洲女装 / 鞋包定价与品牌格局摸底</strong> | [Zalando 欧洲时尚服饰鞋包选品与定价情报](https://www.bazhuayu.com/apps/biyu/zalando-fashion-search) | 统计目标国家站点的中位价、促销特惠标（`is_deal`）占比，识别平台自有品牌占坑比例 |
+| <strong>跨洲毛利测算与优先市场排序</strong> | [美客多拉美选品与比价](https://www.bazhuayu.com/apps/biyu/mercadolibre-products-search) + [Zalando 欧洲时尚选品情报](https://www.bazhuayu.com/apps/biyu/zalando-fashion-search) | 结合两站返回的当地币种售价与常规折扣深度，叠加头程与佣金，挑出毛利更健康的目标市场 |
+| <strong>监测促销锚点与赞助位竞争</strong> | [美客多拉美选品与比价](https://www.bazhuayu.com/apps/biyu/mercadolibre-products-search) / [Zalando 欧洲时尚选品情报](https://www.bazhuayu.com/apps/biyu/zalando-fashion-search) | 观察划线原价折扣幅度、免运费门槛与赞助位（`is_sponsored`）比例，给新品定好促销余量 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>拉美站点优先用西语或葡语搜词</strong>：查墨西哥、智利、哥伦比亚、阿根廷站点用西班牙语（如 `audifonos bluetooth`），查巴西站用葡萄牙语（如 `fone bluetooth`），比纯英文词的热销相关度高很多。
+- <strong>注意无原价商品的字段表现</strong>：两平台上部分新品或苹果等硬通货不挂划线折扣，此时 `original_price` 和 `discount_pct` 会返回空值，统计平均折扣率时让 AI Agent 只针对有原价的商品计算即可。
+- <strong>把平台自有品牌单独拎出来看</strong>：Zalando 德国站等欧洲站点里，自有品牌（如 `Anna Field by Zalando`）往往占据较高曝光席位，出海品牌定价时建议把平台自营基础款与独立设计款分开对标。
+
+## 三、美客多与 Zalando 实测样例：多国价格与商品列表返回
+
+为了验证跨洲并行取数的速度和字段完整度，我们同时发起两次测试：在美客多墨西哥站（`MX`）检索 `audifonos bluetooth`（蓝牙耳机）前 20 款，在 Zalando 德国站（`DE`）检索 `dress`（连衣裙）前 20 款。两路并行共返回 <strong>40 款</strong>去重商品，实际等待约 <strong>1.79 分钟</strong>，总费用 <strong>0.540 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [美客多 Mercado Libre 拉美跨境商品选品与比价](https://www.bazhuayu.com/apps/biyu/mercadolibre-products-search) | 墨西哥站 `MX`，关键词 `audifonos bluetooth`，20 款 | 20 款 | 约 1.56 分钟 | 0.240 元 |
+| [Zalando 欧洲时尚服饰鞋包选品与定价情报](https://www.bazhuayu.com/apps/biyu/zalando-fashion-search) | 德国站 `DE`，关键词 `dress`，20 款 | 20 款 | 约 0.18 分钟 | 0.300 元 |
+| <strong>合计</strong> | <strong>2 款 Data App 并行</strong> | <strong>40 款</strong> | <strong>并行等待约 1.79 分钟</strong> | <strong>0.540 元</strong> |
+
+</div>
+
+从实测分布看，美客多墨西哥站 20 款耳机售价区间为 <strong>124.00–2,999.00 墨西哥比索</strong>（中位价 <strong>339.01 墨西哥比索</strong>），<strong>19/20 款（95%）挂出划线折扣</strong>，<strong>19/20 款（95%）支持免运费</strong>；Zalando 德国站 20 款连衣裙售价区间为 <strong>21.69–161.95 欧元</strong>（中位价 <strong>44.99 欧元</strong>），<strong>9/20 款（45%）带有 `is_deal: true` 促销特惠标</strong>，平台自有品牌 `Anna Field by Zalando` 占了 <strong>5/20 席（25%）</strong>。
+
+### 美客多墨西哥站多形态样例（20 款中节选 4 款）
+
+下表覆盖大牌畅销款、无折扣高价标品、不包邮低价引流款以及十万级评价爆款四类典型记录，字段严格取自原始返回：
+
+<div className="dh-article-table">
+
+| 商品 ID (`item_id`) | 品牌 (`brand`) | 商品标题原文 (`title`) | 现价 / 原价 / 折扣 | 评分 / 评价数 | 包邮 (`free_shipping`) | 原链接 |
+| :---: | --- | --- | :---: | :---: | :---: | --- |
+| `MLM39962085` | Xiaomi | Xiaomi Auriculares Inalámbricos Redmi Buds 6 Play Negro... | 399.00 / 598.00 墨西哥比索（63%） | 4.8 / 274,975 | 是 | [美客多商品页](https://www.mercadolibre.com.mx/xiaomi-auriculares-inalambricos-redmi-buds-6-play-negro-reduccion-de-ruido-con-ia-ligeros-reproduccion-36h-driver-dinamico-de-10mm-bluetooth-54-cinco-modos-de-ecualizacion-ipx4/p/MLM39962085) |
+| `MLM24028629` | Anker | Audifonos Inalambricos Bluetooth, Soundcore P20i by Anker... | 338.01 / 649.00 墨西哥比索（47%） | 4.9 / 58,155 | 是 | [美客多商品页](https://www.mercadolibre.com.mx/audifonos-inalambricos-bluetooth-soundcore-p20i-by-anker-con-microfono-tws-earbuds-in-ear-drivers-10mm-graves-potentes-30h-de-reproduccion-carga-rapida-2-mics-ia-app-22-eq-ipx5-bt-53-negro/p/MLM24028629) |
+| `MLM69066692` | Lenovo | Audífonos In-ear Lenovo EA166 Bluetooth 5.4 Inalámbricos... | 200.00 / 700.00 墨西哥比索（71%） | 4.7 / 3,085 | 否 | [美客多商品页](https://www.mercadolibre.com.mx/audifonos-in-ear-lenovo-ea166-bluetooth-54-inalambricos-con-baja-latencia-y-cancelacion-de-ruido-en-llamadas/p/MLM69066692) |
+| `MLM1077831584` | Apple | Apple AirPods 5 - Distribuidor Autorizado | 2,999.00 墨西哥比索（无划线价） | 4.8 / 1,131 | 是 | [美客多商品页](https://www.mercadolibre.com.mx/apple-airpods-5-distribuidor-autorizado/p/MLM1077831584) |
+
+</div>
+
+### Zalando 德国站多形态样例（20 款中节选 4 款）
+
+下表覆盖快时尚正价入门款、Zalando 自有品牌特惠款、中端礼服正价款以及轻奢高价促销款四类典型记录：
+
+<div className="dh-article-table">
+
+| 排名 (`position`) | 品牌 (`brand`) | 商品标题原文 (`title`) | 现价 / 原价 | 促销标 (`is_deal`) | 原链接 |
+| :---: | --- | --- | :---: | :---: | --- |
+| 1 | Bershka | BARDOT NECKLINE - MINI DRESS - Jerseykleid - black | 25.99 欧元（正价） | 否 | [Zalando 商品页](https://www.zalando.de/bershka-jerseykleid-black-bej21c21a-q11.html) |
+| 2 | Anna Field by Zalando | Freizeitkleid - black/white | 38.89 / 42.99 欧元 | 是 | [Zalando 商品页](https://www.zalando.de/anna-field-freizeitkleid-blackwhite-an621c2bd-q11.html) |
+| 4 | BY IC | ANDREAIC - Ballkleid - navy | 74.99 欧元（正价） | 否 | [Zalando 商品页](https://www.zalando.de/by-ic-andreaic-maxikleid-navy-byw21c00k-k11.html) |
+| 20 | AllSaints | DELTA DRESS - Cocktailkleid/festliches Kleid - black | 161.95 / 179.95 欧元 | 是 | [Zalando 商品页](https://www.zalando.de/allsaints-delta-dress-cocktailkleidfestliches-kleid-black-a0q21c0g4-q11.html) |
+
+</div>
+
+*其余核心字段说明：美客多完整返回 18 个字段，另含 `id`、`site`、`currency`、`in_stock`、`image_url`、`position`、`collected_at`；Zalando 完整返回 14–15 个字段，另含 `id`、`sku_slug`、`site`、`currency`、`is_sponsored`、`image_url`、`discount_pct` 等字段。*
+
+<Accordion title={"查看原始 JSON 返回示例（美客多墨西哥站 / Zalando 德国站）"}>
+
+
+```json
+{
+  "mercadolibre_mx": {
+    "item_id": "MLM24028629",
+    "site": "MX",
+    "brand": "Anker",
+    "title": "Audifonos Inalambricos Bluetooth, Soundcore P20i by Anker...",
+    "price": 338.01,
+    "original_price": 649.0,
+    "discount_pct": 47,
+    "currency": "MXN",
+    "rating": 4.9,
+    "review_count": 58155,
+    "free_shipping": true,
+    "in_stock": true
+  },
+  "zalando_de": {
+    "position": 2,
+    "site": "DE",
+    "brand": "Anna Field by Zalando",
+    "title": "Freizeitkleid - black/white",
+    "price": 38.89,
+    "original_price": 42.99,
+    "currency": "EUR",
+    "is_deal": true,
+    "is_sponsored": false
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、美客多与 Zalando 数据接入与收费常见问题
+
+**1. 调用这两款跨境电商 Data App 怎么计费？无结果会收费吗？**
+
+按实际成功返回的商品条数以人民币透明计费：美客多 <strong>0.012 元/条</strong>，Zalando <strong>0.015 元/条</strong>。本次双洲合计拉取 40 款商品总费用 <strong>0.540 元</strong>；查询无结果或失败时不计费。
+
+**2. 美客多和 Zalando 分别支持哪些国家？币种会自动换算吗？**
+
+美客多支持 `MX / BR / CL / CO / AR` 五国站点，Zalando 支持 `DE / UK / FR / IT / ES` 五国站点。接口会原样返回当地币种（如 `MXN`、`EUR`、`GBP`），方便 AI Agent 按当日汇率统一折算成人民币或美元对比。
+
+**3. 能不能一次把拉美多个国家或欧洲多个国家合起来比价？**
+
+可以。让 AI Agent 并行传入多个站点代码（例如同时跑美客多 `MX`、`BR`、`CL`，或同时跑 Zalando `DE`、`FR`、`UK`），一两分钟就能拼出同一品类在多国的定价与折扣差异表。
+
+**4. 需要注册拉美或欧洲本地账号吗？支持哪些 AI Agent？**
+
+全程免登录，无需配置当地账号。支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，同时支持 MCP、API 和网页端调用。
+
+## 五、接入 AI Agent，试查美客多或 Zalando 跨境商品
+
+- <strong>直达官方 Data App</strong>：[美客多 Mercado Libre 拉美跨境商品选品与比价](https://www.bazhuayu.com/apps/biyu/mercadolibre-products-search) · [Zalando 欧洲时尚服饰鞋包选品与定价情报](https://www.bazhuayu.com/apps/biyu/zalando-fashion-search)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标品类词与国家代码即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的美客多与 Zalando Data App：
+1. 在美客多墨西哥站（MX）搜索 audifonos bluetooth 前 20 款，统计比索价格区间、中位价、折扣率与包邮占比；
+2. 在 Zalando 德国站（DE）搜索 dress 前 20 款，统计欧元中位价、特惠占比与出现次数最多的 Top 3 品牌；
+3. 换算成人民币价格带，列出每站最具代表性的 3 款高评分或高性价比单品链接。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：在 Zalando 返回里，正价商品的 `original_price` 为空属于正常现象；统计美客多价格带时，建议把苹果等高价标品与百元比索白牌款分层看，避免中位价与均价产生误导。
+- <strong>深入分析与关联平台</strong>：
+  - 完整跨国定价与毛利测算方法，见 [美客多与 Zalando 跨境定价：用 AI Agent 分别对标拉美与欧洲售价](/zh/insights/latam-eu-pricing)
+  - 延伸查看其他跨境电商平台接入：[亚马逊数据能力](/zh/datahub/cases/ecommerce/amazon) · [速卖通数据能力](/zh/datahub/cases/ecommerce/aliexpress) · [Lazada 数据能力](/zh/datahub/cases/ecommerce/lazada)

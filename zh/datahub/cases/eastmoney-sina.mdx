@@ -1,0 +1,173 @@
+---
+title: "东方财富与新浪财经 A 股投研数据：AI Agent 接入指南"
+sidebarTitle: "东方财富 & 新浪财经"
+og:description: "八爪鱼 Data Hub 提供覆盖 A 股财报三表、逐日资金流、东方财富股吧、公告与新浪财经机构评级的免登录 Data App，附宁德时代 vs 比亚迪 174 条实测样例（账面 0.5016 元）与试查指令。"
+keywords: ["东方财富爬虫", "东方财富股吧抓取", "A股财报数据接口", "主力资金流采集", "新浪财经机构评级抓取", "AI Agent A股投研", "八爪鱼 Data Hub"]
+---
+
+跟踪沪深北 A 股龙头标的时，想让 AI Agent 一次拼齐 <strong>东方财富</strong> 的财务三表、公告与股吧散户讨论，再叠加上 <strong>新浪财经</strong> 的逐日超大单/大单资金流和最新券商评级，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的现成 <strong>A 股投研 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把东方财富和新浪财经的公开财报、资金流、公告 PDF、龙虎榜、股吧和研报评级封装好的免登录取数小工具：把股票代码和日期范围发给 Agent，就能拿回带首次公告日和分单金额的结构化表格，不用手动跨好几个财经客户端导数据。
+
+![八爪鱼 Data Hub 中搜索「东方财富」的 Data App 列表](/assets/datahub/cases/eastmoney-sina/01.png)
+
+*图：八爪鱼 Data Hub 中的东方财富相关 Data App（搜索「新浪财经」可找到对应的机构评级与国内快讯 Data App）*
+
+## 一、能查到哪些东方财富与新浪财经 A 股数据
+
+目前八爪鱼 Data Hub 提供 <strong>18+ 款</strong>免登录东方财富与新浪财经 A 股投研 Data App，下表梳理最核心的 <strong>8 款常用能力</strong>，覆盖「基本面财报」「资金面分单流向与主力排行」「事件面公告与龙虎榜」「情绪面股吧」以及「机构面券商评级与财经快讯」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 核心 8 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 基本面财报 | [A 股财务报表](https://www.bazhuayu.com/apps/data_hunter/cn-stock-financials) | 沪深北全市场 A 股（东方财富源） | 最多 50 只股票代码或指定报告期、累计/单季 | 营收及同比、归母净利、扣非净利、EPS、毛利率、ROE、资产负债率、首次公告日 `notice_date` |
+| 逐日资金流 | [A 股资金流向](https://www.bazhuayu.com/apps/data_hunter/cn-stock-moneyflow) | 个股逐日分单买卖（新浪财经源） | 最多 50 只股票、起止日期（最早 2010 年，最多 5 万条） | 收盘价、涨跌幅、换手率、总净流入、超大单/大单/小单/散单各自净流入与成交额 |
+| 主力排行 | [A 股主力资金流向](https://www.bazhuayu.com/apps/data_hunter/cn-stock-main-fund-flow) | 全市场/行业主力排行（东方财富源） | 市场或行业筛选条件 | 排名、交易日、股票代码、主力净流入额与占比 |
+| 散户情绪 | [东方财富股吧帖子](https://www.bazhuayu.com/apps/CrawlWorker/guba-posts) | 个股股吧讨论热度与舆情 | 1–5 只股票代码、起止日期、关键词、是否读正文（最多 3,000 帖） | 帖子 ID、股吧名、帖子类型、标题、作者、发布时间、阅读/评论/转发数 |
+| 机构评级 | [新浪财经-最新投资评级采集](https://www.bazhuayu.com/apps/SpiderByte/sina-investment-rating) | 每日最新券商研报与目标价 | 翻页数（每页 40 条，最多 50 页） | 评级日期、股票代码与名称、行业、最新评级、目标价、券商机构、分析师、最新价 |
+| 上市公告 | [A 股上市公司公告](https://www.bazhuayu.com/apps/data_hunter/cn-stock-announcements) | 财报/回购/减持等公告正文 | 股票代码或关键词、分类、交易所、日期 | 公告 ID、公司名、标题、发布日、公告 PDF 转 Markdown 正文 |
+| 席位明细 | [A 股龙虎榜](https://www.bazhuayu.com/apps/data_hunter/cn-stock-billboard) | 游资与机构营业部明细 | 交易日或股票代码 | 交易日、股票代码、上榜原因、买卖前五营业部金额 |
+| 财经快讯 | [新浪财经-国内新闻采集](https://www.bazhuayu.com/apps/slzc81gz/sina-news-app) | 国内宏观与产业新闻 | 翻页次数 | 分类、标题、发布时间、标签、原文链接 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+把基本面、资金面、情绪面和机构面四类 Data App 并行组合，几毛钱就能帮投研和量化团队完成一次多维标的体检：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>细分赛道多公司财报体检与筹码背离监测</strong> | [A 股财务报表](https://www.bazhuayu.com/apps/data_hunter/cn-stock-financials) + [A 股资金流向](https://www.bazhuayu.com/apps/data_hunter/cn-stock-moneyflow) + [东方财富股吧帖子](https://www.bazhuayu.com/apps/CrawlWorker/guba-posts) + [新浪财经最新投资评级](https://www.bazhuayu.com/apps/SpiderByte/sina-investment-rating) | 对比同赛道龙头的营收利润增速、毛利率与 ROE，同时交叉核对近月超大单流向与股吧讨论热度（深入拆解可看 [A 股财报体检与资金情绪背离监测实战](/zh/insights/ai-stock-analysis)） |
+| <strong>收盘后自选股资金异动与公告日更简报</strong> | [A 股资金流向](https://www.bazhuayu.com/apps/data_hunter/cn-stock-moneyflow) + [A 股上市公司公告](https://www.bazhuayu.com/apps/data_hunter/cn-stock-announcements) | 30 只自选股每天收盘后拉资金流与最新公告正文，单日数据成本仅约 0.02 元 |
+| <strong>追踪每日券商聚焦行业与目标价变动</strong> | [新浪财经-最新投资评级采集](https://www.bazhuayu.com/apps/SpiderByte/sina-investment-rating) | 拉取最新 1–3 页券商研报评级，汇总最活跃券商与高频覆盖行业 |
+| <strong>复盘异动妖股席位与散户情绪拐点</strong> | [A 股龙虎榜](https://www.bazhuayu.com/apps/data_hunter/cn-stock-billboard) + [东方财富股吧帖子](https://www.bazhuayu.com/apps/CrawlWorker/guba-posts) | 对照游资/机构营业部净买入与股吧发帖、阅读量飙升节点（注：公开数据仅用于研究分析，不构成投资建议） |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>保持资金流数据来源一致</strong>：`A 股资金流向` 来自新浪财经（拆分超大单/大单/小单/散单），`A 股主力资金流向` 来自东方财富，两家大单划分算法不同，横向比较多只股票时只选用同一款即可。
+- <strong>多只热门股查股吧建议分开跑或调高上限</strong>：`东方财富股吧帖子` 的 `max_items` 是整次运行的总条数上限，热门股单只发帖极多，分开逐股调用能保证每只股票样本量均衡，并记得剔除以 `未查询-` 开头的说明行。
+- <strong>历史回测认准 `notice_date`（首次公告日）</strong>：`A 股财务报表` 同时返回 `notice_date` 和更新日，做历史财务因子分析时务必以首次公告日为准，避免使用未来信息。
+
+## 三、东方财富与新浪财经实测样例：财报、资金流与股吧返回
+
+为了验证四维交叉投研的取数速度和字段精度，我们以新能源双雄 <strong>宁德时代（`300750.SZ`）</strong> 和 <strong>比亚迪（`002594.SZ`）</strong> 为例，并行拉取近 4 期财报（8 期）、近 23 个交易日逐日资金流（46 条）、两股股吧各 40 帖（80 帖）以及新浪最新 1 页机构评级（40 条）。共返回 <strong>174 条</strong>有效记录，账面费用 <strong>0.5016 元</strong>（含促销抵扣实付 <strong>0.4206 元</strong>）。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 账面费用 |
+| --- | --- | :---: | :---: | :---: |
+| [A 股财务报表](https://www.bazhuayu.com/apps/data_hunter/cn-stock-financials) | `300750.SZ`、`002594.SZ` 近 4 期指标+利润表 | 8 期（16 表·期） | 约 0.06 分钟 | 0.0160 元 |
+| [A 股资金流向](https://www.bazhuayu.com/apps/data_hunter/cn-stock-moneyflow) | 两股 `2026-11-25` 至 `12-25` 逐日分单流向 | 46 条（各 23 日） | 约 0.06 分钟 | 0.0046 元 |
+| [东方财富股吧帖子](https://www.bazhuayu.com/apps/CrawlWorker/guba-posts) | `300750` 40 帖 + `002594` 40 帖 | 80 帖 | 约 0.06–0.12 分钟/次 | 0.0810 元（抵扣后 0 元） |
+| [新浪财经-最新投资评级采集](https://www.bazhuayu.com/apps/SpiderByte/sina-investment-rating) | 最新机构评级第 1 页 | 40 条（39 买入 + 1 增持） | 约 0.10 分钟 | 0.4000 元 |
+| <strong>合计</strong> | <strong>4 款 Data App · 5 次调用</strong> | <strong>174 条有效记录</strong> | <strong>并行等待约 1.15 分钟</strong> | <strong>账面 0.5016 元（实付 0.4206 元）</strong> |
+
+</div>
+
+### 财报与逐日资金流样例（节选）
+
+*注：原始接口营收、净利与资金净流入金额单位均为「元」，下表已换算为「亿元」便于阅读：*
+
+<div className="dh-article-table">
+
+| 数据维度 | 标的 | 日期 / 报告期 | 核心指标真实返回 |
+| --- | --- | :---: | --- |
+| A 股财务报表 | 宁德时代（`300750.SZ`） | 2026 三季报 | 营收 <strong>4,421.37 亿元</strong>（同比 +56.19%）、归母净利 <strong>645.30 亿元</strong>（+31.60%）、毛利率 22.72%、ROE 17.64% |
+| A 股财务报表 | 比亚迪（`002594.SZ`） | 2026 三季报 | 营收 <strong>5,663.04 亿元</strong>（同比 +0.0%）、归母净利 <strong>223.45 亿元</strong>（-4.2%）、毛利率 18.52%、ROE 8.72% |
+| A 股资金流向 | 宁德时代（`300750.SZ`） | `2026-12-25` | 收盘 206.40 元（0.00%），当日净流入 <strong>+4.19 亿元</strong>（近 23 日累计净流出 -13.82 亿元） |
+| A 股资金流向 | 宁德时代（`300750.SZ`） | `2026-12-24` | 收盘 206.41 元（-1.58%），当日净流入 <strong>-5.30 亿元</strong> |
+
+</div>
+
+### 东方财富股吧与新浪机构评级样例（节选）
+
+<div className="dh-article-table">
+
+| 来源 | 标的 | 标题或最新评级原文 | 补充字段（机构/日期） |
+| --- | --- | --- | --- |
+| 东方财富股吧 | 比亚迪（`002594`） | 方程豹钛7案迎来重大利好｜荷兰法院驳回捷豹路虎相关临时禁令诉求 | 资讯/热议帖（40 帖总阅读 2,674） |
+| 东方财富股吧 | 宁德时代（`300750`） | 150建仓，拭目以待 | 散户观点帖（40 帖总阅读 4,757） |
+| 新浪机构评级 | 航发动力（`600893`） | 买入 | 长江证券 · `2026-12-25` |
+| 新浪机构评级 | 中航西飞（`000768`） | 买入 | 长江证券 · `2026-12-25` |
+
+</div>
+
+*其余核心字段说明：财报完整返回 27 个字段（含 `notice_date`、`deduct_parent_netprofit`、`debt_asset_ratio`）；资金流完整返回 24 个字段（含 `turnover_rate_pct`、`super_large_net_yuan`、`large_net_yuan`）；机构评级完整返回 14 个字段（含 `industry`、`analyst`、`target_price`、`summary_url`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（财报 / 资金流）"}>
+
+
+```json
+{
+  "financial_item": {
+    "stock_code": "300750.SZ",
+    "stock_name": "宁德时代",
+    "report_date": "2026-09-30",
+    "report_type": "三季报",
+    "notice_date": "2026-10-21",
+    "revenue": 442137424000.0,
+    "revenue_yoy": 56.1926,
+    "parent_netprofit": 64530063000.0,
+    "roe_weighted": 17.64,
+    "gross_margin": 22.7175
+  },
+  "moneyflow_item": {
+    "trade_date": "2026-12-25",
+    "stock_code": "300750.SZ",
+    "close_price": 206.4,
+    "change_pct": 0.0,
+    "net_inflow_yuan": 418978324.98
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、A 股投研数据接入与收费常见问题
+
+**1. 调用这组 A 股投研 Data App 贵吗？**
+
+极其便宜：逐日资金流低至 <strong>0.0001 元/条</strong>，财报 <strong>0.001 元/张表·期</strong>，公告 <strong>0.0005 元/条</strong>，股吧 <strong>0.001 元/帖</strong>，新浪机构评级 <strong>0.01 元/条</strong>。本次四维拉取 174 条有效数据账面仅 <strong>0.5016 元</strong>，失败或无数据项不收费。
+
+**2. 财报和资金流返回的金额为什么数字特别长？**
+
+`revenue`、`parent_netprofit` 和 `net_inflow_yuan` 统一采用「元」作为原始精确单位，让 AI Agent 在出报表时除以 `1e8`（亿元）或 `1e4`（万元）展示即可，避免二次换算丢失精度。
+
+**3. 需要东方财富 Choice、Wind 账号或登录股吧吗？**
+
+不需要。全部核心 Data App 均免登录读取公开披露的财报、资金流、公告与股吧帖子，无需额外购买金融终端账号。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查 A 股公司财报与资金数据
+
+- <strong>直达核心 Data App</strong>：[A 股财务报表](https://www.bazhuayu.com/apps/data_hunter/cn-stock-financials) · [A 股资金流向](https://www.bazhuayu.com/apps/data_hunter/cn-stock-moneyflow) · [东方财富股吧帖子](https://www.bazhuayu.com/apps/CrawlWorker/guba-posts) · [新浪财经-最新投资评级采集](https://www.bazhuayu.com/apps/SpiderByte/sina-investment-rating) · [A 股上市公司公告](https://www.bazhuayu.com/apps/data_hunter/cn-stock-announcements)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的自选股代码即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 A 股财务报表、A 股资金流向 与 东方财富股吧帖子 Data App：
+1. 获取 300750.SZ（宁德时代）与 002594.SZ（比亚迪）最近 4 期主要财务指标，金额统一换算为亿元；
+2. 获取两股近 20 个交易日的逐日超大单与总净流入，对比股价涨跌与累计资金方向；
+3. 分别拉取两股各 30 条最新股吧帖子，汇总散户热议焦点（仅作公开数据整理，不构成投资建议）。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：跨标的对比时，检查每只股票的资金流交易日条数是否一致、股吧样本里是否剔除了说明行，就能确保对比表完全公平。
+- <strong>深入分析与关联平台</strong>：
+  - 完整赛道财报体检与资金情绪背离监测方法，见 [A 股财报与资金流向怎么跟踪？用 AI Agent 监测同行业指标变化](/zh/insights/ai-stock-analysis)
+  - 延伸查看其他企业研究与资讯平台接入：[Crunchbase 与 Google Patents 投研专利能力](/zh/datahub/cases/crunchbase-patents) · [全网新闻与网页正文能力](/zh/datahub/cases/public-opinion/news) · [政府采购与招投标商机能力](/zh/datahub/cases/gov-procurement)

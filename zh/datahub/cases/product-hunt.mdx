@@ -1,0 +1,159 @@
+---
+title: "Product Hunt 排行榜与新品趋势数据：AI Agent 接入指南"
+sidebarTitle: "Product Hunt"
+og:description: "八爪鱼 Data Hub 提供免登录 Product Hunt 排行榜 Data App，支持 AI Agent 按日/周/月及细分话题拉取新品排名、票数、标语与官网链接，附 26 条实测样例（0.052 元）与试查指令。"
+keywords: ["Product Hunt 爬虫", "Product Hunt 榜单抓取", "Product Hunt 新品数据导出", "AI 产品趋势监测", "Product Hunt API", "AI Agent 新品雷达", "八爪鱼 Data Hub"]
+---
+
+AI 产品经理、出海增长团队或早期科技投资人想每天追踪海外最新打榜产品、统计一周内各赛道占比，或者拆解高票新品的首屏卖点标语，可以直接让 AI Agent 调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>Product Hunt 排行榜 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把 Product Hunt 日榜、周榜、月榜和细分话题榜单封装好的免登录取数小工具：不用申请开发者凭证或手动翻页抄链接，把榜单周期、日期和话题交给 Agent，不到半分钟就能把排名、点赞、评论、话题标签和官网地址整齐导成表。
+
+![八爪鱼 Data Hub 中搜索「Product Hunt」的 Data App 列表](/assets/datahub/cases/product-hunt/01.png)
+
+*图：八爪鱼 Data Hub 中的 Product Hunt 排行榜 Data App*
+
+## 一、能查到哪些 Product Hunt 榜单与新品数据
+
+目前八爪鱼 Data Hub 提供 <strong>1 款</strong>免登录核心 Data App（`Product Hunt 排行榜`），覆盖 Product Hunt 太平洋时间下的日榜（`daily`）、周榜（`weekly`）、月榜（`monthly`）精选新品排行及日榜细分话题筛选，单次最多拉取前 <strong>100 名</strong>，按实际返回条数透明计费（<strong>0.002 元/条</strong>，失败不收费），支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 1 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入参数与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 海外新品榜单 | [Product Hunt 排行榜](https://www.bazhuayu.com/apps/CrawlWorker/producthunt-leaderboard) | 日榜 / 周榜 / 月榜（太平洋时间）及日榜话题 | 周期 `period`、日期 `date`、日榜话题 `topic`、条数 `max_items`（最多 100） | 总榜排名（`rank`）、话题内排名（`topic_rank`）、发布 ID、产品名、一句话卖点（`tagline`）、简介、所属话题、点赞数、评论数、评分、发布页链接、官网链接 |
+
+</div>
+
+## 二、适用业务场景与参数技巧
+
+只靠这一款 Data App，只要灵活切换 `period`、`date` 和 `topic` 三个参数，就能同时覆盖日常盯盘、垂直赛道追踪和周期复盘：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐参数组合 | 核心看什么 |
+| --- | --- | --- |
+| <strong>每日科技新品简报与早期项目雷达</strong> | `period: "daily"` + `date` 留空（自动取昨日定型榜）+ `max_items: 20–50` | 看前一日最终排定的头部新品名单、点赞评论比、一句话定位与官网链接，沉淀每日新品库 |
+| <strong>AI / 开发工具 / 设计工具垂直赛道盯盘</strong> | `period: "daily"` + `topic: "artificial-intelligence"`（或 `developer-tools` / `design-tools`） | 同时对比 `rank`（全站总榜位次）与 `topic_rank`（赛道内位次），快速筛出垂类黑马 |
+| <strong>周度 / 月度赛道占比与爆品文案复盘</strong> | `period: "weekly"` 或 `"monthly"` + 目标周期内任意 `date` + `topic` 留空 + `max_items: 50–100` | 统计周期内各话题占比、点赞门槛与高频 `tagline` 句式，反哺自家产品出海落地页与发布策略 |
+
+</div>
+
+**使用时的实用技巧：**
+
+- <strong>只有日榜支持 `topic` 筛选</strong>：Product Hunt 官方只在日榜提供话题分榜，调用周榜（`weekly`）或月榜（`monthly`）时须将 `topic` 留空，拿到全榜后再按返回的 `topics` 标签字段做二次归类。
+- <strong>想要稳定可比的排名，避免查“当天”</strong>：Product Hunt 榜单按美国太平洋时间结算，当天榜单仍处于实时投票期；日常自动化任务建议把 `date` 留空（自动拉昨天已定型榜单）或指定历史日期。
+- <strong>`topic` 按官方 URL slug 填写</strong>：例如人工智能填 `artificial-intelligence`、开发者工具填 `developer-tools`、设计工具填 `design-tools`，不要填带空格的展示名。
+
+## 三、Product Hunt 实测样例：榜单新品、票数与话题标签返回
+
+为了验证全站周榜与垂直赛道日榜的组合拉取效果，我们并行调用 `Product Hunt 排行榜` 拉取了 <strong>2026-12-21 周榜前 20 名</strong>与 <strong>2026-12-24 `artificial-intelligence` 话题日榜 6 款新品</strong>，共获取 <strong>26 条</strong>完整记录，合计耗时约 <strong>0.34 分钟</strong>，总费用仅 <strong>0.052 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Product Hunt 排行榜](https://www.bazhuayu.com/apps/CrawlWorker/producthunt-leaderboard) | `period: "weekly"`、`date: "2026-12-21"`、`max_items: 20` | 20 款周榜新品 | 约 0.17 分钟 | 0.040 元 |
+| [Product Hunt 排行榜](https://www.bazhuayu.com/apps/CrawlWorker/producthunt-leaderboard) | `period: "daily"`、`date: "2026-12-24"`、`topic: "artificial-intelligence"` | 6 款 AI 话题日榜新品 | 约 0.17 分钟 | 0.012 元 |
+| <strong>合计</strong> | <strong>2 次并行调用</strong> | <strong>26 条新品记录</strong> | <strong>约 0.34 分钟</strong> | <strong>0.052 元</strong> |
+
+</div>
+
+周榜前 20 名中，带 `Artificial Intelligence` 标签的产品达 <strong>15 款（75.0%）</strong>、`Developer Tools` 达 <strong>9 款（45.0%）</strong>、`Design Tools` 占 <strong>5 款（25.0%）</strong>，点赞分布在 <strong>138–344</strong> 之间（均值 <strong>211.3</strong>）。
+
+### 全站周榜前 5 名返回样例（20 款中节选）
+
+<div className="dh-article-table">
+
+| 排名 (`rank`) | 产品名称 (`name`) | 点赞 / 评论 | 所属话题 (`topics`) | 一句话卖点 (`tagline`) |
+| :---: | --- | :---: | --- | --- |
+| 1 | `Shop Honestly` | 344 / 102 | Chrome Extensions, E-Commerce, Shopping | Honest reviews from social media, right where you shop |
+| 2 | `Playyy` | 299 / 41 | Design Tools, Marketing, Artificial Intelligence | Create editable designs, decks & sites on one AI canvas |
+| 3 | `Claude Opus 5.6` | 292 / 12 | Design Tools, Developer Tools, Artificial Intelligence | Anthropic's new model for coding, design and 3D builds |
+| 4 | `Recupra` | 259 / 43 | SaaS, Artificial Intelligence, Health | Win back the revenue your clinic loses to empty slots |
+| 5 | `Mistral 5` | 257 / 6 | Developer Tools, Artificial Intelligence | Open-weight frontier models for agentic and coding workloads |
+
+</div>
+
+### AI 话题日榜返回样例（2026-12-24 全部 6 款）
+
+<div className="dh-article-table">
+
+| 总榜 / 话题排名 | 产品名称 (`name`) | 点赞 / 评论 | 一句话卖点 (`tagline`) |
+| :---: | --- | :---: | --- |
+| 总榜 1 / 话题 1 | `21st` | 250 / 34 | Teach your coding agent your design taste |
+| 总榜 4 / 话题 2 | `n8n Werk` | 162 / 3 | Run coding agents and bots in one open-source workspace |
+| 总榜 5 / 话题 3 | `Fastdive` | 117 / 13 | Talk to your Mac: it sees your screen and does the work |
+| 总榜 6 / 话题 4 | `ChatGPT Dot for Meetings` | 114 / 5 | An AI meeting assistant that acts on your next steps |
+| 总榜 7 / 话题 5 | `Railway Express` | 109 / 5 | Give every coding agent its own copy of your cloud stack |
+| 总榜 12 / 话题 6 | `Roblox Build` | 93 / 2 | Describe a game and Roblox builds it, right on your phone |
+
+</div>
+
+*注：每条记录完整返回 17 个非空字段，除上表列项外另含 `post_id`、`description`、`reviews_rating`、`post_url`、`website_url`、`thumbnail_url`、`featured_at`、`created_at` 等。*
+
+<Accordion title={"查看原始 JSON 返回示例（AI 话题日榜第 1 名）"}>
+
+
+```json
+{
+  "rank": 1,
+  "topic_rank": 1,
+  "post_id": "1379328",
+  "name": "21st",
+  "tagline": "Teach your coding agent your design taste",
+  "topics": "Design Tools, Developer Tools, Artificial Intelligence",
+  "votes_count": 250,
+  "comments_count": 34,
+  "reviews_rating": 5,
+  "post_url": "https://www.producthunt.com/products/21st-dev-the-npm-for-design-engineers",
+  "leaderboard_period": "daily",
+  "leaderboard_date": "2026-12-24",
+  "leaderboard_topic": "artificial-intelligence"
+}
+```
+
+
+</Accordion>
+
+## 四、Product Hunt 数据接入与收费常见问题
+
+**1. 调用 Product Hunt 排行榜 Data App 费用怎么算？**
+
+按实际返回的新品记录数透明计费，单条仅 <strong>0.002 元</strong>（失败不计费）。本次共获取 26 条周榜与 AI 话题日榜数据仅花 <strong>0.052 元</strong>；即便拉满单次上限 100 条月榜数据，也只需要 <strong>0.20 元</strong>。
+
+**2. 为什么在周榜或月榜模式下传 `topic` 会报错？**
+
+Product Hunt 官方榜单仅在日榜（`daily`）维度支持按话题筛选；查询周榜或月榜时将 `topic` 留空，拿到完整列表后再让 Agent 按 `topics` 字段筛选目标赛道即可。
+
+**3. 为什么拉当天日榜时票数偏少且过一小时就变了？**
+
+榜单日期按太平洋时间统计，当日榜单仍处于实时打榜投票期；如需稳定可复盘的最终名次和票数，建议把 `date` 留空（自动取前一天已结榜数据）或指定历史日期。
+
+**4. 支持哪些 AI Agent 接入？需要配置 Product Hunt 开发者 Token 吗？**
+
+不需要自备 Token 或登录账号。支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也支持 MCP、API 或网页端直接调用。
+
+## 五、接入 AI Agent，试查 Product Hunt 最新榜单
+
+- <strong>直达官方 Data App</strong>：[Product Hunt 排行榜](https://www.bazhuayu.com/apps/CrawlWorker/producthunt-leaderboard)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你关注的日期或话题即可试查：
+
+<div className="agent-prompt">
+
+```text
+请调用八爪鱼 Data Hub 的 Product Hunt 排行榜 Data App：
+1. 拉取最近一周的周榜前 20 名（period: "weekly"），统计高频话题占比与点赞区间；
+2. 拉取昨日 artificial-intelligence 话题日榜（period: "daily"），提取总榜排名、话题内排名、点赞、评论与 tagline；
+3. 输出一份面向产品经理的新品亮点与定位句式拆解清单。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：如果要进一步追踪上榜新品在开发者与极客圈的真实口碑，可以把筛选出的产品名和官网顺手送进 Reddit 或 X 做二次检索，快速分辨“刷榜热度”和“真实留存口碑”。
+- <strong>配套实践洞察</strong>：[Product Hunt 新品怎么打榜？用 AI Agent 拆解半年榜单与爆款规律](/zh/insights/product-hunt-launch)
+- <strong>延伸查看其他海外科技与社媒平台接入</strong>：[Reddit 社区讨论能力](/zh/datahub/cases/social-media/reddit) · [X 帖子与讨论能力](/zh/datahub/cases/social-media/x) · [全网新闻与正文能力](/zh/datahub/cases/public-opinion/news)

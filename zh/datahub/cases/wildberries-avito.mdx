@@ -1,0 +1,168 @@
+---
+title: "Wildberries、Avito 俄语电商与控价数据：AI Agent 接入指南"
+sidebarTitle: "Wildberries & Avito"
+og:description: "八爪鱼 Data Hub 提供 5 款免登录 Wildberries 与 Avito Data App，覆盖俄区商品详情、实时价格库存、俄语评论、卖家主体穿透与莫斯科渠道控价。附 29 条真实样例（0.260 元）与试查指令。"
+keywords: ["Wildberries 爬虫", "Wildberries 评论导出", "Avito 俄罗斯价格抓取", "俄语跨境电商选品", "俄区渠道控价", "AI Agent 俄语电商 API", "八爪鱼 Data Hub"]
+---
+
+开拓俄罗斯及俄语区跨境市场，想让 AI Agent 自动看懂 <strong>Wildberries（WB）</strong> 的商品库存与俄语买家评价，顺带盯住 <strong>Avito</strong> 上的莫斯科线下渠道报价与乱价卖家，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>5 款</strong>现成 <strong>Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是专门针对俄语电商平台封装好的免登录取数小工具：不用配置俄区账号或翻墙查站，把商品 ID 或品牌词发给 Agent，就能拿回结构化卢布报价、分尺码库存、俄语评论原文和卖家税号主体信息。
+
+![八爪鱼 Data Hub 中搜索「Wildberries」的 Data App 列表](/assets/datahub/cases/wildberries-avito/01.png)
+
+*图：八爪鱼 Data Hub 中的 4 款 Wildberries Data App（搜索「Avito」可找到对应的俄罗斯渠道控价 Data App）*
+
+## 一、能查到哪些 Wildberries 与 Avito 俄语电商数据
+
+目前八爪鱼 Data Hub 提供 <strong>5 款</strong>免登录俄语电商 Data App（4 款 Wildberries + 1 款 Avito），覆盖俄语区（俄罗斯、白俄罗斯、哈萨克斯坦、乌兹别克斯坦等）的商品详情、实时售价与库存、买家俄语评论、卖家主体信息以及本地渠道报价，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 5 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 商品详情 | [Wildberries 商品详情采集](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-detail) | Wildberries 公开商品卡 | 商品链接或数字商品 ID（单次最多 200 个） | 商品 ID、名称、品牌、类目、规格参数、颜色款式、卖家、评分评价数、每周历史价格 |
+| 实时价库 | [Wildberries 商品实时价格与库存](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-live) | Wildberries 莫斯科访客实时行情 | 最多 3,000 个商品 ID 或 20 个关键词（每词最多 1,000 条） | 当前卢布售价、划线价、折扣、总库存与分尺码库存、预计送达时长、关键词搜索排名 |
+| 俄语口碑 | [Wildberries 商品评论采集](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-reviews) | Wildberries 公开评论区（含多国买家） | 商品链接/ID（最多 100 个，每品最多约 1,000 条）、星级与单变体过滤 | 评论 ID、星级、俄语正文、优缺点（`pros`/`cons`）、买家地区、颜色尺码、点赞数、卖家回复 |
+| 卖家背调 | [Wildberries 卖家主体信息查询](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-seller-info) | Wildberries 公开卖家工商信息 | 卖家 ID、店铺链接或商品链接（单次最多 500 个） | 公司简称与全称、税号（INN/OGRN/KPP）、法定地址、商标、公开联系邮箱 |
+| 渠道控价 | [Avito 俄罗斯商品价格、渠道控价与二手行情](https://www.bazhuayu.com/apps/biyu/avito-russia-search) | Avito.ru 全俄及核心城市在售商品 | 关键词 + 城市（全俄/莫斯科/圣彼得堡等）+ 类目（最多 3 页 150 条） | 商品 ID、标题、卢布挂牌价、成色、价格定位标签、商圈地铁站、卖家评分与评价数、原链接 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+Wildberries 主攻俄语区主流 B2C 零售，Avito 则是俄罗斯最大的本地渠道分销与二手交易平台。按不同业务目标组合这 5 款 Data App，可以把选品、售后和线下控价一次串起来：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>俄区选品、跟价与断货监控</strong> | [Wildberries 商品实时价格与库存](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-live) + [Wildberries 商品详情采集](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-detail) | 用实时价库按关键词扫盘和盯分尺码库存，再用商品详情补齐规格参数与历史周价 |
+| <strong>俄语差评归因与退货排雷</strong> | [Wildberries 商品评论采集](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-reviews) | 按时间从新到旧拉取评论，或只筛低星差评、锁定单一颜色变体，让 Agent 翻译并聚类痛点 |
+| <strong>竞品大店背景与供应链背调</strong> | [Wildberries 卖家主体信息查询](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-seller-info) | 传入竞品商品链接或卖家 ID，查清背后的俄罗斯/独联体注册主体、税号（INN/OGRN）与持有商标 |
+| <strong>3C / 家电品牌俄区渠道控价巡检</strong> | [Avito 俄罗斯商品价格、渠道控价与二手行情](https://www.bazhuayu.com/apps/biyu/avito-russia-search) | 按城市（如莫斯科）搜品牌型号，结合全新成色、商圈位置与低价标签，锁定异常窜货渠道商 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>Wildberries 详情与实时价库分工明确</strong>：`Wildberries 商品详情采集` 返回规格参数和周度历史价，不含实时售价和库存；查当下卢布售价、折扣、分尺码库存或按关键词扫盘，要选 `Wildberries 商品实时价格与库存`。
+- <strong>同款多颜色拆开看评价</strong>：Wildberries 默认把同款不同颜色/容量的评论合在一个商品卡里展示。只想排查某一具体规格的退货原因时，把 `only_this_variant` 参数设为 `true` 即可。
+- <strong>读取俄语评论时同时看 `text`、`pros`、`cons`</strong>：部分买家习惯把评价写在优点（`pros`）或缺点（`cons`）栏里，而把主正文（`text`）留空；让 AI Agent 合并这三个字段一起翻译，不会漏掉有效反馈。
+
+## 三、Wildberries 与 Avito 实测样例：商品评论与商家报价返回
+
+为了验证俄语评论与莫斯科渠道报价的返回效果，我们并行提交了两条测试任务：拉取 Wildberries 热销家居感应垃圾桶（商品 ID `176251700`）最新 25 条评论，同时检索 Avito 莫斯科手机类目 `xiaomi` 在售报价。两路并行共返回 <strong>29 条</strong>记录，实际等待约 <strong>3.27 分钟</strong>，总费用 <strong>0.260 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Wildberries 商品评论采集](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-reviews) | 商品 ID `176251700`，最新 25 条评论 | 25 条 | 约 3.27 分钟 | 0.200 元 |
+| [Avito 俄罗斯商品价格、渠道控价与二手行情](https://www.bazhuayu.com/apps/biyu/avito-russia-search) | 城市莫斯科，手机类目搜索 `xiaomi` | 4 条 | 约 0.88 分钟 | 0.060 元 |
+| <strong>合计</strong> | <strong>2 款 Data App 并行</strong> | <strong>29 条</strong> | <strong>并行等待约 3.27 分钟</strong> | <strong>0.260 元</strong> |
+
+</div>
+
+25 条 Wildberries 评论覆盖了 4 个俄语区地区：<strong>俄罗斯 `RU` 22 条、圣彼得堡 `RU-SPB` 1 条、乌兹别克斯坦 `UZ` 1 条、哈萨克斯坦 `KZ` 1 条</strong>（合计 25 条）；星级分布为 <strong>5 星 19 条、4 星 1 条、3 星 2 条、2 星 1 条、1 星 2 条</strong>（合计 25 条，1–3 星占 20.0%，卖家回复数为 0）。
+
+### Wildberries 俄语评论多形态样例（25 条中节选 4 条）
+
+下表覆盖高星好评、感应失灵 2 星差评、仅填优点栏的跨国买家（UZ）以及无字纯评分买家（KZ）四类典型记录，原文严格取自接口返回：
+
+<div className="dh-article-table">
+
+| 评论 ID (`review_id`) | 星级 (`rating`) | 地区 (`author_region`) | 款式规格 (`color`) | 俄语原文摘录（`text` / `pros`） | 形态说明 | 原链接 |
+| --- | :---: | :---: | --- | --- | --- | --- |
+| `reFWaSYtXWJXAS0h34lK` | 5 | `RU` | белый（白） | Качественное исполнение,в интерьер вписалась отлично | 俄区 5 星好评 | [WB 商品页](https://www.wildberries.ru/catalog/176251700/detail.aspx) |
+| `o8EK2mcdgxTy5WTPbNBE` | 2 | `RU` | Черный · 42 л（黑 42L） | Перестало открываться, только вручную. С таким же успехом я могла бы купить обычное ведро. | 2 星功能故障差评 | [WB 商品页](https://www.wildberries.ru/catalog/176251700/detail.aspx) |
+| `Zx8n5Pr4vPFYrMyLO0eV` | 5 | `UZ` | серый（灰） | （`pros` 字段）Очень удобное и качественное мусорное ведро. Спаси... | 乌兹别克斯坦买家（仅填 `pros`） | [WB 商品页](https://www.wildberries.ru/catalog/176251700/detail.aspx) |
+| `OokH2wYhtj7zsevTqzNm` | 5 | `KZ` | белый（白） | （正文与优缺点均为空，仅提交 5 星评分） | 哈萨克斯坦纯打分 | [WB 商品页](https://www.wildberries.ru/catalog/176251700/detail.aspx) |
+
+</div>
+
+### Avito 莫斯科 Xiaomi 渠道报价完整样例（共返回 4 条）
+
+<div className="dh-article-table">
+
+| 商品 ID (`item_id`) | 商品标题原文 (`title`) | 挂牌价 (`price`) | 成色 (`condition`) | 商圈 / 价格标签 | 卖家评分 / 评价数 | 原链接 |
+| :---: | --- | :---: | :---: | --- | :---: | --- |
+| `7832500027` | Xiaomi Poco F8 Pro, 12/512 ГБ | 44,490 卢布 | Новый, 6.59″（全新） | 地铁 Багратионовская 电子商圈 | 4.9 / 1,239 | [Avito 商品页](https://www.avito.ru/moskva/telefony/xiaomi_poco_f8_pro_12512_gb_7832500027) |
+| `8475165172` | Xiaomi 18 Pro Max, 12/256 ГБ, SIM + eSIM | 105,000 卢布 | Новый, 6.9″（全新） | 地铁 Багратионовская | 5.0 / 925 | [Avito 商品页](https://www.avito.ru/moskva/telefony/xiaomi_18_pro_max_12256_gb_sim_esim_8475165172) |
+| `8377558052` | Xiaomi Redmi 15C, 8/256 ГБ, 2 SIM | 8,800 卢布 | Новый, 6.9″（全新） | 市场价标（`Рыночная цена`） | 4.5 / 146 | [Avito 商品页](https://www.avito.ru/moskva/telefony/xiaomi_redmi_15c_8256_gb_2_sim_8377558052) |
+| `8271347257` | Xiaomi Redmi 15C, 8/256 ГБ, 2 SIM | 未标价 | — | — | — | [Avito 商品页](https://www.avito.ru/moskva/telefony/xiaomi_redmi_15c_8256_gb_2_sim_8271347257) |
+
+</div>
+
+*其余核心字段说明：Wildberries 评论完整返回 16 个以上字段，另含 `nm_id`、`product_nm_id`、`created_at`、`photo_count`、`has_video`、`likes`、`tags`；Avito 报价完整返回 15 个字段，另含 `city_slug`、`region`、`position`、`collected_at` 等字段。*
+
+<Accordion title={"查看原始 JSON 返回示例（Wildberries 评论 / Avito 报价）"}>
+
+
+```json
+{
+  "wildberries_review": {
+    "review_id": "o8EK2mcdgxTy5WTPbNBE",
+    "nm_id": 176251700,
+    "rating": 2,
+    "author_region": "RU",
+    "color": "Черный · 42 л",
+    "text": "Перестало открываться, только вручную. С таким же успехом я могла бы купить обычное ведро.",
+    "created_at": "2026-12-21T16:32:42.537Z"
+  },
+  "avito_listing": {
+    "item_id": "7832500027",
+    "title": "Xiaomi Poco F8 Pro, 12/512 ГБ",
+    "price": 44490.0,
+    "currency": "RUB",
+    "condition": "Новый, 6.59″",
+    "location": "Багратионовская , до 5 мин.",
+    "seller_rating": 4.9,
+    "seller_reviews": 1239
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、Wildberries 与 Avito 数据接入与收费常见问题
+
+**1. 调用俄语电商 Data App 如何计费？返回条数少于预期怎么算？**
+
+均按实际成功返回的记录条数以人民币透明计费：Wildberries 评论 <strong>0.008 元/条</strong>、实时价格与库存 <strong>0.015 元/条</strong>、卖家主体 <strong>0.015 元/条</strong>、商品详情 <strong>0.02 元/条</strong>，Avito 渠道报价 <strong>0.015 元/条</strong>。本次共取 29 条花费 <strong>0.260 元</strong>，未返回数据的项不扣费。
+
+**2. 为什么 Avito 有时返回的条数较少，或者个别记录价格为空？**
+
+Avito 单页公开结果受城市、类目实时在售量和站点展示影响，部分面议或特殊贴文可能不标公开价格。需要扩大覆盖时，可以把 `region` 设为 `all`（全俄）并把 `max_pages` 设为 3 页。
+
+**3. 不会俄语怎么处理 Wildberries 评论和 Avito 型号参数？**
+
+Data App 会完整保留俄语原文、优缺点栏、卢布售价和成色字段，AI Agent 读取后可以直接翻译成中文、按故障/物流/尺码做差评归类，并按最新汇率换算成人民币比价。
+
+**4. 需要俄罗斯本土账号吗？支持哪些 AI Agent？**
+
+全部 5 款 Data App 均免登录读取公开信息，不需要俄区手机号或卖家后台权限。支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接调用。
+
+## 五、接入 AI Agent，试查俄语电商商品与报价
+
+- <strong>直达官方 Data App</strong>：[Wildberries 商品详情采集](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-detail) · [Wildberries 商品实时价格与库存](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-live) · [Wildberries 商品评论采集](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-product-reviews) · [Wildberries 卖家主体信息查询](https://www.bazhuayu.com/apps/Mrbaibai/wildberries-seller-info) · [Avito 俄罗斯商品价格、渠道控价与二手行情](https://www.bazhuayu.com/apps/biyu/avito-russia-search)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的商品 ID 或品牌词即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的 Wildberries 商品评论采集 与 Avito 俄罗斯渠道报价 Data App：
+1. 拉取 Wildberries 商品 ID 176251700 最新 25 条评论，合并 text/pros/cons 字段翻译为中文，统计星级分布和 1-3 星高频问题；
+2. 搜索莫斯科 Avito 手机类目关键词 xiaomi，整理有明确卢布标价的全新机型号、挂牌价、商圈位置与高评价渠道商。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：在 Wildberries 评论里留意 `author_region` 字段，可以顺手判断商品在俄罗斯本土之外是否受到哈萨克斯坦、白俄罗斯、乌兹别克斯坦买家欢迎；Avito 控价时建议剔除未标价与二手成色记录，只比对 `Новый`（全新）机报价。
+- <strong>配套实践洞察</strong>：[Wildberries 俄语口碑与 Avito 控价：用 AI Agent 排查售后痛点与乱价](/zh/insights/ru-ecommerce)
+- <strong>延伸查看其他跨境电商平台</strong>：[速卖通数据能力](/zh/datahub/cases/ecommerce/aliexpress) · [Coupang 数据能力](/zh/datahub/cases/ecommerce/coupang) · [亚马逊数据能力](/zh/datahub/cases/ecommerce/amazon) · [eBay 数据能力](/zh/datahub/cases/ecommerce/ebay)

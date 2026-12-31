@@ -1,0 +1,192 @@
+---
+title: "B 站视频、弹幕与评论数据：AI Agent 接入指南"
+sidebarTitle: "B 站"
+og:description: "八爪鱼 Data Hub 提供覆盖视频扫盘、弹幕时间轴、字幕索引、UP 主画像与一二级评论的 B 站 Data App，附 AI 眼镜 175 条真实样例（0.5185 元）与试查指令。"
+keywords: ["八爪鱼 Data Hub", "AI Agent B站数据接口", "B站弹幕时间轴API", "哔哩哔哩视频数据采集", "B站一二级评论接口", "B站字幕索引", "B站 Data App"]
+---
+
+在 B 站挑商单 UP 主、拆解数码测评种草转化，想让 AI Agent 同时拿到视频播放投币收藏漏斗、精确到时间点的全片弹幕，以及带楼中楼回复的一二级评论，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的现成 <strong>B 站 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是已经封装好 B 站视频搜索、弹幕解析、字幕提取与评论分页的标准化取数小工具：把关键词、BV 号或 UP 主空间链接交给 Agent，不用自己处理接口签名，就能拿回干净的结构化表格数据。
+
+![八爪鱼 Data Hub 中搜索「B站」的 Data App 列表](/assets/datahub/cases/bilibili/01.png)
+
+*图：八爪鱼 Data Hub 中的 B 站相关 Data App（平台持续上新，目前已涵盖视频、弹幕、字幕、评论与 UP 主全链路）*
+
+## 一、能查到哪些 B 站视频与弹幕数据
+
+目前八爪鱼 Data Hub 已上架 <strong>10 余款</strong> B 站 Data App，下表整理最核心的 <strong>8 款</strong>常用能力，覆盖「关键词视频扫盘」「全分 P 弹幕时间轴」「单视频一二级评论」「跨视频按词采评」「UP 主画像与投稿监控」「热榜风向」和「多视频字幕索引」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 核心 8 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 视频扫盘 | [B 站视频数据采集](https://www.bazhuayu.com/apps/slzc81gz/bilibili-video-scraper) | B 站关键词搜索或指定视频 | 关键词（最多 1,000 条）或 BV/av/b23 链接数组 | BV 号、标题、播放、点赞、投币、收藏、分享、弹幕数、评论数、时长、分区、标签、UP 主 |
+| 弹幕时间轴 | [B站弹幕采集](https://www.bazhuayu.com/apps/xzs-data/bili-danmaku) | 公开视频全分 P 弹幕（免登录） | BV 号或视频链接 + 分 P 序号/全分 P | 弹幕 ID、分 P、弹幕原文、出现时间点（`progress_seconds`）、颜色、发送时间 |
+| 一二级评论 | [B站-单个视频一二级评论采集](https://www.bazhuayu.com/apps/spider/bilibili-video-comments) | 单视频公开热评与楼中楼 | 视频链接清单、翻页数与条数上限（最多 5,000 条） | 评论 ID、一级/二级标识、根评论 ID、正文、点赞数、回复数、评论人等级与性别 |
+| 按词采评 | [B站关键词评论采集](https://www.bazhuayu.com/apps/biyu/bilibili-keyword-comments) | 跨视频聚拢目标词评论 | 搜索关键词清单 | 评论 ID、作者、评论正文、是否回复、父评论 ID、点赞数 |
+| UP 主画像 | [B站 UP主账号画像与核心指标采集](https://www.bazhuayu.com/apps/biyu/bilibili-up-accounts) | UP 主商单背调与体量核验 | UP 主 UID 或空间链接清单 | 粉丝数、认证状态、获赞与播放规模、核心账号标签 |
+| UP 主投稿 | [B站UP主主页视频采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/bilibili-up-videos) | 竞品或合作 UP 主历史作品 | UP 主空间链接列表 | UID、UP 主昵称、粉丝/关注数、视频列表与互动指标 |
+| 热榜风向 | [B站热门视频排行榜](https://www.bazhuayu.com/apps/SpiderByte/bilibili-hot-ranking) | 全站当前热门视频榜 | 免填关键词直接拉取 | 热榜排名、标题、视频链接、UP 主、播放量 |
+| 字幕索引 | [B 站多视频字幕索引](https://www.bazhuayu.com/apps/frank9306/bilibili-subtitle-index) | 长视频口播文案批量提取 | 视频 `aid` 列表 | 视频 ID、语种、起止时间戳、字幕原文 |
+
+</div>
+
+## 二、适用业务场景与 Data App 选型
+
+B 站的内容价值藏在「高投币收藏的硬核测评」「弹幕时间轴里的真实情绪尖峰」和「楼中楼评论里的购买底线」三层数据里。选对组合可以直击业务问题：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐选用的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>商单 UP 主选号与过滤水分流量</strong> | [B 站视频数据采集](https://www.bazhuayu.com/apps/slzc81gz/bilibili-video-scraper) + [B 站 UP 主账号画像与核心指标采集](https://www.bazhuayu.com/apps/biyu/bilibili-up-accounts) | 用「投币率 + 收藏率」把硬核测评 UP 主和泛娱乐整活号区分开，避免唯播放量踩坑（深入拆解可看 [B 站商单选号与弹幕复盘实战](/zh/insights/bilibili-earbud-ads)） |
+| <strong>定位视频卖点与价格吐槽爆发节点</strong> | [B 站弹幕采集](https://www.bazhuayu.com/apps/xzs-data/bili-danmaku) | 按 `progress_seconds` 每半分钟分桶统计弹幕密度，一眼看出观众在开场外观、中段续航还是结尾报价处集中刷屏 |
+| <strong>挖掘用户真实购买门槛与产品改进点</strong> | [B 站单个视频一二级评论采集](https://www.bazhuayu.com/apps/spider/bilibili-video-comments) / [B 站关键词评论采集](https://www.bazhuayu.com/apps/biyu/bilibili-keyword-comments) | 保留 `comment_level` 与 `root_comment_id`，看清高赞痛点评论下大家的真实争论与心理价位 |
+| <strong>批量提取长视频测评口播与卖点库</strong> | [B 站视频数据采集](https://www.bazhuayu.com/apps/slzc81gz/bilibili-video-scraper) + [B 站多视频字幕索引](https://www.bazhuayu.com/apps/frank9306/bilibili-subtitle-index) | 先用搜索拿到高投币视频的 `aid`，再批量拉带时间戳字幕，快速汇编行业测评知识库 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>过滤计数中的 `-1` 占位值</strong>：`B 站视频数据采集` 在上游未返回某项互动数时会填 `-1`，让 AI Agent 在求和或算投币率前先剔除负数记录；`shares` 含站外分享，看硬核种草优先盯 `coins`（投币）和 `favorites`（收藏）。
+- <strong>先看弹幕总数和设评论条数上限，精准控费</strong>：超级爆款视频弹幕可能上万条，建议先在视频列表里看 `danmaku` 数量再拉弹幕；`B站-单个视频一二级评论采集` 试查阶段务必设好 `max_records`（如 10–50 条），免登录即可拿热门公开评论。
+- <strong>把高播放整活号和腰部测评号分层看</strong>：同一关键词下，500 万播放的趣味短视频投币率可能不到 0.02%，而 40 万播放的横评视频投币率往往高出 50 倍以上。
+
+## 三、B 站实测样例：视频互动、弹幕时间轴与评论返回
+
+为了验证「关键词扫盘 → 头部视频弹幕时间轴 → 一二级热评」三步串联效果，我们以消费电子热门赛道 <strong>`AI眼镜`</strong> 为例：先拉取综合前 30 条视频，再锁定 70 万播放的拆解视频 `BV1teiQBmESz`（何同学工作室，片长约 6.5 分钟）并行抓取全量 135 条弹幕和前 10 条一二级热评。全流程共返回 <strong>175 条</strong>记录，实际等待仅 <strong>0.71 分钟</strong>，总费用 <strong>0.5185 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [B 站视频数据采集](https://www.bazhuayu.com/apps/slzc81gz/bilibili-video-scraper) | 关键词 `AI眼镜`，前 30 条 | 30 条 | 约 0.09 分钟 | 0.0300 元 |
+| [B站弹幕采集](https://www.bazhuayu.com/apps/xzs-data/bili-danmaku) | 视频 `BV1teiQBmESz` 全量弹幕 | 135 条 | 约 0.05 分钟 | 0.0875 元 |
+| [B站-单个视频一二级评论采集](https://www.bazhuayu.com/apps/spider/bilibili-video-comments) | 视频 `BV1teiQBmESz`，限 10 条热评 | 10 条（4 一级 + 6 二级） | 约 0.23 分钟 | 0.4010 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 两阶段串联</strong> | <strong>175 条</strong> | <strong>实际等待约 0.71 分钟</strong> | <strong>0.5185 元</strong> |
+
+</div>
+
+### 赛道视频互动漏斗样例（30 条中节选 4 条头部视频）
+
+30 条视频累计播放 900.39 万次，对比可见泛娱乐视频与硬核测评在投币率、收藏率上的巨大分化：
+
+<div className="dh-article-table">
+
+| BV 号 | UP 主 (`author_name`) | 播放量 (`views`) | 投币 / 收藏数 | 投币率 / 收藏率 | 视频标题原文 (`title`) | 原链接 |
+| :---: | --- | ---: | :---: | :---: | --- | --- |
+| `BV18k3H6VEvg` | 小灰的神奇眼镜 | 5,381,038 | 707 / 9,050 | 0.01% / 0.17% | 带着 AI 眼镜溜大爷 | [B 站视频](https://www.bilibili.com/video/BV18k3H6VEvg) |
+| `BV12u8q6dEay` | 苏星河牛通 | 932,217 | 1,586 / 3,829 | 0.17% / 0.41% | 【苏星河眼镜】铺天盖地宣传的AI眼镜，究竟能让你看到什么？ | [B 站视频](https://www.bilibili.com/video/BV12u8q6dEay) |
+| `BV1teiQBmESz` | 何同学工作室 | 700,609 | 3,615 / 4,749 | 0.52% / 0.68% | AI眼镜能干啥？夸克AI眼镜拆解 | [B 站视频](https://www.bilibili.com/video/BV1teiQBmESz) |
+| `BV145Wm6kEpe` | 先看评测 | 433,236 | 3,553 / 4,041 | 0.82% / 0.93% | 第一副显示眼镜到底该怎么选？千问、Rokid、影目、雷鸟、NIMO | [B 站视频](https://www.bilibili.com/video/BV145Wm6kEpe) |
+
+</div>
+
+### 弹幕时间轴多形态样例（`BV1teiQBmESz` 共 135 条中节选 4 条）
+
+将 135 条弹幕按时间轴分桶后，开篇第 1 分钟（34 条）与结尾报价段（05:00–06:29，42 条，占全片 31.1%）形成明显双高峰：
+
+<div className="dh-article-table">
+
+| 弹幕 ID (`id`) | 视频时间点 | 弹幕原文 (`content`) | 对应观众情绪 / 关注点 |
+| :---: | :---: | --- | --- |
+| `2064841527825565696` | `00:24` | 这还不突兀？ | 开场外观厚度吐槽 |
+| `2054324990014346752` | `02:13` | 对于真的戴眼镜的人来说，三个半小时并不是什么很值得一提的数字 | 重度眼镜用户续航顾虑 |
+| `2020251442438329344` | `06:02` | 3999打不开 999有希望 | 结尾报价心理锚点 |
+| `2019977751913831168` | `06:08` | 我不需要摄像头和屏幕，能不能出一个纯音频版的 | 衍生轻量化产品需求 |
+
+</div>
+
+### 一二级评论多形态样例（10 条中节选 4 条）
+
+<div className="dh-article-table">
+
+| 评论 ID (`id`) | 层级 (`comment_level`) | 评论人 (`commenter_name`) | 点赞 / 回复 | 评论正文原文 (`comment_content`) |
+| :---: | :---: | --- | :---: | --- |
+| `287915427472` | 一级评论 | `EasonChuan` | 983 / 47 | 我对 ai 眼镜最大的幻想就是它能自动调节度数🌚 |
+| `287923103968` | 二级评论 | `libleu` | 137 / 0 | 你让眼镜商不赚钱了[笑哭] |
+| `321732891184` | 一级评论 | `絜矩以衡` | 0 / 0 | 对镜片有要求吗？如果只需要换镜框，那我咬咬牙可入手 |
+| `323763341153` | 一级评论 | `哈斯塔mix` | 0 / 0 | 意义不明的东西，底层方向就错了，还不如耳机上接个摄像头嘞 |
+
+</div>
+
+*其余核心字段说明：视频数据完整返回 24 个字段（含 `aid`、`description`、`duration`、`category`、`publish_date`）；弹幕完整返回 7 个字段（含 `video_url`、`p`、`color`、`send_time`）；评论完整返回 16 个字段（含 `commenter_level`、`commenter_gender`、`root_comment_id`、`video_total_comments`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（视频 / 弹幕 / 评论）"}>
+
+
+```json
+{
+  "video_item": {
+    "bvid": "BV1teiQBmESz",
+    "title": "AI眼镜能干啥？夸克AI眼镜拆解",
+    "views": 700609,
+    "likes": 20911,
+    "coins": 3615,
+    "favorites": 4749,
+    "danmaku": 481,
+    "comments": 1317,
+    "author_name": "何同学工作室"
+  },
+  "danmaku_item": {
+    "id": "2020251442438329344",
+    "progress_seconds": 362.27,
+    "content": "3999打不开 999有希望"
+  },
+  "comment_item": {
+    "id": "287915427472",
+    "comment_level": "一级评论",
+    "commenter_name": "EasonChuan",
+    "like_count": 983,
+    "reply_count": 47,
+    "comment_content": "我对 ai 眼镜最大的幻想就是它能自动调节度数🌚"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、B 站数据接入与收费常见问题
+
+**1. 调用 B 站 Data App 费用怎么算？**
+
+按各 Data App 透明计费：例如 `B 站视频数据采集` 低至 <strong>0.001 元/条</strong>，`B站弹幕采集` 为 <strong>0.02 元/次 + 0.0005 元/条</strong>，`B站-单个视频一二级评论采集` 为 <strong>0.001 元/次 + 0.04 元/条</strong>（具体以页面最新展示为准）。本次两步串联共取 175 条数据总计 <strong>0.5185 元</strong>，失败不收费。
+
+**2. 抓 B 站评论必须登录或填 Cookie 吗？**
+
+视频搜索、弹幕和热评均支持免登录调用；`B站-单个视频一二级评论采集` 不填 Cookie 也能拉取热门公开一二级评论，满足常规口碑与商单复盘需求。
+
+**3. 为什么拉一二级评论建议先限制条数？**
+
+热门数码测评单条视频评论可能上千条，按条计费下全量抓取成本会迅速放大。先用 `max_records` 设 20–50 条抓高赞热评看清核心观点，再决定要不要扩大样本最划算。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接调用。
+
+## 五、接入 AI Agent，试查 B 站视频与弹幕数据
+
+- <strong>直达核心 Data App</strong>：[B 站视频数据采集](https://www.bazhuayu.com/apps/slzc81gz/bilibili-video-scraper) · [B站弹幕采集](https://www.bazhuayu.com/apps/xzs-data/bili-danmaku) · [B站-单个视频一二级评论采集](https://www.bazhuayu.com/apps/spider/bilibili-video-comments) · [B站 UP主账号画像与核心指标采集](https://www.bazhuayu.com/apps/biyu/bilibili-up-accounts) · [B 站多视频字幕索引](https://www.bazhuayu.com/apps/frank9306/bilibili-subtitle-index)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的品类或品牌词即可试查：
+
+<div className="agent-prompt">
+
+```text
+请调用八爪鱼 Data Hub 的 B 站视频数据采集、B站弹幕采集与 B站-单个视频一二级评论采集 Data App：
+1. 搜索关键词 AI眼镜 拉取综合前 20 条视频，剔除负值后按「投币率 + 收藏率」排序；
+2. 挑选 1 条高投币拆解视频，并行拉取全片弹幕和前 15 条一二级热评；
+3. 按时间段统计弹幕密集爆发的节点和核心吐槽词，汇总评论区高赞购买顾虑与原文摘录。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：看 B 站种草转化时，把「弹幕结尾段的心理价位吐槽」和「评论区高赞近视/适配追问」对照着看，最容易抓出新品卖点和定价的真实阻力。
+- <strong>深入分析与关联平台</strong>：
+  - 完整商单选号与弹幕时间轴复盘方法，见 [B 站商单 UP 主选号：用 AI Agent 结合弹幕时间轴复盘带货反馈](/zh/insights/bilibili-earbud-ads)
+  - 延伸查看其他视频与中文社区平台接入：[YouTube 数据能力](/zh/datahub/cases/social-media/youtube) · [知乎内容搜索能力](/zh/datahub/cases/social-media/zhihu) · [TikTok 数据能力](/zh/datahub/cases/social-media/tiktok)

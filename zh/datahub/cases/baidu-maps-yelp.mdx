@@ -1,0 +1,163 @@
+---
+title: "百度地图与 Yelp 本地商家数据：AI Agent 接入指南"
+sidebarTitle: "百度地图 & Yelp"
+og:description: "八爪鱼 Data Hub 提供 4 款免登录百度地图与 Yelp Data App，支持 AI Agent 批量拉取国内 B2B 门店电话地址与北美街区口碑，附 59 家咖啡馆实测样例（0.485 元）与试查指令。"
+keywords: ["百度地图爬虫", "百度地图商家电话抓取", "百度地图 POI 导出", "Yelp 爬虫", "Yelp 商家评论采集", "线下门店拓客 API", "八爪鱼 Data Hub"]
+---
+
+国内地推团队需要按城市批量导出带公开电话、详细地址和人均消费的 <strong>百度地图</strong> 商户线索，或者出海餐饮、本地生活品牌想摸清北美商圈在 <strong>Yelp</strong> 上的门店评分、评论量与街区密度，可以直接让 AI Agent 并行调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>4 款</strong>现成 <strong>本地商家 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把百度地图城市 POI 接口和北美 Yelp 商家目录封装好的免登录取数小工具：不用申请地图开发者配额，把城市名和品类词发给 Agent，两分钟就能拿到带区县、电话、评分和价位档的结构化门店表。
+
+![八爪鱼 Data Hub 中搜索「百度地图」的 Data App 列表](/assets/datahub/cases/baidu-maps-yelp/01.png)
+
+*图：八爪鱼 Data Hub 中的百度地图相关 Data App（搜索「Yelp」可找到对应的北美本地生活商家 Data App）*
+
+## 一、能查到哪些百度地图与 Yelp 商家数据
+
+目前八爪鱼 Data Hub 提供 <strong>4 款</strong>免登录本地商家 Data App（3 款百度地图 + 1 款 Yelp），覆盖中国大陆全部地级市/直辖市/县级市的 POI 门店与坐标，以及北美主流城市的 Yelp 餐饮与本地服务商家，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 4 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 国内门店全量 | [百度地图城市关键词地点采集](https://www.bazhuayu.com/apps/CrawlWorker/baidu-map-poi-search) | 中国大陆全部地级市/直辖市/县级市 | 城市名 + 关键词 + 条数上限（单次最多 <strong>5,000 家</strong>） | UID、门店名、完整省市区街道地址、公开电话、分类标签、评分、人均消费、评论数、营业时间 |
+| 国内坐标 GIS | [百度地图-城市关键词搜索地点坐标信息采集](https://www.bazhuayu.com/apps/marshall9/app-190) | 需经纬度坐标的选址热力图 | 搜索目标列表 | 门店名、地址、经纬度坐标 |
+| 国内多词扫城 | [百度地图-指定城市搜索采集](https://www.bazhuayu.com/apps/SpiderByte/bmap-places) | 同城一次跑多个行业词 | 城市名 + 关键词数组 | 门店基础信息、地址与联系电话 |
+| 北美本地商家 | [Yelp 北美本地生活商家搜索与评分情报](https://www.bazhuayu.com/apps/biyu/yelp-business-search) | 北美主流城市餐饮与本地服务 | 英文品类词 + 城市与州 + 翻页（最多 3 页 30 家去重） | 商家 ID、店名、5 分制评分、评论数、价位档、分类标签数组、所在街区、Yelp 主页链接 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+国内拓客看重「区县归属 + 电话完整率 + 人均消费」，北美选址看重「街区密度 + 评论体量 + 评分分布」。按市场选对组合可以一步出表：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题                 | 推荐组合的 Data App            | 核心看什么                                             |
+| ------------------------- | ------------------------- | ------------------------------------------------- |
+| <strong>国内 B2B 线下扫街外呼与餐饮供应链建库</strong> | [百度地图城市关键词地点采集](https://www.bazhuayu.com/apps/CrawlWorker/baidu-map-poi-search) | 按城市拉取几百至几千家目标品类门店，提取公开电话、行政区、详细街道与营业时间，直接导入地推 CRM |
+| <strong>新门店选址与商圈竞品热力图测绘</strong> | [百度地图城市关键词地点采集](https://www.bazhuayu.com/apps/CrawlWorker/baidu-map-poi-search) + [百度地图地点坐标信息采集](https://www.bazhuayu.com/apps/marshall9/app-190) | 结合各区县门店密度、人均价格分布与经纬度坐标，避开过度拥挤的红海商圈 |
+| <strong>出海北美餐饮 / 本地服务品牌选址摸底</strong> | [Yelp 北美本地生活商家搜索与评分情报](https://www.bazhuayu.com/apps/biyu/yelp-business-search) | 扫描目标城市（如旧金山、洛杉矶、纽约）同品类商家评分、评论量中位数、街区分布与价位档 |
+| <strong>中美标杆城市同赛道客单与口碑对标</strong> | [百度地图城市关键词地点采集](https://www.bazhuayu.com/apps/CrawlWorker/baidu-map-poi-search) + [Yelp 商家搜索](https://www.bazhuayu.com/apps/biyu/yelp-business-search) | 并行拉取国内一线城市与北美标杆城市的同品类门店样本，对比人均消费带与头部门店评价体量 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>百度地图 `city` 参数填具体城市名</strong>：必须传地级市、直辖市或县级市名称（如 `上海`、`苏州`、`昆山`），不要填省份或单个市辖区；拿到全市列表后再按返回的 `district` 字段筛选特定区县。
+- <strong>Yelp 新店价位档可能为空属正常</strong>：部分刚开业或投票尚少的独立咖啡馆在 Yelp 上暂无价位标签（本次实测 19 家中 11 家有价位档、8 家为空），做选址对标时以 `rating`、`review_count` 和 `neighborhood` 为主维度。
+- <strong>跨地图去重更稳妥</strong>：如果需要同时覆盖北美 Google Maps 电话与 Yelp 街区口碑，可把两家结果按店名和街区交叉对照。
+
+## 三、百度地图与 Yelp 实测样例：门店信息与商家评分返回
+
+为了验证中美双城本地商家的并行拉取质量，我们同步检索了 <strong>上海「咖啡」40 家门店（百度地图）</strong> 与 <strong>旧金山 `coffee` 19 家有机商家（Yelp）</strong>。两路并行共返回 <strong>59 家</strong>商户记录，实际等待约 <strong>2.09 分钟</strong>，总费用 <strong>0.485 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [百度地图城市关键词地点采集](https://www.bazhuayu.com/apps/CrawlWorker/baidu-map-poi-search) | 城市 `上海`，关键词 `咖啡`，40 家 | 40 家（39 家带公开电话，97.5%） | 约 0.53 分钟 | 0.200 元 |
+| [Yelp 北美本地生活商家搜索与评分情报](https://www.bazhuayu.com/apps/biyu/yelp-business-search) | 关键词 `coffee`，`San Francisco, CA`，2 页 | 19 家去重商家（11 家带价位档） | 约 1.60 分钟 | 0.285 元 |
+| <strong>合计</strong> | <strong>2 款 Data App 并行</strong> | <strong>59 家门店</strong> | <strong>并行等待约 2.09 分钟</strong> | <strong>0.485 元</strong> |
+
+</div>
+
+上海 40 家咖啡馆中，<strong>39/40 家（97.5%）</strong>返回公开电话，人均消费中位数 <strong>47.4 元</strong>，集中在静安区（11 家）、浦东新区（9 家）、徐汇区（7 家）和黄浦区（6 家）；旧金山 19 家咖啡馆均分 <strong>4.43 / 5</strong>，中位评论数 <strong>301 条</strong>。
+
+### 百度地图上海咖啡馆返回样例（40 家中节选 3 家）
+
+<div className="dh-article-table">
+
+| 排名 | 门店名称 (`name`) | 行政区 (`district`) | 电话 (`phone`) | 评分 / 人均 | 详细地址 (`address`) |
+| :---: | --- | :---: | --- | :---: | --- |
+| 1 | 星巴克(上海烘焙工坊) | 静安区 | `4008206998` | 5.0 / 86.4 元 | 上海市静安区南京西路789号兴业太古汇N110-N201号 |
+| 2 | 星巴克臻选咖啡·焙烤坊(港汇恒隆广场店) | 徐汇区 | `(021)64150062` | 5.0 / 37.8 元 | 上海市徐汇区虹桥路1号港汇恒隆广场F1 |
+| 3 | Plusone咖啡(巨鹿路Landing店) | 静安区 | `17321478621` | 5.0 / 48.0 元 | 上海市静安区静安寺街道巨鹿路786弄1-66号 |
+
+</div>
+
+### Yelp 旧金山咖啡馆返回样例（19 家中节选 4 家）
+
+<div className="dh-article-table">
+
+| 门店名称 (`name`) | 评分 (`rating`) | 评论数 (`review_count`) | 街区 / 价位档 | 分类标签 | 原主页 |
+| --- | :---: | :---: | --- | --- | --- |
+| `Kopê House` | 4.6 | 76 | — | Coffee & Tea, Venues | [Yelp 主页](https://www.yelp.com/biz/kopê-house-san-francisco) |
+| `Kissaten HiFi` | 4.3 | 264 | Inner Richmond · 1 档平价 | Cafes, Coffee & Tea | [Yelp 主页](https://www.yelp.com/biz/kissaten-hifi-san-francisco) |
+| `Rise & Grind Coffee and Tea` | 4.3 | 504 | Inner Richmond · 2 档中高端 | Coffee & Tea | — |
+| `Compton's Coffee House` | 4.6 | 301 | Lower Pacific Heights · 2 档中高端 | Coffee & Tea | — |
+
+</div>
+
+*其余核心字段说明：百度地图完整返回 17 个字段（含 `uid`、`town`、`category`、`tags`、`comment_count`、`shop_hours`）；Yelp 完整返回 12 个字段（含 `id`、`business_slug`、`price_tier`、`search_location`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（百度地图 / Yelp）"}>
+
+
+```json
+{
+  "baidu_poi": {
+    "uid": "6b3f478ebf5dd0723310af64",
+    "city": "上海",
+    "name": "Plusone咖啡(巨鹿路Landing店)",
+    "district": "静安区",
+    "phone": "17321478621",
+    "rating": 5.0,
+    "price": 48.0
+  },
+  "yelp_business": {
+    "name": "Kissaten HiFi",
+    "rating": 4.3,
+    "review_count": 264,
+    "neighborhood": "Inner Richmond",
+    "price_tier": "$",
+    "url": "https://www.yelp.com/biz/kissaten-hifi-san-francisco"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、百度地图与 Yelp 数据接入与收费常见问题
+
+**1. 调用百度地图与 Yelp Data App 如何计费？**
+
+按实际成功返回的门店数量透明计费：百度地图 POI <strong>0.005 元/家</strong>（坐标版低至 <strong>0.001 元/家</strong>），Yelp 商家 <strong>0.015 元/家</strong>。本次双城合计取回 59 家门店花费 <strong>0.485 元</strong>，无结果不收费。
+
+**2. 百度地图拉出来的门店电话完整率怎么样？适合直接做 B2B 外联吗？**
+
+实测上海咖啡品类电话完整率高达 <strong>97.5%（39/40）</strong>，同时带出区县、详细街道地址、分类标签和营业时间，非常适合餐饮供应链、本地生活 SaaS 和地推团队做初步线索建库。
+
+**3. 需要自己申请百度地图开放平台 AK 或 Yelp 开发者 Key 吗？**
+
+不需要。全部 4 款 Data App 均免登录、免自备 Key 直接运行，省去开发者审核和并发限额烦恼。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查本地门店与商家资料
+
+- <strong>直达官方 Data App</strong>：[百度地图城市关键词地点采集](https://www.bazhuayu.com/apps/CrawlWorker/baidu-map-poi-search) · [百度地图坐标信息采集](https://www.bazhuayu.com/apps/marshall9/app-190) · [百度地图指定城市多词采集](https://www.bazhuayu.com/apps/SpiderByte/bmap-places) · [Yelp 北美本地生活商家搜索](https://www.bazhuayu.com/apps/biyu/yelp-business-search)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标城市和品类词即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的百度地图城市关键词地点采集 与 Yelp 北美本地生活商家搜索 Data App：
+1. 拉取上海「咖啡」前 40 家门店，统计各行政区数量、公开电话完整率与人均消费中位数；
+2. 拉取旧金山（San Francisco, CA）「coffee」前 20 家商家，统计评分均值、评论中位数与高频街区；
+3. 输出中美双城同品类选址对照表和优先拓展门店清单。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：如果要做海外全区域线下渠道摸排（含欧洲、日本和东南亚），建议同时搭配 [Google & Yahoo 地图门店数据](/zh/datahub/cases/lead-generation/google-yahoo-maps) 交叉补全官网和营业时间。
+- <strong>配套实践洞察</strong>：[百度地图跨城选址怎么建库？用 AI Agent 搭建门店密度与口碑库](/zh/insights/baidu-map-sites)
+- <strong>延伸查看其他地图与商业平台接入</strong>：[Google & Yahoo 地图门店能力](/zh/datahub/cases/lead-generation/google-yahoo-maps) · [Google Hotels 酒店报价能力](/zh/datahub/cases/travel/google-hotels) · [贝壳与房天下国内房产能力](/zh/datahub/cases/ke-fang)

@@ -1,173 +1,163 @@
 ---
-title: "为 AI Agent 接入速卖通跨站点商品列表数据"
-description: "本文围绕速卖通数据接入提供两部分内容：一是 2 款速卖通 Data App 的能力矩阵、跨站点选型指南与 JSON 返回示例，帮你快速确认普通站与韩国站的检索口径；二是 速卖通跨站点选品调研实测（以手机充电配件为例）（双站点各获取 20 条商品，筛出 6 条墙充询样候选，成功采集费用 0.。"
+title: "速卖通跨站点商品列表数据：AI Agent 接入指南"
 sidebarTitle: "速卖通"
+og:description: "八爪鱼 Data Hub 提供 2 款免登录速卖通 Data App，支持 AI Agent 获取普通站与韩国站商品价格、评分、累计销量与商品链接，附 40 条实测样例（0.026 元）与试查指令。"
+keywords: ["速卖通爬虫", "AliExpress 商品抓取", "速卖通数据导出", "速卖通韩国站选品", "跨境电商比价采集 API", "八爪鱼 Data Hub"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+输入一个品类英文关键词，想让 AI Agent 同时拉出速卖通（AliExpress）普通站和韩国站的在售商品价格、评分、销量与商品链接，可以直接接入 <strong>八爪鱼 Data Hub</strong> 里的 2 款现成 <strong>Data App</strong>。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取速卖通（AliExpress）普通站与韩国站的商品搜索列表（含名称、价格、评分、累计销量与商品链接）数据，按实际返回与调用规则以人民币透明计费。
+这里的 <strong>Data App</strong>，就是已经把速卖通跨站点页面封装成标准接口的免登录小工具：不用切国家站点、也不用手动抄商品链接，把关键词和条数告诉 Agent，就能拿到结构化商品清单直接比价筛品。
 
-本文先介绍 **2 款速卖通 Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以手机充电配件为例，演示一次完整的跨站点选品调研（双站点各获取 20 条商品，筛出 6 条墙充询样候选，成功采集费用 **0.026 元**，含早期探索累计 **0.029 元**），附可直接复制的提示词、原始数据样本与分析结论。
-
-![速卖通相关 Data App：官方应用目录截图](/assets/datahub/cases/aliexpress/01.png)
+![八爪鱼 Data Hub 中的 2 款速卖通 Data App](/assets/datahub/cases/aliexpress/01.png)
 
 *图：八爪鱼 Data Hub 中的 2 款速卖通 Data App*
 
-## 一、速卖通数据能力速览
+## 一、能查到哪些速卖通跨站点商品数据
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| **采集内容** | 速卖通普通站与韩国站商品搜索列表（名称、价格/原价、评分、累计销量、商品链接、主图） |
-| **支持站点/范围** | 速卖通普通站（AliExpress.us/global）、速卖通韩国站（ko.aliexpress.com） |
-| **可用应用** | 2 款官方 Data App（分别覆盖通用站点与重点高增速韩国站点） |
-| **批量能力** | 均支持按最多采集数量批量返回商品列表（如单站 20 条），多站点、多关键词由 Agent 分次调用并汇总 |
-| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
-| **本篇实测规模** | 普通站 20 条 + 韩国站 20 条（共 40 条商品，筛选出 6 条墙充询样候选） |
-| **本篇实测费用** | 0.026 元（含早期 3 次零返回探索累计 0.029 元） |
+目前八爪鱼 Data Hub 提供 <strong>2 款</strong>免登录速卖通 Data App，分别覆盖速卖通普通站（`aliexpress.us`）和重点高增速的韩国站（`ko.aliexpress.com`），支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
 
-### 2 款 Data App 能力矩阵
+### 2 款 Data App 概览
 
-| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| **通用站选品** | [速卖通商品列表采集](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-product-list) | 速卖通普通站 | 搜索关键词（如 `charger`）+ 最多采集条数（如 20 条） | 商品名称、价格、商品评分、累计销量、商品链接 |
-| **韩国站选品** | [速卖通商品列表采集（韩国站）](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-kr-product-list) | 速卖通韩国站 | 搜索关键词（如 `charger`）+ 最多采集条数（如 20 条） | 商品名称、当前价格、原价、累计销量、商品评分、商品链接 |
+| 通用站选品 | [速卖通商品列表采集](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-product-list) | 速卖通普通站（`aliexpress.us`）公开搜索页 | 搜索关键词（如 `charger`）+ 最多采集条数 | 商品名称、价格、商品评分、累计销量、商品链接、商品主图（共 6 个字段） |
+| 韩国站选品 | [速卖通商品列表采集（韩国站）](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-kr-product-list) | 速卖通韩国站（`ko.aliexpress.com`）公开搜索页 | 搜索关键词（如 `charger`）+ 最多采集条数 | 商品名称（韩语）、当前价格、原价、累计销量、商品评分、促销标签、商品链接、商品主图（共 8 个字段） |
 
-## 二、Data App 选用指南
+</div>
 
-把要选品的品类大词和目标市场告诉 Agent，它会自动协同调用这两款 Data App：
+## 二、适用业务场景与 Data App 组合
 
-1. **先用宽泛英文大词保障召回**：搜索速卖通时，宽泛英文词（如 `charger`）通常比过细的长尾词或小语种词召回率更高，Agent 可分别调用 **速卖通商品列表采集** 与 **速卖通商品列表采集（韩国站）** 拉取两站商品，再按用途（如墙充、车充、其他设备）做二次分类。
-2. **对齐跨站点价格与同款差异**：两站页面价格均以美元展示，Agent 会同步保留原始标题与商品链接，帮助采购快速识别“同品牌同外观但不同规格/包装”的价格差异，避免询价误比。
+两款 Data App 面向不同区域市场但输入极简，只要统一搜索关键词，就能很快跑出跨站点价格带和畅销款对照：
 
-<Accordion title={"查看速卖通商品列表采集 JSON 返回示例"}>
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>跨站点选品与价格带对比</strong> | [速卖通商品列表采集](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-product-list) + [速卖通商品列表采集（韩国站）](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-kr-product-list) | 用同一大词拉两站前排商品，对比热销价格区间、销量梯队与主力卖点差异（深入拆解可看 [速卖通跨站选品与价格带对比实战](/zh/insights/aliexpress-price-analysis)） |
+| <strong>采购寻源与同款价差排查</strong> | [速卖通商品列表采集（韩国站）](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-kr-product-list) + [速卖通商品列表采集](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-product-list) | 保留原始标题和商品链接，揪出「标题几乎一样、价格差一倍以上」的多卖家同款，避免询样误比 |
+| <strong>韩国市场爆品初筛</strong> | [速卖通商品列表采集（韩国站）](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-kr-product-list) | 重点看销量 `10K+ 판매` / `100K+ 판매` 的高频爆款与评分，摸清韩国消费者的偏好规格和热销价位 |
+| <strong>常规跨境铺货价格摸底</strong> | [速卖通商品列表采集](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-product-list) | 按类目词批量拉取普通站美元标价与已售件数，给新品测算利润空间和定价区间 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>优先用品类英文大词，再让 Agent 二次细分</strong>：速卖通不同站点的分词机制有差异，太细的长尾词（如带具体功率的复合词）有时召回很少甚至无返回。建议先搜大词（如 `charger`），拿到列表后再让 AI Agent 按标题拆出墙充、车充、氮化镓等子品类。
+- <strong>两站返回的价格均为美元展示</strong>：普通站与韩国站页面标价都以美元呈现（如 `US 4.32 美元`），方便直接横向比价，但采购询样时仍需结合标题核对插头规格（美规/韩规/欧规）与是否含线。
+- <strong>部分新品可能没有评分字段</strong>：刚上架或销量较低的链接评分会返回空值，统计均分时让 Agent 剔除空评分记录即可。
+
+## 三、速卖通实测样例：双站点商品价格与销量返回
+
+为了验证两款 Data App 的跨站点召回与字段表现，我们用通用英文大词 <strong>`charger`</strong> 分别检索速卖通普通站与韩国站各 20 条商品。两次成功调用共返回 <strong>40 条</strong>商品列表记录，成功采集费用仅 <strong>0.026 元</strong>（连同前期 3 次细词无返回试探累计 <strong>0.029 元</strong>）。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [速卖通商品列表采集](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-product-list) | 关键词 `charger`，最多 20 条 | 20 条 | 约 0.3–1.3 分钟 | 0.014 元 |
+| [速卖通商品列表采集（韩国站）](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-kr-product-list) | 关键词 `charger`，最多 20 条 | 20 条 | 约 0.3–3.1 分钟 | 0.015 元 |
+| <strong>合计</strong> | <strong>2 款 Data App</strong> | <strong>40 条</strong> | — | <strong>0.029 元（成功采集 0.026 元）</strong> |
+
+</div>
+
+### 速卖通普通站返回样例（20 条中节选 4 条）
+
+下表覆盖无评分新品、氮化镓墙充、车载多口充与高星便携款四类代表商品，字段均取自原始返回：
+
+<div className="dh-article-table">
+
+| 商品名称原文 (`product_name`) | 价格 (`price`) | 累计销量 (`sales_volume`) | 评分 (`rating`) | 原链接 |
+| --- | :---: | :---: | :---: | --- |
+| 25W USB-C Fast Wall Charger Type C Adapter with Cable for Samsung Galaxy S25 S24 S23... | 2.40 美元 | 13 sold | — | [普通站商品页](https://www.aliexpress.us/item/1005013604925103.html) |
+| Rocoren 45W/20W GaN Charger PD3.0 PPS QC4.0 Quick Charge For Samsung S26 S25 Ultra... | 6.17 美元 | 256 sold | 4.8 | [普通站商品页](https://www.aliexpress.us/item/1005013521162885.html) |
+| Charger USB Car 90W USB C Car Charger Dual PD 30W Multiple Ports... | 9.99 美元 | 193 sold | 4.9 | [普通站商品页](https://www.aliexpress.us/item/1005012794463218.html) |
+| Rocoren 45W GaN PD Fast Charger USB C Charger Portable Type C Charger... | 9.75 美元 | 111 sold | 5.0 | [普通站商品页](https://www.aliexpress.us/item/1005013520408445.html) |
+
+</div>
+
+### 速卖通韩国站返回样例（20 条中节选 4 条）
+
+下表重点展示韩国站高销量爆款、以及同一品牌（Toocki 67W 数显氮化镓）不同链接超过 2 倍的价差现象：
+
+<div className="dh-article-table">
+
+| 商品名称原文 (`product_name`) | 现价 (`current_price`) | 累计销量 (`sales_volume`) | 评分 (`rating`) | 原链接 |
+| --- | :---: | :---: | :---: | --- |
+| 정품 샤오미 120W/100W 고속 터보 충전 어댑터, 샤오미 18, 17, 17T... | 4.32 美元 | 1K+ 판매 | 4.6 | [韩国站商品页](https://ko.aliexpress.com/item/1005012584016845.html) |
+| 6-in-1 고속 충전 차량용 어댑터 3.1A 듀얼 Type-C 디지털 디스플레이... | 0.36 美元 | 100K+ 판매 | 4.7 | [韩国站商品页](https://ko.aliexpress.com/item/1005009577109019.html) |
+| Toocki 67W GaN USB 유형 C 충전기 디지털 디스플레이 65W 45W PPS PD QC4.0... | 5.58 美元 | 20K+ 판매 | 4.9 | [韩国站商品页](https://ko.aliexpress.com/item/1005007170937588.html) |
+| Toocki 67W GaN USB 유형 C 충전기 디지털 디스플레이 65W 45W PPS PD QC4.0... | 12.59 美元 | 10K+ 판매 | 4.9 | [韩国站商品页](https://ko.aliexpress.com/item/1005006437101161.html) |
+
+</div>
+
+*其余核心字段说明：普通站完整返回 6 个字段（含 `image_url` 主图）；韩国站完整返回 8 个字段（另含 `original_price`、`promo_badge`、`image_url`，本次 20 条中无划线原价和促销标的商品对应字段为空）。*
+
+<Accordion title={"查看原始 JSON 返回示例（普通站 / 韩国站）"}>
 
 
 ```json
 {
-  "商品名称": "25W USB-C Fast Wall Charger Type C Adapter with Cable for Samsung Galaxy...",
-  "价格": "US $2.40",
-  "商品评分": "未返回",
-  "累计销量": "13 sold",
-  "商品链接": "https://www.aliexpress.us/item/1005013604925103.html"
+  "global_item": {
+    "product_name": "Rocoren 45W/20W GaN Charger PD3.0 PPS QC4.0 Quick Charge For Samsung S26 S25 Ultra iPhone 18 17 Pro iPad Air USB C Fast Chager",
+    "price": "US $6.17",
+    "sales_volume": "256 sold",
+    "rating": "4.8",
+    "product_url": "https://www.aliexpress.us/item/1005013521162885.html"
+  },
+  "kr_item": {
+    "product_name": "Toocki 67W GaN USB 유형 C 충전기 디지털 디스플레이 65W 45W PPS PD QC4.0 Macbook...",
+    "current_price": "US $5.58",
+    "original_price": "",
+    "sales_volume": "20K+ 판매",
+    "rating": "4.9",
+    "product_url": "https://ko.aliexpress.com/item/1005007170937588.html"
+  }
 }
 ```
 
 
 </Accordion>
 
-<Accordion title={"查看速卖通商品列表采集（韩国站） JSON 返回示例"}>
+## 四、速卖通数据接入与收费常见问题
 
+**1. 调用速卖通 Data App 费用贵吗？查不到数据怎么算？**
 
-```json
-{
-  "商品名称": "정품 샤오미 120W/100W 고속 터보 충전 어댑터...",
-  "当前价格": "US $4.32",
-  "原价": "未返回",
-  "累计销量": "1K+ 판매",
-  "商品评分": 4.6,
-  "商品链接": "https://ko.aliexpress.com/item/1005012584016845.html"
-}
-```
+单次选品初筛成本非常低。本次在普通站与韩国站各拉取 20 条商品列表，成功采集费用仅 <strong>0.026 元</strong>，非常适合批量筛词和定期跟价。
 
+**2. 为什么搜某些特别细的词（如 `gan charger`）可能返回很少或没有结果？**
 
-</Accordion>
+速卖通不同区域站点的站内分词和类目映射不一样，过细的英文修饰词容易命中不足。最稳的做法是先用核心品类大词（如 `charger`）拉回列表，再让 AI Agent 按标题关键词筛选氮化镓、多口或特定功率商品。
 
-## 三、实战演示：速卖通跨站点选品调研
+**3. 韩国站返回的商品标题都是韩语，跨站点对比会不会很麻烦？**
 
-本节以**手机充电配件**为例。本实战由 **Codex** 于 2026-12-08 执行完成，以采购团队扩充手机墙充产品线为例，同时调研速卖通普通站与韩国站（两站页面价格均以美元结算）。
+不会。虽然标题和销量单位（`판매`）是韩文，但韩国站页面价格直接返回美元标价，AI Agent 拿到 JSON 后会自动把韩文标题翻译成中文并按用途归类，还能自动标出同品牌不同链接的价差。
 
-### 双站点商品检索与询样筛选
+**4. 需要登录速卖通账号吗？支持哪些 AI Agent？**
 
-**需求：** 采购团队希望从速卖通普通站和韩国站各找 20 条充电器商品，按墙充、车充等用途分类后，筛选出最多 6 条值得联系供应商询样的墙充候选，并明确每条需要核实的问题。
+全程免登录，直接读取公开商品搜索页。支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，同时支持 MCP、API 和网页端调用。
 
-**可复用的提示词：**
+## 五、接入 AI Agent，试查速卖通多站点商品列表
+
+- <strong>直达官方 Data App</strong>：[速卖通商品列表采集](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-product-list) · [速卖通商品列表采集（韩国站）](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-kr-product-list)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的品类大词即可试查：
 
 <div className="agent-prompt">
 
 ```text
-帮我用速卖通普通站和韩国站商品列表 App 搜索 charger，每站取 20 条。保留原始标题、商品链接、价格、评分和销量，区分墙充、车充和其他设备，为手机充电配件业务整理最多 6 条询样候选，说明每条需要向供应商核对什么。
+请调用八爪鱼 Data Hub 的速卖通商品列表采集与速卖通商品列表采集（韩国站）Data App：
+1. 在普通站和韩国站分别搜索关键词 charger，每站拉取 20 条商品；
+2. 保留商品标题、美元价格、评分、累计销量与商品链接，并把韩文标题翻译为中文；
+3. 按墙充、车充等用途分类，对比两站主力价格带，挑出 5 款值得询样的候选商品及待核实规格。
 ```
 
 </div>
 
-
-**取数与费用：** Codex 分别调用普通站与韩国站列表 Data App 各取得 20 条商品（共 40 条），成功采集费用 **0.026 元**（含早期 3 次零返回探索累计 0.029 元）。
-
-| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [速卖通商品列表采集](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-product-list) | 普通站搜索 `charger` 取 20 条（含早期探索） | 20 条 | 0.0140 元 | 约 0.3—1.3 分钟 |
-| [速卖通商品列表采集（韩国站）](https://www.bazhuayu.com/apps/WW_Yang/aliexpress-kr-product-list) | 韩国站搜索 `charger` 取 20 条（含早期探索） | 20 条 | 0.0150 元 | 约 0.3—3.1 分钟 |
-
-**速卖通商品列表原始数据样本（前 3 条，共返回 20 条）：**
-
-| 商品名称 (`product_name`) | 现价 (`current_price`) | 原价 (`original_price`) | 销量 (`sales_volume`) | 评分 (`rating`) | 促销标签 (`promo_badge`) | 商品链接 (`product_url`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 정품 샤오미 120W/100W 고속 터보 충전 어댑터, 샤오미 18, 17,… | US \$4.32 | — | 1K+ 판매 | 4.6 | — | https://ko.aliexpress.com/item/100501258401… |
-| 6-in-1 고속 충전 차량용 어댑터 3.1A 듀얼 Type-C 디지털 디스플… | US \$0.36 | — | 100K+ 판매 | 4.7 | — | https://ko.aliexpress.com/item/100500957710… |
-| 55W 65W AU 플러그 USB-C 고속 충전기, PD 퀵 차지 벽면 어댑터… | US \$3.57 | — | 474 판매 | 4.9 | — | https://ko.aliexpress.com/item/100501315886… |
-
-*注：本表已展示该 Data App 返回的全部 7 个核心业务字段（完整返回共 8 个字段）。*
-
-**速卖通跨境站点列表原始数据样本（前 3 条，共返回 20 条）：**
-
-| 商品名称 (`product_name`) | 价格 (`price`) | 销量 (`sales_volume`) | 评分 (`rating`) | 商品链接 (`product_url`) |
-| --- | --- | --- | --- | --- |
-| Rocoren 45W/20W GaN Charger PD3.0 PPS QC4.0… | US \$6.17 | 256 sold | 4.8 | https://www.aliexpress.us/item/100501352116… |
-| For Xiaomi 67W Fast Charger For Mi 13 12 11… | US \$9.03 | 29 sold | 4.2 | https://www.aliexpress.us/item/100501197153… |
-| Charger USB Car 90W USB C Car Charger Dual… | US \$9.99 | 193 sold | 4.9 | https://www.aliexpress.us/item/100501279446… |
-
-*注：本表已展示该 Data App 返回的全部 5 个核心业务字段（完整返回共 6 个字段）。*
-
-![速卖通询样候选表：展示6条候选的商品编号、标题、页面价格与检查项](/assets/datahub/cases/aliexpress/02.png)
-
-*图：速卖通 6 条墙充询样候选及向供应商核查事项表*
-
-**分析结论与询样建议：** Codex 将 40 条商品按用途拆分，从墙充品类中选出 6 条询样候选，并指出了容易误比的同款规格差异：
-
-| 选品方向 | 入选代表商品 | 向供应商询样前重点核实问题 |
-| --- | --- | --- |
-| **便携快充方向** | 普通站 Rocoren 两款及双口两件装 | 确认具体插头规格（美规/欧规/韩规）、单双口配置及包装内含数量 |
-| **多设备与高功率方向** | 韩国站 Toocki 数显款、Essager 伸缩线款 | 对齐 Toocki 同图不同价链接（US \$5.58 vs US \$12.59）的真实功率与卖家差异；确认多口同时输出功率及伸缩线耐用规格 |
-
-![速卖通分析图：两站搜索结果的用途构成](/assets/datahub/cases/aliexpress/03.svg)
-
-*图：速卖通双站点 40 条搜索结果的用途构成*
-
-![速卖通分析图：六条询样候选的后续工作](/assets/datahub/cases/aliexpress/04.svg)
-
-*图：6 条墙充询样候选的后续核查与测试安排*
-
-## 四、常见问题
-
-**1. 哪些 AI Agent 可以调用这些速卖通 Data App？**
-
-八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
-
-**2. 调用速卖通 Data App 的费用是多少？**
-
-费用极低，本次在普通站与韩国站各获取 20 条商品列表，成功采集费用仅 **0.026 元**，非常适合高频跨站选品初筛。
-
-**3. 为什么不自己写脚本获取速卖通商品列表，而要用 Data Hub？**
-
-速卖通不同国家站点（如普通站与韩国站）的货币、语言、页面结构与访问限制各异。Data Hub 将其封装为统一接口，Agent 可直接拿到带价格、销量、评分与商品链接的结构化列表。
-
-**4. 为什么有些更细的词（如 `gan charger`）可能返回较少或无数据？**
-
-速卖通不同站点的站内搜索分词与类目覆盖不同，建议在提示词中优先使用核心品类大词（如 `charger`）获取全量候选，再由 Agent 在本地根据标题与规格筛选出氮化镓（GaN）或特定功率产品。
-
-## 五、开始使用
-
-- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
-- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始速卖通跨站点选品与供应商询样。
-- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [亚马逊（Amazon）数据能力](/zh/datahub/cases/ecommerce/amazon)、[Coupang 数据能力](/zh/datahub/cases/ecommerce/coupang)、[Lazada 数据能力](/zh/datahub/cases/ecommerce/lazada)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 做速卖通跨站选品与价格带对比？600 条商品实测](/zh/insights/aliexpress-price-analysis)
-
-- [为 AI Agent 接入 Lazada 商品、SKU 详情与评论数据](/zh/datahub/cases/ecommerce/lazada)
-
-- [为 AI Agent 接入 Home Depot、Lowe’s 商品与评论数据](/zh/datahub/cases/ecommerce/home-depot-lowes)
-
-- [电商运营 · Data Hub 实战案例目录](/zh/datahub/cases/ecommerce)
+- <strong>结果核对小提示</strong>：看到价格异常低（如不到 1 美元）的链接时，先点开原商品页确认是不是「首单新人价」或低配配件 SKU，再做供应商询价对比。
+- <strong>深入分析与关联平台</strong>：
+  - 完整跨站价格带拆解方法，见 [速卖通跨站价格带对比：用 AI Agent 测绘多国站点定价空间](/zh/insights/aliexpress-price-analysis)
+  - 延伸查看其他跨境电商平台接入：[亚马逊数据能力](/zh/datahub/cases/ecommerce/amazon) · [Coupang 数据能力](/zh/datahub/cases/ecommerce/coupang) · [Lazada 数据能力](/zh/datahub/cases/ecommerce/lazada)

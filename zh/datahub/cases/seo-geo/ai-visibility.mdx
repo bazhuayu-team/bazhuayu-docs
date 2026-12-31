@@ -1,62 +1,111 @@
 ---
-title: "为 AI Agent 接入豆包、ChatGPT、Claude、Gemini 回答数据"
-description: "八爪鱼 Data Hub（AI 原生数据平台）提供 5 款 AI 品牌 GEO 监控 Data App，覆盖豆包、ChatGPT、Claude、Gemini 与 Google AI，支持豆包工作、千问办公、WorkBuddy、Claude Code、Codex、Cursor 等主流 Agent 一键接入。本文包含能力速览、在线设计软件 20 题实测（107 条记录，费用 7.0212 元）及常见问题。"
+title: "豆包、ChatGPT、Claude、Gemini 回答数据：AI Agent 接入指南"
 sidebarTitle: "AI 平台 GEO"
+og:description: "八爪鱼 Data Hub 提供 5 款 AI 平台 GEO 监测 Data App，支持 AI Agent 批量获取豆包、ChatGPT、Claude、Gemini 与 Google AI 回答及引用来源，附 20 题实测样例与试查指令。"
+keywords: ["八爪鱼 Data Hub", "AI GEO 监控接口", "豆包品牌监测 API", "ChatGPT 品牌推荐监测", "Claude Gemini 回答采集", "AI 搜索品牌可见性"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+想知道用户在豆包、ChatGPT、Claude、Gemini 或 Google AI 里提问选购问题时，自家品牌有没有被提到、有没有被排进首选，以及 AI 到底引用了哪些网页，可以直接让 AI Agent 调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>5 款</strong>现成 <strong>GEO 监测 Data App</strong>。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取豆包、ChatGPT、Claude、Gemini 等主流 AI 平台的回答正文与引用来源数据，按实际成功获取的数据条数以人民币透明计费（任务失败不计费）。
+这里的 <strong>Data App</strong>，就是把各大 AI 问答平台封装成统一批量提问接口的取数小工具：你把一套行业问题清单交出去，就能拿回各平台的完整回答原文、引用总数、引用域名和来源链接，不用人工切 5 个窗口逐题粘贴记录。
 
-本文先介绍 **5 款 AI 回答监测 Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以在线设计软件品牌为例，演示一次完整的多平台 AI 品牌可见性研究（向 5 个平台提交 20 道题，返回 107 条记录，整理出 79 条有效回答与 388 条关联来源，总费用 **7.0212 元**），附可直接复制的提示词、原始数据样本与分析结论。
+![八爪鱼 Data Hub 中的 5 款 AI 品牌 GEO 监控 Data App](/assets/datahub/cases/ai-visibility/01.jpg)
 
-![Data Hub 的五款 AI 品牌监控应用，覆盖豆包、Claude、Google AI、ChatGPT 与 Gemini](/assets/datahub/cases/ai-visibility/01.jpg)
+*图：八爪鱼 Data Hub 中的 5 款 AI 平台 GEO 监测 Data App，支持由 Agent 按统一题库批量调用*
 
-*图：八爪鱼 Data Hub 中的 5 款 AI 品牌 GEO 监控 Data App，支持由 Agent 按统一题库批量调用。*
+## 一、能查到哪些 AI 平台回答与引用数据
 
-## 一、多平台 AI 监测能力速览
+目前八爪鱼 Data Hub 提供 <strong>5 款</strong>免登录 AI 平台 GEO 监测 Data App，覆盖国内主力豆包，以及海外常用的 ChatGPT、Claude、Gemini 与 Google AI Overview，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| 监测内容 | AI 平台完整回答原文、引用总数、引用来源标题与链接、品牌提及与推荐情况 |
-| 支持平台 | 豆包、ChatGPT、Claude、Gemini、Google AI |
-| 可用应用 | 共 5 款 AI 品牌 GEO 监控 Data App |
-| 批量能力 | 支持问题清单批量提交，并可设置目标市场（如 CN）与目标品牌/竞品 |
-| 接入方式 | AI Agent（MCP）、API、SDK、网页端 |
-| 本篇实测规模 | 20 道问题 × 5 个平台（返回 107 条记录，79 条有效回答、388 条来源） |
-| 本篇实测费用 | **7.0212 元** |
+### 5 款 Data App 概览
 
-### 5 款 Data App 能力矩阵
+<div className="dh-article-table">
 
-| 监测平台 | Data App 名称 | 适用范围 | 输入对象 | 核心返回字段 |
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| 豆包 | [豆包 AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-doubao-3437) | 中文大模型回答与引用监测 | 问题清单、目标品牌、竞品、上限 | 提问、AI 回答、语言、引用总数、引用标题与链接、采集时间 |
-| ChatGPT | [ChatGPT 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-ai-overview) | 国内外多市场问答监测 | 问题清单、目标市场（如 `CN`）、品牌 | 提问、AI 回答、目标市场、引用总数、引用链接、采集时间 |
-| Claude | [GEO监控分析(Claude)](https://www.bazhuayu.com/apps/SpiderByte/claude-visibility-monitor) | Claude 回答与来源监测 | 问题清单、目标品牌、地区 | 提示词、模型回答、目标市场、引用条数、来源 URL 与域名 |
-| Gemini | [GEO监控分析(Gemini)](https://www.bazhuayu.com/apps/SpiderByte/gemini-visibility-monitor) | Gemini 回答监测 | 问题清单、目标品牌、地区 | 提示词、模型回答、目标市场、运行时间 |
-| Google AI | [Google AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-monitor-google-ai) | Google AI Overview 监测 | 关键词或问题清单、来源上限 | 关键词、AI 回答、引用总数、来源标题与链接 |
+| 豆包监测 | [豆包 AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-doubao-3437) | 中文大模型日常问答与引用 | 问题清单、目标品牌、竞品、返回上限 | 提问词、AI 完整回答、语言、引用总数、引用标题与链接、采集时间 |
+| ChatGPT 监测 | [ChatGPT 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-ai-overview) | 国内外多市场问答与引用 | 问题清单、目标市场（如 `CN`）、品牌与竞品 | 提问词、模型完整回答、引用数、引用域名、引用标题与链接 |
+| Claude 监测 | [GEO监控分析(Claude)](https://www.bazhuayu.com/apps/SpiderByte/claude-visibility-monitor) | Claude 多市场问答与引用 | 问题清单、目标品牌、地区代码 | 提示词、模型完整回答、目标市场、引用条数、引用域名与链接 |
+| Gemini 监测 | [GEO监控分析(Gemini)](https://www.bazhuayu.com/apps/SpiderByte/gemini-visibility-monitor) | Gemini 公开回答监测 | 问题清单、目标品牌、地区代码 | 提示词、模型完整回答、目标市场、运行时间 |
+| Google AI 监测 | [Google AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-monitor-google-ai) | Google 搜索顶部 AI Overview | 关键词或问题清单、来源上限 | 搜索词、AI 摘要回答、引用数、来源站点名、标题与链接 |
 
-## 二、Data App 选用指南
+</div>
 
-1. **国内与海外平台组合监测**：国内品牌重点关注**豆包**与 **ChatGPT（CN 市场）**，出海或跨语言业务叠加 **Claude、Gemini 与 Google AI**。
-2. **用原句判断而非只看标签**：部分平台（如豆包部分返回记录）品牌/竞品结构化标签可能为空，或仅在回答末尾追问中提及品牌，建议让 Agent 直接基于完整回答原文做“提及 / 明确推荐 / 最终入选”三级判定。
+## 二、适用业务场景与 Data App 组合
 
-<Accordion title={"查看多平台 AI 回答 JSON 返回示例"}>
+不同市场的潜在客户习惯问的 AI 入口不同。把 5 款 Data App 按市场与监测目标组合起来，就能把看不见的 AI 推荐率变成可追踪的表格指标：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>盘点品牌在主流 AI 中的推荐率与场景缺口</strong> | [豆包 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-doubao-3437) + [ChatGPT GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-ai-overview) + [Claude GEO 监控](https://www.bazhuayu.com/apps/SpiderByte/claude-visibility-monitor) + [Gemini GEO 监控](https://www.bazhuayu.com/apps/SpiderByte/gemini-visibility-monitor) | 用同一套不点名选购题跑多平台，区分「提及 / 明确推荐 / 最终首选」三级表现，找出缺内容的高频场景（深入拆解可看 [AI 平台品牌 GEO 可见度监测实战](/zh/insights/ai-brand-visibility)） |
+| <strong>反查 AI 到底在引用哪些第三方媒体或竞品页</strong> | [豆包 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-doubao-3437) + [ChatGPT GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-ai-overview) + [Claude GEO 监控](https://www.bazhuayu.com/apps/SpiderByte/claude-visibility-monitor) + [Google AI GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-monitor-google-ai) | 汇总 `citation_domains` 和 `citation_urls`，看清知乎、博客园、评测站还是品牌官网在主导 AI 回答 |
+| <strong>出海品牌英文与本地市场 AI 搜索占位监测</strong> | [ChatGPT GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-ai-overview) + [Claude GEO 监控](https://www.bazhuayu.com/apps/SpiderByte/claude-visibility-monitor) + [Gemini GEO 监控](https://www.bazhuayu.com/apps/SpiderByte/gemini-visibility-monitor) + [Google AI GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-monitor-google-ai) | 切换目标市场（如 `US`/`UK`）与英文选购词，评估海外 AI 推荐里竞品的占位情况 |
+| <strong>官网内容改版后的定期效果复测</strong> | 固定题库重跑 [豆包](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-doubao-3437) + [ChatGPT](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-ai-overview) + [Claude](https://www.bazhuayu.com/apps/SpiderByte/claude-visibility-monitor) + [Gemini](https://www.bazhuayu.com/apps/SpiderByte/gemini-visibility-monitor) | 补齐缺失教程或 FAQ 上线几周后，用同一套题库再跑一遍，量化品牌推荐率与引用来源的变化 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>用非点名场景题，别直接问品牌名</strong>：测试 GEO 可见度时，提问应写成真实用户的痛点句（如“有上百张商品图要统一尺寸和换背景，什么工具能批量处理？”），不要把自家品牌名放进问题里。
+- <strong>按回答原句做三级判定，不单看结构化标签</strong>：部分平台返回的品牌标签字段可能为空，或者只在结尾顺带提一句品牌。让 AI Agent 直接通读 `model_result` 原文，区分「泛提及」「明确推荐」和「最终入选」，结论更贴近真实转化。
+- <strong>先跑 5–10 题摸底，再放大题库</strong>：5 个平台的单题单价不同（豆包、Gemini 与 Google AI 非常便宜，ChatGPT 相对较高），先小规模验证题库写法再跑全量更省预算。
+
+## 三、多平台 AI 回答实测样例：品牌提及与引用链接返回
+
+为了验证多平台同题对比的完整度，我们以 <strong>在线设计软件赛道（对比 Canva可画、稿定设计、创客贴）</strong> 为例，用同一套 20 道中文做图需求题跑完 5 款 Data App，共返回 <strong>107 条</strong>记录（前 4 平台含 <strong>79 条</strong>有效回答与 <strong>388 条</strong>关联来源，Google AI 返回 27 条引用展开记录），总费用 <strong>7.0212 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [豆包 AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-doubao-3437) | 统一 20 道做图需求题 | 20 条（20 条有效回答） | 约 14.3 分钟 | 0.1810 元 |
+| [ChatGPT 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-ai-overview) | 统一 20 道做图需求题 | 20 条（19 条有效回答） | 约 4.6 分钟 | 5.6210 元 |
+| [GEO监控分析(Claude)](https://www.bazhuayu.com/apps/SpiderByte/claude-visibility-monitor) | 统一 20 道做图需求题 | 20 条（20 条有效回答） | 约 10.8 分钟 | 1.0010 元 |
+| [GEO监控分析(Gemini)](https://www.bazhuayu.com/apps/SpiderByte/gemini-visibility-monitor) | 统一 20 道做图需求题 | 20 条（20 条有效回答） | 约 6.4 分钟 | 0.2010 元 |
+| [Google AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-monitor-google-ai) | 统一 20 道做图需求题 | 27 条（按来源展开） | 约 14.3 分钟 | 0.0172 元 |
+| <strong>合计</strong> | <strong>5 款 Data App · 20 题</strong> | <strong>107 条</strong> | — | <strong>7.0212 元</strong> |
+
+</div>
+
+在前 4 个平台的 <strong>79 条有效回答</strong> 中，Canva可画提及率 87.3%（69/79）、最终入选率 69.6%（55/79），高于稿定设计（45.6%）与创客贴（30.4%），但在“批量商品图处理”这一细分题上 4 平台均未提及 Canva，一眼暴露内容缺口。
+
+### 跨平台同题回答与引用样例（节选 4 条）
+
+下表展示 ChatGPT、Claude 与 Google AI 对做图需求题的真实回答开篇与引用域名（均取自原始返回）：
+
+<div className="dh-article-table">
+
+| 平台 | 提问词 (`prompt_text` / `keyword`) | 引用数 | 引用来源域名 / 站点 | AI 回答原文摘录 |
+| --- | --- | :---: | --- | --- |
+| ChatGPT | 电脑不想安装软件，只在浏览器里改图、加文字和排版，用什么工具方便？ | 4 | `canva.cn`, `open.gaoding.com`, `photopea.com` | 如果你的需求是<strong>不安装软件，在浏览器里改图、加文字、做排版</strong>，我建议按下面选：### 首选：Canva 可画 最适合普通用户，打开网页就... |
+| ChatGPT | 不会设计，平时要做海报和宣传图，有哪些容易上手的在线工具？ | 6 | `canva.cn`, `chuangkit.com` | 如果你不会设计，建议优先选“<strong>模板多、能直接替换文字和图片、支持中文字体、尺寸预设齐全</strong>”的工具。按中国大陆使用场景，我比较推荐下面几款：... |
+| Claude | 不会设计，平时要做海报和宣传图，有哪些容易上手的在线工具？ | 10 | `zhuanlan.zhihu.com`, `cnblogs.com` | # 不会设计也能做海报？这些在线工具都很好上手 既然是日常做海报和宣传图，不需要专业设计功底，以下几类工具可以优先尝试：... |
+| Google AI | 个人做图片设计，每月预算50元以内，选什么工具比较划算？ | 2 | `canva.com`（[Canva Pricing](https://www.canva.com)） | 个人做图片设计，每月预算在 50元以内 ，其实选择非常丰富。因为 Adobe 全家桶单月价格较高，我们可以将目光投向“国内垂直新媒体/电商... |
+
+</div>
+
+*其余核心字段说明：ChatGPT 返回 11 个字段（含 `market`、`citation_titles`、`citation_urls`、`competitor_1/2`）；Claude 与 Google AI 各返回 8 个字段（含完整来源 URL 与摘要描述）；豆包另含语言与精确采集时间戳。*
+
+<Accordion title={"查看原始 JSON 返回示例（豆包 / Claude）"}>
 
 
 ```json
 {
-  "豆包": {
-    "提问": "有上百张商品图要统一尺寸、加Logo和改背景，什么工具能批量处理？",
-    "语言": "zh-CN",
-    "引用总数": 8,
-    "采集时间": "2026-11-03T16:18:42.417717Z"
+  "doubao_item": {
+    "prompt": "有上百张商品图要统一尺寸、加Logo和改背景，什么工具能批量处理？",
+    "language": "zh-CN",
+    "citation_count": 8,
+    "collected_at": "2026-11-03T16:18:42.417717Z"
   },
-  "Claude": {
-    "提示词": "有上百张商品图要统一尺寸、加Logo和改背景，什么工具能批量处理？",
-    "目标市场": "CN",
-    "引用条数": 13,
-    "运行时间（UTC）": "2026-11-04T08:03:27.124574Z"
+  "claude_item": {
+    "prompt_text": "不会设计，平时要做海报和宣传图，有哪些容易上手的在线工具？",
+    "market": "CN",
+    "citation_count": 10,
+    "citation_domains": ["zhuanlan.zhihu.com", "cnblogs.com"]
   }
 }
 ```
@@ -64,115 +113,41 @@ sidebarTitle: "AI 平台 GEO"
 
 </Accordion>
 
-## 三、实战演示：AI 品牌可见性研究
+## 四、AI 平台回答数据接入与收费常见问题
 
-本节以**在线设计软件品牌**为例，以下演示由 **Codex** 整理并分析 2026 年 11 月采集的 5 平台回答记录，比较 **Canva可画、稿定设计与创客贴** 在 20 道非点名问题中的表现，调用费用以人民币结算。
+**1. 5 个 AI 平台监测的费用差距为什么这么大？怎么控成本？**
 
-### 多平台 AI 回答采集与分析
+各平台底层调用成本不同：本次 20 题测试中，Google AI（0.0172 元）、豆包（0.1810 元）、Gemini（0.2010 元）和 Claude（1.0010 元）单题极低，ChatGPT 20 题为 5.6210 元。建议先用 5–10 道核心转化题试跑确认题库质量，再定期全量复测；任务失败不收费。
 
-品牌内容团队需要知道用户在问具体做图需求时，自家品牌在哪些场景已稳定获推荐，哪些高频场景还存在空白。
+**2. 为什么不能只统计“品牌出现次数”，而要拆成三级指标？**
 
-**可直接复用的提示词：**
+AI 回答经常在末尾补充“另外也可以看看 X”或仅在引用角落带到品牌，并不代表把品牌当首选。把回答拆成「提及 / 明确推荐 / 最终首选」三级，才能分清“有曝光”和“真转化”。
+
+**3. 需要自己注册 ChatGPT、Claude 或海外会员账号吗？**
+
+不需要。5 款 Data App 均免登录调用，无需自备任何 AI 平台会员或海外网络，直接返回结构化回答与来源列表。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试测品牌在 AI 回答中的表现
+
+- <strong>直达官方 Data App</strong>：[豆包 AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-doubao-3437) · [ChatGPT 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-ai-overview) · [GEO监控分析(Claude)](https://www.bazhuayu.com/apps/SpiderByte/claude-visibility-monitor) · [GEO监控分析(Gemini)](https://www.bazhuayu.com/apps/SpiderByte/gemini-visibility-monitor) · [Google AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-monitor-google-ai)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令把问题和品牌换成你的赛道即可试测：
 
 <div className="agent-prompt">
 
 ```text
-请用这 20 道做图问题开展品牌 AI 可见性研究，分析豆包、ChatGPT、Claude、Gemini 和 Google AI 的回答，比较 Canva可画、稿定设计和创客贴分别在哪些需求里被提到、明确推荐或选作最终建议。以 Canva 为例，结合回答原句，整理值得优先补充的教程和产品说明，说明内容需要讲清什么，以及后续如何用相同问题检查变化。
+请并行调用八爪鱼 Data Hub 的豆包、Claude 与 Gemini GEO 监控 Data App：
+1. 提交 5 道不点名用户选购题（围绕在线设计软件），对比 Canva可画、稿定设计与创客贴的表现；
+2. 逐条通读回答原文，统计三个品牌的「提及率 / 明确推荐率 / 首选率」，并列出被高频引用的来源域名 Top 5；
+3. 挑出我家品牌未被推荐的场景题，给出优先补充的官网教程与 FAQ 清单。
 ```
 
 </div>
 
-
-**调用路径与费用统计：** 向 5 个平台提交同一套 20 题题库，共返回 107 条记录（其中前 4 个平台整理出 79 条有效回答与 388 条关联来源），合计 **7.0212 元**。
-
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [豆包 AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-doubao-3437) | 提交统一 20 题 | 20 条记录（20 条有效回答） | 0.1810 元 | 约 14.3 分钟 |
-| [ChatGPT 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-brand-ai-overview) | 提交统一 20 题 | 20 条记录（19 条有效回答） | 5.6210 元 | 约 4.6 分钟 |
-| [GEO监控分析(Claude)](https://www.bazhuayu.com/apps/SpiderByte/claude-visibility-monitor) | 提交统一 20 题 | 20 条记录（20 条有效回答） | 1.0010 元 | 约 10.8 分钟 |
-| [GEO监控分析(Gemini)](https://www.bazhuayu.com/apps/SpiderByte/gemini-visibility-monitor) | 提交统一 20 题 | 20 条记录（20 条有效回答） | 0.2010 元 | 约 6.4 分钟 |
-| [Google AI 品牌 GEO 监控](https://www.bazhuayu.com/apps/WW_Yang/geo-monitor-google-ai) | 提交统一 20 题 | 27 条记录 | 0.0172 元 | 约 14.3 分钟 |
-
-**ChatGPT 回答原始数据样本（前 3 条）：**
-
-| 提问词 (`prompt_text`) | 品牌 (`brand`) | 竞品1 (`competitor_1`) | 引用数 (`citation_count`) | 引用域名 (`citation_domains`) | 模型回答正文 (`model_result`) |
-| --- | --- | --- | --- | --- | --- |
-| 电脑不想安装软件，只在浏览器里改图、加文字和排版，用什么工具方便？ | — | — | 4 | ["canva.cn", "open.gaoding.com", "photopea.… | 如果你的需求是**不安装软件，在浏览器里改图、加文字、做排版**，我建议按下面选： ### 首选：Canva 可画 最适合普通用户，打开网页就… |
-| 不会设计，平时要做海报和宣传图，有哪些容易上手的在线工具？ | — | — | 6 | ["canva.cn", "chuangkit.com"] | 如果你不会设计，建议优先选“**模板多、能直接替换文字和图片、支持中文字体、尺寸预设齐全**”的工具。按中国大陆使用场景，我比较推荐下面几款：… |
-| 偶尔做活动宣传图，暂时不想付会员，有哪些免费设计工具值得试？ | — | — | 7 | ["canva.cn", "chuangkit.com", "tingkaopu.co… | 如果你只是**偶尔做活动宣传图、暂时不想开会员**，我建议优先试这几款： ｜ 工具 ｜ 更适合什么 ｜ 免费体验 ｜ 我对你的建议 ｜ ｜--… |
-
-*注：本表展示 6 个关键原始字段；该 Data App 完整返回共 11 个字段，另含 市场/地区 (`market`)、引用标题 (`citation_titles`)、引用链接 (`citation_urls`)、竞品2 (`competitor_2`) 等核心返回字段。*
-
-**Claude 回答原始数据样本（前 3 条）：**
-
-| 提问词 (`prompt_text`) | 市场/地区 (`market`) | 引用数 (`citation_count`) | 引用标题 (`citation_titles`) | 引用域名 (`citation_domains`) | 模型回答正文 (`model_result`) |
-| --- | --- | --- | --- | --- | --- |
-| 电脑不想安装软件，只在浏览器里改图、加文字和排版，用什么工具方便？ | CN | 6 | ["13 Tools to Add Text to Images in 2026",… | ["moonb.io", "adobe.com", "atomm.com", "fot… | If you just want to crop/resize photos, add text, and do simple layout… |
-| 不会设计，平时要做海报和宣传图，有哪些容易上手的在线工具？ | CN | 10 | ["2026 免费制作海报工具 TOP20！新手零门槛，在线拖拽就能用 - 知乎",… | ["zhuanlan.zhihu.com", "cnblogs.com", "js.d… | # 不会设计也能做海报？这些在线工具都很好上手 既然是日常做海报和宣传图，不需要专业设计功底，以下几类工具可以优先尝试： ## 🇨🇳 国内常用… |
-| 偶尔做活动宣传图，暂时不想付会员，有哪些免费设计工具值得试？ | CN | 7 | ["Best Free Graphic Design Software for 202… | ["aiarty.com", "elltow.pro", "softpicker.co… | I'll look up some current, genuinely free (or generous free-tier) desig… |
-
-*注：本表展示 6 个关键原始字段；该 Data App 完整返回共 8 个字段，另含 引用链接 (`citation_urls`) 等核心返回字段。*
-
-**Google AI Overview 回答原始数据样本（前 3 条）：**
-
-| 搜索词 (`keyword`) | 引用数 (`citation_count`) | 网站名称 (`website_name`) | 标题 (`title`) | 来源链接 (`source_url`) | AI回答正文 (`ai_response`) |
-| --- | --- | --- | --- | --- | --- |
-| 偶尔做活动宣传图，暂时不想付会员，有哪些免费设计工具值得试？ | 3 | 博客园 | 2026 免费海报软件大盘点｜6 款主流工具深度对比 - 博客园 | https://www.cnblogs.com | Show all — Show less Waiting... — Speak now — Listening... — Didn't get… |
-| 偶尔做活动宣传图，暂时不想付会员，有哪些免费设计工具值得试？ | 3 | 万兴喵影 | 2025年13个最佳Canva替代品（免费和付费选项） - 万兴喵影 | https://miao.wondershare.cn | Show all — Show less Waiting... — Speak now — Listening... — Didn't get… |
-| 个人做图片设计，每月预算50元以内，选什么工具比较划算？ | 2 | Canva | Canva Pricing: Compare Free, Pro, Business and Enterprise ... | https://www.canva.com | 个人做图片设计，每月预算在 50元以内 ，其实选择非常丰富。因为 Adobe 全家 桶单月价格较高，我们可以将目光投向 “国内垂直新媒体/电商… |
-
-*注：本表展示 6 个关键原始字段；该 Data App 完整返回共 8 个字段，另含 描述摘要 (`description`) 等核心返回字段。*
-
-**79 条有效回答中的三品牌表现对比：**
-
-| 品牌 | 提及率 | 明确推荐率 | 最终入选率 | 表现特征 |
-| --- | --- | --- | --- | --- |
-| Canva可画 | **87.3%**（69/79） | **83.5%**（66/79） | **69.6%**（55/79） | 整体曝光与入选率最高 |
-| 稿定设计 | **63.3%**（50/79） | **60.8%**（48/79） | **45.6%**（36/79） | 电商做图场景覆盖较稳 |
-| 创客贴 | **51.9%**（41/79） | **49.4%**（39/79） | **30.4%**（24/79） | 入选率与头部存在差距 |
-
-**分析结论与内容优化方向：**
-- **识别整体曝光下的场景缺口**：虽然 Canva可画总体提及率达 87.3%，但在**“批量商品图处理”（Q012）**中 4 个平台均未提及 Canva；在**“主管审图协作”（Q017）**中仅 2 个平台提及、最终入选率为 0（其中 Claude 仅在末尾追问中列出）。
-- **内容落地与复测闭环**：内容团队可优先补充“批量商品图尺寸/换背景教程”与“团队审图批注流程说明”，上线后使用同一套 20 题复测，追踪推荐率变化。
-
-![Canva可画、稿定设计与创客贴的提及、明确推荐和最终入选统计，基于79条有效回答](/assets/datahub/cases/ai-visibility/04.png)
-
-*图：79 条有效回答中三个品牌的提及、明确推荐与最终入选统计。*
-
-![商品图批量处理与主管审图两道问题的品牌判定及回答原句](/assets/datahub/cases/ai-visibility/05.png)
-
-*图：Q012 批量商品图与 Q017 主管审图两道关键原题的品牌判定与回答原句。*
-
-## 四、常见问题
-
-**1. 八爪鱼 Data Hub 支持哪些 AI Agent 接入？**
-
-支持主流国内外 Agent 工具通过连接器一键接入，包括**豆包工作、千问办公、WorkBuddy、Kimi Work、Trae Work**，以及 **Claude Code、Claude Desktop、Codex、Cursor、OpenClaw** 等。
-
-**2. 多平台 AI 品牌监测的费用由什么决定？**
-
-不同 AI 平台的调用单价不同（按实际返回条数结算，任务失败不计费）。本实战中 5 个平台共 20 题测试总费用为 **7.0212 元**，其中豆包、Gemini 与 Google AI 单次 20 题均在 0.2 元以内。
-
-**3. 为什么不能只看“提及率”，还要看“明确推荐”和“最终入选”？**
-
-部分 AI 回答只在末尾追问或附录顺带提到品牌，并非把品牌作为首要解决方案。拆分成“提及 / 明确推荐 / 最终入选”三级指标后，才能精准定位真正需要补强内容的场景。
-
-**4. 可以用这套题库定期复测 GEO 效果吗？**
-
-可以。固定一套 20 题行业题库后，每次更新官网教程或产品文档，只需让 Agent 重新跑一遍相同的 5 个 Data App，即可对比前后轮次的推荐率与引用来源变化。
-
-## 五、开始使用
-
-1. **直接体验应用**：点击上方能力矩阵中的任意 AI 品牌监控 Data App 名称，即可在网页端试用或查看 API/MCP 参数。
-2. **接入你的 AI Agent**：只需几分钟按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接与授权，即可将上文的提示词发给 WorkBuddy、Codex、Claude Code 或千问办公，快速启动品牌 AI 可见性监测。
-3. **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [Google & Bing 搜索数据能力](/zh/datahub/cases/seo-geo/google-bing)、[知乎（Zhihu）内容搜索能力](/zh/datahub/cases/social-media/zhihu)、[全网新闻与网页数据能力](/zh/datahub/cases/public-opinion/news)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 监测 3 大 AI 平台品牌 GEO 可见度？79 条问答实测](/zh/insights/ai-brand-visibility)
-
-- [为 AI Agent 接入 Google、Bing 搜索与 AI 摘要数据](/zh/datahub/cases/seo-geo/google-bing)
-
-- [为 AI Agent 接入全网新闻与网页正文数据](/zh/datahub/cases/public-opinion/news)
-
-- [SEO 与 GEO · Data Hub 实战案例目录](/zh/datahub/cases/seo-geo)
+- <strong>结果核对小提示</strong>：拿到引用域名表后，重点看排名前 5 的知乎专栏、媒体评测页或竞品官网帮助页——往往补齐一篇讲透场景参数的官网教程，下轮复测就能拉高推荐率。
+- <strong>深入分析与关联平台</strong>：
+  - 完整多平台 GEO 监测方法与打分表，见 [品牌 GEO 可见度怎么监测？用 AI Agent 持续核查 AI 回答提及与引用](/zh/insights/ai-brand-visibility)
+  - 延伸查看搜索与口碑平台接入：[Google & Bing 搜索数据能力](/zh/datahub/cases/seo-geo/google-bing) · [知乎内容搜索能力](/zh/datahub/cases/social-media/zhihu) · [全网新闻与网页正文能力](/zh/datahub/cases/public-opinion/news)

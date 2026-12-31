@@ -1,176 +1,162 @@
 ---
-title: "如何用 AI Agent 整理 YouTube 竞品评测与观众疑问？490 条视频热评实测"
-description: "实测用 AI Agent 接入八爪鱼 Data Hub 串联 3 款 YouTube Data App，仅用 1.64 分钟、花费 0.474 元采集 490 条降噪耳机评测视频与评论，提炼型号横评与音质关注点。"
+title: "YouTube 竞品评测分析：用 AI Agent 批量整理观众核心疑问"
 sidebarTitle: "YouTube 评测与疑问"
+og:description: "用 AI Agent 接入八爪鱼 Data Hub 仅用 1.64 分钟拉取 YouTube 竞品长期评测与观众高赞评论，量化型号横评、音质与佩戴疑问，直接输出新品发布会演示与官网 FAQ 清单。"
+keywords: ["YouTube 竞品评测分析", "油管评论区观众疑问", "新品发布竞品调研", "YouTube 视频评论采集", "AI Agent 视频舆情", "八爪鱼 Data Hub"]
 ---
 
-用 AI Agent 批量整理 YouTube 竞品评测与观众疑问，未登录直接访问公开视频页难以稳定加载完整评论流（实测耗时 3.26 分钟仍无结构化评论）；给 Agent 接入 **AI 原生数据平台**——**八爪鱼 Data Hub**，串联 3 款 YouTube **Data App**，即可快速收齐评测视频大盘、详情与高赞热评。
+分析 YouTube 竞品评测并整理观众核心疑问，用 AI Agent 按四步在 2 分钟内出齐清单：先按竞品型号词和“30 天/半年/一年长测”筛出高价值评测视频，再拆开博主评测观点与评论区真实观众提问，接着归并跨多个视频反复出现的共性疑虑，最后整理成新品发布会演示重点和官网 FAQ 清单。
 
-下文基于 **Codex** 对头戴降噪耳机评测 **490 条**视频与评论的实测拆解（豆包工作、千问办公、WorkBuddy、Cursor 等主流 Agent 均可复用）。在 **384 条**唯一观众留言中，**48.7%** 在纠结跨型号横评、**35.2%** 紧盯音质与 EQ 调教、**28.9%** 追问佩戴夹头问题，另有 **28.6%** 直接抛出具体购买疑虑。
+在这套流程里，<strong>Agent</strong> 负责调度搜索、详情与评论查询、筛选高互动长测视频、归类观众提问并按热度排序。到了取数环节，让 Agent 接入 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，由 3 款现成的 YouTube <strong>Data App</strong>（即用型数据工具）免登录拉回评测列表、视频详情和高赞评论。最后，市场、产品与 PR 团队只需拿演示问答清单直接打磨发布会脚本和达人 Briefing。
 
-| 实测维度 | 核心结果 |
-| :--- | :--- |
-| 数据规模 | 490 条结构化记录（2 个竞品评测词搜索 100 条 / 去重 95 条视频 + 6 条标杆长测视频详情 + 384 条唯一观众评论） |
-| 成本与耗时 | 共调用 9 次，结算费用 **0.474 元**（单款旗舰竞品评测扫描与观众疑问提取均价约 **0.237 元**），总耗时 **1.64 分钟** |
+下面我们用 <strong>Codex</strong> 接入 Data Hub 实测头戴降噪耳机竞品评测 <strong>490 条</strong>视频与评论（总耗时仅 <strong>1.64 分钟</strong>，数据费 <strong>0.474 元</strong>），在 <strong>384 条</strong>观众留言中发现 <strong>48.7%</strong> 在纠结跨型号横评、<strong>35.2%</strong> 紧盯音质与 EQ 调音、<strong>28.9%</strong> 追问戴眼镜是否夹头，另有 <strong>28.6%</strong> 直接抛出了具体选购疑问。
 
-## 一、YouTube 取数对比：直接访问 vs Data Hub
+## 一、按关键词与时长筛出相关评测视频及评论
 
-新品发布前，市场与产品团队往往需要把 YouTube 上几十条高赞科技评测和几百条观众留言看一遍，手工刷视频耗时耗力，直接让 Agent 采集页面又卡在评论动态加载：
+新品发布前刷 YouTube 竞品测评，最容易浪费时间的地方，是点进一堆“首发开箱念参数”的合作推广视频——评论区全是客套夸赞，几乎挖不到真实买家的选购纠结。真正值钱的是<strong>“使用 30 天 / 6 个月 / 1 年后”的深度长测视频</strong>和<strong>双机型横评视频</strong>。
 
-| 对比维度 | 让 Agent 直接访问公开网页 | 接入八爪鱼 Data Hub（Data App） |
-| :--- | :--- | :--- |
-| 可用数据与字段 | 16 次公开页测试耗费 3.26 分钟，视频首屏无法直接提取批量评论节点；难以批量对齐频道粉丝数、时长、播放/点赞/评论数与评论点赞热度 | 1.64 分钟稳定拉回 95 条去重评测视频、6 条完整详情与 384 条观众评论；完整返回播放量、频道认证、时长、简介外链、评论点赞数、回复数与创作者爱心 |
-| 耗时与接口成本 | 3.26 分钟仍未形成可分析评论表；本机未计费，但人工刷视频时间成本高昂 | **1.64 分钟**完成全链路采集；**0.474 元**完成双旗舰竞品评测与观众疑问底表 |
-| 长期复跑维护 | YouTube 前端结构与动态分页变动频繁，自建脚本易断 | 无需维护脚本，每次竞品发新机按型号词一键复跑即可 |
+第一步先准备竞品型号评测词（如本次检索 `Sony WH-1000XM6 review` 与 `Bose QuietComfort Ultra 2nd Gen review`），让 AI Agent 调用 [YouTube 关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-keyword-list) 各扫 50 条视频并按编号去重（得 <strong>95 条</strong>独立评测），再按三条门槛快速筛出 <strong>6 条标杆长测视频</strong>送入 [YouTube 视频详情采集](https://www.bazhuayu.com/apps/mona_kk/youtube-detail-fetch)：
+- <strong>头部声量池</strong>：播放量 ≥ 10 万（本次 95 条评测中位播放 42,993，破 10 万占 15.8%）；
+- <strong>高价值长测池</strong>：标题含 `30 Day`、`6 Months`、`One Year`、`365 Days`、`Still Worth It`；
+- <strong>高密度提问池</strong>：单条评论数 ≥ 100（如 `Joshua Chang` 单条 210 条评、`RecordingNOW` 单条 197 条评）。
 
-## 二、3 款 YouTube Data App 串联与成本
+`YouTube 视频详情采集` 返回的精准播放量、粉丝体量与长测标题样例如下（6 条中节选 3 条）：
 
-在消费电子新品发布前做竞品对标时，最值钱的不是官方通稿，而是**“使用 30 天 / 6 个月 / 1 年后”的深度长测视频及其下方真实观众的选购纠结**。本实测串联 3 个 YouTube Data App：
+<div className="dh-article-table">
 
-1. **关键词列表扫描**：分别检索 `Sony WH-1000XM6 review` 与 `Bose QuietComfort Ultra 2nd Gen review`，拉回 100 条（去重 95 条）评测视频，摸清头部科技频道覆盖与播放量分布。
-2. **标杆长测详情下钻**：筛选 6 条具有代表性的中长期深度评测视频（含 30 天、6 个月、1 年长测），拉取精准播放量、点赞数、评论数、频道粉丝数与简介信息。
-3. **观众评论全量挖掘**：对 6 条长测视频批量拉取 384 条观众评论，系统提取最常被问到的型号对比、佩戴隐患与功能疑虑。
-
-| Data App | 调用次数 | 返回条数 | 单次耗时（分钟） | 结算费用（元） |
-| :--- | :--- | :--- | :--- | :--- |
-| [YouTube 关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-keyword-list) | 2 | 100 | 0.69–0.86 | 0.092 |
-| [YouTube 视频详情采集](https://www.bazhuayu.com/apps/mona_kk/youtube-detail-fetch) | 1 | 6 | 0.92 | 0.061 |
-| [YouTube 视频评论采集](https://www.bazhuayu.com/apps/mona_kk/youtube-video-comments) | 6 | 384 | 0.77–1.05 | 0.321 |
-| **合计** | **9** | **490** | **总耗时 1.64** | **0.474** |
-
-*计费说明：按实际调用与返回条数结算，本次 490 条 YouTube 数据合计仅 0.474 元。*
-
-## 三、评测视频与观众热评真实返回样例
-
-#### 1. YouTube 关键词列表采集
-
-用于快速扫描某一竞品型号在 YouTube 上的评测生态，按观看次数、频道影响力与标题类型（首发开箱 vs 长期复测 vs 横评对比）筛出重点研究视频。
-
-| 视频编号 | 视频标题 | 频道名称 | 发布时间 |
-| :--- | :--- | :--- | :--- |
-| [2pod4v_uYng](https://www.youtube.com/watch?v=2pod4v_uYng) | Sony WF-1000XM6 REVIEW: Should You Buy or Skip? | Tom's Guide | 2026-02-16 |
-| [sxjYLdqdyD8](https://www.youtube.com/watch?v=sxjYLdqdyD8) | DON'T make this mistake! Sony WH-1000XM6 vs Bose QC Gen 2 | DHRME | 2026-09-16 |
-| [SkjXk3jR3qU](https://www.youtube.com/watch?v=SkjXk3jR3qU) | Sony WH-1000XM6 Review One Year Later: Still Worth It? | Cruz | 2026-09-16 |
-
-<Accordion title={"展开查看：YouTube 关键词列表采集全部 27 个有值字段"}>
-
-
-内容编号、内容链接、内容标题、内容摘要、内容类型、命中关键词、关键词类型、频道编号、频道账号、频道名称、频道认证、发布时间、发布时间原文、时长文本、时长毫秒数、观看次数、观看次数原文、封面图片、频道头像、内容标记、采集时间、是否无数据、频道标记、业务标识、富缩略图、内容状态、任务采集项。
-
-
-</Accordion>
-
-#### 2. YouTube 视频详情采集
-
-用于核实入选长测视频的精准播放量、点赞数、评论数、频道粉丝体量及视频简介（便于识别是否为品牌赞助或自费实测）。
-
-| 视频编号 | 视频标题 | 频道名称 | 频道粉丝 | 播放量 |
-| :--- | :--- | :--- | :--- | :--- |
+| 视频编号（点击看原视频） | 长测视频标题 | 频道名称 | 频道粉丝 | 播放量 |
+| :--- | :--- | :--- | :---: | :---: |
 | [VK2TpQVh0Cc](https://www.youtube.com/watch?v=VK2TpQVh0Cc) | Bose QC Ultra 2: 30 Day HONEST Review. | Joshua Chang | 264K | 180,756 |
 | [gQ0yDU3RHG4](https://www.youtube.com/watch?v=gQ0yDU3RHG4) | Bose QuietComfort Ultra (Gen 2) Review - 6 Months Later | 6 Months Later | 305K | 162,501 |
 | [ORbaKZhb1iE](https://www.youtube.com/watch?v=ORbaKZhb1iE) | Sony WH-1000XM6 Review: 365 Days Later... | RecordingNOW | 34.6K | 97,749 |
 
-<Accordion title={"展开查看：YouTube 视频详情采集全部 28 个有值字段"}>
+</div>
 
+核对粉丝数和播放量还能顺手挖出宝藏 PR 建联对象：例如仅 3.46 万粉丝的 `RecordingNOW`，一条 365 天长测视频跑出 <strong>9.77 万播放</strong>和 <strong>197 条评论</strong>（播粉比近 3 倍），这种中腰部长测频道的买家信任度极高。
 
-视频编号、视频链接、视频标题、视频简介、频道名称、频道账号、频道主页、频道编号、频道头像、发布时间、原始发布时间、播放量、点赞数、评论数、评论关闭、频道粉丝数、封面图、内容形态、简介链接、话题标签、关联检索值、业务标识、终端类型、采集时间、更新时间、来源站点、提交视频链接、无数据。
+## 二、拆分博主评测观点与评论区观众提问
 
+核实 6 条标杆长测视频的简介（排查是否为赞助视频）后，第二步让 AI Agent 调用 [YouTube 视频评论采集](https://www.bazhuayu.com/apps/mona_kk/youtube-video-comments) 拉回这 6 条视频下方的 <strong>384 条</strong>唯一观众评论，同时明确把<strong>“博主评测观点（标题与简介）”</strong>和<strong>“观众评论区真实提问”</strong>分开记录。
 
-</Accordion>
+`YouTube 视频评论采集` 返回带点赞数、回复数与评论直达链接的结构化记录（384 条中节选 3 条样例）：
 
-#### 3. YouTube 视频评论采集
+<div className="dh-article-table">
 
-用于采集科技评测下方最真实的潜客提问与老用户追评，直接反推新品发布会必须当场演示的卖点与官网 FAQ 条目。
+| 评论编号（点击看原评） | 所属视频 | 点赞数 | 相对时间 | 评论正文摘录 |
+| :--- | :--- | :---: | :---: | :--- |
+| [UgwNkaL5...](https://www.youtube.com/watch?v=SkjXk3jR3qU&lc=UgwNkaL5nJMC3F8eVSl4AaABAg) | `SkjXk3jR3qU` | 0 | 1 month ago | `Where can i find the voice cue settings?` |
+| [Ugx7GGND...](https://www.youtube.com/watch?v=SkjXk3jR3qU&lc=Ugx7GGND9mR3fJMfLPt4AaABAg) | `SkjXk3jR3qU` | 3 | 3 months ago | `Good vid brother us small tech youtubers need to stick together!` |
+| [UgwUpXix...](https://www.youtube.com/watch?v=SkjXk3jR3qU&lc=UgwUpXixsk2CwHjjXzl4AaABAg) | `SkjXk3jR3qU` | 1 | 2 months ago | `I love the colour` |
 
-| 评论编号（节选） | 所属视频 | 点赞数 | 相对时间 | 评论正文（节选） |
-| :--- | :--- | :--- | :--- | :--- |
-| [UgwNkaL5...](https://www.youtube.com/watch?v=SkjXk3jR3qU&lc=UgwNkaL5nJMC3F8eVSl4AaABAg) | SkjXk3jR3qU | 0 | 1 month ago | Where can i find the voice cue settings? |
-| [Ugx7GGND...](https://www.youtube.com/watch?v=SkjXk3jR3qU&lc=Ugx7GGND9mR3fJMfLPt4AaABAg) | SkjXk3jR3qU | 3 | 3 months ago | Good vid brother us small tech youtubers need to stick together! |
-| [UgwUpXix...](https://www.youtube.com/watch?v=SkjXk3jR3qU&lc=UgwUpXixsk2CwHjjXzl4AaABAg) | SkjXk3jR3qU | 1 | 2 months ago | I love the colour |
+</div>
 
-<Accordion title={"展开查看：YouTube 视频评论采集全部 13 个有值字段"}>
+清洗时把同行寒暄（如互赞拉粉）和纯夸颜色的氛围留言单列，重点把所有带问号（`?`）的直接发问和带竞品对比词的留言抽进分析池。
 
+## 三、归并跨多个视频反复出现的共性疑问
 
-评论编号、视频编号、作者标识、作者头像、评论正文、发布时间、相对时间、采集时间、点赞数、回复数、评论类型、频道主作者、创作者爱心。
+把 6 条不同频道、不同发布时间视频下的 <strong>384 条</strong>评论合并归类后，真正跨视频反复出现的潜客纠结点一目了然：
 
+<div className="dh-article-table">
 
-</Accordion>
+| 观众共性疑问主题 | 命中评论数 | 占 384 条比例 | 背后反映的真实选购纠结 |
+| :--- | :---: | :---: | :--- |
+| <strong>型号横评 / 升级值不值得</strong> | <strong>187</strong> | <strong>48.7%</strong> | 近一半观众刷评测是为了在 XM4/XM5/XM6、Bose Ultra、AirPods 间做换机决策 |
+| <strong>音质 / EQ 调音 / 编码</strong> | <strong>135</strong> | <strong>35.2%</strong> | 关心默认听感是否发闷、自定义 EQ 后提升有多大 |
+| <strong>佩戴舒适度 / 戴眼镜夹头</strong> | <strong>111</strong> | <strong>28.9%</strong> | 高频追问大头围、戴眼镜连续佩戴 2 小时是否夹耳闷热 |
+| <strong>直接提问（含 `?`）</strong> | <strong>110</strong> | <strong>28.6%</strong> | 近三成留言直接抛出设置路径、配件兼容或选购问题 |
+| <strong>降噪 / 通透 / 户外风噪</strong> | <strong>78</strong> | <strong>20.3%</strong> | 在意地铁、飞机和户外强风下的实际降噪表现 |
+| <strong>价格与促销性价比</strong> | 56 | 14.6% | 权衡旗舰高价与首发优惠、老款降价之间的差值 |
+| <strong>铰链 / 折叠耐用性</strong> | 33 | 8.6% | 担心头戴耳机转轴用几个月断裂或耳罩老化 |
 
-## 四、490 条竞品评测与观众疑问结论
+</div>
 
-对 95 条去重评测视频与 384 条观众评论执行全样本统计，精准定位旗舰耳机潜客在下单前最关心的核心问题。
+## 四、整理新品发布会与演示优先回答的问题清单
 
-### 观众评论焦点分布
+把上述跨视频共性疑问直接翻译成新品发布会演示环节、官网 FAQ 与海外达人寄测脚本的优先回答清单，团队开会可以直接照单排练：
 
-| 观众关注主题 | 命中评论数 | 占全部评论比例 | 新品发布会与传播应对建议 |
-| :--- | :--- | :--- | :--- |
-| **型号横评 / 升级值不值得** | **187** | **48.7%** | 观众最常拿 XM4/XM5/Bose Ultra/AirPods 直接对比，发布会与详情页必须给出一张清晰的“跨代/跨品牌场景对照表” |
-| **音质 / EQ 调音 / 编码** | **135** | **35.2%** | 重点展示默认调音与 App 自定义 EQ 后的听感差异，避免被诟病“闷糊” |
-| **佩戴舒适度 / 眼镜 / 夹头** | **111** | **28.9%** | 发布会实拍戴眼镜、大头围连续佩戴 2 小时的夹持力与耳罩透气演示 |
-| **直接发问（含 `?`）** | **110** | **28.6%** | 近三成评论为具体操作或选购提问，可直接提炼为官网 FAQ 与客服话术库 |
-| **降噪 / 通透 / 户外风噪** | **78** | **20.3%** | 用真实地铁/飞机/强风实录音频对比，比单纯报“降噪深度分贝数”更有说服力 |
-| **价格与促销性价比** | **56** | **14.6%** | 明确交代首发权益与老用户换购政策，降低高价旗舰决策门槛 |
-| **铰链 / 折叠 / 耐用性** | **33** | **8.6%** | 针对头戴耳机高频断裂焦虑，公开转轴开合寿命测试数据 |
+<div className="dh-article-table">
 
-### 评测视频筛选规则
+| 优先排序 | 发布会 / 官网必须正面回答的问题 | 建议演示与交付方式 |
+| :---: | :--- | :--- |
+| <strong>1</strong> | “和上一代、以及同价位头部竞品相比到底差在哪，值不值得换？” | 发布会与详情页直接放一张<strong>跨代/跨品牌场景对照表</strong>；给寄测博主提前配齐横评对比要点 |
+| <strong>2</strong> | “默认音质和调完 EQ 后表现如何？地铁和强风里降噪真管用吗？” | 放弃空报降噪分贝数，直接上<strong>真实地铁/飞机/户外强风实录音频对比</strong>与 App EQ 切换演示 |
+| <strong>3</strong> | “戴眼镜和大头围连戴 2 小时夹不夹头？转轴用一年会不会断？” | 实拍戴眼镜佩戴测试与耳罩透气结构，公开<strong>转轴开合寿命测试数据</strong>直接打消顾虑 |
+| <strong>4</strong> | “设置入口在哪？首发有哪些优惠与以旧换新权益？” | 把 110 条带 `?` 的高频操作与购买提问直接沉淀进官网 FAQ 和客服快捷回复库 |
 
-| 筛选层级 | 量化判定门槛 | 业务价值 |
+</div>
+
+## 五、查询范围、耗时和费用
+
+针对双旗舰耳机 YouTube 评测与热评整理，直接访问公开页与接入八爪鱼 Data Hub 的对比如下：
+
+<div className="dh-article-table">
+
+| 对比维度 | 直接访问公开网页 | AI Agent 接入八爪鱼 Data Hub |
 | :--- | :--- | :--- |
-| **头部声量池** | 播放量 **≥100,000**（本次 95 条评测中位播放 **42,993**，破 10 万占 **15.8%，15 条**） | 把握大众消费者最容易搜到的主流舆论定调 |
-| **高价值长测池** | 标题含 `30 Day` / `6 Months` / `One Year` / `365 Days` / `Still Worth It` | 避开首发恰饭开箱，专门采集长期使用后暴露的耐用性、耳罩老化与固件更新问题 |
-| **高密度提问池** | 单条视频评论数 **≥100**（如 Joshua Chang 210 条、RecordingNOW 197 条） | 用极低采集次数集中收割几百条高意向买家的真实疑问 |
+| <strong>评论加载</strong> | 16 次页面探测耗时 3.26 分钟仍无法批量提取评论流 | <strong>1.64 分钟</strong>拿全 95 条去重评测、6 条完整详情与 384 条评论 |
+| <strong>分析字段</strong> | 难批量对齐频道粉丝数、时长、简介外链与评论点赞热度 | 完整返回播放/点赞/评论、认证状态、频道粉丝、简介与评论赞数 |
+| <strong>耗时与费用</strong> | 人工看完几十条长测和几百条热评动辄一整天 | 9 次调用总耗时 <strong>1.64 分钟</strong>，数据费 <strong>0.474 元</strong> |
+| <strong>竞品跟踪复用</strong> | YouTube 动态分页变动快，脚本维护费力 | 每次竞品发新机换型号词即可 2 分钟复跑 |
 
-### 核心发现
+</div>
 
-1. **近一半（48.7%）的 YouTube 观众并不是来看单品介绍，而是来找“换机决策依据”**：评论区几乎被“XM5 值不值得升 XM6”“Bose QC Ultra 2 和 Sony 怎么选”刷屏。新品上市前，主动给垂类评测博主提供横评对比脚本与痛点实测素材，比发千篇一律的单品通稿有效得多。
-2. **中腰部长期评测视频的互动密度极高，值得重点建联**：例如 3.46 万粉丝的 `RecordingNOW` 一条 365 天长测视频跑出 **9.77 万播放**与 **197 条评论**（播粉比近 3 倍）；而 30.5 万粉丝的 `6 Months Later` 频道更是以“半年复测”建立极高信任度。出海硬件 PR 建联应把“中腰部长测频道”单列一档。
+本次调用 3 款 YouTube Data App 的明细如下（合计 <strong>0.474 元</strong>，单款竞品评测与热评全套扫描不到 <strong>0.24 元</strong>，不含大模型费用）：
 
-## 五、可复用 Agent 提示词与周期复跑方案
+<div className="dh-article-table">
 
-### 可直接复制的 Agent 提示词模板
+| 使用的 Data App | 查询范围与次数 | 实际返回 | 单次耗时（分钟） | 接口费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [YouTube 关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/youtube-keyword-list) | 2 组竞品评测词各取 50 条（2 次） | 100 条（95 条去重） | 0.69–0.86 | 0.092 元 |
+| [YouTube 视频详情采集](https://www.bazhuayu.com/apps/mona_kk/youtube-detail-fetch) | 6 条标杆长测视频查详情（1 次） | 6 条 | 0.92 | 0.061 元 |
+| [YouTube 视频评论采集](https://www.bazhuayu.com/apps/mona_kk/youtube-video-comments) | 6 条视频批量拉取观众评论（6 次） | 384 条 | 0.77–1.05 | 0.321 元 |
+| <strong>合计</strong> | <strong>9 次调用</strong> | <strong>490 条</strong> | <strong>整轮 1.64 分钟</strong> | <strong>0.474 元</strong> |
+
+</div>
+
+如果想查看这 3 款以及视频字幕转写等更多 YouTube Data App 的完整字段与用法，可继续阅读对应应用介绍：[YouTube 视频、转写与评论数据：AI Agent 接入指南](/zh/datahub/cases/social-media/youtube)。
+
+## 六、可复制的分析指令与定期更新
+
+### 可直接复制的分析指令
+
+把 `<占位项>` 换成你要调研的竞品型号词和预算上限，发给已接入八爪鱼 Data Hub 的 AI Agent 即可 2 分钟出齐发布会问答清单：
 
 <div className="agent-prompt">
 
 ```text
-请通过八爪鱼 Data Hub 的 YouTube 关键词列表、视频详情与视频评论 Data App，帮我做新品发布前的竞品评测与观众提问整理：
-1. 分别搜索「Sony WH-1000XM6 review」「Bose QuietComfort Ultra 2nd Gen review」各 50 条视频并去重，按播放量与“长期复测”关键词筛出 6 条标杆长测视频；
-2. 拉取这 6 条视频的详情（播放、点赞、评论、频道粉丝数与简介）及全部高赞观众评论；
-3. 对全量评论按「型号横评纠结、音质 EQ、佩戴舒适度、降噪风噪、价格、做工耐用性」做多标签统计，并单独抽出所有带问号的真实提问，整理成一份发布会演示重点与官网 FAQ 清单。
+请用八爪鱼 Data Hub 的「YouTube 关键词列表采集」「YouTube 视频详情采集」和「YouTube 视频评论采集」3 款 Data App，帮我整理「<填写竞品型号或品类>」在 YouTube 评测下的观众核心疑问（总数据预算控制在 <如 1.5 元> 以内）。
+
+检索词：<填入 2 个竞品英文评测词，如 型号A review / 型号B review>
+
+请按四步执行：
+1. 每词采集 50 条评测视频并按视频编号去重，优先按「高播放（≥10 万）+ 长期复测标题（30 Day / 6 Months / One Year）+ 高评论数」筛出 6–8 条标杆长测视频；
+2. 拉取入选视频的完整详情（播放量、频道粉丝、简介）以及全部高赞观众评论，标注播粉比高的优质中腰部长测频道；
+3. 剔除纯寒暄水评，区分博主观点与观众提问，统计跨多个视频反复出现的 6–7 类共性疑问占比，并单独抽出所有带问号（?）的直接提问；
+4. 按热度排序输出新品发布会演示重点、官网 FAQ 草案与达人寄测 Briefing 建议（附原视频和原评链接）。
+
+请附上本次调用的实际数据费用和总耗时。
 ```
 
 </div>
 
-### 周期复跑建议
+### 定期更新建议
 
-出海消费电子的市场与 PR 团队可在每次核心竞品发布后 **第 7 天（首发舆论）** 与 **第 30 天（深度长测集中上线）** 复跑该流程，追踪竞品口碑发酵与新冒出的观众疑虑。
-如需查看本场景所涉各款 Data App 的完整字段说明、计费规则与更多业务用法，可继续阅读对应应用介绍：[AI Agent 接入 YouTube 视频、转写与评论数据](/zh/datahub/cases/social-media/youtube)。
+建议在核心竞品发布后<strong>第 7 天（首发舆论）</strong>与<strong>第 30 天（深度长测集中上线）</strong>各复跑一次；即使把深度调研扩大到 20 条长测视频和 2,000 条评论，单次数据费也不到 <strong>2 元</strong>。
 
-## 六、YouTube 接入与复用常见问题
+## 七、常见问题
 
-**Q1：如果把深度监测扩大到 20 条竞品评测视频、采集 2,000 条评论，总费用大概是多少？**
+**Q1：这套方法只适合耳机等消费电子，还是其他出海行业也能用？**
 
-按本次实测单价推算，视频详情约 0.01 元/条，视频评论约 0.08 元/百条；20 条视频详情 + 2,000 条评论加上 2 组关键词列表，单次完整调研费用不到 **2 元**。
+凡是买家买前习惯上 YouTube 看测评的高客单或长决策品类都非常适用，包括 3C 硬件（扫地机、3D 打印机、户外电源）、SaaS 软件、AI 工具、汽车配件和专业户外装备。
 
-**Q2：为什么只搜关键词列表不够，还要串联视频详情和视频评论？**
+**Q2：拉回几百条评论后，按什么顺序读最高效？**
 
-关键词列表帮你从海量视频里快速锁定哪些是高播放、非水稿的长期评测；详情接口补全频道体量与视频简介（判断合作属性与时间戳章节）；而真正包含消费者未满足需求与购买顾虑的“金矿”，集中在评论区。
+优先让 Agent 按 `点赞数` 倒序看高共鸣评论（一条几十上百赞的留言往往代表大量沉默买家的共同顾虑），再单独筛选包含 `?` 的评论直接转为官网 FAQ。
 
-**Q3：这套流程适合哪些出海品类？**
+**Q3：为什么列表搜完还要多查一步视频详情？**
 
-凡是决策周期较长、用户买前习惯上 YouTube 看测评的品类都非常适用，包括消费电子（耳机、手机、扫地机、3D 打印机、户外电源）、SaaS 软件与 AI 工具、汽车周边及专业户外装备。
+关键词列表主要帮你筛掉低播和水稿视频，而详情接口能补全精准频道粉丝数、完整视频简介和外链，既能识别视频是不是品牌赞助，也能顺手筛出播粉比极高的中腰部 PR 合作频道。
 
-**Q4：采集下来的评论按什么顺序看最高效？**
+**Q4：除了 Codex，其他 AI Agent 也能用这套方法吗？**
 
-建议优先按 `点赞数` 倒序看高共鸣痛点（一条几十上百赞的评论往往代表数百名沉默观众的共同心声），再专门筛选包含 `?` 的评论作为官网 FAQ 与达人寄测 Briefing 的直接输入。
-
-**Q5：除了 Codex，其他 AI Agent 也能复用这套流程吗？**
-
-可以。八爪鱼 Data Hub 并非 Codex 专属，**豆包工作、千问办公、WorkBuddy** 可通过内置连接器直接接入，**Claude Code、Cursor、Kimi Work、OpenClaw** 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用本文的 Data App 组合与提示词即可跑出同等结构化数据（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。
-
-## 相关推荐
-
-- [如何用 AI Agent 批量筛选 Instagram 达人？20 账号 1,956 条评论实测](/zh/insights/instagram-creator-screening)
-
-- [如何用 AI Agent 批量拆解 TikTok 爆款短视频与评论？788 条数据实测](/zh/insights/tiktok-video-planning)
-
-- [社媒运营 · 场景实战目录](/zh/insights/scenarios/social-media)
+可以。八爪鱼 Data Hub 并非 Codex 专属，<strong>豆包工作、千问办公、WorkBuddy</strong> 可通过内置连接器直接接入，<strong>Claude Code、Cursor、Kimi Work、OpenClaw</strong> 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用上面的 Data App 组合与分析指令（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。

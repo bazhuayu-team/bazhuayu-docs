@@ -1,285 +1,184 @@
 ---
-title: "为 AI Agent 接入亚马逊商品、评论与榜单数据"
-description: "八爪鱼 Data Hub（AI 原生数据平台）提供 16 款 Amazon Data App，支持豆包工作、千问办公、WorkBuddy、Claude Code、Codex、Cursor 等主流 Agent 一键接入，覆盖亚马逊商品搜索、详情、评论、畅销/新品榜单与类目树采集。本文包含首屏能力速览、16 款分类选型、英国站无线降噪耳机实战（226 条数据，共 0.271 元）与常见问题。"
+title: "亚马逊商品、评论与榜单数据：AI Agent 接入指南"
 sidebarTitle: "Amazon"
+og:description: "给 AI Agent 接入八爪鱼 Data Hub 的 16 款亚马逊 Data App，覆盖多站点商品搜索、详情参数、买家评论、前 2000 名畅销榜与类目树。含选型指南、226 条实测样例与试查指令。"
+keywords: ["八爪鱼 Data Hub", "AI Agent 亚马逊数据接口", "Amazon Data App", "亚马逊 API 批量导出", "Amazon 评论数据接口", "亚马逊榜单数据", "亚马逊竞品分析"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+想让 AI Agent 批量查看亚马逊不同站点的商品列表、详情参数、买家评论和畅销榜单，不需要自己写脚本，也不用登录个人买家或卖家账号。给 Agent 接上 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，就能直接调用 16 款现成的亚马逊 <strong>Data App</strong>——每款 Data App 都把对应站点的页面规则和返回字段封装好了，交给 Agent 按需组合即可取数。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取亚马逊多站点的商品搜索、商品详情、买家评论、畅销/新品榜单与类目树数据，按实际成功获取的数据条数以人民币透明计费（任务失败不计费）。
+这 16 款 Data App 覆盖美、英、日、德、法、加、澳等主流站点，按实际拿到的条数以人民币透明计费（查询失败不扣费）。下文先介绍这 16 款 Data App 分别能查到哪些数据，再说明它们能解决哪些选品、跟价与查差评问题，最后以英国站无线降噪耳机 226 条实测（共 0.271 元）展示真实返回样例与可直接复制的试查指令。
 
-本文先介绍 **16 款亚马逊 Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以英国站无线降噪耳机为例，演示一次完整的竞品分析与口碑研究（共获取 226 条数据，总费用 **0.271 元**），附可直接复制的提示词、原始数据样本与分析结论。
+![Data Hub 页面以 Amazon 为关键词展示相关 Data App，包含商品列表、详情、评论和历史数据](/assets/datahub/cases/amazon/01.jpg)
 
-![Data Hub 页面以 Amazon 为关键词展示相关 Data App，包含商品列表、详情、评论和历史数据应用](/assets/datahub/cases/amazon/01.jpg)
+*图：八爪鱼 Data Hub 中的部分亚马逊 Data App，Agent 可按业务目标自动组合调用*
 
-*图：八爪鱼 Data Hub 中的部分 Amazon Data App，支持由 Agent 按业务目标自动组合调用*
+## 一、能查到哪些亚马逊商品与榜单数据
 
-## 一、亚马逊数据能力速览
+八爪鱼 Data Hub 为亚马逊提供了 <strong>16 款免登录 Data App</strong>，按数据类型覆盖<strong>商品搜索、商品详情、买家评论、畅销/新品榜单与类目树</strong>五大能力。支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 接入，也支持 API、SDK 与网页端直接调用。
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| 采集内容 | 商品搜索列表、商品详情、买家评论、畅销/新品榜单、类目树 |
-| 支持站点 | 美国、英国、日本、德国、法国、加拿大、澳大利亚等公开站点（具体以各 Data App 为准） |
-| 可用应用 | 共 16 款 Amazon Data App（按搜索、详情、评论、榜单、类目分类） |
-| 批量能力 | 商品详情单次最多 50 个；畅销榜最高前 2000 名；类目树单次最多 50000 节点 |
-| 接入方式 | AI Agent（MCP）、API、SDK、网页端 |
-| 本篇实测规模 | 16 条商品列表、10 条商品详情、200 条买家评论（共 226 条） |
-| 本篇实测费用 | **0.271 元** |
+### 16 款亚马逊 Data App 概览
 
-### 16 款 Data App 能力矩阵
+<div className="dh-article-table">
 
-将选品、监控或调研需求发给 Agent 后，它会根据站点与任务阶段自动匹配对应的 Amazon Data App；涉及多个关键词、类目或商品时，Agent 可分次调用并自动汇总结果。
+| 能力分类 | Data App 名称 | 适用站点 | 输入对象与单次上限 | 核心返回字段 |
+| :--- | :--- | :--- | :--- | :--- |
+| 商品搜索 | [Amazon 非日本站关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list) | 美、英、德等非日本站 | 搜索结果页链接、期望条数 | ASIN 编号、标题、当前售价、原价、评分、评分数、月销标签、广告标记 |
+| 商品搜索 | [Amazon 日本站关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list-jp) | 日本站（amazon.co.jp） | 搜索结果页链接、期望条数 | ASIN 编号、日文标题、日元售价、评分、评分数、广告标记 |
+| 商品详情 | [亚马逊商品详情采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/amazon-product-details) | 亚马逊各公开站点 | 商品链接或 10 位 ASIN（单次最多 50 个） | 标题、品牌、价格、划线价、库存、评分、五点描述、类目路径、BSR 排名 |
+| 商品详情 | [Amazon 商品详情（非日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info) | 美、英、德等非日本站 | 带站点后缀的 ASIN 清单（单次最多 20 个） | 商品标题、品牌、价格、评分、库存状态、发货方、末级类目、规格与变体 |
+| 商品详情 | [Amazon 日本站商品详情](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info-jp) | 日本站 | 带 `-JP` 后缀的 ASIN 清单（单次最多 20 个） | 日文标题、品牌、评分、库存状态、类目路径 |
+| 商品详情 | [Amazon 商品详情历史数据](https://www.bazhuayu.com/apps/mona_kk/amazon-detail-history) | 历史库已收录站点 | ASIN、站点等筛选条件（每页最多 100 条） | ASIN、站点、评分、库存状态、价格信息、记录时间 |
+| 商品评论 | [亚马逊-评论数据采集（综合模板）](https://www.bazhuayu.com/apps/SpiderNexus/amazon-reviews) | 亚马逊公开站点 | 商品关键词列表、期望条数 | 评价编号、商品链接、ASIN、评分、标题、正文、时间 |
+| 商品评论 | [亚马逊美国站评论采集](https://www.bazhuayu.com/apps/slzc81gz/amazon-review-us) | 美国站 | ASIN 或链接清单、起始日期、上限（默认 10,000） | 评论编号、ASIN、品牌、评分、标题、正文、已购验证、有用票数、时间 |
+| 商品评论 | [Amazon 美国站评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-us) | 美国站 | 商品 ASIN、期望条数 | 评论编号、星级、标题、正文、发布时间 |
+| 商品评论 | [Amazon 商品评论（除美国、日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other) | 英、德、加、澳等站 | 商品 ASIN、站点代码、期望条数 | 评论编号、星级、标题、正文、款式变体、已购验证、站点国家 |
+| 商品评论 | [Amazon 日本站评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-jp) | 日本站 | 商品 ASIN、期望条数 | 评论编号、星级、正文、已购验证、发布时间 |
+| 商品评论 | [Amazon 评论历史数据](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-history) | 历史库已收录评论 | 商品 ASIN、站点或时间条件（每页最多 100 条） | 评论编号、SKU、星级、标题、发布时间 |
+| 榜单采集 | [亚马逊畅销榜单采集（支持前 2000 名）](https://www.bazhuayu.com/apps/%E6%B5%B7%E8%89%B2%E5%BF%83%E6%83%85/amazon-bestsellers) | 亚马逊各公开站点 | Best Sellers 榜单链接 | 榜单排名（最高前 2,000 名）、商品名、ASIN、价格、星级、评价数 |
+| 榜单采集 | [亚马逊新品榜单采集](https://www.bazhuayu.com/apps/%E6%B5%B7%E8%89%B2%E5%BF%83%E6%83%85/amazon-new-releases) | 亚马逊各公开站点 | New Releases 榜单链接（单次最多 20 个，前 100 名） | 榜单排名、商品名、ASIN、详情链接、价格、星级、评价数 |
+| 榜单采集 | [亚马逊热门榜单](https://www.bazhuayu.com/apps/mona_kk/amazon-hotlist) | 非日本站 | 单个 Best Sellers 榜单链接、期望条数 | 榜单排名、榜单类目、站点代码、商品编号 |
+| 类目采集 | [亚马逊类目树](https://www.bazhuayu.com/apps/%E6%B5%B7%E8%89%B2%E5%BF%83%E6%83%85/amazon-category-tree) | 12 个主流站点 | 站点、一级类目（最多 20 项）、层级（1–6 层） | 节点编号、站点、类目名、父级编号、完整类目路径 |
 
-| 场景分类 | Data App 名称                                                                                                    | 适用站点                    | 输入对象与单次上限                            | 核心返回字段                               |
-| ---- | -------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------ | ------------------------------------ |
-| 商品搜索 | [Amazon 非日本站关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list)                                | 美国、英国、德国等非日本站           | 搜索结果页链接、期望条数                         | ASIN 编号、标题、当前售价、评分、评分数、广告标记          |
-| 商品搜索 | [Amazon 日本站关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list-jp)                              | 日本站（amazon.co.jp）       | 搜索结果页链接、期望条数                         | ASIN 编号、日文标题、日元售价、评分、评分数、广告标记        |
-| 商品详情 | [亚马逊商品详情采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/amazon-product-details)                                | 亚马逊各公开站点                | 商品链接或 10 位 ASIN（单次最多 50 个）           | 标题、品牌、价格、划线价、库存、评分、五点描述、类目面包屑、BSR 排名 |
-| 商品详情 | [Amazon 商品详情（非日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info)                                   | 美国、英国、德国等非日本站           | 带站点后缀的 ASIN 清单（单次最多 20 个）            | 商品标题、品牌、评分、库存状态、末级类目                 |
-| 商品详情 | [Amazon 日本站商品详情](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info-jp)                                   | 日本站                     | 带 `-JP` 后缀的 ASIN 清单（单次最多 20 个）       | 日文标题、品牌、评分、库存状态、类目路径                 |
-| 商品详情 | [Amazon 商品详情历史数据](https://www.bazhuayu.com/apps/mona_kk/amazon-detail-history)                                 | 历史库已收录站点（如 DE 等）        | ASIN、站点等筛选条件（每页最多 100 条）             | ASIN、站点、评分、库存状态、价格信息、采集时间            |
-| 商品评论 | [亚马逊-评论数据采集（综合模板）](https://www.bazhuayu.com/apps/SpiderNexus/amazon-reviews)                                   | 亚马逊公开站点                 | 商品关键词列表、期望条数                         | 评价标识、商品链接、评价页链接、ASIN、评分、标题、正文、时间     |
-| 商品评论 | [亚马逊美国站评论采集](https://www.bazhuayu.com/apps/slzc81gz/amazon-review-us)                                          | 美国站                     | ASIN 或商品链接清单、起始日期、上限（默认 10000）       | 评论编号、ASIN、品牌、评分、标题、正文、是否已购买、有用票数、时间  |
-| 商品评论 | [Amazon 美国站评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-us)                                        | 美国站                     | 商品 ASIN、期望条数                         | 评论编号、星级、标题、正文、发布时间                   |
-| 商品评论 | [Amazon 商品评论（除美国、日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other)                             | 英国、德国、加拿大、澳大利亚等         | 商品 ASIN、站点代码、期望条数                    | 评论编号、星级、标题、正文、站点国家                   |
-| 商品评论 | [Amazon 日本站评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-jp)                                        | 日本站                     | 商品 ASIN、期望条数                         | 评论编号、星级、正文、购买验证、发布时间                 |
-| 商品评论 | [Amazon 评论历史数据](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-history)                                  | 历史库已收录评论                | 商品 ASIN、站点或时间条件（每页最多 100 条）          | 评论编号、SKU、星级、标题、发布时间                  |
-| 榜单采集 | [亚马逊畅销榜单采集（支持前 2000 名）](https://www.bazhuayu.com/apps/%E6%B5%B7%E8%89%B2%E5%BF%83%E6%83%85/amazon-bestsellers) | 亚马逊各公开站点                | Best Sellers 榜单链接                    | 榜单排名（最高前 2000 名）、商品名称、ASIN、价格、星级、评价数 |
-| 榜单采集 | [亚马逊新品榜单采集](https://www.bazhuayu.com/apps/%E6%B5%B7%E8%89%B2%E5%BF%83%E6%83%85/amazon-new-releases)            | 亚马逊各公开站点                | New Releases 榜单链接（单次最多 20 个，前 100 名） | 榜单排名、商品名称、ASIN、详情链接、价格、星级、评价数        |
-| 榜单采集 | [亚马逊热门榜单](https://www.bazhuayu.com/apps/mona_kk/amazon-hotlist)                                                | 非日本站（不支持 amazon.co.jp）  | 单个 Best Sellers 榜单链接、期望条数            | 榜单排名、榜单类目、站点代码、商品标识、采集时间             |
-| 类目采集 | [亚马逊类目树](https://www.bazhuayu.com/apps/%E6%B5%B7%E8%89%B2%E5%BF%83%E6%83%85/amazon-category-tree)              | 12 个主流站点（US/DE/UK/JP 等） | 站点、起始一级类目（最多 20 项）、层级（1–6 层）         | 节点标识、站点、类目编号、父级编号、类目名称、完整路径          |
+</div>
 
-## 二、Data App 选用指南
+## 二、适用业务场景与 Data App 选型
 
-同类场景下有多个 亚马逊 Data App 可选，可按站点、批量上限与所需字段快速匹配；点击下方折叠面板可查看对应场景的真实返回格式。
+看清 16 款 Data App 能拿什么数据后，实际运营中可以按要解决的业务问题直接组合调用：
 
-1. **商品搜索（2 款）**：查**日本站**用 `Amazon 日本站关键词列表采集`（返回日元售价与日文标题），查**美、英、德等其他站点**用 `Amazon 非日本站关键词列表采集`。
+<div className="dh-article-table">
 
-<Accordion title={"查看商品搜索 JSON 返回示例"}>
+| 你想解决的业务问题                 | 推荐怎么组合 Data App                                                                                                                                                                                                                                                                                                                                                     | 核心能拿到什么                                                                                                                  |
+| :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------- |
+| <strong>新品选品、摸清类目价格带与销量</strong>       | [Amazon 非日本站关键词列表](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list) / [日本站关键词列表](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list-jp) + [亚马逊畅销榜单采集](https://www.bazhuayu.com/apps/%E6%B5%B7%E8%89%B2%E5%BF%83%E6%83%85/amazon-bestsellers) / [亚马逊新品榜单采集](https://www.bazhuayu.com/apps/%E6%B5%B7%E8%89%B2%E5%BF%83%E6%83%85/amazon-new-releases) | 售价、划线价、评分数、月销标签、前 2,000 名畅销榜与新品榜排名                                                                                       |
+| <strong>核对竞品配置、五点卖点与库存状态</strong>      | [亚马逊商品详情采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/amazon-product-details)（或按站点选 [非日本站轻量化详情](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info) / [日本站商品详情](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info-jp)）                                                                                                                                 | 品牌、五点描述、BSR 排名、规格参数、变体明细、发货方与是否有货                                                                                        |
+| <strong>排查竞品 1–2 星差评，找改款和文案切口</strong> | 按目标站点选评论：[美国站评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-us) / [日本站评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-jp) / [其他站点评论](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other)                                                                                                                                                 | 评论编号、星级、已购验证、款式变体、发布时间与完整正文 → <strong>[查看 1,831 条差评排查实战方法](/zh/insights/amazon-review-analysis)</strong> |
+| <strong>梳理大类目结构或回溯历史价格口碑</strong>      | [亚马逊类目树](https://www.bazhuayu.com/apps/%E6%B5%B7%E8%89%B2%E5%BF%83%E6%83%85/amazon-category-tree) + [Amazon 商品详情历史数据](https://www.bazhuayu.com/apps/mona_kk/amazon-detail-history) / [Amazon 评论历史数据](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-history)                                                                                                  | 1–6 层类目节点路径（单次最多 50,000 节点），以及历史归档价格与评论                                                                                  |
+
+</div>
+
+### 同类 Data App 取舍的 3 个实用提醒
+
+- <strong>查详情时，看需不需要五点描述和 BSR</strong>：一次查最多 50 个且要完整五点卖点和 BSR 排名，直接用 `亚马逊商品详情采集`（填 10 位 ASIN 或链接即可）；只需看基础属性、发货方和规格明细（20 个以内），按站点选 `非日本站` 或 `日本站商品详情`（注意要加 `-UK` / `-US` / `-JP` 站点后缀）。
+- <strong>查评论时，严格按站点分流</strong>：美国站且要按日期筛选或看有用票数，优先用 `亚马逊美国站评论采集`；英、德、加、澳等站选 `Amazon 商品评论（除美国、日本站）`；日本站选 `Amazon 日本站评论`；手里只有关键词还没挑 ASIN 时，直接用 `亚马逊-评论数据采集（综合模板）`。
+- <strong>拉榜单和串三步的技巧</strong>：看大盘深度选 `畅销榜单（支持前 2000 名）`，盯新锐爆款选 `新品榜单`。不管从搜索词还是榜单起步，后续查详情和评论都靠 <strong>10 位 ASIN</strong> 串起来；批量查几十款详情时，拆成每次 5–10 款并行提交比塞进一个大任务更稳。
+
+## 三、亚马逊数据实测样例：用 ASIN 串起列表、详情与评论
+
+以亚马逊英国站无线降噪耳机为例，我们用 Codex 串联 3 款 Data App 跑了一轮小规模验证：先按 `wireless noise cancelling earbuds` 取回 16 条列表，再分两次拉取前 10 条商品详情，最后挑出 4 个价位段的代表款各拉 50 条最新评论，共拿到 <strong>226 条</strong>结构化数据，总费用仅 <strong>0.271 元</strong>。
+
+<div className="dh-article-table">
+
+| 调用的 Data App | 查询范围 | 实际返回 | 单次耗时 | 费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Amazon 非日本站关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list) | 英国站搜 `wireless noise cancelling earbuds`（上限 20） | 16 条 | 约 0.5 分钟 | 0.005 元 |
+| [Amazon 商品详情（非日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info) | 分 2 次获取前 10 条商品详情 | 10 条 | 约 1.2–1.5 分钟 | 0.062 元 |
+| [Amazon 商品评论（除美国、日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other) | 4 款代表耳机各取 50 条英国站最新评论 | 200 条 | 约 0.8–2.0 分钟 | 0.204 元 |
+| <strong>合计</strong> | <strong>共 7 次调用（3 款 Data App 串联）</strong> | <strong>226 条</strong> | <strong>单次均在 0.5–2.0 分钟内</strong> | <strong>0.271 元</strong> |
+
+</div>
+
+下面直接看同一款代表商品 <strong>`soundcore P30i`（ASIN：`B0CRTYZG5C`）</strong> 及其同批竞品在三张表里的对应关系：
+
+### 1. 关键词列表样例（节选 4 条，展示不同价格带与月销标签）
+
+<div className="dh-article-table">
+
+| 商品编号 (`product_id`) | 商品标题 (`product_title`) | 现价 (`current_price`) | 原价 (`original_price`) | 评分 (`rating_score`) | 评分数 (`rating_count`) | 月销标签 (`recent_purchase`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| [`B0CRTYZG5C-UK`](https://www.amazon.co.uk/dp/B0CRTYZG5C) | Anker soundcore P30i, Adaptive Noise Cancelling… | £22.79 | £49.99 | 4.4 | 47.6K | 5K+ bought in past month |
+| [`B0FNWCYLZN-UK`](https://www.amazon.co.uk/dp/B0FNWCYLZN) | Anker soundcore P31i, Real-Time Adaptive Noise… | £27.99 | £49.99 | 4.5 | 12.7K | 5K+ bought in past month |
+| [`B0CQXG17RL-UK`](https://www.amazon.co.uk/dp/B0CQXG17RL) | Anker Soundcore P40i, Adaptive Noise Cancelling… | £34.17 | £59.99 | 4.4 | 18.5K | 1K+ bought in past month |
+| [`B0D8BZDPXB-UK`](https://www.amazon.co.uk/dp/B0D8BZDPXB) | Bose QuietComfort Wireless Noise Cancelling… | £99.00 | £179.95 | 3.9 | 9.9K | *（页面未标）* |
+
+</div>
+
+### 2. 商品详情样例（节选 3 条，核对 `B0CRTYZG5C` 的类目、FBA 发货与卖家）
+
+<div className="dh-article-table">
+
+| ASIN (`sku`) | 商品标题 (`product_title`) | 价格信息 (`price_info`) | Choice 推荐 (`is_amazon_choice`) | 类目 (`category_name`) | 销售方 / 发货方 (`sold_by` / `ships_from`) | 库存 (`stock_status`) |
+| :--- | :--- | :--- | :---: | :--- | :--- | :---: |
+| [`B0CRTYZG5C`](https://www.amazon.co.uk/dp/B0CRTYZG5C) | Anker soundcore P30i… | £22.79（原价 £49.99） | 是 | Noise Cancelling Headphones | AnkerDirect UK / Amazon | 有货 |
+| [`B0BZV4QFP8`](https://www.amazon.co.uk/dp/B0BZV4QFP8) | Anker Soundcore Liberty 4 NC… | £45.59（原价 £79.99） | 否 | Noise Cancelling Headphones | AnkerDirect UK / Amazon | 有货 |
+| [`B0DK3W2XK3`](https://www.amazon.co.uk/dp/B0DK3W2XK3) | JBL Tune Beam 2… | £39.00 | 否 | In-Ear Headphones | Total Digital Stores / Total Digital Stores | 有货 |
+
+</div>
+
+### 3. 买家评论样例（4 款代表商品各节选 1 条，含 `B0CRTYZG5C` 与高低星原话）
+
+<div className="dh-article-table">
+
+| ASIN (`sku_id`) | 评论编号 (`comment_id`) | 星级 (`rating_score`) | 发布日期 (`publish_time`) | 购买款式 (`variant`) | 评论标题与正文摘录 (`comment_text`) |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `B0CRTYZG5C` | `R2LC3LN986T7FC` | 3 星 | `2026-11-26` | Colour Name: Black | <strong>Quality</strong>：Not too bad but the volume is disappointing so as the call quality |
+| `B0BZV4QFP8` | `R1T1VXQ2SMTNWE` | 5 星 | `2026-08-19` | Colour Name: Velvet Black | <strong>Liberty 4 nc</strong>：Not much to say these are fantastic they are far better than my liberty 5… |
+| `B0FDBD6WQ3` | `R2XHZTA18V3R7P` | 1 星 | `2026-09-09` | Colour Name: Glass Blue | <strong>Do not buy</strong>：These are the worst headphones I’ve owned I’m writing this after yet another 30m… |
+| `B0D8BZDPXB` | `R1E7S6XQPNTVPU` | 3 星 | `2026-04-15` | Colour Name: Black | <strong>Highly disappointing</strong>：I have had 2 sets of these. The sound is great. However the first set struggled… |
+
+</div>
+
+可以看到，通过 `B0CRTYZG5C` 一个编号，列表里的售价与月销标签、详情里的 FBA 发货与库存状态、评论里的购买款式与真实吐槽都能严丝合缝串起来。
+
+<Accordion title={"查看商品详情与评论的 JSON 返回示例及完整字段说明"}>
 
 
 ```json
-{
-  "商品编号": "B0DK3W6TV6-US",
-  "商品标题": "iPad mini (A17 Pro) 128GB Wi-Fi Space Gray",
-  "当前售价": "$569.00",
-  "商品评分": 4.7,
-  "评分数量": "3.3K",
-  "广告标记": "否"
-}
+[
+  {
+    "查询商品": "B0CRTYZG5C-UK",
+    "商品标题": "Anker soundcore P30i, Adaptive Noise Cancelling Wireless Earbuds",
+    "评分": 4.4,
+    "库存状态": "有货"
+  },
+  {
+    "ASIN": "B0BK98QDQH",
+    "本条评分": 5,
+    "评论标题": "Works great with my laptop",
+    "是否已购买": true,
+    "有用票数": 37,
+    "评论时间": "2026-02-18 09:41:03"
+  }
+]
 ```
+
+*说明：关键词列表完整返回 26 个字段（另含站点代码、配送说明、广告标记、商品图等）；商品详情返回 33 个字段（另含完整规格参数表、变体详情、卖家编号与高清商品图）；商品评论返回 11+ 个字段（另含站点国家与已购验证状态）；榜单与类目树分别提供最高前 2,000 名榜单排名与 1–6 层类目路径。*
 
 
 </Accordion>
 
-2. **商品详情（4 款）**：需要**一次查最多 50 个商品**且要取**五点描述、BSR 排名、尺寸重量与类目面包屑**，优先用 `亚马逊商品详情采集`；只需轻量基础字段（20 个以内），按站点选 `非日本站` 或 `日本站商品详情`；回溯历史价格与库存变化则用 `Amazon 商品详情历史数据`。
+## 四、亚马逊数据接入与收费常见问题
 
-<Accordion title={"查看商品详情 JSON 返回示例"}>
+**1. 批量查亚马逊商品和评论贵不贵？**
 
+按实际成功返回的条数透明计费，任务失败不扣费。上面英国站 16 条列表 + 10 款详情 + 200 条最新评论（共 226 条数据），总共只花了 <strong>0.271 元</strong>；就算放大到 20 款竞品近两千条评论，接口费也只需两元左右。
 
-```json
-{
-  "查询商品": "B0DJVKP82L-US",
-  "商品标题": "Sam Edelman Women's Gala Flat Sandal",
-  "品牌名称": "Sam Edelman Store",
-  "评分": 4.3,
-  "库存状态": "无货"
-}
-```
+**2. 评论 Data App 有好几款，怎么保证不选错？**
 
+按站点分流最简单：查<strong>美国站</strong>优先选 `亚马逊美国站评论采集`（支持日期过滤和有用票数）；查<strong>日本站</strong>选 `Amazon 日本站评论`；查<strong>英、德、加、澳等其他站点</strong>选 `Amazon 商品评论（除美国、日本站）`。
 
-</Accordion>
+**3. 什么时候用 Data Hub，什么时候用亚马逊官方 SP-API？**
 
-3. **商品评论（6 款）**：只有商品关键词、还没有 ASIN 时，用 `亚马逊-评论数据采集（综合模板）`；已有 **美国站 ASIN** 且要按日期过滤或看有用票数/已购标记，用 `亚马逊美国站评论采集`（或轻量版 `Amazon 美国站评论`）；查**英、德、加、澳等站点**用 `Amazon 商品评论（除美国、日本站）`，**日本站**用 `Amazon 日本站评论`，历史归档评论用 `Amazon 评论历史数据`。
+查看自家店铺的订单、库存、广告投放和财务报表，直接对接亚马逊官方 SP-API；要做公开市场的竞品选品、价格跟踪、榜单分析和大样本买家差评研究，接入八爪鱼 Data Hub 的现成 Data App 更省事。
 
-<Accordion title={"查看商品评论 JSON 返回示例"}>
+**4. 支持哪些 AI Agent 接入？**
 
+豆包工作、千问办公、WorkBuddy 可通过内置连接器直接接入，Claude Code、Codex、Cursor、Kimi Work、OpenClaw 等支持 MCP 的 Agent 也能配置调用，同时支持 API、SDK 与网页端直接试用。
 
-```json
-{
-  "ASIN": "B0BK98QDQH",
-  "本条评分": 5,
-  "评论标题": "Works great with my laptop",
-  "是否已购买": true,
-  "有用票数": 37,
-  "评论时间": "2026-02-18 09:41:03"
-}
-```
+## 五、接入 AI Agent，用一个 ASIN 试查亚马逊数据
 
-
-</Accordion>
-
-4. **榜单采集（3 款）**：拉取 **Best Sellers 畅销榜前 2000 名**深度选品，用 `亚马逊畅销榜单采集（支持前 2000 名）`；跟踪**新品冒头趋势**（最多一次传入 20 个不同类目榜单），用 `亚马逊新品榜单采集`；只需快速读取单个非日本站 Best Sellers 榜单，用 `亚马逊热门榜单`。
-
-<Accordion title={"查看榜单采集 JSON 返回示例"}>
-
-
-```json
-{
-  "记录ID": "https://www.amazon.com/gp/new-releases/home-garden/1063242#B0FP2B6J5Z",
-  "榜单排名": 5,
-  "商品名称": "OLANLY Thick Memory Foam Bath Mat 30x20, Super Soft Absorbent Bathroom Rugs | Grey, Quick Dry, Machine Washable Shower Bath Rugs",
-  "商品详情链接": "https://www.amazon.com/dp/B0FP2B6J5Z"
-}
-```
-
-
-</Accordion>
-
-5. **类目采集（1 款）**：做选品分类映射或划定类目范围时，用 `亚马逊类目树` 一次性按站点下钻 1–6 层类目结构（单次最多输出 50000 个节点）。
-
-<Accordion title={"查看类目采集 JSON 返回示例"}>
-
-
-```json
-{
-  "节点标识": "US:electronics",
-  "站点": "US",
-  "类目编号": "electronics",
-  "类目名称": "Electronics"
-}
-```
-
-
-</Accordion>
-
-## 三、实战演示：亚马逊竞品与口碑分析
-
-本节以**英国站无线降噪耳机**为例，以下演示以 **Codex** 接入 Data Hub 执行，商品售价以英镑计价，平台调用费用以人民币结算。
-
-### 竞品列表与详情分析
-
-在选品初期，运营需要先摸清目标关键词下的主流玩家、价格分布与核心配置差异，再决定重点对标哪些商品。
-
-**可直接复用的提示词：**
+打开 [亚马逊商品详情采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/amazon-product-details) 或 [Amazon 商品评论（除美国、日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other) 可在网页端直接体验；按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 接好你的 AI Agent 后，复制下面这条指令先试查 1 款商品：
 
 <div className="agent-prompt">
 
 ```text
-连接 Data Hub，帮我做一轮亚马逊英国站无线降噪耳机的选品调研。搜索 wireless noise cancelling earbuds，获取前 20 条结果，重点研究搜索结果前 10 条商品。结合商品详情比较价格和主要功能，整理竞品清单，告诉我哪些产品值得放在一起比较，以及下一步应该重点研究什么。
+请用八爪鱼 Data Hub 的亚马逊 Data App，帮我试查英国站商品 ASIN「B0CRTYZG5C」（或换成你的目标 ASIN 和站点）：
+1. 用「亚马逊商品详情采集」直接查该 10 位 ASIN（如改用非日本站基础详情 Data App 则加上 -UK 站点后缀），列出商品标题、品牌、当前售价、原价、评分、库存状态和发货方；
+2. 用对应站点的评论 Data App 获取该商品最新 10 条买家评论，列出星级、发布时间、购买款式、是否已购验证和评论正文摘录。
 ```
 
 </div>
 
+查完点开商品页核对售价和最新评论即可确认效果。如果你想看怎样把 20 款竞品、近两千条差评拆解成可落地的改款优先级清单，可以继续阅读配套实战指南 → <strong>[亚马逊竞品差评分析：用 AI Agent 确定新品改款与详情页优先级](/zh/insights/amazon-review-analysis)</strong>。
 
-**调用路径与费用统计：** Agent 先调用列表 Data App 获取候选商品，再将前 10 条 ASIN 批量传给详情 Data App 补齐参数，共取得 16 条列表、10 条详情，合计 **0.067 元**。
-
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Amazon 非日本站关键词列表采集](https://www.bazhuayu.com/apps/mona_kk/amazon-keyword-list) | 搜索英国站 `wireless noise cancelling earbuds`（期望 20 条） | 16 条 | 0.005 元 | 约 0.5 分钟 |
-| [Amazon 商品详情（非日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-basic-info) | 批量获取前 10 条商品详情 | 10 条 | 0.062 元 | 约 1.2–1.5 分钟 |
-
-**关键词列表原始数据样本（前 5 条，共返回 16 条）：**
-
-| 商品ID (`product_id`) | 商品标题 (`product_title`) | 现价 (`current_price`) | 原价 (`original_price`) | 评分 (`rating_score`) | 评分数 (`rating_count`) | 月销量 (`recent_purchase`) | 广告标记 (`ad_tag`) | 免邮标识 (`shipping_free`) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `B0CRTYZG5C-UK` | Anker soundcore P30i, Adaptive Noise Cancelling Wireless Earbuds | £22.79 | £49.99 | 4.4 | 47.6K | 5K+ bought in past month | `false` | FREE delivery |
-| `B0FNWCYLZN-UK` | Anker soundcore P31i, Real-Time Adaptive Noise Cancelling, Hi-Res Sound | £27.99 | £49.99 | 4.5 | 12.7K | 5K+ bought in past month | `false` | FREE delivery |
-| `B0D8BZDPXB-UK` | Bose QuietComfort Wireless Noise Cancelling Earbuds 5.3, Black | £99.00 | £179.95 | 3.9 | 9.9K | `null` | `false` | FREE delivery |
-| `B0CQXG17RL-UK` | Anker Soundcore P40i, Adaptive Noise Cancelling Wireless Earbuds | £34.17 | £59.99 | 4.4 | 18.5K | 1K+ bought in past month | `false` | FREE delivery |
-| `B0GZYYKS41-UK` | 2026 New soundcore P42i by Anker Adaptive Noise Cancelling Wireless Earbuds | £54.99 | £79.99 | 4.5 | 1K | 1K+ bought in past month | `false` | FREE delivery |
-
-*注：本表展示 9 个关键原始字段；该 Data App 完整返回共 26 个字段，另含 站点代码 (`site_code`)、SKU编号 (`sku_id`)、搜索词 (`keyword`)、配送说明 (`delivery`)、库存状态 (`in_stock`)、运费价格 (`shipping_price`)、图片链接 (`image_url`)、搜索类目 (`search_front_category`) 等核心返回字段。*
-
-**商品详情原始数据样本（前 3 条，共返回 10 条）：**
-
-| SKU编号 (`sku`) | 商品标题 (`product_title`) | 价格信息 (`price_info`) | 评分 (`rating_score`) | Choice推荐 (`is_amazon_choice`) | 类目名称 (`category_name`) | 销售方 (`sold_by`) | 发货方 (`ships_from`) | 库存状态 (`stock_status`) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `B0CRTYZG5C` | Anker soundcore P30i, Adaptive Noise Cancelling Wireless Earbuds | price: £22.79 / last_price: £49.99 | 4.4 | `true` | Noise Cancelling Headphones | AnkerDirect UK | Amazon | 有货 |
-| `B0BZV4QFP8` | Anker Soundcore Liberty 4 NC, Adaptive Noise Cancelling Wireless Earbuds | price: £45.59 / last_price: £79.99 | 4.3 | `false` | Noise Cancelling Headphones | AnkerDirect UK | Amazon | 有货 |
-| `B0DK3W2XK3` | JBL Tune Beam 2, True Wireless Noise Cancelling Earbuds, Black | price: £39.00 / last_price: "" | 4.4 | `false` | In-Ear Headphones | Total Digital Stores | Total Digital Stores | 有货 |
-
-*注：本表展示 9 个关键原始字段；该 Data App 完整返回共 33 个字段，另含 品牌名 (`brand_name`)、品牌链接 (`brand_url`)、类目路径名 (`category_path_name`)、规格参数 (`product_information`)、变体详情 (`variant_details`)、高清商品图 (`high_resolution_images`)、Choice标签 (`amazon_choice_text`)、卖家ID (`seller_id`)、店铺名称 (`shop_name`)、商品链接 (`product_url`)、国家 (`country`) 等核心返回字段。*
-
-**分析结论与选品建议：**
-- **去重与有效竞品筛选**：合并前 10 条中同型号不同颜色并剔除不含主动降噪（ANC）的款式后，共锁定 **8 个有效 ANC 型号**。
-- **价格带分层**：入门性价比段集中在 **22.79–34.17 英镑**（如 soundcore P30i/P31i/P40i），中高端段分布在 **54.99–99.00 英镑**（如 soundcore P42i、Bose QuietComfort），可直接按目标售价区间锁定对标组。
-- **配置核查重点**：P31i 与 P42i 的蓝牙字段与功能描述存在差异，后续样品测试需重点核验降噪深度、真实续航与防水等级。
-
-![8个ANC型号按同日列表价形成比较组，单位为英镑](/assets/datahub/cases/amazon/04.png)
-
-*图：8 个有效 ANC 耳机型号按同日列表价划分的价格比较组（单位：英镑）。*
-
-### 买家评论口碑分析
-
-锁定代表竞品后，需要直接从真实买家的正负反馈中找产品改进点与文案卖点。本任务选取不同价位段的 4 款代表商品（soundcore P30i 黑色、Liberty 4 NC、Sony WF-C710N、Bose QuietComfort），各拉取 50 条英国站最新评论。
-
-**可直接复用的提示词：**
-
-<div className="agent-prompt">
-
-```text
-继续用 Data Hub，帮我研究这四款竞品的买家反馈，各获取 50 条英国站最新评论，保留全部星级和款式信息。归纳买家认可的体验和反映的问题，附上对应评论原文，整理产品改进和样品测试的重点，并给出可供商品页文案参考的卖点方向。
-```
-
-</div>
-
-
-**调用路径与费用统计：** 复用任务 1 获得的 ASIN 编号调用评论 Data App，共获取 **200 条**最新评论，合计 **0.204 元**。
-
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Amazon 商品评论（除美国、日本站）](https://www.bazhuayu.com/apps/mona_kk/amazon-comment-other) | 获取 4 款耳机英国站最新评论（各 50 条） | 200 条 | 0.204 元 | 约 0.8–2.0 分钟 |
-
-**商品评论原始数据样本（4 款竞品各 1 条，共返回 200 条）：**
-
-| SKU编号 (`sku_id`) | 评论ID (`comment_id`) | 评分 (`rating_score`) | 发布时间 (`publish_time`) | 款式变体 (`variant`) | 认证标识 (`is_verified`) | 评论标题 (`comment_title`) | 评论正文 (`comment_text`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `B0CRTYZG5C` | `R2LC3LN986T7FC` | 3 | `2026-11-26T00:00:00` | Colour Name: Black | `true` | Quality | Not too bad but the volume is disappointing so as the call quality |
-| `B0BZV4QFP8` | `R1T1VXQ2SMTNWE` | 5 | `2026-08-19T00:00:00` | Colour Name: Velvet Black | `true` | Liberty 4 nc | Not much to say these are fantastic they are far better than my liberty 5 earbuds... |
-| `B0FDBD6WQ3` | `R2XHZTA18V3R7P` | 1 | `2026-09-09T00:00:00` | Colour Name: Glass Blue | `null` | Do not buy | These are the worst headphones I’ve owned I’m writing this after yet another 30m... |
-| `B0D8BZDPXB` | `R1E7S6XQPNTVPU` | 3 | `2026-04-15T00:00:00` | Colour Name: Black | `null` | Highly disappointing | I have had 2 sets of these. The sound is great. However the first set struggled... |
-
-*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 11 个字段，另含 站点国家 (`site_country`)、评论分类链 (`review_category_url`) 等核心返回字段。*
-
-**4 款竞品评论星级分布汇总（各 50 条，共 200 条）：**
-
-| 商品名称 | ASIN | 1–2 星差评数 | 3 星中评数 | 4–5 星好评数 | 4–5 星好评率 | 评论时间跨度 |
-| --- | --- | --- | --- | --- | --- | --- |
-| soundcore P30i 黑色 | `B0CRTYZG5C` | 10 | 4 | 36 | **72%** | 2026-11-11 至 2026-11-29 |
-| soundcore Liberty 4 NC | `B0BZV4QFP8` | 11 | 1 | 38 | **76%** | 2026-07-16 至 2026-11-24 |
-| Sony WF-C710N | `B0FDBD6WQ3` | 18 | 8 | 24 | **48%** | 2025-07-24 至 2026-11-26 |
-| Bose QuietComfort | `B0D8BZDPXB` | 15 | 8 | 27 | **54%** | 2026-04-15 至 2026-11-27 |
-
-**分析结论与业务落地方向：**
-- **高好评率标杆经验**：soundcore Liberty 4 NC（76% 好评率）和 P30i（72% 好评率）在低中价位段表现突出，买家普遍认可**室内降噪效果、音质与 App 贴合度测试/调音体验**，可作为新品卖点验证与详情页文案的重点方向。
-- **高频痛点与测试清单**：Sony WF-C710N（48% 好评率）和 Bose QuietComfort（54% 好评率）的负反馈集中在**双耳配对断连、充电盒充放电逻辑异常及通话音量偏小**。新品打样与测试阶段应优先排查风噪、蓝牙连接稳定性、出汗触控误触及续航表现。
-
-![四款耳机的正反体验线索及对应验证方向，含可回查的评论编号](/assets/datahub/cases/amazon/07.png)
-
-*图：4 款耳机正负向口碑线索汇总及对应的产品测试与卖点方向。*
-
-## 四、常见问题
-
-**1. 八爪鱼 Data Hub 支持哪些 AI Agent 接入？**
-
-支持主流国内外 Agent 工具通过连接器一键接入，包括**豆包工作、千问办公、WorkBuddy、Kimi Work、Trae Work**，以及 **Claude Code、Claude Desktop、Codex、Cursor、OpenClaw** 等。
-
-**2. 调用 Amazon Data App 费用高吗？怎么计费？**
-
-Data Hub 按实际获取的数据条数以人民币计费（任务失败不计费）。例如本实战中拉取 16 条列表、10 条详情和 200 条评论，累计共 226 条真实数据，总费用仅 **0.271 元**。
-
-**3. 为什么不让 Agent 自己写脚本采集亚马逊，而要接入 Data Hub？**
-
-亚马逊等海外电商平台存在严格的访问限制、动态渲染与多站点差异，Agent 临时生成的脚本容易中途报错或字段残缺。使用 Data Hub 现成的 Data App 可以直接获得经过字段对齐的结构化 JSON 数据，将耗时集中在几分钟内的分析与决策上。
-
-**4. 单次最多可以批量查询多少个亚马逊商品或榜单？**
-
-- **商品详情**：`亚马逊商品详情采集` 单次支持最多 **50 个**商品链接或 ASIN，非日本站/日本站基础详情支持单次最多 **20 个** ASIN。
-- **榜单与类目**：畅销榜单支持最高前 **2000 名**，新品榜单支持单次最多 **20 个**链接（前 100 名），类目树支持最深 **6 层**、单次最多 **50000 个**节点；历史数据支持每页最多 **100 条**分页查询。
-
-## 五、开始使用
-
-1. **直接体验应用**：点击上方能力总览表中的任意 Amazon Data App 名称，即可在网页端试用或查看 API/MCP 参数。
-2. **接入你的 AI Agent**：只需几分钟按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接与授权，即可将上文的提示词发给 WorkBuddy、Codex、Claude Code 或千问办公，自动完成亚马逊竞品与口碑调研。
-3. **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [TikTok Shop 数据能力](/zh/datahub/cases/ecommerce/tiktok-shop)、[eBay 数据能力](/zh/datahub/cases/ecommerce/ebay)、[Lazada 数据能力](/zh/datahub/cases/ecommerce/lazada)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 批量排查亚马逊竞品差评？1,831 条英国站评论实测](/zh/insights/amazon-review-analysis)
-
-- [为 AI Agent 接入 TikTok Shop 商品、详情与评论数据](/zh/datahub/cases/ecommerce/tiktok-shop)
-
-- [为 AI Agent 接入 Lazada 商品、SKU 详情与评论数据](/zh/datahub/cases/ecommerce/lazada)
-
-- [电商运营 · Data Hub 实战案例目录](/zh/datahub/cases/ecommerce)
+做跨境电商多平台研究，也可延伸查看 [TikTok Shop 数据能力](/zh/datahub/cases/ecommerce/tiktok-shop)、[Lazada 数据能力](/zh/datahub/cases/ecommerce/lazada) 和 [eBay 数据能力](/zh/datahub/cases/ecommerce/ebay)。

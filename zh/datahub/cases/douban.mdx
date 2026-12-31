@@ -1,0 +1,168 @@
+---
+title: "豆瓣电影、影评与读书书单数据：AI Agent 接入指南"
+sidebarTitle: "豆瓣"
+og:description: "八爪鱼 Data Hub 提供覆盖豆瓣热门电影、影评书评、读书标签书单、ISBN 查书与小组讨论的免登录 Data App，附 75 条实测样例（0.210 元）与试查指令。"
+keywords: ["豆瓣爬虫", "豆瓣影评抓取", "豆瓣电影数据导出", "豆瓣读书书单采集", "影视口碑舆情分析", "AI Agent 豆瓣接口", "八爪鱼 Data Hub"]
+---
+
+影视宣发复盘院线口碑、出版团队按学科挑高分引进书，或者内容策划想让 AI Agent 一次拉出豆瓣热门片单、长短影评和垂类读书书单，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的现成 <strong>豆瓣 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是已经把豆瓣电影、豆瓣读书和小组公开页面封装好的免登录取数小工具：不用自己写爬虫应对翻页和详情跳转，把影片标签、作品链接或读书标签发给 Agent，就能拿回带评分、演职员、长评有用数和出版信息的结构化表格。
+
+![八爪鱼 Data Hub 中搜索「豆瓣」的 Data App 列表](/assets/datahub/cases/douban/01.png)
+
+*图：八爪鱼 Data Hub 中的豆瓣相关 Data App（平台目前已上架约 20 款，覆盖影视、读书与小组全链路）*
+
+## 一、能查到哪些豆瓣作品与影评数据
+
+目前八爪鱼 Data Hub 上架了 <strong>约 20 款</strong>免登录豆瓣 Data App，下表梳理最常用的 <strong>8 款核心能力</strong>，覆盖「最近热门电影详情」「一周口碑榜与分类榜」「长影评/书评」「短评」「读书标签书单」「ISBN 查书」以及「小组发帖讨论」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 核心 8 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 热门片单 | [豆瓣最近热门电影采集](https://www.bazhuayu.com/apps/spider/douban-hot-movies-v2) | 豆瓣电影热门/高分/华语标签 | 影片标签 + 数量上限（最多 500 部） | 影片 ID、片名、评分、导演、编剧、主演、片长、地区、IMDb 编号、类型、上映日、剧情简介 |
+| 口碑榜单 | [豆瓣电影一周口碑榜](https://www.bazhuayu.com/apps/SpiderByte/douban-weekly-chart) / [豆瓣电影分类排行榜采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/douban-movie-ranking) | 豆瓣电影每周口碑榜 / 分类高分榜 | 一周榜免填参数 / 分类榜按电影类型 | 排名、片名、评分、评价人数、导演主演、地区与详情链接 |
+| 长评口碑 | [豆瓣评论采集](https://www.bazhuayu.com/apps/SpiderByte/douban-reviews) | 电影与图书公开长评区 | 作品详情页链接 + 翻页与条数上限（最多 1,000 条） | 作品名、评论标题、星级（10–50）、推荐等级、正文、有用/没用数、追评 |
+| 短评情绪 | [豆瓣-短评采集](https://www.bazhuayu.com/apps/slzc81gz/douban-comments-app) | 电影与图书公开短评区 | 作品详情页链接清单 | 短评正文、星级、有用数、发布时间 |
+| 读书书单 | [豆瓣读书标签书单采集](https://www.bazhuayu.com/apps/CrawlWorker/douban-book-tag) | 按细分学科/题材选书 | 读书标签（如心理学/历史）+ 排序（综合/日期/评价），最多 1,000 本 | 图书 ID、书名、出版信息、评分、评价人数、购买信息与简介 |
+| 书目检索 | [ISBN 查图书信息](https://www.bazhuayu.com/apps/data_hunter/isbn-book-info) | 出版与图书电商按 ISBN 补档 | ISBN 编码列表 | 书名、作者、出版社、定价、评分、封面 |
+| 小组舆情 | [豆瓣小组发帖采集](https://www.bazhuayu.com/apps/spider/douban-group-topic-replies) | 垂直兴趣小组帖子与回复 | 小组帖子链接 | 帖子标题、正文、楼层回复明细与互动数 |
+
+</div>
+
+## 二、适用业务场景与 Data App 选型
+
+豆瓣生态横跨影视、图书和兴趣小组，不同选型组合对应非常明确的业务产出：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐选用的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>影视宣发口碑监测与高赞槽点拆解</strong> | [豆瓣最近热门电影采集](https://www.bazhuayu.com/apps/spider/douban-hot-movies-v2) + [豆瓣评论采集](https://www.bazhuayu.com/apps/SpiderByte/douban-reviews) / [豆瓣-短评采集](https://www.bazhuayu.com/apps/slzc81gz/douban-comments-app) | 先拉热门片单与主创资料，再抓重点影片长评（看深度观点）和短评（看大众第一情绪） |
+| <strong>出版选品、版权引进与垂直书单测绘</strong> | [豆瓣读书标签书单采集](https://www.bazhuayu.com/apps/CrawlWorker/douban-book-tag) + [ISBN 查图书信息](https://www.bazhuayu.com/apps/data_hunter/isbn-book-info) | 同时按 `overall`（综合热度）和 `rating`（高分口碑）拉垂类书单去重，筛选“高评分 + 高评价人数”常青选题 |
+| <strong>周度影视风向与高分片单盘点</strong> | [豆瓣电影一周口碑榜](https://www.bazhuayu.com/apps/SpiderByte/douban-weekly-chart) + [豆瓣电影分类排行榜采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/douban-movie-ranking) | 定期自动汇总每周新上榜佳作的制片地区、题材类型和 IMDb 联动编号 |
+| <strong>垂直兴趣消费与口碑话题追踪</strong> | [豆瓣小组发帖采集](https://www.bazhuayu.com/apps/spider/douban-group-topic-replies) | 针对消费、职场、生活类豆瓣小组热帖，拉取主帖与楼层回复分析真实用户态度 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>清洗长评星级字段 `star_rating`</strong>：`豆瓣评论采集` 返回的星级原值为 `10 / 20 / 30 / 40 / 50`（分别代表 1–5 星），而纯剧情讨论帖未打星级时会返回空串。让 AI Agent 统计均分前先过滤空值并除以 10，再把未打分讨论单列。
+- <strong>读书选品别只按「评价排序」</strong>：纯按 `rating` 排序容易拉出一批仅一百多人评价的小众港台专业译著（本次心理学实测中位评价数仅 139 人）；把「综合排序」和「按评价排序」合起来按 `book_id` 去重，才能兼顾畅销度与高口碑。
+- <strong>热门电影单次即可带全主创与 IMDb 编号</strong>：`豆瓣最近热门电影采集` 已自动进入每部影片详情页补齐导演、编剧、主演、片长、地区和 IMDb 编号，无需再二次调详情。
+
+## 三、豆瓣实测样例：作品条目、长短影评与书单返回
+
+为了验证影视与图书双线能力，我们执行了一轮三项串联任务：拉取「热门」标签前 15 部电影及完整详情，串联抓排名靠前的高分悬疑片《以他人之名》前 30 条长评，同时并行拉取「心理学」标签按评价排序前 30 本高分书单。三项任务共返回 <strong>75 条</strong>记录，总费用 <strong>0.210 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [豆瓣最近热门电影采集](https://www.bazhuayu.com/apps/spider/douban-hot-movies-v2) | 标签 `热门`，前 15 部含详情 | 15 部电影 | 约 0.66 分钟 | 0.150 元 |
+| [豆瓣评论采集](https://www.bazhuayu.com/apps/SpiderByte/douban-reviews) | 《以他人之名》详情链接，限 30 条长评 | 30 条长评（17 打分 + 13 未打分讨论） | 约 3.11 分钟 | 0.030 元 |
+| [豆瓣读书标签书单采集](https://www.bazhuayu.com/apps/CrawlWorker/douban-book-tag) | 标签 `心理学`，按评价前 30 本 | 30 本图书 | 约 0.20 分钟 | 0.030 元 |
+| <strong>合计</strong> | <strong>3 款 Data App</strong> | <strong>75 条</strong> | <strong>整体约 4.30 分钟</strong> | <strong>0.210 元</strong> |
+
+</div>
+
+30 条长评里，打分评价 <strong>17 条</strong>（五星 11 条 + 四星 2 条 + 三星 4 条，无 1–2 星差评），未打分剧情讨论 <strong>13 条</strong>（17+13 = 30 条）。
+
+### 热门电影与高分书单返回样例（各节选 3 条）
+
+<div className="dh-article-table">
+
+| 类型 | 作品名 (`title`) | 豆瓣评分 | 关键补充信息（地区/类型 或 评价人数/出版） | 原链接 |
+| :---: | --- | :---: | --- | --- |
+| 热门电影 | 以他人之名 | 8.5 | 西班牙 · 剧情 / 悬疑 / 惊悚（2026-12-11） | [豆瓣电影](https://movie.douban.com/subject/37854570/) |
+| 热门电影 | 可能的爱 | 8.6 | 韩国 · 剧情（2026-09-06 威尼斯电影节） | [豆瓣电影](https://movie.douban.com/subject/36847425/) |
+| 热门电影 | 人生来点甜 | 7.1 | 美国 · 剧情（2026-12-16） | [豆瓣电影](https://movie.douban.com/subject/37816724/) |
+| 心理学书单 | 榮格論心理類型 | 9.8 | 138 人评价 · 商周出版公司 / 2017-11-11 | [豆瓣读书](https://book.douban.com/subject/27624597/) |
+| 心理学书单 | Principles of Neural Science | 9.7 | 118 人评价 · Eric R. Kandel 等 | [豆瓣读书](https://book.douban.com/subject/1697556/) |
+| 心理学书单 | 動力取向精神醫學 | 9.7 | 135 人评价 · Glen O. Gabbard, M.D. | [豆瓣读书](https://book.douban.com/subject/6053667/) |
+
+</div>
+
+### 长影评多形态样例（《以他人之名》30 条中节选 3 条）
+
+<div className="dh-article-table">
+
+| 星级 (`star_rating`) | 推荐等级 | 影评标题原文 (`review_title`) | 影评正文原文摘录 |
+| :---: | :---: | --- | --- |
+| `50`（5 星） | 力荐 | 十年后 他还是反转王 | 很久没看到这么舒服的悬疑片了，虽然感觉和十年前的《看不见的客人》比还是有些差距的，但整体依旧不俗... |
+| `40`（4 星） | 推荐 | 豆瓣8.4，《看不见的客人》导演再出悬疑佳作 | 一场突如其来的全城停电，本只是一次意外，却让一场精心设计的栽赃骗局彻底失控... |
+| 未打分（空） | — | 人性最危险的地方：以爱之名，行恶之事 | 一个人最危险的时候，就是他开始相信，自己有足够正当的理由去作恶... |
+
+</div>
+
+*其余核心字段说明：热门电影返回 15 个字段（含 `directors`、`writers`、`actors`、`duration`、`imdb`、`summary`）；长评另含 `helpful` 有用数、没用数与追评；书单返回 14 个字段（含 `book_id`、`buy_url`、`buy_info`、`summary`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（热门电影 / 读书书单）"}>
+
+
+```json
+{
+  "hot_movie": {
+    "id": "37854570",
+    "title": "以他人之名",
+    "rating": "8.5",
+    "region": "西班牙",
+    "genres": "剧情 / 悬疑 / 惊悚",
+    "detail_url": "https://movie.douban.com/subject/37854570/"
+  },
+  "book_item": {
+    "rank": 1,
+    "book_id": "27624597",
+    "title": "榮格論心理類型",
+    "rating": "9.8",
+    "rating_count": 138,
+    "url": "https://book.douban.com/subject/27624597/"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、豆瓣数据接入与收费常见问题
+
+**1. 调用豆瓣 Data App 费用怎么算？**
+
+按实际返回的条目计费：读书标签书单与长短影评均低至 <strong>0.001 元/条</strong>，热门电影含完整详情 <strong>0.01 元/部</strong>。本次 3 项任务拿到 75 条数据总计仅 <strong>0.210 元</strong>，失败不收费。
+
+**2. 长评和短评两款 Data App 应该怎么选？**
+
+想分析观众对剧情逻辑、导演手法或书籍观点的深度剖析，选 `豆瓣评论采集`（长评）；想快速统计大众第一观感、情绪词云和口碑两极分化，选 `豆瓣-短评采集`。
+
+**3. 需要登录豆瓣账号或配置代理吗？**
+
+不需要。全部核心豆瓣 Data App 均免登录读取公开页面，无需自备豆瓣账号或代理环境。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查豆瓣作品评分与评论
+
+- <strong>直达核心 Data App</strong>：[豆瓣最近热门电影采集](https://www.bazhuayu.com/apps/spider/douban-hot-movies-v2) · [豆瓣评论采集](https://www.bazhuayu.com/apps/SpiderByte/douban-reviews) · [豆瓣-短评采集](https://www.bazhuayu.com/apps/slzc81gz/douban-comments-app) · [豆瓣读书标签书单采集](https://www.bazhuayu.com/apps/CrawlWorker/douban-book-tag) · [ISBN 查图书信息](https://www.bazhuayu.com/apps/data_hunter/isbn-book-info)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你关注的影片或读书标签即可试查：
+
+<div className="agent-prompt">
+
+```text
+请调用八爪鱼 Data Hub 的豆瓣 Data App：
+1. 用豆瓣最近热门电影采集拉取「热门」标签前 10 部电影及详情；
+2. 挑出评分最高的 1 部影片，用豆瓣评论采集拉取前 20 条长评，剔除未打分记录后计算星级分布并提炼 Top 3 好评与争议点；
+3. 并行用豆瓣读书标签书单采集拉取「心理学」标签综合排序前 20 本书，筛出评分 ≥ 8.5 且评价人数最多的 5 本书单。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：做海外影片中外口碑对照时，可以直接拿豆瓣热门电影返回的 `imdb` 字段去串联 [IMDb 电影影评采集](/zh/datahub/cases/podcasts-imdb)，一键比对豆瓣与 IMDb 评分差异。
+- <strong>配套实践洞察</strong>：[豆瓣书单与影评口碑怎么分析？用 AI Agent 提炼高频观点与争议点](/zh/insights/douban-reviews)
+- <strong>延伸查看关联口碑与内容平台</strong>：[Apple Podcasts & IMDb 海外口碑能力](/zh/datahub/cases/podcasts-imdb) · [知乎内容搜索能力](/zh/datahub/cases/social-media/zhihu) · [B 站视频与弹幕数据能力](/zh/datahub/cases/bilibili)

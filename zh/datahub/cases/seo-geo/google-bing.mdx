@@ -1,170 +1,169 @@
 ---
-title: "为 AI Agent 接入 Google、Bing 搜索与 AI 摘要数据"
-description: "本文围绕搜索引擎结果数据接入提供两部分内容：一是 3 款 Google、Bing Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认分地区检索与 AI 摘要字段；二是 Google、Bing SEO 内容规划研究实测（以 Anker 美国站充电宝为例）（围绕 8。"
+title: "Google、Bing 搜索与 AI 摘要数据：AI Agent 接入指南"
 sidebarTitle: "Google & Bing"
+og:description: "八爪鱼 Data Hub 提供 6 款免登录 Google 与 Bing Data App，支持 AI Agent 获取分地区 SERP 排位、AI 摘要、谷歌趋势、谷歌新闻与专利检索，附 149 条实测样例（0.1917 元）与试查指令。"
+keywords: ["八爪鱼 Data Hub", "Google 搜索结果 API", "Bing 搜索数据接口", "Google AI Overview 监测", "SEO 排名数据导出", "Google Trends 接口"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+规划海外独立站 SEO 选题或排查核心商业词的首页排位，想让 AI Agent 一次拉回 <strong>Google 与 Bing</strong> 的自然排名、广告位、页面摘要和 <strong>Google AI 摘要（AI Overview）</strong>，顺带查关键词趋势和专利资讯，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>6 款</strong>现成 <strong>Data App</strong>。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Google 与 Bing 的搜索结果排名、标题摘要、网址及 Google AI 摘要数据，按实际返回与调用规则以人民币透明计费。
+这里的 <strong>Data App</strong>，就是已经封装好分地区、分语言搜索引擎参数的免登录取数工具：把关键词清单和目标国家交给 Agent，就能拿到带精准位次、展示网址、结果类型和 AI 引用的结构化搜索结果表。
 
-本文先介绍 **3 款 Google、Bing Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以Anker 美国站充电宝为例，演示一次完整的SEO 内容规划研究（围绕 8 个关键词获取 149 条记录，形成 6 项官网更新与排期建议，总费用 **0.1917 元**），附可直接复制的提示词、原始数据样本与分析结论。
+![八爪鱼 Data Hub 中的部分 Google 与 Bing Data App](/assets/datahub/cases/google-bing/01.png)
 
-![Google 搜索相关 Data App：官方应用目录截图](/assets/datahub/cases/google-bing/01.png)
+*图：八爪鱼 Data Hub 中的部分 Google 与 Bing Data App，目前已扩展至 6 款（含谷歌趋势、新闻与专利）*
 
-*图：八爪鱼 Data Hub 中的 Google 与 Bing 搜索 Data App*
+## 一、能查到哪些 Google 与 Bing 搜索数据
 
-## 一、Google 与 Bing 搜索能力速览
+目前八爪鱼 Data Hub 提供 <strong>6 款</strong>免登录 Google 与 Bing 搜索生态 Data App，覆盖「Google 分地区 SERP 与 AI 摘要」「Bing 多词检索」「谷歌趋势热度走势」「谷歌新闻舆情」和「谷歌专利技术检索」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| **采集内容** | Google 搜索结果（含自然结果、广告、排名、AI 摘要与来源）、Bing 搜索结果 |
-| **支持站点/范围** | Google 全球分地区/分语言搜索、Bing 全球分地区搜索 |
-| **可用应用** | 3 款官方 Data App（覆盖 Google 精确搜索与 Bing 多地区检索） |
-| **批量能力** | 均支持按翻页次数与最多采集条数批量返回；`必应(bing)-搜索结果采集` 支持提交关键词清单批量检索 |
-| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
-| **本篇实测规模** | 围绕 8 个英文关键词获取 70 条 Google 结果 + 79 条 Bing 结果（有效规划依据 70 条 Google 结果） |
-| **本篇实测费用** | 0.1917 元（Google 0.1600 元 + Bing 0.0317 元） |
+### 6 款 Data App 概览
 
-### 3 款 Data App 能力矩阵
+<div className="dh-article-table">
 
-| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| **Google 搜索** | [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) | Google 全球（支持指定地区与语言） | 搜索关键词 + 地区 + 语言 + 翻页数 + 期望条数 | 搜索关键词、结果标题、结果摘要、结果类型、结果排名、展示网址、AI 摘要 |
-| **Bing 搜索** | [必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search) | Bing 全球（支持指定地区与语言） | 关键词清单 + 检索地区 + 翻页数 + 最多条数 | 搜索关键词、结果标题、结果摘要、总排名、结果链接、国家代码 |
-| **Bing 搜索** | [Bing关键词搜索采集](https://www.bazhuayu.com/apps/SpiderByte/bing-keyword-search) | Bing 公开搜索 | 单个关键词 + 翻页数 + 最多条数 | 关键词、页面网址、标题、详情链接 |
+| Google 搜索 | [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) | Google 全球（指定地区与语言） | 关键词 + 地区 + 搜索/界面语言 + 翻页数 + 条数上限 | 关键词、排名、自然/广告类型、标题、摘要、展示网址、AI 摘要正文与引用来源（共 60 个字段） |
+| Bing 批量搜索 | [必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search) | Bing 全球（支持多词批量） | 关键词清单 + 地区 + 翻页数 + 条数上限 | 关键词、总排名、自然排名、主域名、标题、摘要、结果链接、国家代码（共 16 个字段） |
+| Bing 轻量搜索 | [Bing关键词搜索采集](https://www.bazhuayu.com/apps/SpiderByte/bing-keyword-search) | Bing 公开搜索页 | 单个关键词 + 翻页数 + 条数上限 | 关键词、页面网址、标题、详情链接 |
+| 需求趋势 | [谷歌趋势](https://www.bazhuayu.com/apps/data_hunter/google-trends-interest) | Google Trends 全球 | 关键词清单、国家/地区与时间窗口 | 时间序列搜索热度指数、地区热度分布与多词对比 |
+| 海外新闻 | [谷歌新闻-关键词采集](https://www.bazhuayu.com/apps/SpiderByte/google-news) | Google News 全球 | 关键词与数量上限 | 新闻标题、来源媒体、发布时间、摘要与报道链接 |
+| 技术专利 | [谷歌专利搜索采集（按关键词）](https://www.bazhuayu.com/apps/SpiderNexus/google-patents-ai) | Google Patents 全球 | 技术关键词 | 专利号、标题、发明人/受让人、申请与公开日期、摘要 |
 
-## 二、Data App 选用指南
+</div>
 
-把目标市场、语言和核心业务词告诉 Agent，它会自动匹配并组合以下检索方式：
+## 二、适用业务场景与 Data App 组合
 
-1. **做精准地区与语言的 Google SERP 分析**：优先使用 **Google 搜索结果采集**，明确指定 `搜索地区`（如 United States）、`搜索结果语言`（English）与 `界面语言`，即可拿到区分自然结果（organic）与广告、附带排名和 AI 摘要的完整结果页数据。
-2. **补充 Bing 搜索结果交叉参考**：若需同时覆盖 Bing 生态，可调用 **必应(bing)-搜索结果采集** 批量传入关键词清单，或使用 **Bing关键词搜索采集** 获取基础标题与链接。Agent 会自动校验返回结果的语言与地区是否匹配目标市场，剔除不符条件的干扰结果。
+SEO、GEO 和海外研发调研往往需要同时看“现在谁排第一”“词有没有上升趋势”“首页 AI 摘要引了谁”。把 6 款 Data App 按需组合，可以一次拿全决策依据：
 
-<Accordion title={"查看 Google 搜索结果采集 JSON 返回示例"}>
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>海外独立站 SEO 首页意图质检与内容排期</strong> | [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) + [必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search) | 区分自然结果与广告位，看首页主流页面是品类集合页、评测文还是社区问答，据此决定改旧页还是写新页（深入拆解可看 [Bing 商业词 SEO 意图质检实战](/zh/insights/bing-seo-audit)） |
+| <strong>验证长尾词季节性与需求走势</strong> | [谷歌趋势](https://www.bazhuayu.com/apps/data_hunter/google-trends-interest) + [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) | 先用谷歌趋势筛出持续增长或旺季明确的需求词，再看 Google 首页竞争难度 |
+| <strong>同步追踪 Google AI Overview 引用来源</strong> | [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) | 直接读取返回的 `aio_content` 与 `aio_source_title_url`，同时服务传统 SEO 和 AI 搜索 GEO 优化 |
+| <strong>硬件/科技品牌海外舆情与专利初筛</strong> | [谷歌新闻-关键词采集](https://www.bazhuayu.com/apps/SpiderByte/google-news) + [谷歌专利搜索采集（按关键词）](https://www.bazhuayu.com/apps/SpiderNexus/google-patents-ai) | 盯住竞品海外媒体发布动态，并在新品立项前快速摸底公开专利布局 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>查海外市场时核对返回域名和语言</strong>：调用 Google 或 Bing 搜索时务必传准地区与语言参数（如 `United States` + `English`），拿到结果后先让 AI Agent 扫一眼 `root_domain` 与语言是否命中目标市场，避免把中文百科或本地化跳转页混进美区 SEO 统计。
+- <strong>把自然结果（`organic`）和广告位拆开分析</strong>：`result_type` 字段明确区分自然排名和广告，评估内容缺口时优先看自然结果前 10 位的页面形态。
+- <strong>先查自家官网现有页面，再定新写选题</strong>：从搜索结果里筛选出高意图长尾词后，让 Agent 核查官网集合页与帮助中心是否已有对应内容，优先升级已有高权页面往往见效更快。
+
+## 三、Google 与 Bing 实测样例：搜索结果页与 AI 摘要返回
+
+为了验证两家搜索引擎的批量取数与字段完整度，我们围绕 <strong>Anker 美国站充电宝</strong> 设计了 8 个英文商业词（每词最多取 10 条），分别调用 Google 与 Bing 搜索 Data App，共返回 <strong>149 条</strong>结果（Google 70 条 + Bing 79 条），总费用 <strong>0.1917 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) | 8 个英文词，美国英语，每词最多 10 条 | 70 条 | 约 0.4–0.8 分钟/词 | 0.1600 元 |
+| [必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search) | 同组 8 个英文词，美区参数 | 79 条 | 约 0.3–0.4 分钟/批 | 0.0317 元 |
+| [Bing关键词搜索采集](https://www.bazhuayu.com/apps/SpiderByte/bing-keyword-search) | 1 词补充检索（未返回有效记录） | 0 条 | — | 0.0000 元 |
+| <strong>合计</strong> | <strong>3 款 Data App</strong> | <strong>149 条</strong> | — | <strong>0.1917 元</strong> |
+
+</div>
+
+### Google 搜索结果多形态样例（70 条中节选 4 条）
+
+下表展示关键词 `Anker power bank 10000` 在美区 Google 首页前 4 条真实自然排位，完整包含展示网址与结果摘要：
+
+<div className="dh-article-table">
+
+| 排名 (`result_position`) | 类型 (`result_type`) | 结果标题原文 (`result_title`) | 展示网址 (`displayed_url`) | 摘要原文摘录 (`result_description`) |
+| :---: | :---: | --- | --- | --- |
+| 1 | `organic` | 10000mAh Power Banks for Everyday Portable Charging - Anker US | `www.anker.com › collections › 10000-m...` | Shop Anker 10000mAh power banks with compact designs, fast charging, a... |
+| 2 | `organic` | Reliable Power On-The-Go: 10000mAh Power Banks - Anker | `www.anker.com › collections › 10000ma...` | 4.5(12K) · 3–7 day delivery With two USB-C ports and one USB-A port, Ank... |
+| 3 | `organic` | Anker 10,000 mAh Power Bank with Kickstand 2-pack \| Costco | `www.costco.com › anker-10000-mah-po...` | In stock Rating 3.4(18) The Anker 10,000 mAh Power Bank with Kickstand... |
+| 4 | `organic` | Power Banks - Anker US | `www.anker.com › collections › power-ba...` | Anker MagGo Power Bank (10K, Slim) doubles the capacity at only 0.58 i... |
+
+</div>
+
+### Bing 搜索结果返回样例（79 条中节选 3 条）
+
+本次实测中也捕捉到了跨区验证的典型情况：同一英文词在 Bing 路由到中文词典/百科页，通过 `root_domain` 一眼即可识别并在正式美区 SEO 排期前做过滤校验：
+
+<div className="dh-article-table">
+
+| 综合排名 (`rank`) | 关键词 (`keyword`) | 主域名 (`root_domain`) | 标题原文 (`title`) | 原链接 |
+| :---: | --- | --- | --- | --- |
+| 1 | `power bank not fast charging` | `baidu.com` | power（英文单词）_百度百科 | [结果链接](https://baike.baidu.com/item/power/13208046) |
+| 2 | `power bank not fast charging` | `cambridge.org` | POWER中文 (简体)翻译：剑桥词典 - Cambridge Dictionary | [结果链接](https://dictionary.cambridge.org/zhs/%E8%AF%8D%E5%85%B8/%E8%8B%B1) |
+| 3 | `power bank not fast charging` | `iciba.com` | power是什么意思_power的翻译_音标_读音_用法_例句_爱... | [结果链接](https://www.iciba.com/word?w=power) |
+
+</div>
+
+*其余核心字段说明：Google 搜索完整返回 60 个字段，命中 AI 摘要的关键词会同步填充 `aio_content`、`aio_source_title`、`aio_source_title_url`；Bing 搜索完整返回 16 个字段，另含 `organic_rank`、`position_on_page`、`country_code`、`estimated_total_results`。*
+
+<Accordion title={"查看原始 JSON 返回示例（Google 搜索 / Bing 搜索）"}>
 
 
 ```json
 {
-  "搜索关键词": "Anker power bank 10000",
-  "结果标题": "10000mAh Power Banks for Everyday Portable Charging - Anker US",
-  "结果摘要": "Shop Anker 10000mAh power banks with compact designs, fast charging, and reliable battery power for phones, travel, commuting, and everyday use.",
-  "结果类型": "自然结果（organic）",
-  "结果排名": 1,
-  "展示网址": "www.anker.com › collections › 10000-m..."
+  "google_result": {
+    "keyword": "Anker power bank 10000",
+    "region": "United States",
+    "search_language": "English",
+    "result_position": "1",
+    "result_type": "organic",
+    "result_title": "10000mAh Power Banks for Everyday Portable Charging - Anker US",
+    "displayed_url": "www.anker.com › collections › 10000-m..."
+  },
+  "bing_result": {
+    "keyword": "power bank not fast charging",
+    "rank": "1",
+    "organic_rank": "1",
+    "root_domain": "baidu.com",
+    "title": "power（英文单词）_百度百科",
+    "result_type": "organic"
+  }
 }
 ```
 
 
 </Accordion>
 
-<Accordion title={"查看 必应(bing)-搜索结果采集 JSON 返回示例"}>
+## 四、Google 与 Bing 数据接入与收费常见问题
 
+**1. 调用搜索 Data App 费用贵吗？未返回数据会收费吗？**
 
-```json
-{
-  "搜索关键词": "Anker power bank 10000",
-  "结果标题": "Anker - 首页 - 安克创新",
-  "结果摘要": "1 day ago · 品牌归一，承诺不变：安克创新亮相 IFA 2026...",
-  "总排名": 1,
-  "结果链接": "https://www.anker.com.cn/",
-  "国家代码": "us"
-}
-```
+成本极低且按实际返回透明结算：本次 8 个词拉取 149 条搜索引擎结果合计仅 <strong>0.1917 元</strong>；其中 1 次无返回的补充调用收费为 <strong>0 元</strong>。
 
+**2. 为什么有的词没有返回 Google AI 摘要（`aio_content`）？**
 
-</Accordion>
+不是所有搜索词都会触发 Google 顶部的 AI Overview，通常知识问答类、对比决策类词触发率更高，品牌导航词或具体型号商品词以传统自然链接为主；未触发时对应 AI 摘要字段为空。
 
-## 三、实战演示：SEO 内容规划与分析
+**3. 需要自备海外住宅代理或第三方 SERP Key 吗？**
 
-本实战由 **Codex** 于 2026-12-08 执行完成，围绕 Anker 美国站充电宝设计 8 个英文关键词，结合搜索引擎结果页与官网已有页面，确定更新与新写优先级。
+不需要。6 款 Data App 均免登录调用，直接按地区与语言参数拉回结构化结果，省去维护代理池和解析网页变动的麻烦。
 
-### 搜索结果与内容更新规划
+**4. 支持哪些 AI Agent 接入？**
 
-**需求：** 内容团队准备规划美国站充电宝页面，希望了解用户如何比较容量、如何为笔记本与旅行选购产品，以及哪些使用疑问最值得回答，从而明确官网优先更新的页面与新选题排期。
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接调用。
 
-**可复用的提示词：**
+## 五、接入 AI Agent，试查 Google 与 Bing 搜索结果
+
+- <strong>直达核心 Data App</strong>：[Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) · [必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search) · [谷歌趋势](https://www.bazhuayu.com/apps/data_hunter/google-trends-interest) · [谷歌新闻-关键词采集](https://www.bazhuayu.com/apps/SpiderByte/google-news) · [谷歌专利搜索采集（按关键词）](https://www.bazhuayu.com/apps/SpiderNexus/google-patents-ai)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的核心 SEO 关键词即可试查：
 
 <div className="agent-prompt">
 
 ```text
-围绕 Anker 充电宝设计 8 个美国英语关键词，用 Google 和 Bing 每词最多取 10 条结果。分开自然结果、广告和异常记录，分类页面意图，回查最多 10 个相关页面。先核实官网已有内容，再安排更新或待核新选题，保留证据和使用边界。
+请调用八爪鱼 Data Hub 的 Google 搜索结果采集 Data App：
+1. 在美国地区（英语）检索以下 4 个词的前 10 条结果：Anker power bank 10000、best power bank for laptop、power bank not fast charging、magsafe vs wired power bank；
+2. 过滤广告后按页面类型（品牌集合页 / 第三方评测 / 社区问答 / 帮助文档）归类，并标记哪些词触发了 AI 摘要；
+3. 输出可优先优化官网旧页与新写文章的排期建议表。
 ```
 
 </div>
 
-
-**取数与费用：** Codex 围绕 8 个关键词分别检索 Google（70 条）与 Bing（79 条），累计返回 149 条记录，总费用 **0.1917 元**。由于本次 Bing 返回结果未匹配美国英语目标条件，内容更新计划依据 70 条 Google 有效结果与官网页面核查形成。
-
-| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Google 搜索结果采集](https://www.bazhuayu.com/apps/rookieyao/google-search-results) | 8 个关键词，美国英语，每词最多 10 条 | 70 条 | 0.1600 元 | 约 0.4—0.8 分钟 |
-| [必应(bing)-搜索结果采集](https://www.bazhuayu.com/apps/WW_Yang/bing-search) | 同一组 8 个关键词，美国英语参数 | 79 条 | 0.0317 元 | 约 0.3—0.4 分钟 |
-| [Bing关键词搜索采集](https://www.bazhuayu.com/apps/SpiderByte/bing-keyword-search) | 补充 1 词检索（未返回有效记录） | 0 条 | 0.0000 元 | — |
-
-**Google 搜索结果与 AI Overview 原始数据样本（前 3 条，共返回 70 条）：**
-
-| 搜索词 (`keyword`) | 展示网址 (`displayed_url`) | 详情链接 (`detail_url`) | 页码 (`current_page`) | AI摘要正文 (`aio_content`) | AI引用标题 (`aio_source_title`) |
-| --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — |
-
-*注：本表展示 6 个关键原始字段；该 Data App 完整返回共 60 个字段，另含 AI引用摘要 (`aio_source_title_description`)、AI引用链接 (`aio_source_title_url`)、必含关键词 (`all_these_words`)、任含关键词 (`any_of_these_words`)、平均评分 (`average_rating`)、结束日期 (`end_date`)、文件类型 (`file_type`)、有下一页 (`has_next_page`)、界面语言 (`interface_language`)、最后更新 (`last_update`) 等核心返回字段。*
-
-**Bing 搜索结果原始数据样本（前 3 条，共返回 79 条）：**
-
-| 搜索词 (`keyword`) | 综合排名 (`rank`) | 自然排名 (`organic_rank`) | 主域名 (`root_domain`) | 标题 (`title`) | 结果类型 (`result_type`) | 描述摘要 (`description`) | 结果链接 (`link`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| power bank not fast charging | 1 | 1 | baidu.com | power（英文单词）_百度百科 | organic | power，英语多义词，作名词时指力量、电力、政权、数学幂等，作形容词时表示"借影响有权势人物以操纵权力的"，作及物动词时意 …Read mo… | https://baike.baidu.com/item/power/13208046 |
-| power bank not fast charging | 2 | 2 | cambridge.org | POWER中文 (简体)翻译：剑桥词典 - Cambridge Dictionary | organic | After eight years in power, the government can no longer use the previo… | https://dictionary.cambridge.org/zhs/%E8%AF… |
-| power bank not fast charging | 3 | 3 | iciba.com | power是什么意思_power的翻译_音标_读音_用法_例句_爱 ... | organic | In March, for the first time, wind and solar power accounted for more t… | https://www.iciba.com/word?w=power |
-
-*注：本表展示 8 个关键原始字段；该 Data App 完整返回共 16 个字段，另含 展示网址 (`displayed_url`)、完整域名 (`full_domain`)、页码 (`page_number`)、页内位次 (`position_on_page`)、搜索链接 (`search_url`)、国家代码 (`country_code`)、语言 (`language`)、预估结果数 (`estimated_total_results`) 等核心返回字段。*
-
-![SEO内容排期表：展示6项主题、动作、依据和前置材料](/assets/datahub/cases/google-bing/02.png)
-
-*图：SEO 内容排期表（含 6 项主题、建议动作、证据来源与前置材料）*
-
-**分析结论与内容排期：** Codex 结合 Google 自然排名结果与官网已有页面回查，将内容工作分为“优先更新已有页面”和“第二批待核新选题”两档：
-
-| 优先级 | 涉及主题/页面 | 具体优化与排期建议 |
-| --- | --- | --- |
-| **首批优先更新** | 额定容量支持页、容量集合页、笔记本场景页 | 额定容量页补强入口；容量集合页完善取舍说明；笔记本页补齐机型与端口使用条件（结合官网已有容量 FAQ 优化） |
-| **第二批讨论选题** | 慢充排查、磁吸与有线对比、旅行补电 | 对应搜索来源与产品资料要求，编辑先盘点站内现有内容，再与产品同事核对适用条件后决定扩充或新写 |
-
-![Google、Bing分析图：先用好官网已有内容](/assets/datahub/cases/google-bing/03.svg)
-
-*图：先优化官网已有页面、再拓展新选题的 SEO 更新顺序*
-
-## 四、常见问题
-
-**1. 哪些 AI Agent 可以调用这些 Google 与 Bing Data App？**
-
-八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
-
-**2. 调用搜索 Data App 的费用大概是多少？**
-
-费用非常低且按实际返回透明结算。本次围绕 8 个关键词获取 149 条搜索引擎结果，全部调用合计仅 **0.1917 元**。
-
-**3. 为什么不自己写脚本获取搜索结果页，而要用 Data Hub？**
-
-搜索引擎对高频请求限制极严，且自然结果、广告与 AI 摘要的 HTML 结构频繁变化。Data Hub 已封装好分地区、分语言的参数接口，直接返回结构化的排名、摘要与网址字段，Agent 可立即对接官网内容做意图分析。
-
-**4. 返回字段里的“AI 摘要”有什么用？**
-
-`Google 搜索结果采集` 支持返回结果页上的 AI 摘要（AI Overview）及其来源标题与链接，可以帮助 SEO 和市场团队直接观察大模型在目标关键词下引用了哪些站点，从而同步优化 GEO（生成式引擎优化）表现。
-
-## 五、开始使用
-
-- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
-- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始 SEO 关键词与官网内容规划。
-- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [AI 平台 GEO 监测数据能力](/zh/datahub/cases/seo-geo/ai-visibility)、[全网新闻与网页数据能力](/zh/datahub/cases/public-opinion/news)、[知乎（Zhihu）内容搜索能力](/zh/datahub/cases/social-media/zhihu)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 扫描 Bing 商业词做 SEO 意图质检？48 词 470 条实测](/zh/insights/bing-seo-audit)
-
-- [为 AI Agent 接入豆包、ChatGPT、Claude、Gemini 回答数据](/zh/datahub/cases/seo-geo/ai-visibility)
-
-- [为 AI Agent 接入知乎内容与讨论搜索数据](/zh/datahub/cases/social-media/zhihu)
-
-- [SEO 与 GEO · Data Hub 实战案例目录](/zh/datahub/cases/seo-geo)
+- <strong>结果核对小提示</strong>：跨地区跑 Bing 搜索时，先让 Agent 检查返回结果的 `root_domain` 和标题语种，确认命中目标国家结果页后再做意图统计。
+- <strong>深入分析与关联平台</strong>：
+  - 完整商业词 SEO 意图质检方法，见 [Bing SEO 商业词质检：用 AI Agent 排查搜索意图与落地页偏差](/zh/insights/bing-seo-audit)
+  - 延伸查看关联搜索与投研能力：[AI 平台 GEO 监测数据能力](/zh/datahub/cases/seo-geo/ai-visibility) · [全网新闻与网页正文能力](/zh/datahub/cases/public-opinion/news) · [Crunchbase 与 Google Patents 数据能力](/zh/datahub/cases/crunchbase-patents)

@@ -1,0 +1,166 @@
+---
+title: "贝壳与房天下国内房产数据：AI Agent 接入指南"
+sidebarTitle: "贝壳 & 房天下"
+og:description: "八爪鱼 Data Hub 提供 10 款房天下与贝壳/链家国内房产 Data App，支持 AI Agent 批量拉取新房楼盘均价、二手房挂牌单价与租房列表，附深圳 45 条实测样例（0.350 元）与试查指令。"
+keywords: ["贝壳爬虫", "房天下爬虫", "二手房挂牌价抓取", "新房楼盘数据采集", "城市房价行情监测", "AI Agent 房产数据 API", "八爪鱼 Data Hub"]
+---
+
+跟踪国内一线和新一线城市的新房在售均价、对比重点片区二手房挂牌单价，或者摸底租房市场租金分布，想让 AI Agent 不用手翻几十页房产网站、不到 1 分钟就生成片区行情表，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>10 款</strong>现成 <strong>国内房产 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把 <strong>房天下</strong> 与 <strong>贝壳/链家</strong> 的新房、二手房、小区房源和租房列表封装好的标准化取数小工具：把城市列表页链接发给 Agent，就能拿回带楼盘均价、面积区间、挂牌总价、单价、户型和楼层的结构化房源数据。
+
+![八爪鱼 Data Hub 中搜索「贝壳」的 Data App 列表](/assets/datahub/cases/ke-fang/01.png)
+
+*图：八爪鱼 Data Hub 中的贝壳相关 Data App（搜索「房天下」「链家」可找到对应的免登录新房与二手房 Data App）*
+
+## 一、能查到哪些贝壳与房天下房源数据
+
+目前八爪鱼 Data Hub 提供 <strong>10 款</strong>公开国内房产 Data App（房天下 5 款 + 贝壳/链家 5 款），下表精选最核心的 <strong>7 款常用能力</strong>，覆盖「城市新房楼盘」「城市二手房挂牌」「小区二手房明细」「长租/租房列表」和「单套详情深采」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 核心 7 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 城市新房 | [房天下-新房楼盘信息采集](https://www.bazhuayu.com/apps/SpiderByte/fang-newhouse-list) | 房天下全国主要城市新房（免登录） | 新房列表页 URL 数组 + 条数上限 | 楼盘 ID、楼盘名、均价/单价、面积区间、居室类型、区域、地址、销售状态、标签 |
+| 城市二手房 | [房天下城市二手房信息采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-111-fang-ershoufang) | 房天下全国主要城市二手房（免登录） | 二手房列表页 URL 数组 + 翻页数（每页约 60 套，最多 20 页） | 房源 ID、标题、小区、区域、总价（万）、单价（元/㎡）、面积、户型、朝向、楼层 |
+| 小区与租房 | [房天下-二手房-小区房信息](https://www.bazhuayu.com/apps/SpiderByte/fang-community-list) / [房天下-租房房源数据采集](https://www.bazhuayu.com/apps/marshall9/app-174) | 重点小区在售房源 / 城市租房列表 | 小区或租房列表页 URL | 小区在售明细、租赁方式、月租、地铁距离 |
+| 贝壳/链家租房 | [贝壳找房-租房列表](https://www.bazhuayu.com/apps/SpiderByte/ke-rental) / [链家租房房源信息](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-263-lianjia-rent) | 城市长租与普租列表（匿名遇校验自动停） | 租房列表页 URL | 租金、户型、面积、朝向、楼层、长租品牌与标签 |
+| 贝壳详情 | [贝壳房产-新房详情采集](https://www.bazhuayu.com/apps/海色心情/ke-new-house-detail-1964) / [贝壳找房-二手房详情采集](https://www.bazhuayu.com/apps/slzc81gz/ke-ershoufang-app) | 指定新房/二手房详情深采（二手房需自有 Cookie） | 房源详情页 URL 数组 | 详细户型参数、楼盘配套与权属信息 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+房天下主打「零门槛免登录极速扫盘」，贝壳/链家则适合在需要深度小区详情和租房品牌分布时补充使用。按业务目标组合如下：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>一线/新一线城市一二手房价差测绘</strong> | [房天下-新房楼盘信息采集](https://www.bazhuayu.com/apps/SpiderByte/fang-newhouse-list) + [房天下城市二手房信息采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-111-fang-ershoufang) | 并行拉取同一行政区的新房均价与二手房挂牌单价，快速识别倒挂板块与主力改善面积段 |
+| <strong>按双周跟踪目标片区二手房调价与挂牌量</strong> | [房天下城市二手房信息采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-111-fang-ershoufang) / [房天下-二手房-小区房信息](https://www.bazhuayu.com/apps/SpiderByte/fang-community-list) | 传入具体行政区或小区列表 URL，定期对照同一小区同户型的挂牌总价和单价变动 |
+| <strong>评估城市租售比与长租公寓租金水平</strong> | [房天下-租房房源数据采集](https://www.bazhuayu.com/apps/marshall9/app-174) + [贝壳找房-租房列表](https://www.bazhuayu.com/apps/SpiderByte/ke-rental) | 结合同片区二手房挂牌总价与月租均值，测算区域真实租售比 |
+| <strong>定向深查目标楼盘或二手房完整档案</strong> | [贝壳房产-新房详情采集](https://www.bazhuayu.com/apps/海色心情/ke-new-house-detail-1964) / [贝壳找房-二手房详情采集](https://www.bazhuayu.com/apps/slzc81gz/ke-ershoufang-app) | 拿到具体关注房源链接后，按需传入登录态补齐完整户型与权属信息 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>做全城均价评估时，传入具体行政区筛选链接</strong>：房天下二手房默认首页常集中推荐核心区高总价改善与豪宅盘（本次实测首页前 25 套中位总价达 2,467 万元）。想看真实的区域均价，直接传入各行政区筛选后的列表页 URL（如南山/福田/龙华/龙岗各取 30 套），分布更客观。
+- <strong>区分免登录与登录态边界</strong>：房天下新房与二手房列表全程免登录、执行不到 0.1 分钟；贝壳/链家匿名访问遇平台登录墙会自动停止且不计费，如需深度批量拉取二手房详情，建议优先用房天下免登录接口或按提示传入本人有效登录态。
+- <strong>规范化行政区名称</strong>：部分二手房记录的 `district` 字段会出现「南山」「南山区」等不统一后缀，让 AI Agent 结合 `address` 字段做一次归一化再按区汇总。
+
+## 三、贝壳与房天下实测样例：房源面积、户型与挂牌价返回
+
+为了验证免登录快速扫盘的字段完整度，我们在深圳同步发起 2 路测试：拉取房天下深圳新房前 20 个楼盘与深圳二手房前 25 套挂牌房源。两路并行返回 <strong>45 条</strong>有效房源，实际等待仅 <strong>0.68 分钟</strong>，总费用 <strong>0.350 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [房天下-新房楼盘信息采集](https://www.bazhuayu.com/apps/SpiderByte/fang-newhouse-list) | 深圳新房列表页，限 20 盘 | 20 盘（19 盘披露明确单价 + 1 盘价格待定） | 约 0.07 分钟 | 0.100 元 |
+| [房天下城市二手房信息采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-111-fang-ershoufang) | 深圳二手房列表页，1 页限 25 套 | 25 套（均含总价、单价、户型与面积） | 不到 0.05 分钟 | 0.250 元 |
+| <strong>合计</strong> | <strong>2 款 Data App 并行</strong> | <strong>45 条</strong> | <strong>并行等待约 0.68 分钟</strong> | <strong>0.350 元</strong> |
+
+</div>
+
+20 个新房楼盘中，19 个明确披露单价（中位数 <strong>57,300 元/㎡</strong>），1 个标注「价格待定」（19+1 = 20 盘）；主要分布在龙华区（4 盘）、南山（4 盘）、福田（3 盘）与宝安（3 盘）。
+
+### 深圳新房楼盘返回样例（20 盘中节选 4 盘）
+
+<div className="dh-article-table">
+
+| 楼盘名 (`project_name`) | 区域 (`district`) | 均价 (`price`) | 面积 / 户型 | 原页面 |
+| --- | :---: | :---: | :---: | --- |
+| 深铁珑境花园 | 龙华区 | 49,519 元/㎡ | 85–184 平米 · 三居/四居 | [房天下新房](https://sz.newhouse.fang.com/loupan/2810200262.htm) |
+| 中建壹品·雲海元境 | 福田 | 97,000 元/㎡ | 109–143 平米 · 三居/四居 | [房天下新房](https://sz.newhouse.fang.com/loupan/2810214894.htm) |
+| 润宏城·润臻园 | 光明区 | 32,500 元/㎡ | 89–128 平米 · 三居/四居 | — |
+| 罗湖待定盘（`2810214412`） | 罗湖 | 价格待定 | — | [房天下新房](https://sz.newhouse.fang.com/loupan/2810214412.htm) |
+
+</div>
+
+### 深圳二手房挂牌返回样例（25 套中节选 3 套）
+
+<div className="dh-article-table">
+
+| 小区 (`community`) | 区域 (`district`) | 总价 / 单价 | 户型 / 面积 | 房源标题原文 (`title`) | 原页面 |
+| --- | :---: | :---: | :---: | --- | --- |
+| 深业世纪山谷 | 南山 | 2,467 万 / 105,879 元/㎡ | 4 室 2 厅 · 233㎡ | 南山 华侨城233平大平层,高尔夫景观,两梯一户,隐私性好 | [房天下二手房](https://sz.esf.fang.com/chushou/3_512883071.htm) |
+| 深业世纪山谷 | 南山 | 2,350 万 / 100,858 元/㎡ | 4 室 2 厅 · 233㎡ | 南山华侨城豪宅233平4房,豪华装修,独门独户,隐私性好 | [房天下二手房](https://sz.esf.fang.com/chushou/3_512883068.htm) |
+| 深业世纪山谷 | 圳南山豪宅区 | 3,480 万 / 124,285 元/㎡ | 5 室 2 厅 · 280㎡ | 深圳南山豪宅区280豪华大平层,两梯一户,窗外风景如画 | [房天下二手房](https://sz.esf.fang.com/chushou/3_512883309.htm) |
+
+</div>
+
+*其余核心字段说明：房天下新房返回 12 个字段（含 `id`、`address`、`status`、`tags`、`image_url`）；二手房返回 16 个字段（含 `street`、`orientation`、`floor`、`special_tags`、`detail_url`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（新房楼盘 / 二手房挂牌）"}>
+
+
+```json
+{
+  "newhouse_item": {
+    "id": "2810214894",
+    "project_name": "中建壹品·雲海元境",
+    "city": "深圳",
+    "district": "福田",
+    "price": "97000元/㎡(单价)",
+    "area_range": "109~143平米",
+    "room_types": "三居/四居",
+    "status": "待售"
+  },
+  "ershoufang_item": {
+    "community": "深业世纪山谷",
+    "district": "南山",
+    "total_price": "2467万",
+    "unit_price": "105879元/㎡",
+    "layout": "4室2厅",
+    "building_area": "233㎡",
+    "detail_url": "https://sz.esf.fang.com/chushou/3_512883071.htm"
+  }
+}
+```
+
+
+</Accordion>
+
+## 四、国内房产数据接入与收费常见问题
+
+**1. 调用房天下、贝壳 Data App 如何计费？**
+
+按实际成功返回的条数透明计费：房天下新房楼盘 <strong>0.005 元/盘</strong>，房天下二手房 <strong>0.01 元/套</strong>，贝壳租房列表 <strong>0.01 元/套</strong>。本次深圳拉取 45 条房源花费 <strong>0.350 元</strong>，遇登录墙停止或无结果项不收费。
+
+**2. 想换查上海、北京、杭州、成都怎么改？**
+
+把列表链接里的城市子域名替换掉即可（如深圳 `sz` 换成上海 `sh`、北京 `bj`、杭州 `hz`、成都 `cd`），支持一次传入多个城市或行政区 URL 并行采集。
+
+**3. 房天下和贝壳在免登录使用上有什么区别？**
+
+房天下新房与二手房列表全程免登录、约 0.05–0.1 分钟即可稳定返回；贝壳/链家对匿名深翻与二手房详情有较严登录校验，无自有登录态时建议优先选房天下做大批量行情扫盘。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查目标小区房源与报价
+
+- <strong>直达核心 Data App</strong>：[房天下-新房楼盘信息采集](https://www.bazhuayu.com/apps/SpiderByte/fang-newhouse-list) · [房天下城市二手房信息采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-111-fang-ershoufang) · [房天下-二手房-小区房信息](https://www.bazhuayu.com/apps/SpiderByte/fang-community-list) · [贝壳找房-租房列表](https://www.bazhuayu.com/apps/SpiderByte/ke-rental)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你关注的城市和行政区链接即可试查：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的房天下-新房楼盘信息采集 与 房天下城市二手房信息采集 Data App：
+1. 拉取深圳新房列表页前 20 个楼盘，剔除价格待定盘后计算各行政区均价中位数；
+2. 拉取深圳目标行政区（如南山/龙华）二手房前 30 套，归一化行政区名并统计单价中位数与主力户型；
+3. 输出同区域一二手房单价对比简报与重点楼盘/小区链接。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：拉取二手房时尽量使用具体行政区或小区筛选后的 URL，避免首页默认豪宅推荐拉高统计均价。
+- <strong>配套实践洞察</strong>：[房天下多城二手房对标：用 AI Agent 对比挂牌价带与小区存量](/zh/insights/fang-prices)
+- <strong>延伸查看其他房产与地图平台接入</strong>：[Zillow 美国房源数据能力](/zh/datahub/cases/real-estate/zillow) · [百度地图与 Yelp 本地商家能力](/zh/datahub/cases/baidu-maps-yelp) · [Google & Yahoo 地图门店能力](/zh/datahub/cases/lead-generation/google-yahoo-maps)

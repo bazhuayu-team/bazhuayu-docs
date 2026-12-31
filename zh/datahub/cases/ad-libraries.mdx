@@ -1,0 +1,157 @@
+---
+title: "Google、Facebook、LinkedIn 广告库数据：AI Agent 接入指南"
+sidebarTitle: "海外三大广告库"
+og:description: "给 AI Agent 接入八爪鱼 Data Hub 的 4 款海外广告库 Data App，批量获取 Google、Meta 与 LinkedIn 在投广告素材、投放天数、文案、同素材组数与落地页。含 Canva 60 条实测样例与试查指令。"
+keywords: ["Facebook 广告库爬虫", "Meta 广告素材抓取", "Google 广告透明度采集", "LinkedIn 广告库抓取", "海外竞品广告监测", "出海买量素材导出", "八爪鱼 Data Hub"]
+---
+
+想让 AI Agent 直接查看 Google、Facebook 和 LinkedIn 的竞品广告，不需要自己写脚本，也不用登录海外广告账号。给 Agent 接上 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，就能调用 4 款现成的海外广告库 <strong>Data App</strong>——它们把三大官方广告库的查询条件和返回字段提前封装好了，Agent 发一句话就能拿回整理好的素材表。
+
+无论是广告格式、投放天数、完整文案，还是落地页链接，都能一次拉齐成表，按实际拿到的条数以人民币透明计费。下文先介绍手里有域名、主页或品牌词时分别能查到什么，以及它们能解决哪几类出海投放问题，最后附上 Canva 跨三端 60 条实测样例（0.276 元）与可直接复制的试查指令。
+
+![八爪鱼 Data Hub 首页搜索「广告库」的 Data App 列表](/assets/datahub/cases/ad-libraries/01.png)
+
+*图：八爪鱼 Data Hub 中与「广告库」相关的 Data App（另可搜「Google 广告透明度」「主页广告投放状态」查看其余 Data App）*
+
+## 一、能查到哪些海外三大广告库数据
+
+八爪鱼 Data Hub 为海外广告投放监测提供了 <strong>4 款免登录 Data App</strong>，覆盖 <strong>Google 广告透明度中心、Meta（Facebook / Instagram）广告库与 LinkedIn 广告库</strong>三大主流买量渠道，以及主页投流状态快查能力。支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 接入，也支持 MCP、API 与网页端直接调用。
+
+### 4 款海外广告库 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用渠道 | 输入对象与单次上限 | 核心返回字段 |
+| :--- | :--- | :--- | :--- | :--- |
+| 搜索与视频投流 | [Google 广告透明度采集](https://www.bazhuayu.com/apps/Mrbaibai/google-ads-transparency) | Google 搜索、YouTube、购物 | 官网域名、品牌名或广告主编号（最多 20 个查询，合计 5,000 条） | 创意编号、广告主、格式、投放起止日期、累计展示天数、广告文案、YouTube/图片链接与落地页 |
+| 信息流投流 | [Facebook 广告库](https://www.bazhuayu.com/apps/data_hunter/facebook-ads-library) | Facebook / Instagram 等 Meta 系 | 关键词、官方主页或网站（最多 10 个输入，每输入 1,000 条） | 广告编号、主页名、起投日期、投放天数、素材格式、正文与标题、按钮文字、同素材组数、落地页与原广告链接 |
+| 主页状态快查 | [Facebook 主页广告投放状态查询](https://www.bazhuayu.com/apps/mona_kk/facebook-ad-status-realtime) | Facebook 公开主页 | 单个 Facebook 主页标识 | 该主页当前是否正在投广告、在投状态与基础主页信息 |
+| 职场 B2B 投流 | [LinkedIn 广告库](https://www.bazhuayu.com/apps/data_hunter/linkedin-ad-library) | LinkedIn 公开广告库 | 公司名、公司主页、关键词或广告链接（最多 20 个输入，每输入 1,000 条） | 广告编号、匹配公司名、在投总数、格式、正文与标题；开启详情可取按钮文字、视频/文档链接、定向标签与展示区间 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+不同岗位拿到海外广告库数据后，关注点不一样。你可以按手头的业务问题，直接挑对应的 Data App 组合：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 常见调研场景 | 怎么组合 Data App | 核心看什么 |
+| :--- | :--- | :--- | :--- |
+| <strong>预算该投哪端？对手哪条素材真赚钱？</strong> | 竞品跨渠道投放对比与每周监测 | [Google 广告透明度采集](https://www.bazhuayu.com/apps/Mrbaibai/google-ads-transparency) + [Facebook 广告库](https://www.bazhuayu.com/apps/data_hunter/facebook-ads-library) + [LinkedIn 广告库](https://www.bazhuayu.com/apps/data_hunter/linkedin-ad-library) | 看三端在投总数与格式占比定方向，看投放天数与同素材组数挑长跑素材 → <strong>[查看完整每周监测方法与 531 条实测](/zh/insights/ad-competitor-analysis)</strong> |
+| <strong>新出海赛道卷不卷？同行怎么写落地页？</strong> | 新赛道买量摸底与创意灵感收集 | [Facebook 广告库](https://www.bazhuayu.com/apps/data_hunter/facebook-ads-library)（按品类词）+ [Google 广告透明度采集](https://www.bazhuayu.com/apps/Mrbaibai/google-ads-transparency) | 按品类词摸清在投商家数量、视频/图文比例，顺带整理高频着陆页 |
+| <strong>面向海外企业客户，推广文案该怎么写？</strong> | B2B / SaaS 大客户获客话术研究 | [LinkedIn 广告库](https://www.bazhuayu.com/apps/data_hunter/linkedin-ad-library)（开启详情） | 批量查看同行在职场端怎么拍案例视频、怎么用白皮书文档吸引决策人 |
+| <strong>哪批独立站或出海品牌最近开始加码投流？</strong> | 代理商 / 服务商潜在客户筛查 | [Facebook 主页广告投放状态查询](https://www.bazhuayu.com/apps/mona_kk/facebook-ad-status-realtime) → [Facebook 广告库](https://www.bazhuayu.com/apps/data_hunter/facebook-ads-library) | 先批量筛出“正在投放”的活跃主页，再按需展开看具体素材和落地页 |
+
+</div>
+
+### 查海外广告库时的 3 个避坑提醒
+
+- <strong>查单一竞品的 Facebook 广告，优先填官方主页</strong>：直接搜品牌词很容易混进词面相近的无关商家；精准盯盘时填竞品官方主页链接最干净。如果不知道主页，可以先搜 5 条品牌词定位主页编号，再查全量。
+- <strong>查 Google 广告，优先填官网主域名</strong>：传入主域名（例如 `canva.com`）比搜公司名更准确，还能顺带拿到广告主编号，方便把同一公司名下的其他广告一起归拢。
+- <strong>只想确认有没有投流，先用状态快查</strong>：已经决定要看素材时，直接用 `Facebook 广告库` 查主页就行；只有面对几十上百家潜在客户名单做初筛时，才需要先用 `Facebook 主页广告投放状态查询` 省预算。
+
+## 三、三大广告库实测样例：60 条跨平台真实返回与费用
+
+2026 年 12 月 25 日，我们以出海品牌 <strong>Canva</strong> 做了一次小样本测试：三款核心广告库同时提交，各取 20 条（合计 <strong>60 条</strong>），<strong>实际等待约 2.22 分钟，总费用 0.276 元</strong>，全部一次返回且 0 条重复。
+
+<div className="dh-article-table">
+
+| 调用的 Data App | 测试输入 | 实际返回 | 耗时 | 费用 | 实测情况 |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| [Google 广告透明度采集](https://www.bazhuayu.com/apps/Mrbaibai/google-ads-transparency) | 域名 `canva.com`（上限 20） | 20 条 | 0.79 分钟 | 0.160 元 | 返回 18 个字段，广告主、格式、起止日期和展示天数齐全（最长已投 1,130 天） |
+| [Facebook 广告库](https://www.bazhuayu.com/apps/data_hunter/facebook-ads-library) | 美区关键词 `Canva`（上限 20） | 20 条 | 1.04 分钟 | 0.010 元 | 返回 35 个字段，主页、起投日和同素材组数齐全；按词搜混入 `Canvas` 画布商家，印证盯盘需填主页 |
+| [LinkedIn 广告库](https://www.bazhuayu.com/apps/data_hunter/linkedin-ad-library) | 公司名 `Canva` 含详情（上限 20） | 20 条 | 2.22 分钟 | 0.106 元 | 返回 36 个字段，完整带回 19 条 B2B 视频与 1 条 5 页文档广告正文 |
+| <strong>合计</strong> | <strong>3 路同时提交</strong> | <strong>60 条</strong> | <strong>约 2.22 分钟</strong> | <strong>0.276 元</strong> | — |
+
+</div>
+
+### 1. Google 广告透明度代表样例（节选 4 条，覆盖文字与视频、长青词与新素材）
+
+<div className="dh-article-table">
+
+| 创意编号（点击看原广告） | 格式 (`ad_format`) | 首次展示 (`first_shown_at`) | 展示天数 (`days_shown`) | 广告文案摘录 (`ad_text`) |
+| :--- | :---: | :---: | :---: | :--- |
+| [`CR13432429713373003777`](https://adstransparency.google.com/advertiser/AR06374349942554624001/creative/CR13432429713373003777?region=anywhere) | `text`（文字） | `2023-11-18` | <strong>1,130 天</strong> | *（仅返回预览链接与日期，可识别超长常青搜索广告）* |
+| [`CR13205355453858447361`](https://adstransparency.google.com/advertiser/AR06374349942554624001/creative/CR13205355453858447361?region=anywhere) | `text`（文字） | `2026-05-24` | <strong>204 天</strong> | `Canva www.canva.com/ Mejorar calidad de imagen con IA hasta 50MP...` |
+| [`CR04006641202207129601`](https://adstransparency.google.com/advertiser/AR06374349942554624001/creative/CR04006641202207129601?region=anywhere) | `video`（视频） | `2026-09-07` | <strong>110 天</strong> | `Start designing with Canva today Choose from millions of free templates...` |
+| [`CR02722329672988753921`](https://adstransparency.google.com/advertiser/AR06374349942554624001/creative/CR02722329672988753921?region=anywhere) | `video`（视频） | `2026-12-21` | <strong>6 天</strong> | `From idea to Short in minutes Canva and YouTube Shorts now work together...` |
+
+</div>
+
+### 2. Facebook 广告库代表样例（节选 4 条，覆盖视频/动态/多图与词面噪音对照）
+
+<div className="dh-article-table">
+
+| 广告编号（点击看原广告） | 主页名称 (`page_name`) | 格式 (`ad_format`) | 已投天数 (`days_running`) | 同素材组数 (`same_creative_ads`) | 按钮 (`cta_text`) | 广告文案摘录 (`body`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| [`4716940398539595`](https://www.facebook.com/ads/library/?id=4716940398539595) | Canva | `video` | 17 天 | <strong>3 组</strong> | `Learn more` | `This is your sign to start a new holiday tradition with your friends!...` |
+| [`984191014366229`](https://www.facebook.com/ads/library/?id=984191014366229) | Canva | `dynamic` | 30 天 | 1 组 | `See details` | `Designing the poster has never been easier. Now all you have to do is ask.` |
+| [`1501697698066479`](https://www.facebook.com/ads/library/?id=1501697698066479) | Canva | `multi_image` | 4 天 | 1 组 | — | `The best things in life are free. Especially when someone else does them.` |
+| [`2887887021580671`](https://www.facebook.com/ads/library/?id=2887887021580671) | Jesus Canvas（词面噪音） | `video` | 179 天 | 1 组 | `Shop now` | `Designer Christian Art \| Fill Your Home with His Presence!...` |
+
+</div>
+
+### 3. LinkedIn 广告库代表样例（节选 4 条，覆盖多类 B2B 视频与 5 页文档广告）
+
+<div className="dh-article-table">
+
+| 广告编号（点击看原广告） | 格式 (`ad_format`) | 按钮 (`cta_text`) | 素材上传日期 (`media_uploaded_at`) | B2B 广告正文摘录 (`body`) |
+| :--- | :---: | :---: | :---: | :--- |
+| [`1743869556`](https://www.linkedin.com/ad-library/detail/1743869556) | `video`（视频） | `Learn more` | `2026-12-18` | `From road closures to public affairs, help departments speak with one consistent government...` |
+| [`1744030746`](https://www.linkedin.com/ad-library/detail/1744030746) | `video`（视频） | `Learn more` | `2026-12-18` | `Your team can't design every club banner and still have time for brand strategy...` |
+| [`1743926956`](https://www.linkedin.com/ad-library/detail/1743926956) | `video`（视频） | `Learn more` | `2026-12-18` | `Keeps your team's work in agency-managed accounts, so records stay with you when staff move...` |
+| [`1744182886`](https://www.linkedin.com/ad-library/detail/1744182886) | `document`（5 页文档） | — | `2026-12-19` | `What's the brand you've always imagined working with? Consider this your sign to make the...` |
+
+</div>
+
+<Accordion title={"查看三大广告库原始 JSON 示例与其余字段说明"}>
+
+
+```json
+[
+  {"creative_id": "CR02722329672988753921", "ad_format": "video", "days_shown": 6},
+  {"ad_archive_id": "4716940398539595", "page_name": "Canva", "days_running": 17, "same_creative_ads": 3},
+  {"ad_id": "1744182886", "matched_advertiser_name": "Canva", "ad_format": "document", "document_pages": 5}
+]
+```
+
+*说明：Google 另包含广告详情页 (`ad_url`)、预览链接 (`preview_url`)、YouTube 链接 (`youtube_url`) 与落地页 (`landing_url`)；Facebook 共返回 35 个字段（含主页编号、投放版位与素材链接）；LinkedIn 共返回 36 个字段（含公司编号、定向标签与部分地区展示区间）。保存到表格时建议把广告编号设为文本格式，避免长编号变成科学计数法。*
+
+
+</Accordion>
+
+## 四、海外广告库接入、字段与收费常见问题
+
+**1. 批量查竞品广告贵不贵？查不到结果怎么算？**
+
+整体费用很低。2026 年 12 月 25 日这次跨三端 60 条测试共花费 <strong>0.276 元</strong>；各 Data App 按实际拿到的条数计费（如 Google 约 0.008 元/条，Facebook 低至 0.0005 元/条、每次正常查询含 0.003 元起步费，LinkedIn 查不到结果不收条数费），查询前可让 Agent 按当期 Data App 说明先估价。
+
+**2. 能看到竞品具体花了多少广告费、点击率高不高吗？**
+
+公开广告库只展示在投素材、格式、起止日期、同素材组数、落地页和部分地区的展示区间，不披露广告主私有的花费与转化率。实战中通常把“连续投放天数长 + 同素材多组复用”当作筛选优质创意的核心线索。
+
+**3. 为什么 Google 广告里有一部分没有独立文字文案？**
+
+主要是纯视频或图片展示广告，文字做在画面里，没有单独的文本字段。这类记录会返回 `youtube_url`、`image_urls` 或预览链接，点开就能直接看原素材。
+
+**4. 我平时用 Claude Code、Cursor 或豆包工作，也能调用吗？**
+
+可以。豆包工作、千问办公、WorkBuddy 可通过内置连接器直接接入，Claude Code、Codex、Cursor、Kimi Work、OpenClaw 等支持 MCP 的 Agent 也能配置使用，免登录、无需个人广告账户或 API Key。
+
+## 五、接入 AI Agent，试查竞品海外广告投放
+
+打开 [Facebook 广告库](https://www.bazhuayu.com/apps/data_hunter/facebook-ads-library) 可在网页端直接体验，或按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 接好你的 AI Agent 后，复制下面这条指令先试查 5 条：
+
+<div className="agent-prompt">
+
+```text
+请用八爪鱼 Data Hub 的「Facebook 广告库」Data App，按官方主页编号 373884039318606（或换成你的目标竞品主页）查询美国区的在投广告，最多取 5 条。
+请输出表格，包含主页名、广告编号、素材格式、起投日期、已投天数、同素材组数、文案摘录和原广告链接。
+```
+
+</div>
+
+查完点开原广告链接核对主页归属即可确认效果。如果你想看怎样把三大广告库组合成每周可复用的竞品投放监测流程，可以继续阅读配套实战指南 → <strong>[海外竞品广告监测：用 AI Agent 每周跟踪三大广告库素材](/zh/insights/ad-competitor-analysis)</strong>。
+
+想结合社媒口碑与搜索流量一起做海外增长调研，也可延伸查看 [Facebook 数据能力](/zh/datahub/cases/social-media/facebook)、[LinkedIn & Indeed 数据能力](/zh/datahub/cases/recruiting/linkedin-indeed) 和 [Google & Bing 搜索数据能力](/zh/datahub/cases/seo-geo/google-bing)。

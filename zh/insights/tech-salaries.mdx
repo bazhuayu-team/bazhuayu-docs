@@ -1,0 +1,152 @@
+---
+title: "Wellfound 与猎聘薪资对标：用 AI Agent 对比海内外技术岗位薪酬"
+sidebarTitle: "Wellfound与猎聘技术岗定薪"
+og:description: "用 AI Agent 接入八爪鱼 Data Hub 并行调用 Wellfound、Jobicy 与猎聘 3 款 Data App，不到半分钟拉齐 936 条 AI 工程岗，精准排掉非美元币种陷阱并算清跨国薪酬分位。"
+keywords: ["Wellfound 薪资对标", "猎聘 AI 工程师薪酬", "海内外技术岗位薪资对比", "全球远程开发定薪", "Jobicy 远程岗位采集", "AI Agent 招聘定薪", "八爪鱼 Data Hub"]
+---
+
+对比海内外技术岗位薪酬，用 AI Agent 按四步对标：先统一目标技术职类、重点城市与远程办公条件，再剥离未披露薪资与非目标币种噪音并统一计薪周期，接着跨平台对比年薪分位、公司融资阶段与远程折溢价，最后挑出极端高薪或高要求岗位回看原文核实股权与技术栈门槛。
+
+在这套流程里，<strong>Agent</strong> 负责四路并行调度、过滤伪美元币种陷阱、统一折算年薪分位并整理高薪原帖表。到了取数环节，让 Agent 接入 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，由 3 款现成的招聘 <strong>Data App</strong>（即用型数据工具）免手工跨站摘抄拉回海内外工程岗位。最后，HR 与技术负责人只需据此敲定定薪带。
+
+下面我们用 <strong>Codex</strong> 接入 Data Hub 实测了 Wellfound、Jobicy 与猎聘的 <strong>936 条</strong> AI 工程师岗位数据（4 路并行仅等 <strong>0.45 分钟</strong>，数据费 <strong>10.539 元</strong>），成功排除了“带 `$` 符号实为新台币”的币种陷阱，测出硅谷创业公司中位年薪（<strong>\$192,500</strong>）约为北京大模型岗（<strong>72 万人民币</strong>）的 <strong>1.9 倍</strong>。
+
+## 一、统一目标技术职类、城市范围与远程办公条件
+
+AI 团队同时在海内外招人，第一步最容易犯的错是“把海外初创全栈、全球全远程外包和国内大厂算法总监塞进同一张均薪表”。不同招聘平台聚集的企业阶段和办公模式完全不同，必须先按统一技术职类拆开三组清晰对标样本。
+
+让 AI Agent 在不到半分钟内并行调用 3 款跨国招聘 Data App，一次拉齐三类典型供给池（共 <strong>936 条</strong>原始记录，去重 <strong>930 条</strong>）：
+- <strong>海外硅谷创业公司池</strong>：调用 [Wellfound 职位采集](https://www.bazhuayu.com/apps/marshall9/wellfound-jobs-memo23) 分别拉取 `software-engineer`（350 条）与 `machine-learning-engineer`（318 条），去重得到 <strong>664 条</strong>；
+- <strong>全球全远程开发池</strong>：调用 [Jobicy 全球远程职位采集](https://www.bazhuayu.com/apps/slzc81gz/jobicy-jobs) 拉取 `industry="dev"` 全远程开发岗 <strong>100 条</strong>；
+- <strong>国内一线城市 AI 池</strong>：调用 [猎聘职位列表采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/liepin-job-list) 采集北京「大模型算法」「AI Agent」岗位，去重得到 <strong>166 条</strong>。
+
+## 二、剔除无薪资与非目标币种记录并分列计薪单位
+
+拉回 930 条去重岗位后，第二步的清洗直接决定定薪报告可不可信。跨国招聘数据藏着三个极易踩中的暗坑，必须在算分位前全部过滤干净：
+
+1. <strong>严防“带 `$` 符号却不是美元”的币种陷阱</strong>：在 Wellfound 的 664 条岗位中，部分非美元岗位也使用 `$` 符号（例如某公司标写 `\$480k – \$1440k TWD` 实为新台币而非美元）。必须严格按 `compensation_currency == "USD"` 过滤，最终保留 <strong>505 条（76.1%）</strong> 有效美元年薪样本；
+2. <strong>单列未披露薪资，不填 0 拉偏分位</strong>：在 Jobicy 的 100 条全远程开发岗中，仅 <strong>36 条（36.0%）</strong> 明确披露美元年薪，其余 64 条未披露或非年薪周期记录全部单列，不进入年薪分位分母；
+3. <strong>规范折算国内“月薪 × 薪数”</strong>：猎聘 166 条北京 AI 岗位 <strong>100%</strong> 披露月薪区间与薪数（如 `50-70k·15薪`），统一按 `(月薪下限 + 月薪上限) ÷ 2 × 年薪月数` 折算为人民币年薪（未标薪数默认按 12 薪计），与海外美元年薪分币种分列对比。
+
+`猎聘职位列表采集` 与 `Jobicy 全球远程职位采集` 直接返回薪资区间、职级、地域与原职位链接，方便逐条核对计薪单位（节选 2 条）：
+
+<div className="dh-article-table">
+
+| 来源平台 | 职位名称（点击看原岗） | 公司与地点 | 标示薪资 / 职级 |
+| :--- | :--- | :--- | :--- |
+| 猎聘 | [多模态大模型算法工程师](https://www.liepin.com/job/1985872149.shtml) | 广东森旭通用设备 / 北京-海淀区 | `30-60k`（按月薪折算年薪） |
+| Jobicy | [Senior Backend Engineer, Core DevOps](https://jobicy.com/jobs/173660-senior-backend-engineer-core-devops-2) | GitLab / UK（全远程） | 未披露薪资（单列不计入均薪） |
+
+</div>
+
+## 三、跨平台对比薪酬分位、公司融资阶段与远程溢价
+
+完成币种清洗和单位对齐后，第三步把三大招聘池的 <strong>25 分位（P25）、中位数、75 分位（P75）、远程比例与雇主结构</strong>并排展开，海内外 AI 工程师的真实价盘一眼看透：
+
+<div className="dh-article-table">
+
+| 招聘平台（样本池） | 去重岗数 | 有效年薪样本 | 远程占比 | 年薪 P25 | <strong>年薪中位数</strong> | 年薪 P75 | 雇主阶段与职级结构 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| <strong>Wellfound</strong>（海外创业 SWE/MLE） | 664 | 505 条（USD） | <strong>28.0%</strong>（186/664） | \$150,000 | <strong>\$192,500</strong> | \$230,000 | 硅谷与北美创业公司为主，头部叠加股权激励 |
+| <strong>Jobicy</strong>（全球全远程开发） | 100 | 36 条（USD） | <strong>100.0%</strong> | \$135,000 | <strong>\$178,750</strong> | \$218,135 | Senior 占 <strong>64%</strong>、Director 占 14%；美 41%、英 11%、波兰 7% |
+| <strong>猎聘</strong>（北京大模型 + AI Agent） | 166 | <strong>166 条（CNY）</strong> | 现场为主 | <strong>52.5 万</strong> | <strong>72.0 万</strong> | <strong>96.0 万</strong> | 已上市（44 家）+ D 轮及以上（15 家）为主，中位约合 \$10 万 |
+
+</div>
+
+三组数据并排对比出两条非常实用的定薪基准：
+- <strong>存在约 7.7% 的全远程折价</strong>：硅谷创业公司中位年薪（<strong>\$19.25 万</strong>）略高于全球全远程开发岗（<strong>\$17.88 万</strong>），但远程岗的资深门槛极高（Senior 与 Director 合计占 <strong>78%</strong>）；
+- <strong>中位价差近两倍，但国内顶薪已全面接轨北美</strong>：海外两池中位数均约合北京大模型/AI Agent 岗位中位数（<strong>72 万人民币</strong>）的 <strong>1.8–1.9 倍</strong>，适合用来测算海外设点与北京研发中心的人力预算配比。
+
+## 四、挑出高薪及高要求岗位回看核心技术栈门槛
+
+算清中位分位后，最后一步专门挑出各平台最头部的极端高薪岗位回看原帖，核清到底是纯现金（Base）还是高倍期权包，并提炼顶配岗位真正稀缺的技术栈：
+
+<div className="dh-article-table">
+
+| 平台 | 职位名称与招聘方 | 原标薪资表现 | 折算年薪中枢 | 原帖核验链接 |
+| :--- | :--- | :--- | :---: | :--- |
+| Wellfound | Research Engineer, ML (RL Velocity) @ <strong>Anthropic</strong> | `\$500k – \$850k` | <strong>\$675k</strong> | [查看原岗](https://wellfound.com/jobs/4134190-research-engineer-machine-learning-rl-velocity) |
+| Wellfound | Machine Learning Engineer (L4/L5) @ <strong>Netflix</strong> | `\$466k – \$750k` | <strong>\$608k</strong> | [查看原岗](https://wellfound.com/jobs/4914340-machine-learning-engineer-l4-l5-studio-media-algorithms) |
+| 猎聘 | 高阶 AI Agent 工程负责人 @ 某广州整车制造上市公司 | `150-300k·16薪` | <strong>~360 万/年</strong> | [查看原岗](https://www.liepin.com/a/82484801.shtml) |
+| 猎聘 | 大模型算法总监 @ 某北京生活服务上市公司 | `250-330k` | <strong>~348 万/年</strong> | [查看原岗](https://www.liepin.com/a/83508117.shtml) |
+| 猎聘 | AI Agent 专家（AIGC 独角兽）@ 某北京互联网公司 | `150-300k·15薪` | <strong>~338 万/年</strong> | [查看原岗](https://www.liepin.com/a/83537713.shtml) |
+
+</div>
+
+回看原帖可以看到：虽然国内中位薪资只有硅谷的一半左右，但在 <strong>AI Agent 架构负责人与大模型算法总监</strong>层级，国内上市公司与 AIGC 独角兽已经开出 <strong>338 万–360 万人民币/年</strong> 的顶级抢人价，几乎与北美头部实验室核心研究岗持平。招人团队定薪时，不能拿中位价去招领军架构师，也不能拿大厂总监价误算普通骨干预算。
+
+## 五、查询范围、耗时和费用
+
+针对 Wellfound、Jobicy 与猎聘三平台近千条技术岗位的跨国对标，手工跨站抄表与接入八爪鱼 Data Hub 的对比如下：
+
+<div className="dh-article-table">
+
+| 对比维度 | 手工跨三平台翻页统计 | AI Agent 接入八爪鱼 Data Hub |
+| :--- | :--- | :--- |
+| <strong>三平台数据规模</strong> | 需人工抄写数百条薪资并逐条识别非美元币种与月薪薪数 | 一次拉齐 Wellfound 664 条、猎聘 166 条、Jobicy 100 条结构化岗位 |
+| <strong>执行耗时</strong> | 人工清洗与折算三平台 900+ 岗位通常需 2–3 天 | 4 路并行提交，实际等待仅 <strong>0.45 分钟</strong>（不到半分钟） |
+| <strong>费用与复用</strong> | 采购跨国科技薪酬报告动辄数万元 | 936 条跨国三平台底表总费 <strong>10.539 元</strong>（仅跑 Wellfound 668 条仅 0.67 元） |
+
+</div>
+
+本次测试调用的 3 款 Data App 与费用明细如下（2026 年 12 月 31 日实测结算，不含大模型费用）：
+
+<div className="dh-article-table">
+
+| 使用的 Data App | 查询范围与次数 | 实际返回 | 单次耗时（分钟） | 接口费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Wellfound 职位采集](https://www.bazhuayu.com/apps/marshall9/wellfound-jobs-memo23) | SWE（350）+ MLE（318）两组最新岗位（2 次） | 668 条（去重 664） | 0.36 | 0.668 元 |
+| [猎聘职位列表采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/liepin-job-list) | 北京「大模型算法」「AI Agent」各 2 页（1 次） | 168 条（去重 166） | 0.40 | 6.721 元 |
+| [Jobicy 全球远程职位采集](https://www.bazhuayu.com/apps/slzc81gz/jobicy-jobs) | 全球全远程 `dev` 开发岗（1 次） | 100 条 | 0.45 | 3.150 元 |
+| <strong>合计</strong> | <strong>4 路并行调用</strong> | <strong>936 条（去重 930）</strong> | <strong>实际等待 0.45 分钟</strong> | <strong>10.539 元</strong> |
+
+</div>
+
+如果想查看这 3 款跨国招聘 Data App 的完整字段、参数说明和更多用法，可以继续阅读对应的应用介绍：[Wellfound、Jobicy 与猎聘招聘数据：AI Agent 接入指南](/zh/datahub/cases/global-jobs)。
+
+## 六、可复制的对标指令与定期更新
+
+### 可直接复制的对标指令
+
+把下面指令里的 `<占位项>` 替换成你的目标技术职类、国内城市和预算上限，发给已接入八爪鱼 Data Hub 的 AI Agent 即可一键复跑：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的「Wellfound 职位采集」「Jobicy 全球远程职位采集」「猎聘职位列表采集」3 款 Data App，帮我做一次海内外技术岗位的跨国薪资对标（总数据预算控制在 <如 12 元> 以内）。
+对标范围：
+- 海外目标职类：<如 software-engineer / machine-learning-engineer / product-manager>
+- 国内城市与岗位词：<如 北京/上海 + 大模型算法 / AI Agent / 具身智能>
+
+请按四步执行：
+1. 并行拉取 Wellfound（按最新排序）、Jobicy 远程开发岗与猎聘目标城市岗位，按职位编号去重；
+2. 严格清洗币种与计薪单位：Wellfound 仅保留 compensation_currency=="USD" 排除 TWD/CAD 等伪美元符号，Jobicy 单列未披露薪资项，猎聘统一按月薪中值 × 薪数（未标按 12 薪）折算人民币年薪；
+3. 分平台计算年薪 P25、中位数、P75、远程占比以及雇主融资阶段/职级分布；
+4. 挑出各平台前 3–5 个极端高薪代表岗位（附原链接），总结中位定薪锚点与顶级架构师抢人价差。
+
+请附上本次实际调用次数、耗时与接口费用。
+```
+
+</div>
+
+### 定期更新建议
+
+建议科技公司 HRD 与技术负责人在每季度校薪或筹备海外研发中心 HC 前重跑一次该流程（不到半分钟出表）；若只需跟踪硅谷创业公司最新薪资动向，单跑 `Wellfound 职位采集` 600+ 条岗位仅需 <strong>0.67 元</strong>。
+
+## 七、常见问题
+
+**Q1：为什么算 Wellfound 美元年薪时，不能直接用文本里的 `$` 符号筛选？**
+
+因为新台币（TWD）、加元（CAD）、澳元（AUD）等货币在英文招聘页上同样常用 `$` 符号标注，本次样本里就出现了标价 `\$480k–\$1440k TWD` 的记录。务必以结构化字段 `compensation_currency == "USD"` 作为唯一过滤条件，才能防止美元均薪被拉爆。
+
+**Q2：Jobicy 只有 36% 的远程岗位标了美元年薪，这个样本还够参考吗？**
+
+足够作为远程定薪参考锚点。只要把 64 条未标薪或非年薪岗位单列剔除出分母、不强行填 0，36 条有效美元年薪（P25 \$13.5 万 / 中位 \$17.88 万 / P75 \$21.8 万）已能清晰反映全球全远程高级工程师的真实区间。
+
+**Q3：如果只想看国内和海外创业公司对比、不需要全球全远程岗位，预算能省多少？**
+
+本次 10.539 元里，Wellfound 668 条仅占 <strong>0.668 元</strong>、Jobicy 100 条占 3.150 元、猎聘 168 条占 6.721 元。按需组合即可，单看 Wellfound 硅谷创业岗每次不到 1 元。
+
+**Q4：除了 Codex，其他 AI Agent 也能用这套方法吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，<strong>豆包工作、千问办公、WorkBuddy</strong> 可通过内置连接器直接接入，<strong>Claude Code、Cursor、Kimi Work、OpenClaw</strong> 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用上面的 Data App 组合与对标指令（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。

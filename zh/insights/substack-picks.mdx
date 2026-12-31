@@ -1,0 +1,165 @@
+---
+title: "Substack 科技专栏怎么选号？用 AI Agent 筛选高互动可投放 Newsletter"
+sidebarTitle: "Substack科技Newsletter选号"
+og:description: "用 AI Agent 接入八爪鱼 Data Hub 串联 2 款 Substack Data App，仅花 1.111 元筛选 10 家科技专栏与 801 篇文章，输出带公开邮箱与付费墙比例的赞助名单。"
+keywords: ["Substack 科技专栏选号", "Newsletter 投放筛选", "海外 B2B 开发者营销", "Substack 专栏数据采集", "邮件通讯赞助选号", "AI Agent 媒介选号", "八爪鱼 Data Hub"]
+---
+
+筛选适合品牌赞助或 PR 投稿的 Substack 科技专栏，用 AI Agent 按四步收口：先批量核查候选出版物的公开邮箱与订阅量级，再筛出近 90 天持续更新且免费可读占比合理的专栏，接着结合点赞评论深度与代表爆文验证真实读者活跃度，最后按合作优先级输出带邮箱与原链的洽谈名单。
+
+在这套流程里，<strong>Agent</strong> 负责批量域名调度、隔离非标准站点、核算免费文章占比与中位互动并分层出表。到了取数环节，让 Agent 接入 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，由 2 款现成的 Substack <strong>Data App</strong>（即用型数据工具）免手工逐站翻阅拉回出版物档案与历史文章。最后，出海市场团队只需直接发邮件询价。
+
+下面我们用 <strong>Codex</strong> 接入 Data Hub 实测了 10 家海外头部科技 Newsletter 与 <strong>801 篇</strong>去重文章（并行等待 <strong>2.33 分钟</strong>，数据费仅 <strong>1.111 元</strong>），发现百万级大号 `Lenny's Newsletter` 有 <strong>73.8%</strong> 文章锁在付费墙后，而 `ByteByteGo` 近 90 天高频发稿 <strong>67 篇</strong>、<strong>84%</strong> 免费且自带公开邮箱。
+
+## 一、批量核查候选出版物的公开邮箱与订阅量级
+
+出海 AI 工具和开发者产品在海外做 B2B 推广，Substack 科技 Newsletter 是精准触达工程师、产品经理与投资人的核心渠道。但初筛的第一步不是直接看哪家名气大，而是先批量核验<strong>公开订阅量级、是否留有公开商务邮箱、社媒触达方式，以及站点是否属于标准 Substack 归档结构</strong>。
+
+让 AI Agent 调用 [Substack 出版物档案采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-newsletter-scraper) 提交初始 12 家科技专栏名单，系统自动隔离了 2 个非标准归档站点（`www.semianalysis.com` 与 `importai.substack.com`），精准拿回 <strong>10 家</strong>完整出版物档案：
+
+<div className="dh-article-table">
+
+| 科技专栏名称（点击看主页） | 主理人 | 公开订阅规模 | 公开联系邮箱 | 社媒触达入口 |
+| :--- | :--- | :---: | :--- | :--- |
+| [Lenny's Newsletter](https://www.lennysnewsletter.com) | Lenny Rachitsky | <strong>1.2M+</strong> | 未公开 | X (`@lennysan`) |
+| <strong>The Pragmatic Engineer</strong> (`newsletter.pragmaticengineer.com`) | Gergely Orosz | <strong>1.1M+</strong> | `billing@pragmaticengineer.com` | X (`@GergelyOrosz`) |
+| <strong>One Useful Thing</strong> (`www.oneusefulthing.org`) | Ethan Mollick | <strong>541K+</strong> | 未公开 | X + LinkedIn |
+| <strong>Not Boring</strong> (`www.notboring.co`) | Packy McCormick | <strong>289K+</strong> | 未公开 | X (`@packyM`) |
+| <strong>Ahead of AI</strong> (`magazine.sebastianraschka.com`) | Sebastian Raschka | <strong>246K+</strong> | `sebastianraschka@substack.com` | X + LinkedIn |
+| <strong>Ben's Bites</strong> (`www.bensbites.com`) | Ben Tossell | 122K+ | 未公开 | X (`@bentossell`) |
+| <strong>Newcomer</strong> (`www.newcomer.co`) | Eric Newcomer | 105K+ | `newcomer@newcomer.co` | X (`@EricNewcomer`) |
+| <strong>Interconnects AI</strong> (`www.interconnects.ai`) | Nathan Lambert | 94K+ | `mail@interconnects.ai` | X + LinkedIn |
+| <strong>ByteByteGo Newsletter</strong> (`blog.bytebytego.com`) | Alex Xu | 未公开 | `hi@bytebytego.com` | X (`@alexxubyte`) |
+| [Astral Codex Ten](https://www.astralcodexten.com) | Scott Alexander | 未公开 | 未公开 | — |
+
+</div>
+
+单这一步就帮你省下大量无效沟通：10 家顶流专栏里只有 <strong>5 家</strong>直接公开了可联系邮箱，其余 5 家（如 Lenny、Ethan Mollick）必须提前准备通过 X 或 LinkedIn 建联。
+
+## 二、筛出近 90 天持续更新且免费可读占比合理的专栏
+
+核完基础档案后，第二步要看两个直接影响广告曝光的硬门槛：<strong>近 90 天发稿频次</strong>和<strong>付费墙文章占比</strong>。如果一个专栏虽然有 10 万+ 订阅，但 75% 的文章都锁在付费墙后（只有付费会员能看全文），做大众拉新赞助的传播外溢就会打折扣。
+
+让 AI Agent 调用 [Substack 专栏文章采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-scraper) 分两批拉回 9 家出版物的 <strong>801 篇</strong>去重文章，直接带出每篇文章的 `published_at`（发布日期）、`is_paid`（是否付费墙）、点赞、评论与转发数。
+
+`Substack 专栏文章采集` 返回的文章权限与发布时间样例如下（801 篇中节选 3 篇）：
+
+<div className="dh-article-table">
+
+| 专栏域名 | 文章标题（点击看原文） | 发布日期 | 访问权限（是否付费墙） |
+| :--- | :--- | :---: | :---: |
+| `blog.bytebytego.com` | [How DoorDash Uses a Transformer to Decide Which Stores We See](https://blog.bytebytego.com/p/how-doordash-uses-a-transformer-to) | 2026-12-30 | 公开免费（`everyone`） |
+| `www.lennysnewsletter.com` | [I want your feedback](https://www.lennysnewsletter.com/p/we-want-your-feedback) | 2026-12-15 | 公开免费（`everyone`） |
+| `www.lennysnewsletter.com` | [The management training you never got](https://www.lennysnewsletter.com/p/the-management-training-you-never) | 2026-12-08 | 仅付费会员（`only_paid`） |
+
+</div>
+
+## 三、结合点赞评论深度与代表爆文验证读者活跃度
+
+把 801 篇文章的近 90 天发稿数、付费墙比例与中位点赞/评论/转发并排对比，各专栏的真实传播效率立刻拉开差距：
+
+<div className="dh-article-table">
+
+| 出版物域名 | 实采篇数 | 近 90 天发稿 | 付费墙占比 | 中位点赞 | 中位评论 | 中位转发 | 代表高互动爆文（点击核验） |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `www.oneusefulthing.org` | 80 | 5 篇 | <strong>0.0%</strong> | <strong>634</strong> | <strong>60</strong> | <strong>58</strong> | [What it feels like to work with Mythos](https://www.oneusefulthing.org/p/what-it-feels-like-to-work-with-mythos)（2,219 赞 / 210 评） |
+| `blog.bytebytego.com` | 100 | <strong>67 篇</strong> | <strong>16.0%</strong> | <strong>233</strong> | 5 | 7 | [GraphRAG: How AI Answers Questions...](https://blog.bytebytego.com/p/graphrag-how-ai-answers-questions)（401 赞 / 5 评） |
+| `magazine.sebastianraschka.com` | 81 | 4 篇 | <strong>17.3%</strong> | 159 | 13 | 15 | [The Big LLM Architecture Comparison](https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison)（2,105 赞 / 107 评） |
+| `www.interconnects.ai` | 100 | 18 篇 | 25.0% | 74 | 4 | 8 | [Notes from inside China's AI labs](https://www.interconnects.ai/p/notes-from-inside-chinas-ai-labs)（460 赞 / 47 评） |
+| `www.astralcodexten.com` | 80 | <strong>57 篇</strong> | <strong>7.5%</strong> | 194 | <strong>320</strong> | 11 | [An Open Letter To Steven Pinker On AI](https://www.astralcodexten.com/p/an-open-letter-to-steven-pinker-on)（1,611 赞 / 1,307 评） |
+| `newsletter.pragmaticengineer.com` | 80 | 36 篇 | 55.0% | 115 | 4 | 6 | [Why is Meta destroying its engineering...](https://newsletter.pragmaticengineer.com/p/why-is-meta-destroying-its-engineering)（1,232 赞 / 18 评） |
+| `www.notboring.co` | 100 | 18 篇 | 59.0% | 126 | 3 | 4 | [Riding the Leopard](https://www.notboring.co/p/riding-the-leopard)（693 赞 / 31 评） |
+| `www.lennysnewsletter.com` | 80 | 7 篇 | <strong>73.8%</strong> | <strong>392</strong> | 9 | 24 | [How to turn your AI into a world-class designer](https://www.lennysnewsletter.com/p/how-to-turn-your-ai-into-a-world)（1,479 赞 / 25 评） |
+| `www.newcomer.co` | 100 | 49 篇 | <strong>75.0%</strong> | 38 | 0 | 1 | [Is AINS the Next SaaS?](https://www.newcomer.co/p/is-ains-the-next-saas)（157 赞 / 0 评） |
+
+</div>
+
+对比结果极具选号价值：`One Useful Thing` 虽每季仅发 5 篇，但 <strong>100% 免费</strong>、中位点赞高达 <strong>634</strong>、单篇爆文破 <strong>2,219 赞</strong>；`ByteByteGo` 近 90 天高频发稿 <strong>67 篇</strong>且 <strong>84% 免费</strong>，中位 233 赞；而 `Newcomer` 虽然发稿勤快（49 篇），但 <strong>75% 锁在付费墙后</strong>且中位评论为 <strong>0</strong>，并不适合追求大众点击的赞助曝光。
+
+## 四、按合作优先级输出带邮箱与原链的投放名单
+
+最后一步，结合「公开直联邮箱 + 付费墙 ≤ 25% + 真实互动表现」三项门槛，把 10 家候选专栏收口成媒介与海外 PR 团队可直接发邮件推进的<strong>分级洽谈名单</strong>：
+
+<div className="dh-article-table">
+
+| 合作分级 | 入围专栏与触达方式 | 筛选量化依据 | 推荐合作形式与下一步动作 |
+| :--- | :--- | :--- | :--- |
+| <strong>优先直联</strong> | <strong>ByteByteGo</strong>（`hi@bytebytego.com`）、<strong>Ahead of AI</strong>（`sebastianraschka@substack.com`）、<strong>Interconnects AI</strong>（`mail@interconnects.ai`） | 均有公开直联邮箱、付费墙 <strong>≤ 25%</strong>，精准覆盖工程架构与 AI 研发受众 | 直接发定制合作邮件，优先谈免费期文章贴片赞助或联合技术拆解 |
+| <strong>大号品牌备选</strong> | <strong>The Pragmatic Engineer</strong>（`billing@pragmaticengineer.com`）、<strong>One Useful Thing</strong>（X/LinkedIn）、<strong>Lenny's Newsletter</strong>（X） | 54 万–120 万+ 顶流订阅，`One Useful Thing` 100% 免费且中位 634 赞 | 适合大节点品牌背书与产品发布首发；对接高付费墙大号时需确认赞助位是否覆盖免费订阅邮件 |
+| <strong>深聊社区备选</strong> | <strong>Astral Codex Ten</strong>（主页联系）、<strong>Not Boring</strong>（X） | `Astral Codex Ten` 92.5% 免费且中位评论高达 <strong>320 条</strong> | 适合观点型长文共创或引发极客圈深度讨论的专题合作 |
+| <strong>审慎投放</strong> | <strong>Newcomer</strong>（`newcomer@newcomer.co`） | <strong>75.0%</strong> 为付费墙且中位评论为 <strong>0</strong> | 不建议直接买大众曝光广告位，更适合作为创投融资新闻 PR 线索投稿渠道 |
+
+</div>
+
+## 五、查询范围、耗时和费用
+
+针对 10 家海外科技 Newsletter 档案与 801 篇历史文章的选号背调，手工逐站翻阅与接入八爪鱼 Data Hub 的对比如下：
+
+<div className="dh-article-table">
+
+| 对比维度 | 手工逐站翻看与统计付费墙 | AI Agent 接入八爪鱼 Data Hub |
+| :--- | :--- | :--- |
+| <strong>档案与文章覆盖</strong> | 需手工翻看近千篇文章核算近 90 天发稿数、付费墙占比与中位赞评 | 一次拉齐 10 家出版物档案（含邮箱）与 801 篇去重文章全指标 |
+| <strong>执行耗时</strong> | 人工整理 10 家专栏 800 篇文章至少需 1–2 个工作日 | 3 组任务并行提交，实际等待仅 <strong>2.33 分钟</strong> |
+| <strong>费用与复用</strong> | 换一批垂类专栏（如金融/设计/电商）需重新建表 | 811 条完整选号底表仅花 <strong>1.111 元</strong>（平均每家专栏约 1 毛钱） |
+
+</div>
+
+本次测试调用的 2 款 Data App 与费用明细如下（2026 年 12 月 31 日实测结算，不含大模型费用）：
+
+<div className="dh-article-table">
+
+| 使用的 Data App | 查询范围与次数 | 实际返回 | 单次耗时（分钟） | 接口费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Substack 出版物档案采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-newsletter-scraper) | 初始科技专栏订阅量、作者与公开邮箱验真（1 次） | 10 条 | 2.03 | 0.110 元 |
+| [Substack 专栏文章采集](https://www.bazhuayu.com/apps/SpiderNexus/substack-scraper) | 9 家标准 Substack 专栏近百篇文章分两批采集（2 次） | 801 条（320 + 481） | 2.33 / 0.77 | 1.001 元 |
+| <strong>合计</strong> | <strong>3 次调用</strong> | <strong>811 条</strong> | <strong>实际等待 2.33 分钟</strong> | <strong>1.111 元</strong> |
+
+</div>
+
+如果想查看这 2 款 Substack Data App 的完整返回字段、参数说明和更多用法，可以继续阅读对应的应用介绍：[Substack 专栏与文章洞察数据：AI Agent 接入指南](/zh/datahub/cases/substack)。
+
+## 六、可复制的筛选指令与定期更新
+
+### 可直接复制的筛选指令
+
+把下面指令里的 `<占位项>` 替换成你关注的海外行业和候选 Substack 域名列表，发给已接入八爪鱼 Data Hub 的 AI Agent 即可一键选号：
+
+<div className="agent-prompt">
+
+```text
+请用八爪鱼 Data Hub 的「Substack 出版物档案采集」和「Substack 专栏文章采集」2 款 Data App，帮我筛选适合「<填写你的产品或推广赛道，如：AI 开发者工具 / 出海 SaaS>」赞助投放的 Substack Newsletter（总数据预算控制在 <如 2 元> 以内）。
+候选域名：<粘贴 8–15 个目标 Substack 专栏域名或链接>
+
+请按四步执行：
+1. 调用「Substack 出版物档案采集」批量获取各专栏的订阅规模、作者、公开联系邮箱与社媒外链，自动隔离非标准归档站点并单列说明；
+2. 对通过验真的标准专栏分批调用「Substack 专栏文章采集」（每家取近 80–100 篇），按文章编号去重；
+3. 分别计算每家专栏的近 90 天发稿数、付费墙（is_paid）占比、中位点赞、中位评论与中位转发，并挑出每家最高互动代表文章原链；
+4. 按「优先直联（有公开邮箱 + 付费墙 ≤ 25%）/ 大号品牌备选 / 审慎投放」输出可直接发邮件洽谈的投放名单。
+
+请附上本次实际调用次数、耗时与接口费用。
+```
+
+</div>
+
+### 定期更新建议
+
+建议海外增长与 PR 团队每季度拓展一批新候选专栏时复跑一次选号流程（10 家专栏约 <strong>1.1 元</strong>），或在签续约季度赞助包前重跑近 90 天文章活跃度，防止已合作专栏出现断更或付费墙比例突然拉高。
+
+## 七、常见问题
+
+**Q1：为什么初始 12 家名单里，有 2 家站点没有返回文章？**
+
+部分头部独立专栏虽然挂在 Substack 生态或看起来类似邮件通讯，但底层使用自定义非标准归档接口（如本次的 `www.semianalysis.com` 与 `importai.substack.com`），工具会自动隔离跳过而不影响其余标准专栏稳定返回。选号时直接以精确出版物域名直采最稳妥。
+
+**Q2：为什么选 Newsletter 赞助不能只看订阅总数，还要看付费墙比例？**
+
+百万订阅大号如果超过 70% 文章设为 `only_paid`（仅付费会员可读），普通免费读者点不开文章全文，也难以在 X、LinkedIn 上二次转发裂变。谈合作前先核实付费墙占比，能帮你决定该买哪家的全量免费期贴片。
+
+**Q3：这套筛选流程除了科技与 AI 赛道，还适合金融、消费或电商出海吗？**
+
+完全适合。Substack 在欧美财经投资、消费趋势、营销增长与文化评论领域同样聚集了大量高净值垂直作者，只要把第一步的候选域名换成对应垂类专栏即可直接套用。
+
+**Q4：除了 Codex，其他 AI Agent 也能用这套方法吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，<strong>豆包工作、千问办公、WorkBuddy</strong> 可通过内置连接器直接接入，<strong>Claude Code、Cursor、Kimi Work、OpenClaw</strong> 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用上面的 Data App 组合与筛选指令（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。

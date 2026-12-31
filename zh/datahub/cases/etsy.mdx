@@ -1,0 +1,151 @@
+---
+title: "Etsy 关键词商品、详情与店铺数据：AI Agent 接入指南"
+sidebarTitle: "Etsy"
+og:description: "八爪鱼 Data Hub 提供 7 款免登录 Etsy Data App，覆盖关键词商品排名、售价原价折扣、美国包邮与广告标记、店铺全盘与商品详情。附定制宠物项链 30 款真实样例（0.201 元）与试查指令。"
+keywords: ["Etsy 爬虫", "Etsy 商品抓取", "Etsy 选品数据采集", "Etsy 店铺商品导出", "欧美手作跨境选品", "AI Agent Etsy 接口", "八爪鱼 Data Hub"]
+---
+
+准备切入欧美手作、定制饰品或高毛利礼品赛道，想让 AI Agent 摸清 Etsy 关键词下的售价区间、折扣深度、美国包邮门槛和头部大店布局，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>7 款</strong>现成 <strong>Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是已经把 Etsy 关键词页、类目页、店铺页和商品详情页封装好的免登录取数小工具：把关键词或链接交给 Agent，就能拿回带排名、折后价、原价折扣、包邮标记和店铺评分的结构化数据。
+
+![八爪鱼 Data Hub 中搜索「Etsy」的 Data App 列表](/assets/datahub/cases/etsy/01.png)
+
+*图：八爪鱼 Data Hub 中的 Etsy 相关 Data App（页面显示全部 7 款）*
+
+## 一、能查到哪些 Etsy 商品与店铺数据
+
+目前八爪鱼 Data Hub 上架了 <strong>7 款</strong>免登录 Etsy Data App，覆盖「关键词商品扫盘」「搜索/类目/店铺综合取数」「竞品店铺全盘商品」和「单品详情深读」四大环节，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 7 款 Data App 概览
+
+<div className="dh-article-table">
+
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 关键词扫盘 | [Etsy 关键词商品](https://www.bazhuayu.com/apps/data_hunter/etsy-keyword-products) | Etsy 美国访客美元价关键词页 | 关键词清单（最多 20 词，每词最多 1,000 条）、价格区间、排序、是否含广告 | 自然排名、商品 ID、标题、售价/原价/折扣比例、美国包邮标记、是否广告、店铺 ID/评分/评价数 |
+| 综合采集 | [Etsy 商品采集（搜索、类目、店铺）](https://www.bazhuayu.com/apps/CrawlWorker/etsy-products-scraper) | 搜索页、类目页、店铺页及可选详情页 | 关键词或搜索/类目/店铺/商品链接（每输入最多 1,000 条） | 标题、价格、折扣、店铺、评分、徽章、包邮、主图；可选补齐描述、收藏数、材质与发货地 |
+| 列表页采集 | [Etsy商品列表页采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-976-etsy-listing-search) | 指定 Etsy 搜索或类目列表页链接 | Etsy 商品列表或搜索结果页链接 | 商品标题、卖家、评分、评价数、价格、徽章与链接 |
+| 轻量搜词 | [etsy-搜索关键词采集列表](https://www.bazhuayu.com/apps/海色心情/etsy-keyword-search-3030) | 轻量级多关键词公开商品列表 | 关键词列表 + 翻页控制（单次最多 200 条） | 商品名称、评分、评价数、价格与商品链接 |
+| 店铺监测 | [Etsy 店铺商品采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3400-etsy-shop) | 指定 Etsy 竞品店铺公开页 | 目标店铺或商品页链接 | 店铺名称、地区、累计销量、店铺评分、评价数与在售商品信息 |
+| 详情深读 | [Etsy 商品详情采集（WW_Yang）](https://www.bazhuayu.com/apps/WW_Yang/etsy-product-detail) | 单品详情页深读（含描述与视频） | 单个 Etsy 商品详情页链接 | 商品标题、售价、原价、卖家与评分、评论数、描述、多图与视频链接 |
+| 详情深读 | [Etsy 商品详情采集（zhouzhouRPA）](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3403-etsy-listing) | 按商品网址快速提取详情字段 | 商品详情页链接 | 商品 ID、标题、售价、卖家、店铺评分与图片链接 |
+
+</div>
+
+## 二、适用业务场景与 Data App 选型
+
+7 款 Etsy Data App 里，关键词类和详情类各有侧重。按实际生意问题选对入口，可以少花冤枉钱、一次拿到核心字段：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐选用的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>测绘细分词价格带、折扣与包邮门槛</strong> | [Etsy 关键词商品](https://www.bazhuayu.com/apps/data_hunter/etsy-keyword-products) | 重点看折后价、原价折扣比例、`free_shipping` 美国包邮占比、`is_ad` 广告位以及店铺评价量级 |
+| <strong>一步到位拉全列表 + 材质与发货地</strong> | [Etsy 商品采集（搜索、类目、店铺）](https://www.bazhuayu.com/apps/CrawlWorker/etsy-products-scraper) | 需要同时看搜索结果和详情页里的收藏数、材质、发货地与上架日期时，直接选这一款省去二次串联 |
+| <strong>盯头部竞品店铺 SKU 布局与上新</strong> | [Etsy 店铺商品采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3400-etsy-shop) 或 [Etsy 商品采集（搜索、类目、店铺）](https://www.bazhuayu.com/apps/CrawlWorker/etsy-products-scraper) | 用关键词扫出的头部 `shop_id` 或店铺链接，拉出该店在售款式的定价梯队与总销量 |
+| <strong>拆解爆款单品文案、主图与视频</strong> | [Etsy 商品详情采集（WW_Yang）](https://www.bazhuayu.com/apps/WW_Yang/etsy-product-detail) | 把高转化候选商品的 `url` 传入，提取完整描述、多图与展示视频，给新品上架写文案做参考 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>两类关键词 Data App 怎么取舍</strong>：只想低成本扫大盘价格带、包邮和广告位，优先选 `Etsy 关键词商品`（不进详情页、字段极干净）；如果要顺手拿收藏数、材质、发货地或店铺名，则选 `Etsy 商品采集（搜索、类目、店铺）`。
+- <strong>单关键词超过 800 款时按价格段拆查</strong>：Etsy 对公开访客单次搜索最多展示约 20 页（不含广告约 800 款）。大词想摸得更全，可以通过 `min_price` / `max_price` 分价格段拉取，再按 `listing_id` 去重合并。
+- <strong>注意结果里偶发的跨品类混排词</strong>：Etsy 站内搜索有时会把高相关的 T 恤、摆件等周边品类混排进饰品关键词里，统计中位价前让 AI Agent 先按标题剔除非目标品类，价格带会更准。
+
+## 三、Etsy 实测样例：关键词商品、广告位与店铺信息返回
+
+为了验证关键词扫盘的字段完整度与选品实用性，我们以欧美高毛利定制细分词 <strong>`personalized pet necklace`（定制宠物项链）</strong> 为例，调用 `Etsy 关键词商品` 拉取前 30 款商品（开启广告位标记 `include_ads: true`）。本次单次调用返回 <strong>30 条</strong>去重商品，全部 22 个字段 100% 非空，耗时约 <strong>3.57 分钟</strong>，结算费用 <strong>0.201 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [Etsy 关键词商品](https://www.bazhuayu.com/apps/data_hunter/etsy-keyword-products) | 关键词 `personalized pet necklace`，最多 30 条，含广告标记 | 30 条（22 个字段全满，0 重复） | 约 3.57 分钟 | 0.201 元 |
+
+</div>
+
+从这 30 款商品的整体盘面看，价格跨度从 <strong>4.61 美元到 103.34 美元</strong>，中位售价 <strong>26.52 美元</strong>（其中 20 美元以下 10 款、20–40 美元 15 款、40 美元及以上 5 款，合计 30 款）。30 款商品 <strong>100%（30/30）全部挂出原价折扣</strong>，<strong>56.7%（17/30）提供美国包邮</strong>，本次前 30 位中广告位（`is_ad: true`）为 0 款。
+
+### Etsy 关键词商品多形态样例（30 条中节选 4 条）
+
+下表覆盖排第 1 的超级大店、低价跨品类混排项（T 恤）、包邮纯银中高端款，以及百元高溢价小店四类典型样本，字段均取自原始返回：
+
+<div className="dh-article-table">
+
+| 排名 (`position`) | 商品标题原文 (`title`) | 现价 / 原价 / 折扣 | 美国包邮 (`free_shipping`) | 店铺评分 / 评价数 | 样本特征 | 原链接 |
+| :---: | --- | :---: | :---: | :---: | --- | --- |
+| 1 | Custom Pet Portrait Necklace Personalized Gift Dog Necklace Pet Memorial... | 19.50 / 27.86 美元（30%） | 否 | 4.88 / 147,600 | 超级成熟大店 | [Etsy 商品页](https://www.etsy.com/listing/1204763179/custom-pet-portrait-necklace) |
+| 3 | Sterling Silver Pet Portrait Necklace, Custom Dog Cat Memorial Jewelry... | 46.15 / 61.54 美元（25%） | 是 | 4.77 / 7,300 | 纯银材质 + 包邮 | [Etsy 商品页](https://www.etsy.com/listing/1015157736/sterling-silver-pet-portrait-necklace) |
+| 9 | Custom Pet Photo And Name Shirt, Personalized Comfort Colors Pet Shirt... | 4.61 / 6.32 美元（27%） | 否 | 4.94 / 12,500 | 跨品类混排 T 恤 | [Etsy 商品页](https://www.etsy.com/listing/4466558752/custom-pet-photo-and-name) |
+| 28 | Custom Sterling Silver Cat Memorial Necklace, Personalized Cat Pendant... | 103.34 / 137.78 美元（25%） | 是 | 4.93 / 255 | 高客单垂直小店 | [Etsy 商品页](https://www.etsy.com/listing/4340183876/custom-pet-memorial-necklace-oxidized) |
+
+</div>
+
+*其余核心字段说明：本款 Data App 完整返回 22 个字段，另含 `record_id`、`keyword`、`matched_query`、`query_corrected`、`page`、`is_ad`、`listing_id`、`image`、`currency`、`shop_id` 等字段，方便直接拿 `url` 或 `shop_id` 串联详情和店铺采集。*
+
+<Accordion title={"查看原始 JSON 返回示例（Etsy 关键词商品）"}>
+
+
+```json
+{
+  "record_id": "personalized pet necklace#1015157736",
+  "keyword": "personalized pet necklace",
+  "position": 3,
+  "is_ad": false,
+  "listing_id": "1015157736",
+  "title": "Sterling Silver Pet Portrait Necklace, Custom Dog Cat Memorial Jewelry...",
+  "price": 46.15,
+  "original_price": 61.54,
+  "discount_percent": 25,
+  "currency": "USD",
+  "free_shipping": true,
+  "shop_rating": 4.77,
+  "shop_review_count": 7300,
+  "url": "https://www.etsy.com/listing/1015157736/sterling-silver-pet-portrait-necklace"
+}
+```
+
+
+</Accordion>
+
+## 四、Etsy 数据接入与收费常见问题
+
+**1. 调用 Etsy Data App 怎么计费？状态行或空页会收费吗？**
+
+按实际成功返回的商品条数以人民币透明计费（最新单价以各 Data App 页面展示为准，状态提示行与未获取到的页面不计费）。本次实测拉取 30 款定制宠物项链商品结算 <strong>0.201 元</strong>，非常适合选品前先跑小样本探路。
+
+**2. `Etsy 关键词商品` 为什么看不到商品描述、材质和单品评论？**
+
+它定位是高频扫盘工具，只读取关键词搜索结果页卡片，因此字段统一、速度快且单条便宜；如果你想看完整描述、材质、发货地或收藏数，直接选用 `Etsy 商品采集（搜索、类目、店铺）` 或把挑出的商品链接交给 `Etsy 商品详情采集`。
+
+**3. 卡片里的 `shop_rating` 和 `shop_review_count` 是单品还是整店的？**
+
+这两项是店铺整体平均评分（满分 5 分）和累计评价总数，用来一眼区分 10 万+ 评价的头部大店和几百评价的细分精品小店非常顺手。
+
+**4. 需要登录 Etsy 卖家或买家账号吗？支持哪些 AI Agent？**
+
+全部 7 款 Data App 均免登录读取公开页面，无需 Etsy 账号。支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查 Etsy 关键词商品数据
+
+- <strong>直达核心 Data App</strong>：[Etsy 关键词商品](https://www.bazhuayu.com/apps/data_hunter/etsy-keyword-products) · [Etsy 商品采集（搜索、类目、店铺）](https://www.bazhuayu.com/apps/CrawlWorker/etsy-products-scraper) · [Etsy 店铺商品采集](https://www.bazhuayu.com/apps/zhouzhouRPA/tpl-3400-etsy-shop) · [Etsy 商品详情采集](https://www.bazhuayu.com/apps/WW_Yang/etsy-product-detail)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你关心的细分选品词即可试查：
+
+<div className="agent-prompt">
+
+```text
+请调用八爪鱼 Data Hub 的 Etsy 关键词商品 Data App：
+1. 搜索关键词 personalized pet necklace，获取前 30 款商品（包含广告位标记）；
+2. 先剔除标题中明显不属于项链的混排商品，再统计折后价区间、中位价、折扣普及率与美国包邮比例；
+3. 按店铺评价数挑出 3 家头部大店和 2 家高客单小店，列出商品链接方便进一步查详情。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：如果一次要跑 5–10 个关键词，建议让 Agent 拆成多路并行提交，把总等待时间压缩在几分钟内，并检查 `query_corrected` 字段确认 Etsy 没有自动纠偏你的英文词。
+- <strong>配套实践洞察</strong>：[Etsy 手作定制选品：用 AI Agent 筛选高毛利低广告词](/zh/insights/etsy-pricing)
+- <strong>延伸查看其他欧美跨境电商平台</strong>：[亚马逊数据能力](/zh/datahub/cases/ecommerce/amazon) · [eBay 数据能力](/zh/datahub/cases/ecommerce/ebay) · [速卖通数据能力](/zh/datahub/cases/ecommerce/aliexpress) · [Shopify 独立站数据能力](/zh/datahub/cases/shopify)

@@ -1632,3 +1632,49 @@ h2.m-0.font-normal button span::after {
     line-height: 1.5rem;
   }
 }
+
+/* Data Hub case studies: keep each caption close to its image. */
+#content :is(p, [data-as="p"]):has(img[src*="/datahub/cases/"]):has(+ :is(p, [data-as="p"]) > em:only-child),
+#content :is(p, [data-as="p"]):has(+ :is(p, [data-as="p"]) > em:only-child) img[src*="/datahub/cases/"] {
+  margin-bottom: 0;
+}
+#content :is(p, [data-as="p"]):has(img[src*="/datahub/cases/"]) + :is(p, [data-as="p"]):has(> em:only-child) {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+#content :is(p, [data-as="p"]):has(img[src*="/datahub/cases/"]) + :is(p, [data-as="p"]) > em:only-child {
+  font-style: normal;
+  color: inherit;
+  opacity: .8;
+}
+
+/* Data Hub article tables */
+#content .dh-article-table {
+  container-type: inline-size;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+#content .dh-article-table table { margin: 0; width: 100%; }
+#content .dh-article-table :is(th, td) {
+  vertical-align: top;
+  padding: .65rem .55rem;
+  font-size: 14px;
+  line-height: 1.65;
+}
+#content .dh-article-table th { background: rgb(128 148 175 / 9%); }
+@container (min-width: 640px) {
+  #content .dh-article-table :is(th,td) {
+    min-width: 4.25rem !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  #content .dh-article-table :is(code,a) {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    font-size: inherit;
+  }
+  #content .dh-article-table code { font-size: 12px; }
+}

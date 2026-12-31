@@ -1,45 +1,109 @@
 ---
-title: "为 AI Agent 接入 Home Depot、Lowe’s 商品与评论数据"
-description: "八爪鱼 Data Hub（AI 原生数据平台）提供 4 款 Home Depot 与 Lowe’s Data App，支持豆包工作、千问办公、WorkBuddy、Claude Code、Codex、Cursor 等主流 Agent 一键接入，覆盖跨平台商品搜索与详情采集。本文包含能力速览、美国站无线电钻实战（54 条数据，费用 0.189 元）及常见问题。"
+title: "Home Depot、Lowe’s 商品与评论数据：AI Agent 接入指南"
 sidebarTitle: "Home Depot & Lowe's"
+og:description: "给 AI Agent 接入八爪鱼 Data Hub 的 4 款 Home Depot 与 Lowe’s Data App，批量获取两平台商品列表、官方型号、原价/折后价、评分与评论数。含无线电钻 54 条实测样例（0.189 元）。"
+keywords: ["Home Depot 爬虫", "Lowe's 爬虫", "Home Depot 商品抓取", "北美建材电商采集", "Lowe's 商品数据", "五金工具比价 API", "八爪鱼 Data Hub"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+想让 AI Agent 同时查清北美两大家居建材商超 Home Depot 和 Lowe’s 的同款报价、套装配置、评分和评论热度，不需要自己写脚本，也不用跨网站手动抄型号。给 Agent 接上 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，调用 4 款现成的 <strong>Data App</strong>——提前封装好两家商超搜索页和详情页解析规则的数据接口——就能一次拿齐两端的商品与价格明细。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Home Depot 与 Lowe’s 的商品列表、商品详情与买家评论数据，按实际成功获取的数据条数以人民币透明计费（任务失败不计费）。
+这 4 款 Data App 覆盖 Home Depot 与 Lowe’s 的关键词商品搜索与商品详情（包含型号、原价/折后价、评分与评论总数），按实际获取条数以人民币透明计费（查询失败不扣费）。下文先介绍它们覆盖哪些数据与字段，再讲北美商超比价和选品怎么组合使用，最后以无线电钻 54 条实测样例（0.189 元）展示真实返回与试查指令。
 
-本文先介绍 **4 款 Home Depot 与 Lowe’s Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以美国站无线电钻为例，演示一次完整的跨平台竞品调研（共获取 48 条商品列表与 6 款商品详情，合计 54 条，总费用 **0.189 元**），附可直接复制的提示词、原始数据样本与分析结论。
+![Data Hub 的 Home Depot 与 Lowe’s Data App：关键词搜索与商品详情](/assets/datahub/cases/home-depot-lowes/01.jpg)
 
-![Data Hub 的 Home Depot 应用：关键词搜索与商品详情](/assets/datahub/cases/home-depot-lowes/01.jpg)
+*图：八爪鱼 Data Hub 中的 Home Depot 与 Lowe’s Data App，Agent 可按跨平台比价需求自动调用*
 
-*图：八爪鱼 Data Hub 中的 Home Depot 与 Lowe’s Data App，支持由 Agent 按跨平台比价任务自动调用。*
+## 一、能查到哪些 Home Depot 与 Lowe’s 商品数据
 
-## 一、Home Depot 与 Lowe’s 能力速览
+八爪鱼 Data Hub 为 Home Depot 和 Lowe’s 提供了 <strong>4 款免登录 Data App</strong>，两家商超各配齐<strong>关键词商品搜索</strong>与<strong>商品详情</strong>两项核心能力（返回均包含售价、官方型号、商品评分与评论总数；如需深度拉取北美商超完整买家评论正文，可配合 Target & BestBuy Data App 使用）。支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 接入，也支持 MCP、API 与网页端直接调用。
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| 采集内容 | Home Depot / Lowe’s 关键词商品列表、商品详情（含型号、品牌、原价/折后价） |
-| 支持渠道 | 美国 Home Depot 与 Lowe’s 公开商品页面 |
-| 可用应用 | 共 4 款 Data App（两平台各含列表搜索与商品详情） |
-| 批量能力 | 支持按商品编号（SPU）清单批量查询详情，与搜索列表自动对齐 |
-| 接入方式 | AI Agent（MCP）、API、SDK、网页端 |
-| 本篇实测规模 | 48 条商品列表、6 款商品详情（共 54 条） |
-| 本篇实测费用 | **0.189 元** |
+### 4 款 Home Depot 与 Lowe’s Data App 概览
 
-### 4 款 Data App 能力矩阵
+<div className="dh-article-table">
 
-| 场景分类 | Data App 名称 | 适用渠道 | 输入对象 | 核心返回字段 |
-| --- | --- | --- | --- | --- |
-| 商品搜索 | [Home Depot 关键词搜索商品采集](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search) | Home Depot | 类目路径、关键词、期望条数 | 商品标题、价格、SPU 编号、评分 |
-| 商品详情 | [Home Depot 商品详情](https://www.bazhuayu.com/apps/mona_kk/homedepot-product-detail) | Home Depot | SPU 编号清单 | 商品标题、型号、品牌名称、当前价格、原价 |
-| 商品搜索 | [Lowe's 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords) | Lowe’s | 关键词、期望条数 | 商品标题、SPU 编号、品牌名称、型号编号 |
-| 商品详情 | [Lowe's 商品详情](https://www.bazhuayu.com/apps/mona_kk/lowes-product-detail) | Lowe’s | SPU 编号清单 | 商品标题、型号、价格、折后价格、品牌名称 |
+| 能力分类 | Data App 名称 | 适用渠道 | 输入对象 | 核心返回字段 |
+| :--- | :--- | :--- | :--- | :--- |
+| 商品搜索 | [Home Depot 关键词搜索商品采集](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search) | Home Depot 美国站 | 类目路径、关键词、期望条数 | 商品编号（SPU/SKU）、标题、售价、评分、评论数、类目路径、商品链接 |
+| 商品详情 | [Home Depot 商品详情](https://www.bazhuayu.com/apps/mona_kk/homedepot-product-detail) | Home Depot 美国站 | SPU 编号清单 | 商品标题、官方型号、品牌、当前售价、原价、套装与包装说明 |
+| 商品搜索 | [Lowe's 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords) | Lowe’s 美国站 | 关键词、期望条数 | 商品编号（SPU/SKU）、品牌、官方型号、标题、评分、评论数、商品链接 |
+| 商品详情 | [Lowe's 商品详情](https://www.bazhuayu.com/apps/mona_kk/lowes-product-detail) | Lowe’s 美国站 | SPU 编号清单 | 商品标题、官方型号、品牌、价格、折后价、条形码、营销卖点与可购状态 |
 
-## 二、Data App 选用指南
+</div>
 
-1. **同平台搜索 + 详情对齐**：两个平台各自使用独立的 `SPU 编号` 体系。Agent 会先分别调用两家的搜索 Data App 拿到候选清单，再各自传入对应的详情 Data App，最后按**具体型号（如 `DCD793D1`、`3601-21P`）**跨平台对齐价格与包装配置。
+## 二、适用业务场景与 Data App 组合
 
-<Accordion title={"查看 Home Depot 与 Lowe’s 商品详情 JSON 返回示例"}>
+Home Depot 和 Lowe’s 各自使用独立的 SPU 编号体系，但商品详情都会返回品牌和官方型号（例如 `DCD793D1`、`3601-21P`），让 Agent 按“官方型号”把两边对齐起来，就能直接解决三类北美渠道业务问题：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 怎么组合 Data App | 核心看什么 |
+| :--- | :--- | :--- |
+| <strong>北美促销季同款跨渠道比价与报价对标</strong> | 并行调用 [Home Depot 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search) / [Lowe’s 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords) → 各自传 SPU 给 [Home Depot 商品详情](https://www.bazhuayu.com/apps/mona_kk/homedepot-product-detail) / [Lowe’s 商品详情](https://www.bazhuayu.com/apps/mona_kk/lowes-product-detail) | 按官方型号对齐两平台的原价、折后价与促销力度 → <strong>[查看 Home Depot 与 Lowe’s 比价实战方法](/zh/insights/power-tool-pricing)</strong> |
+| <strong>拆算电动工具“裸机 vs 含电池套装”价差</strong> | 锁定同系列型号（如裸机款与单/双电套装）查 [Home Depot 商品详情](https://www.bazhuayu.com/apps/mona_kk/homedepot-product-detail) / [Lowe’s 商品详情](https://www.bazhuayu.com/apps/mona_kk/lowes-product-detail) | 核对包装内是否含电池、充电器和工具包，给采购询价提供拆件定价锚点 |
+| <strong>摸清北美建材类目主力品牌与价格带</strong> | 两平台同步调用 [Home Depot 关键词搜索](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search) + [Lowe’s 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords) 搜同一品类词（如 `cordless drill`） | 对比两大渠道的热门品牌分布、价格档位、评分与评论热度 |
+
+</div>
+
+### 查 Home Depot 与 Lowe’s 时的 2 个避坑提醒
+
+- <strong>跨平台对齐一定认准官方型号，不要靠 SPU 编号</strong>：两家商超的 SPU 编号互不通用，先各自查详情拿全 `model_number` / `model_id`，再按“品牌 + 型号”合并比价。
+- <strong>比价前必须区分裸机（Tool Only）和套装（Kit）</strong>：五金电动工具常用裸机做低价引流，看详情里的标题和包装配置字段把裸机和带电池套装分开比较，报价才不会算偏。
+
+## 三、Home Depot 与 Lowe’s 实测样例：双平台商品与详情返回
+
+以美国站无线电钻（`cordless drill`）为例，我们用 Codex 并行调用 4 款 Data App 做了一次小规模测试：两平台各取 24 条商品列表（共 48 条），再分别选 3 款代表电钻查商品详情（共 6 款），合计 <strong>54 条</strong>数据，总费用仅 <strong>0.189 元</strong>。
+
+<div className="dh-article-table">
+
+| 调用的 Data App | 查询范围 | 实际返回 | 单次耗时 | 费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Home Depot 关键词搜索商品采集](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search) | 搜索 `cordless drill`（期望 15 条） | 24 条 | 约 1.9 分钟 | 0.021 元 |
+| [Lowe's 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords) | 搜索 `cordless drill`（期望 15 条） | 24 条 | 约 0.6 分钟 | 0.061 元 |
+| [Home Depot 商品详情](https://www.bazhuayu.com/apps/mona_kk/homedepot-product-detail) | 批量获取 3 款入门套装详情 | 3 条 | 约 2.0 分钟 | 0.061 元 |
+| [Lowe's 商品详情](https://www.bazhuayu.com/apps/mona_kk/lowes-product-detail) | 获取入门套装及 XR 套装、裸机详情 | 3 条 | 约 0.8 分钟 | 0.046 元 |
+| <strong>合计</strong> | <strong>4 款 Data App 并行/串联</strong> | <strong>54 条</strong> | <strong>单次均在 0.6–2.0 分钟内</strong> | <strong>0.189 元</strong> |
+
+</div>
+
+### 1. Home Depot 商品列表与详情代表样例（展示原价与折后促销价）
+
+<div className="dh-article-table">
+
+| 型号 (`model_number`) | 品牌 (`brand_name`) | 商品标题 (`product_title`) | 当前售价 (`price`) | 原价 (`original_price`) |
+| :--- | :--- | :--- | :---: | :---: |
+| `3601-21P` | Milwaukee | M18 18V Lithium-Ion Brushless Cordless 1/2 in. Compact Drill/Driver Kit… | 99.00 美元 | 199.00 美元 |
+| `PCL206K1` | RYOBI | ONE+ 18V Cordless 1/2 in. Drill/Driver Kit with Battery & Charger… | 59.00 美元 | 89.00 美元 |
+| `DCD794D1` | DEWALT | Atomic 20V Lithium-Ion Cordless Compact 1/2 in. Drill/Driver Kit… | 99.00 美元 | 179.00 美元 |
+
+</div>
+
+### 2. Lowe’s 商品列表代表样例（节选 3 条，带评分与评论数）
+
+<div className="dh-article-table">
+
+| SKU 编号 (`sku_id`) | 品牌 (`brand_name`) | 型号 (`model_id`) | 商品标题 (`product_title`) | 评分 (`rating_score`) | 评论数 (`review_count`) |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `5014148635` | DEWALT | `DCD793D1` | 20-volt Max 1/2-in Keyless Brushless Cordless Drill 1-Battery Kit… | 4.7 | 855 |
+| `5018700285` | CRAFTSMAN | `CMCD702D1` | V20 20-volt 1/2-in Keyless Cordless Drill 1-Battery and Charger… | 4.6 | 122 |
+| `5017304071` | GardenJoy | `FH-6912S-1L` | 12V 3/8-Inch Keyless Chuck Cordless Drill (Batteries and Charger)… | 5.0 | 4 |
+
+</div>
+
+### 3. Lowe’s 商品详情代表样例（3 条，直观对照同系列套装与裸机价差）
+
+<div className="dh-article-table">
+
+| 型号 (`model_id`) | 品牌 (`brand_name`) | 商品标题 (`product_title`) | 折后价 (`discount_price`) | 条形码 (`barcode`) |
+| :--- | :--- | :--- | :---: | :--- |
+| `DCD793D1` | DEWALT | DEWALT 20-volt Max 1/2-in Keyless Brushless Cordless Drill Kit… | 99.00 美元 | `885911904919` |
+| `DCD1007WW1` | DEWALT | DEWALT XR 1/2-in 20-volt max Variable Speed Brushless Hammer Drill（套装） | 269.00 美元 | `885911962940` |
+| `DCD1007B` | DEWALT | DEWALT XR 1/2-in 20-volt max Variable Speed Brushless Hammer Drill（裸机） | 249.00 美元 | `885911802871` |
+
+</div>
+
+通过这两组详情样本，可以直接看出 `DEWALT DCD1007` 套装（269 美元）与裸机（249 美元）的 20 美元价差，以及 Home Depot 入门套装集中在 59 美元和 99 美元两档。
+
+<Accordion title={"查看 Home Depot 与 Lowe’s 详情 JSON 返回示例及完整字段"}>
 
 
 ```json
@@ -61,110 +125,43 @@ sidebarTitle: "Home Depot & Lowe's"
 }
 ```
 
+*说明：两平台搜索列表均返回 21 个字段（另含类目路径、商品链接、SPU 编号与评分评论数）；Lowe’s 商品详情完整返回 47 个字段（另含营销卖点、内包装规格、限购数量与可购买状态）。*
+
 
 </Accordion>
 
-## 三、实战演示：北美建材跨平台竞品调研
+## 四、Home Depot 与 Lowe’s 数据接入与收费常见问题
 
-本节以**美国站无线电钻**为例，以下演示以 **Codex** 接入 Data Hub 执行，商品价格单位为美元，调用费用以人民币结算。
+**1. 跨平台查 Home Depot 和 Lowe’s 费用高吗？**
 
-### 跨平台列表与详情对比
+按实际成功返回的条数以人民币透明计费，查询失败不扣费。上面完成两平台 48 条列表 + 6 款详情（共 54 条数据），总共只花了 <strong>0.189 元</strong>。
 
-无线电钻产品线负责人需要摸清两个渠道的基础套装价位，以及同系列锤钻裸机与套装的价差结构，为产品组合调整、采购询价与上架文案提供依据。
+**2. 两个平台的编号体系不同，怎么对齐同款商品？**
 
-**可直接复用的提示词：**
+各自用平台自己的 SPU 编号拉取详情后，两家都会返回品牌名和厂商官方型号（如 `DCD793D1`）或条形码，让 Agent 按“品牌 + 型号”对齐就能实现同款跨平台比价。
+
+**3. 这组 Data App 能拉取完整的买家文字评论吗？**
+
+这 4 款 Data App 重点覆盖两平台的商品搜索、型号详情、促销价、商品评分与评论数量；如果业务需要分析北美商超的完整买家文字差评，可以同步调用 [Target & BestBuy 评论 Data App](/zh/datahub/cases/ecommerce/target-bestbuy)。
+
+**4. 支持哪些 AI Agent 接入？**
+
+豆包工作、千问办公、WorkBuddy 可通过内置连接器直接接入，Claude Code、Codex、Cursor、Kimi Work、OpenClaw 等支持 MCP 的 Agent 也能配置使用，免登录即可查数。
+
+## 五、接入 AI Agent，试查北美家居商超商品报价
+
+打开 [Home Depot 关键词搜索商品采集](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search) 或 [Lowe's 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords) 可在网页端直接体验；按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 接好你的 AI Agent 后，复制下面这条指令先试查一个工具或家居品类：
 
 <div className="agent-prompt">
 
 ```text
-连接 Data Hub，帮我做一次 Home Depot、Lowe’s 跨平台竞品调研，以美国渠道无线电钻为例。搜索 cordless drill，各获取 15 条候选，再选择基础套装及 DEWALT DCD1007 同系列裸机、套装查看详情。按型号、用途和包装内容建立比较，整理价格与配置差异，说明调整产品组合时需要核对什么，以及采购询价和商品页说明可以怎样使用这些结果。
+请用八爪鱼 Data Hub 的 Home Depot 和 Lowe’s Data App，帮我试查「<换成你的英文品类词，如 pressure washer>」：
+1. 在两个平台各搜索前 10 条商品，列出品牌、型号、标题、售价、评分和评论数；
+2. 挑选 2–3 款代表商品查详情，区分裸机与套装配置，对比两家商超的原价和折后价差异。
 ```
 
 </div>
 
+查完核对官方型号和原价/折后价即可确认效果。如果你想看如何把两家商超几十款同型号电钻套装做成完整的报价对标表，可以继续阅读配套实战指南 → <strong>[Home Depot 和 Lowe’s 怎么比价？用 AI Agent 对标同款报价](/zh/insights/power-tool-pricing)</strong>。
 
-**调用路径与费用统计：** Codex 分别从两平台取得 48 条候选列表，再筛选 6 款代表商品补齐详情，共 54 条记录，合计 **0.189 元**。
-
-| 调用 Data App | 执行操作 | 实际返回 | 结算费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [Home Depot 关键词搜索商品采集](https://www.bazhuayu.com/apps/mona_kk/homedepot-keyword-search) | 搜索 `cordless drill`（期望 15 条） | 24 条 | 0.021 元 | 约 1.9 分钟 |
-| [Lowe's 关键词采集](https://www.bazhuayu.com/apps/mona_kk/lowes-keywords) | 搜索 `cordless drill`（期望 15 条） | 24 条 | 0.061 元 | 约 0.6 分钟 |
-| [Home Depot 商品详情](https://www.bazhuayu.com/apps/mona_kk/homedepot-product-detail) | 批量获取 3 款入门套装详情 | 3 条 | 0.061 元 | 约 2.0 分钟 |
-| [Lowe's 商品详情](https://www.bazhuayu.com/apps/mona_kk/lowes-product-detail) | 获取基础套装及 XR 套装、裸机详情 | 3 条 | 0.046 元 | 约 0.8 分钟 |
-
-**Home Depot 商品列表原始数据样本（前 3 条，共返回 24 条）：**
-
-| SKU编号 (`sku_id`) | 商品标题 (`product_title`) | 价格 (`price`) | 评分 (`rating_score`) | 评论数 (`review_count`) | 类目名称 (`category_name`) | 商品链接 (`product_url`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1016554656 | (2-Pack) MICROTECH Electric Precision Screwdriver Kit w/ 50pc Bit Set,… | 69.94 | 4.6726 | 113 | Electric Screwdrivers | https://www.homedepot.com/p/RYOBI-2-Pack-MI… |
-| 1016118424 | M18 FUEL SURGE 18V Lithium-Ion Brushless Cordless 1/4 in. Hex Impact Dr… | 299 | 4.7642 | 1552 | Impact Drivers | https://www.homedepot.com/p/Milwaukee-M18-F… |
-| 1016202731 | M12 12V Li-Ion Cordless 1/4 in. Hex Screwdriver Kit & SHOCKWAVE Impact… | 75 | 4.7293 | 410 | Screw Guns | https://www.homedepot.com/p/Milwaukee-M12-1… |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 21 个字段，另含 规范链接 (`canonical_url`)、类目ID (`category_id`)、类目层级 (`category_level`)、类目路径 (`category_path`)、类目链接 (`category_url`)、搜索词 (`keyword`)、来源日期 (`source_date`)、SPU编号 (`spu_id`) 等核心返回字段。*
-
-**Lowe's 商品列表原始数据样本（前 3 条，共返回 24 条）：**
-
-| SKU编号 (`sku_id`) | 品牌名 (`brand_name`) | 型号ID (`model_id`) | 商品标题 (`product_title`) | 评分 (`rating_score`) | 评论数 (`review_count`) | 类目名称 (`category_name`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 5014148635 | DEWALT | DCD793D1 | 20-volt Max 1/2-in Keyless Brushless Cordless Drill 1 -Battery and Char… | 4.7 | 855 | C100010 |
-| 5018700285 | CRAFTSMAN | CMCD702D1 | V20 20-volt 1/2-in Keyless Cordless Drill 1 -Battery and Charger Includ… | 4.6 | 122 | C100010 |
-| 5017304071 | GardenJoy | FH-6912S-1L | 12V 3/8-Inch Keyless Chuck Cordless Drill (Batteries and Charger includ… | 5.0 | 4 | C100010 |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 21 个字段，另含 类目ID (`category_id`)、商品编号 (`item_number`)、搜索词 (`keyword`)、商品链接 (`product_url`)、SPU编号 (`spu_id`)、供应商号 (`vendor_number`) 等核心返回字段。*
-
-**Home Depot 商品详情原始数据样本（3 条）：**
-
-| 品牌名 (`brand_name`) | 类目名称 (`category_name`) | 折后价 (`discount_price`) | 币种 (`currency_code`) | 可购买标识 (`buyable_flag`) | 节能认证 (`energy_star_flag`) | 条形码 (`barcode`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| DEWALT | C100010 | 99 | $ | `false` | `false` | 885911904919 |
-| DEWALT | CORDLESS_HAMMER_DRILLS | 269 | $ | `false` | `false` | 885911962940 |
-| DEWALT | CORDLESS_HAMMER_DRILLS | 249 | $ | `false` | `false` | 885911802871 |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 47 个字段，另含 品牌ID (`brand_id`)、类目ID (`category_id`)、内包装码 (`inner_pack_code`)、内包装说明 (`inner_pack_description`)、内包装数量 (`inner_pack_quantity`)、商品编号 (`item_number`)、旧版描述 (`legacy_description`)、营销卖点 (`marketing_bullets`)、限购数量 (`max_purchase_quantity`)、型号ID (`model_id`) 等核心返回字段。*
-
-**跨平台产品组合对比与落地建议：**
-- **入门套装价位集中**：4 款含电池与充电器的入门套装样本报价集中在 **59 美元**与 **99 美元**两档，可直接作为基础套装定价锚点。
-- **裸机与套装价差清晰**：以 `DEWALT DCD1007` 为例，裸机报价 **249 美元**、套装报价 **269 美元**，页面价差 **20 美元**，采购可据此分别向供应商询问机身、电池与充电器的分拆报价。
-- **上架说明规范**：商品页需明确标注是否含电池与充电器、适配哪一电池平台，并将基础钻孔与锤钻用途区分清楚。
-
-![4款含电池和充电器的入门套装价格，单位美元](/assets/datahub/cases/home-depot-lowes/03.png)
-
-*图：4 款含电池与充电器的入门电钻套装价格对比（单位：美元）。*
-
-![DEWALT DCD1007裸机与套装的价格、配件及配置评审用途](/assets/datahub/cases/home-depot-lowes/04.png)
-
-*图：DEWALT DCD1007 裸机与套装价格、配件及配置评审用途。*
-
-## 四、常见问题
-
-**1. 八爪鱼 Data Hub 支持哪些 AI Agent 接入？**
-
-支持主流国内外 Agent 工具通过连接器一键接入，包括**豆包工作、千问办公、WorkBuddy、Kimi Work、Trae Work**，以及 **Claude Code、Claude Desktop、Codex、Cursor、OpenClaw** 等。
-
-**2. 跨平台采集 Home Depot 和 Lowe’s 数据费用高吗？**
-
-按实际获取的数据条数以人民币计费（任务失败不计费）。本实战完成两平台共 48 条列表与 6 款详情采集，总费用仅 **0.189 元**。
-
-**3. 两个平台的商品型号和编号怎么对齐？**
-
-两个平台使用各自的 SPU 编号查询详情，但详情结果都会返回品牌与官方型号（如 `DCD793D1`），Agent 可自动按品牌+型号完成跨渠道价格与配置对齐。
-
-**4. 为什么一定要区分布局“裸机”和“含电池套装”？**
-
-电动工具常以裸机低价引流、套装溢价成交。通过详情 Data App 核对包装配置后再比价，能避免采购询价与定价锚点出现口径偏差。
-
-## 五、开始使用
-
-1. **直接体验应用**：点击上方能力矩阵中的任意 Home Depot 或 Lowe’s Data App 名称，即可在网页端试用或查看 API/MCP 参数。
-2. **接入你的 AI Agent**：只需几分钟按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)完成连接与授权，即可将上文的提示词发给 WorkBuddy、Codex、Claude Code 或千问办公，自动化完成北美建材渠道竞品对标。
-3. **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [Target & BestBuy 数据能力](/zh/datahub/cases/ecommerce/target-bestbuy)、[亚马逊（Amazon）数据能力](/zh/datahub/cases/ecommerce/amazon)、[eBay 数据能力](/zh/datahub/cases/ecommerce/ebay)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 批量比价 Home Depot 与 Lowe's 商品与促销？239 条实测](/zh/insights/power-tool-pricing)
-
-- [为 AI Agent 接入 eBay 商品、评论与店铺反馈数据](/zh/datahub/cases/ecommerce/ebay)
-
-- [为 AI Agent 接入速卖通跨站点商品列表数据](/zh/datahub/cases/ecommerce/aliexpress)
-
-- [电商运营 · Data Hub 实战案例目录](/zh/datahub/cases/ecommerce)
+做北美零售与跨境电商调研，也可延伸查看 [Target & BestBuy 数据能力](/zh/datahub/cases/ecommerce/target-bestbuy)、[亚马逊数据能力](/zh/datahub/cases/ecommerce/amazon) 和 [eBay 数据能力](/zh/datahub/cases/ecommerce/ebay)。

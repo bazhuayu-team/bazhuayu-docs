@@ -1,214 +1,162 @@
 ---
-title: "为 AI Agent 接入 eBay 商品、评论与店铺反馈数据"
-description: "本文围绕 eBay 数据接入提供两部分内容：一是 3 款 eBay Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认批量上限与商品/卖家关联字段；二是 eBay 竞品对标与买家反馈研究实测（以美国站扫地机器人为例）（共获取 6 条详情、26 条商品评论与 25。"
+title: "eBay 商品、评论与店铺反馈数据：AI Agent 接入指南"
 sidebarTitle: "eBay"
+og:description: "给 AI Agent 接入八爪鱼 Data Hub 的 3 款 eBay Data App，批量获取带站点后缀的商品属性、标价、买家评论与卖家店铺反馈。含扫地机器人 57 条实测样例（0.119 元）与试查指令。"
+keywords: ["eBay 爬虫", "eBay 商品抓取", "eBay 评论导出", "eBay 店铺评价采集", "eBay 价格监控 API", "跨境电商控价", "八爪鱼 Data Hub"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+想让 AI Agent 批量核对 eBay 上多家卖家的商品标价、成色配置、买家评论和店铺服务反馈，不需要自己写脚本，也不用登录海外买家账号。给 Agent 接上 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，调用 3 款现成的 eBay <strong>Data App</strong>——把商品页属性、商品评和店铺评接口都提前封装好的即用工具——传入商品编号或店铺名就能直接拉回整齐表格。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 eBay 公开站点的商品详情、商品评论与店铺反馈数据，按各应用调用与返回规则以人民币透明计费。
+这 3 款 Data App 覆盖美国、英国、德国等主流站点，按调用和实际返回条数以人民币透明计费。下文先介绍它们覆盖哪些数据与字段，再说明多卖家巡检与竞品对标怎么组合调用，最后以美国站扫地机器人 57 条实测样例（0.119 元）展示返回效果并附可复制的试查指令。
 
-本文先介绍 **3 款 eBay Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以美国站扫地机器人为例，演示一次完整的竞品对标与反馈研究（共获取 6 条详情、26 条商品评论与 25 条店铺反馈，合计 57 条，总费用 **0.119 元**），附可直接复制的提示词、原始数据样本与分析结论。
-
-![Data Hub 的 eBay 应用：商品详情、商品评论和店铺评论](/assets/datahub/cases/ebay/01.jpg)
+![Data Hub 的 eBay Data App：商品详情、商品评论和店铺评论](/assets/datahub/cases/ebay/01.jpg)
 
 *图：八爪鱼 Data Hub 中的 eBay Data App 列表*
 
-## 一、eBay 数据能力速览
+## 一、能查到哪些 eBay 商品与店铺数据
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| **采集内容** | eBay 商品详情、商品评论、店铺反馈 |
-| **支持站点/范围** | 美国站（US）等带站点后缀的 eBay 公开商品与店铺 |
-| **可用应用** | 3 款官方 Data App（覆盖商品属性、买家评价与店铺服务反馈） |
-| **批量能力** | 商品详情支持单次提交 1—200 项商品编号清单；商品评论支持 1—100 条；店铺反馈按每 25 条一批返回 |
-| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
-| **本篇实测规模** | 6 条商品详情 + 26 条商品评论 + 25 条店铺反馈（共 57 条记录） |
-| **本篇实测费用** | 0.119 元（含 4 次无返回调用的 0.004 元启动费） |
+八爪鱼 Data Hub 为 eBay 提供了 <strong>3 款免登录 Data App</strong>，按数据类型覆盖<strong>商品详情与属性、商品评论、店铺反馈</strong>三大能力，适合手头已有目标商品编号或重点卖家清单的深度监测。支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 接入，也支持 MCP、API 与网页端直接调用。
 
-### 3 款 Data App 能力矩阵
+### 3 款 eBay Data App 概览
 
-| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
-| --- | --- | --- | --- | --- |
-| **商品详情** | [eBay 商品详情](https://www.bazhuayu.com/apps/rookieyao/ebay-product-detail) | eBay 公开站点（带站点后缀） | 商品编号清单，单次 1—200 项（如 `147036884130-US`） | 商品 SKU、商品标题、价格文本、卖家名称、商品属性 |
-| **商品评论** | [eBay 商品评论](https://www.bazhuayu.com/apps/rookieyao/ebay-product-comment) | eBay 公开站点（带站点后缀） | 商品编号及站点 + 期望条数（1—100 条）+ 排序 | 评论编号、评分、评论正文、实际交易商品编号、卖家名称 |
-| **店铺反馈** | [eBay 店铺评论](https://www.bazhuayu.com/apps/rookieyao/ebay-shop-comment) | eBay 公开店铺 | 店铺名称 + 期望条数（每 25 条一批）+ 排序 | 店铺编号、评论编号、评论标题、评论正文、原始时间描述 |
+<div className="dh-article-table">
 
-## 二、Data App 选用指南
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
+| :--- | :--- | :--- | :--- | :--- |
+| 商品详情 | [eBay 商品详情](https://www.bazhuayu.com/apps/rookieyao/ebay-product-detail) | 美/英/德等公开站点（带站点后缀） | 商品编号清单，单次 1–200 项（如 `147036884130-US`） | 商品 SKU、标题、标价文本、评分、卖家名称与好评率、结构化商品属性（成色/品牌/规格） |
+| 商品评论 | [eBay 商品评论](https://www.bazhuayu.com/apps/rookieyao/ebay-product-comment) | 美/英/德等公开站点（带站点后缀） | 商品编号及站点 + 期望条数（1–100 条）+ 排序 | 评论编号、星级、评论正文、发布时间、已购认证、实际交易商品编号、卖家名称 |
+| 店铺反馈 | [eBay 店铺评论](https://www.bazhuayu.com/apps/rookieyao/ebay-shop-comment) | eBay 公开卖家店铺 | 店铺名称 + 期望条数（每 25 条一批）+ 排序 | 店铺编号、评论编号、交易商品标题与价格、反馈正文、原始时间描述 |
 
-把业务目标和本品、竞品清单告诉 Agent，它会自动串联以下 3 款 Data App：
+</div>
 
-1. **批量拉取竞品配置与报价条件**：使用 **eBay 商品详情**，一次性传入本品与多款竞品的带站点商品编号，提取标价、卖家名称与结构化 `商品属性`（如电池容量、品牌、成色等）。
-2. **补充真实买家口碑与履约体验**：分别调用 **eBay 商品评论** 与 **eBay 店铺评论**。注意 eBay 上部分单品可能暂无评论或特定店铺近期反馈较少，Agent 会保留实际交易商品编号与卖家对应关系，区分新品与翻新机反馈，避免混为一谈。
+## 二、适用业务场景与 Data App 组合
 
-<Accordion title={"查看 eBay 商品详情 JSON 返回示例"}>
+在 eBay 上，同一款产品经常由多个卖家同时挂售，而且混杂全新、官翻与拆件套装。按业务问题把三款 Data App 搭配起来用，能迅速把价格、产品质量和卖家履约拆清楚：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 怎么组合 Data App | 核心看什么 |
+| :--- | :--- | :--- |
+| <strong>多卖家渠道控价与异常低价巡检</strong> | 批量将监控列表的商品编号交给 [eBay 商品详情](https://www.bazhuayu.com/apps/rookieyao/ebay-product-detail)（一次最多 200 条） | 核对各卖家标价、成色（New vs Refurbished）、套装配置与卖家好评率 → <strong>[查看 eBay 多卖家乱价巡检实战方法](/zh/insights/ebay-price-monitoring)</strong> |
+| <strong>对比本品与竞品的真实使用口碑</strong> | [eBay 商品详情](https://www.bazhuayu.com/apps/rookieyao/ebay-product-detail) + [eBay 商品评论](https://www.bazhuayu.com/apps/rookieyao/ebay-product-comment) | 先核清参数和成色，再看已购买家的真实使用体验，避免把翻新机吐槽混进新品口碑 |
+| <strong>评估头部大店的发货履约与服务短板</strong> | 从详情提取 `seller_name` 交给 [eBay 店铺评论](https://www.bazhuayu.com/apps/rookieyao/ebay-shop-comment) | 查看大店近期交易的发货速度、包装与售后反馈，找准竞品大店的履约软肋 |
+
+</div>
+
+### 查 eBay 时的 2 个避坑提醒
+
+- <strong>商品编号记得带上站点后缀</strong>：eBay 不同国家站币种与库存独立，输入编号时加上 `-US`、`-UK`、`-DE` 等站点后缀（如 `147036884130-US`），返回的标价和站点信息才会准确。
+- <strong>把“产品反馈”和“卖家履约”分开看</strong>：部分单品评论区可能暂无新评，但卖家店铺里有很多带交易商品标题和价格的履约评价；两款评论 Data App 搭配查，信息最完整。
+
+## 三、eBay 实测样例：商品详情、买家评价与店铺反馈返回
+
+以美国站带自动清洁基站的扫地机器人为例，我们用 Codex 串联 3 款 Data App 测试了一组本品与竞品清单：批量拉取 6 条商品详情，查询 5 组商品评论（返回 26 条，其中 2 组暂无评论）和 3 家店铺反馈（返回 25 条，其中 2 家近期无返回），共拿到 <strong>57 条</strong>有效数据，总费用 <strong>0.119 元</strong>（含 4 次无返回调用的 0.004 元启动费）。
+
+<div className="dh-article-table">
+
+| 调用的 Data App | 查询范围 | 实际返回 | 单次耗时 | 费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [eBay 商品详情](https://www.bazhuayu.com/apps/rookieyao/ebay-product-detail) | 批量获取 6 条扫地机器人详情 | 6 条 | 约 5.1 分钟 | 0.061 元 |
+| [eBay 商品评论](https://www.bazhuayu.com/apps/rookieyao/ebay-product-comment) | 5 组商品各期望 30 条（按最新排序） | 26 条（2 组无评） | 约 0.5–8.0 分钟 | 0.045 元 |
+| [eBay 店铺评论](https://www.bazhuayu.com/apps/rookieyao/ebay-shop-comment) | 3 家店铺各期望 25 条（按最新排序） | 25 条（2 家无返） | 约 1.0–4.3 分钟 | 0.013 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 串联</strong> | <strong>57 条有效记录</strong> | <strong>并行整体约 9.8 分钟</strong> | <strong>0.119 元</strong> |
+
+</div>
+
+### 1. 商品详情代表样例（节选 3 条，展示标价、卖家与好评率）
+
+<div className="dh-article-table">
+
+| SKU 编号 (`sku_id`) | 商品标题 (`product_title`) | 标价 (`price_text`) | 评分 (`rating_score_text`) | 卖家名称 (`seller_name`) | 卖家好评率 (`seller_positive_feedback_text`) |
+| :--- | :--- | :---: | :---: | :--- | :---: |
+| `147036884130-US` | roborock Qrevo S Robot Vacuum and Mop, Self-Drying… | 900.00 美元 | 4.8 | 24SevenDeals | 100% positive |
+| `146638894018-US` | Anker Eufy X10 Pro Omni Robot Vacuum 8000Pa Dual Mops… | 499.00 美元 | 4.8 | americanquality213 | — |
+| `335502592434-US` | dreame L10s Ultra Robot Vacuum and Mop Combo… | 437.75 美元 | 5.0 | Bookmark Deals | 99.9% positive |
+
+</div>
+
+### 2. 商品评论代表样例（节选 3 条，覆盖翻新机体验与木地板清洁原话）
+
+<div className="dh-article-table">
+
+| 评论编号 (`comment_id`) | 商品标题 (`item_title`) | 星级 (`rating_score`) | 发布日期 (`publish_time`) | 已购认证 (`is_verified_purchase`) | 评论正文原文 (`review_text`) |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `10000000330678720` | Roborock QRevo S Robot Vacuum… | 5 星 | `2026-03-13` | 是 | `refurbished but looks like new. High quality for wood floor` |
+| `10000000338412889` | Roborock QV 35A Robot Vacuum… | 5 星 | `2026-11-06` | 是 | `I was the kind of person that washed the floors on my hands and knees.…` |
+| `10000000329788407` | Roborock QRevo S Robot Vacuum… | 5 星 | `2026-02-03` | 是 | `Geeat product, looks new, works great` |
+
+</div>
+
+### 3. 店铺反馈代表样例（节选 3 条，带回交易商品成色与标价）
+
+<div className="dh-article-table">
+
+| 评论编号 (`comment_id`) | 店铺编号 (`shop_id`) | 交易标价 (`goods_price_text`) | 交易商品标题 (`review_title`) | 反馈正文 (`review_text`) |
+| :--- | :--- | :---: | :--- | :--- |
+| `2489275070023` | dreameinnovation | 299.99 美元 | 【Refurbished】DREAME Aqua10 Roller White Rob… | 订单按时送达，未出现问题 |
+| `2489262649023` | dreameinnovation | 374.99 美元 | 【Refurbished】DREAME X40 Ultra (GoVac 508) B… | 订单按时送达，未出现问题 |
+| `2489261584023` | dreameinnovation | 299.99 美元 | 【Refurbished】DREAME Aqua10 Roller Black Rob… | 订单按时送达，未出现问题 |
+
+</div>
+
+<Accordion title={"查看 eBay 详情、商品评论与店铺反馈 JSON 返回示例及完整字段"}>
 
 
 ```json
-{
-  "商品 SKU": "147036884130-US",
-  "商品标题": "roborock Qrevo S Robot Vacuum and Mop, Self-Drying, Auto Mop Washing,",
-  "价格文本": "US $900.00",
-  "卖家名称": "24SevenDeals",
-  "商品属性": {
-    "Battery Capacity": "5200mAh",
-    "Brand": "Roborock",
-    "Color": "Black",
-    "Condition": "New: A brand-new, unused, unopened, undamaged item..."
+[
+  {
+    "商品 SKU": "147036884130-US",
+    "商品标题": "roborock Qrevo S Robot Vacuum and Mop, Self-Drying, Auto Mop Washing,",
+    "价格文本": "US $900.00",
+    "卖家名称": "24SevenDeals",
+    "商品属性": {"Battery Capacity": "5200mAh", "Brand": "Roborock", "Condition": "New"}
+  },
+  {
+    "评论编号": "10000000321888860",
+    "评分": 5,
+    "评论正文": "Our dog is a shedder. This does a good job vacuuming the hair and mopping the floor.",
+    "卖家名称": "pilatespirate"
   }
-}
+]
 ```
+
+*说明：商品详情共返回 19 个字段（另含 eBay 产品 ID、结构化商品参数、商品链接与卖家信誉分）；商品评论共返回 26 个字段（另含跨站评论标记、评论标题与评价媒体）；店铺评论共返回 12 个字段（另含评论类型与商品编号）。*
 
 
 </Accordion>
 
-<Accordion title={"查看 eBay 商品评论 JSON 返回示例"}>
+## 四、eBay 数据接入与收费常见问题
 
+**1. 调用 eBay Data App 怎么收费？部分商品没评论会多扣钱吗？**
 
-```json
-{
-  "评论编号": "10000000321888860",
-  "评分": 5,
-  "评论正文": "Our dog is a shedder. This does a good job vacuuming the hair and mopping the floor.",
-  "商品编号": "176633514691",
-  "卖家名称": "pilatespirate"
-}
-```
+费用由极低的调用启动费与实际返回记录费组成。像上面 6 条详情 + 26 条商品评 + 25 条店铺反馈总共只花了 <strong>0.119 元</strong>；遇到个别暂无评论的商品，仅收 0.001 元启动费，不收记录费。
 
+**2. 为什么商品编号要带 `-US` 站点后缀？**
 
-</Accordion>
+eBay 的美国、英国、德国等站点相互独立，加上站点后缀（如 `147036884130-US`）可以精准锁定目标国家站和币种，避免串站或抓错货币单位。
 
-<Accordion title={"查看 eBay 店铺评论 JSON 返回示例"}>
+**3. 这组 Data App 支持按关键词搜商品列表吗？**
 
+目前 3 款 eBay Data App 聚焦于<strong>已知商品编号或店铺名的深度查价、查属性与查口碑</strong>，非常适合渠道控价、大店巡检和定向竞品跟踪；把团队日常监控的 eBay 链接或商品编号批量交给 Agent 即可直接跑。
 
-```json
-{
-  "店铺编号": "dreameinnovation",
-  "评论编号": "2489275070023",
-  "评论标题": "【Refurbished】DREAME Aqua10 Roller White Robot Vacuum 30kPa AquaRoll Mop（编号：358628831122）",
-  "评论正文": "订单按时送达，未出现问题",
-  "原始时间描述": "过去 1 个月"
-}
-```
+**4. 支持哪些 AI Agent 接入？**
 
+豆包工作、千问办公、WorkBuddy 可通过内置连接器直接接入，Claude Code、Codex、Cursor、Kimi Work、OpenClaw 等支持 MCP 的 Agent 也能配置使用，免登录即可查数。
 
-</Accordion>
+## 五、接入 AI Agent，试查 eBay 商品与店铺数据
 
-## 三、实战演示：eBay 竞品与反馈分析
-
-本节以**美国站扫地机器人**为例。本实战由 **Codex** 于 2026-12-03 执行完成，以 **Roborock Qrevo S** 为本品，对照美国站带自动清洁基站的同类产品（X10 Pro Omni、L10s Ultra，并将 Gen 2 单列为升级配置参考）。商品价格单位为美元，调用费用单位为人民币。
-
-### 竞品详情与店铺反馈分析
-
-**需求：** 负责扫地机器人竞品对标，需要结合本品与竞品的配置、价格和买家反馈，确定本品应重点验证的使用体验，以及商品展示和客服说明可改进的地方。
-
-**可复用的提示词：**
+打开 [eBay 商品详情](https://www.bazhuayu.com/apps/rookieyao/ebay-product-detail) 或 [eBay 商品评论](https://www.bazhuayu.com/apps/rookieyao/ebay-product-comment) 可在网页端直接体验；按 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 接好你的 AI Agent 后，复制下面这条指令先试查 1 条商品与对应店铺：
 
 <div className="agent-prompt">
 
 ```text
-连接 Data Hub，帮我做一次 eBay 竞品对标研究，以 Roborock Qrevo S 为本品，对照美国站带自动清洁基站的同类产品。结合商品详情、商品评论和店铺反馈，比较配置、价格与使用体验；价格保留卖家、套装和运费条件。围绕本品整理值得研究的卖点、需要验证的体验差距，以及商品页和客服说明可以改进的地方，保留对应型号与原文依据。
+请用八爪鱼 Data Hub 的 eBay Data App，帮我试查美国站商品编号「147036884130-US」（或换成你的目标商品编号与站点后缀）：
+1. 获取商品详情，列出商品标题、标价、成色（Condition）、卖家名称和卖家好评率；
+2. 拉取该商品最新 10 条评论，以及该卖家店铺最新 25 条反馈，汇总买家对产品和发货履约的主要评价。
 ```
 
 </div>
 
+查完核对标价、成色和卖家名即可确认效果。如果你想看如何把几十条同款商品做成自动化的多卖家乱价巡检表，可以继续阅读配套实战指南 → <strong>[eBay 多卖家乱价怎么巡检？用 AI Agent 监测同款异常报价](/zh/insights/ebay-price-monitoring)</strong>。
 
-**取数与费用：** Codex 先批量获取 6 条商品详情，再调用商品评论与店铺评论 App，按型号、卖家与交易商品整理反馈。本次共取得 57 条有效记录，总费用 **0.119 元**（包含 4 次无返回调用的 0.004 元启动费）；整体任务历时约 9.8 分钟（各次运行存在并发重叠）。
-
-| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [eBay 商品详情](https://www.bazhuayu.com/apps/rookieyao/ebay-product-detail) | 批量获取 6 条商品链接的详情 | 6 条 | 0.061 元 | 约 5.1 分钟 |
-| [eBay 商品评论](https://www.bazhuayu.com/apps/rookieyao/ebay-product-comment) | 5 组商品评论，均期望 30 条（最新排序） | 26 条（其中 2 次无返回） | 0.045 元 | 约 0.5—8.0 分钟 |
-| [eBay 店铺评论](https://www.bazhuayu.com/apps/rookieyao/ebay-shop-comment) | 3 家店铺，各期望 25 条（最新排序） | 25 条（其中 2 次无返回） | 0.013 元 | 约 1.0—4.3 分钟 |
-
-**eBay 商品详情原始数据样本（前 3 条）：**
-
-| SKU编号 (`sku_id`) | 商品标题 (`product_title`) | 售价文本 (`price_text`) | 评分文本 (`rating_score_text`) | 卖家名称 (`seller_name`) | 卖家好评率 (`seller_positive_feedback_text`) | 国家代码 (`country_code`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 147036884130-US | roborock Qrevo S Robot Vacuum and Mop, Self-Drying, Auto Mop Washing, | US \$900.00 | 4.8 | 24SevenDeals | 100% positive | US |
-| 146638894018-US | Anker Eufy X10 Pro Omni Robot Vacuum 8000Pa Dual Mops Auto Washing/Dryi… | US \$499.00 | 4.8 | americanquality213 | Seller's other items | US |
-| 335502592434-US | dreame L10s Ultra Robot Vacuum and Mop Combo, Auto Mop Cleaning and Dry… | US \$437.75 | 5.0 | Bookmark Deals | 99.9% positive | US |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 19 个字段，另含 eBay产品ID (`epid`)、商品参数 (`item_specifics`)、商品链接 (`product_url`)、卖家信誉分 (`seller_score_text`)、本品参数 (`this_product_param`) 等核心返回字段。*
-
-**eBay 商品评论原始数据样本（前 3 条）：**
-
-| 评论ID (`comment_id`) | 商品标题 (`item_title`) | 评分 (`rating_score`) | 发布时间 (`publish_time`) | 已购认证 (`is_verified_purchase`) | 国家代码 (`country_code`) | 评论正文 (`review_text`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 10000000330678720 | Roborock QRevo S Robot Vacuum,Self-Drying&W… | 5 | 2026-03-13T00:00:00 | `true` | US | refurbished but looks like new. High quality for wood floor |
-| 10000000338412889 | Roborock QV 35A Robot Vacuum, 8000Pa, Obsta… | 5 | 2026-11-06T00:00:00 | `true` | US | I was the kind of person that washed the floors on my hands and knees.… |
-| 10000000329788407 | Roborock QRevo S Robot Vacuum,Self-Drying&W… | 5 | 2026-02-03T00:00:00 | `true` | US | Geeat product, looks new, works great |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 26 个字段，另含 评论类型 (`comment_type`)、跨站评论 (`is_cross_site_review`)、项目ID (`item_id`)、原评论ID (`origin_comment_id`)、商品ID (`product_id`)、评论媒体 (`review_media`)、评论标题 (`review_title`)、评价日期 (`reviewed_on`)、评论者 (`reviewer_name`)、卖家名称 (`seller_name`) 等核心返回字段。*
-
-**eBay 店铺评价原始数据样本（前 3 条）：**
-
-| 评论ID (`comment_id`) | 店铺ID (`shop_id`) | 评论者 (`reviewer_name`) | 发布时间 (`publish_time`) | 商品价格 (`goods_price_text`) | 评论标题 (`review_title`) | 评论正文 (`review_text`) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2489275070023 | dreameinnovation | — | 2026-11-03T14:21:16 | US \$299.99 | 【Refurbished】DREAME Aqua10 Roller White Rob… | 订单按时送达，未出现问题 |
-| 2489262649023 | dreameinnovation | — | 2026-11-03T14:21:16 | US \$374.99 | 【Refurbished】DREAME X40 Ultra (GoVac 508) B… | 订单按时送达，未出现问题 |
-| 2489261584023 | dreameinnovation | — | 2026-11-03T14:21:16 | US \$299.99 | 【Refurbished】DREAME Aqua10 Roller Black Rob… | 订单按时送达，未出现问题 |
-
-*注：本表展示 7 个关键原始字段；该 Data App 完整返回共 12 个字段，另含 评论类型 (`comment_type`)、商品ID (`product_id`) 等核心返回字段。*
-
-![扫地机器人字段证据：6条商品报价与4个型号的配置整理，直接读取Excel](/assets/datahub/cases/ebay/02.png)
-
-*图：6 条 eBay 扫地机器人报价与 4 个型号配置整理*
-
-![扫地机器人评论证据：7条完整原文及对应行动建议，评论编号可回查](/assets/datahub/cases/ebay/03.png)
-
-*图：代表性买家评论原文及对应行动建议*
-
-**分析结论与业务建议：** Codex 将本品与竞品的配置、报价条件（单列卖家、全新/翻新成色、套装与运费）和买家反馈整理在一起，形成产品验证与运营改进两项行动清单：
-
-| 行动方向 | 重点关注内容 | 具体执行建议 |
-| --- | --- | --- |
-| **本品体验验证** | 宠物毛发、滚刷防缠、小物件避障、基站集尘噪声 | 依据竞品买家反馈，在相同测试条件下重点验证 Qrevo S 的毛发清理、避障稳定性与集尘噪声表现 |
-| **商品页与卖点** | 木地板清洁、基站自动处理、日常维护 | 结合本品实测结果，在详情页突出木地板拖洗与基站自清洁体验；报价对比时严格区分全新与翻新、套装与运费条件 |
-| **运营与客服说明** | 套装配件、基站兼容、清洁剂与退换政策 | 提前补齐基站耗材兼容性、专用清洁剂说明与首次使用排查指引，减少买家售后咨询 |
-
-![扫地机器人报价样本：全新商品标价，币种为美元，运费与套装条件单列](/assets/datahub/cases/ebay/06.png)
-
-*图：全新扫地机器人商品报价样本（美元，含运费与套装条件）*
-
-![本品验证安排：从竞品买家反馈确定宠物毛发、避障和集尘噪声的测试重点](/assets/datahub/cases/ebay/04.png)
-
-*图：基于竞品反馈制定的本品体验验证重点*
-
-![运营与客服行动：把清洁体验、基站兼容和首次使用问题写成具体说明](/assets/datahub/cases/ebay/05.png)
-
-*图：运营展示与客服说明改进清单*
-
-## 四、常见问题
-
-**1. 哪些 AI Agent 可以调用这些 eBay Data App？**
-
-八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
-
-**2. 调用 eBay Data App 如何计费？如果部分商品没有评论会收费吗？**
-
-费用由调用启动费与实际返回记录费组成。若个别商品或店铺暂无新评论（返回 0 条），仅收取极低的启动费（如本次 4 次无返回调用合计仅 0.004 元），整体成本透明可控。
-
-**3. 为什么不自己写脚本获取 eBay 数据，而要用 Data Hub？**
-
-eBay 的商品属性结构复杂，且商品评论与店铺反馈位于不同接口。Data Hub 已将商品详情、商品评论和店铺反馈封装为标准 Data App，Agent 可直接按商品编号清单批量获取，省去解析维护成本。
-
-**4. 商品编号为什么要带 `-US` 站点后缀？**
-
-eBay 存在美国站、英国站、德国站等多个国家站点，传入带站点后缀的编号（如 `147036884130-US`）可以精准锁定目标站点与币种口径，确保返回的标价和运费条件准确无误。
-
-## 五、开始使用
-
-- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
-- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始 eBay 竞品对标与买家口碑分析。
-- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [亚马逊（Amazon）数据能力](/zh/datahub/cases/ecommerce/amazon)、[TikTok Shop 数据能力](/zh/datahub/cases/ecommerce/tiktok-shop)、[Home Depot & Lowe's 数据能力](/zh/datahub/cases/ecommerce/home-depot-lowes)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 批量巡检 eBay 多卖家乱价与大店口碑？994 条数据实测](/zh/insights/ebay-price-monitoring)
-
-- [为 AI Agent 接入亚马逊商品、评论与榜单数据](/zh/datahub/cases/ecommerce/amazon)
-
-- [为 AI Agent 接入 Home Depot、Lowe’s 商品与评论数据](/zh/datahub/cases/ecommerce/home-depot-lowes)
-
-- [电商运营 · Data Hub 实战案例目录](/zh/datahub/cases/ecommerce)
+做北美及全球跨境电商研究，也可延伸查看 [亚马逊数据能力](/zh/datahub/cases/ecommerce/amazon)、[TikTok Shop 数据能力](/zh/datahub/cases/ecommerce/tiktok-shop) 和 [Home Depot & Lowe's 数据能力](/zh/datahub/cases/ecommerce/home-depot-lowes)。

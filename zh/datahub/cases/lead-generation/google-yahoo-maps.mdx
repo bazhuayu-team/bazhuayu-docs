@@ -1,145 +1,143 @@
 ---
-title: "为 AI Agent 接入 Google、Yahoo 地图门店数据"
-description: "本文围绕地图商家线索接入提供两部分内容：一是 2 款 Google、Yahoo 地图 Data App 的能力矩阵、场景选型指南与 JSON 返回示例，帮你快速确认地点编号去重与官网字段；二是 Google、Yahoo 地图线下渠道线索整理实测（以东京手机配件门店为例）（获取 60 条门店。"
+title: "Google、Yahoo 地图门店数据：AI Agent 接入指南"
 sidebarTitle: "Google & Yahoo 地图"
+og:description: "八爪鱼 Data Hub 提供 4 款免登录 Google Maps 与 Yahoo 地图 Data App，支持 AI Agent 批量获取海外门店地址、电话、官网、评分与顾客评论，附东京 60 条渠道实测样例（0.248 元）与试查指令。"
+keywords: ["八爪鱼 Data Hub", "Google Maps 门店数据 API", "Yahoo 日本地图接口", "外贸商家线索导出", "地图 POI Data App", "线下渠道拓客"]
 ---
 
-**八爪鱼 Data Hub** 是面向 AI Agent 的 **AI 原生数据平台**，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 Agent 直接接入。
+开拓海外线下分销渠道或搭建日本及全球商圈 B2B 客户名单，想让 AI Agent 一次拉出 <strong>Google 地图</strong> 与 <strong>Yahoo! 地図</strong> 的门店名称、详细地址、公开电话、官网外链和顾客评分，可以直接调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>4 款</strong>现成 <strong>地图线索 Data App</strong>。
 
-无需自写脚本，Agent 可直接调用 Data Hub 中现成的 **Data App**，获取 Google 地图与 Yahoo 日本地图的商家名称、类别、地址、电话、官网与经纬度等线下渠道线索数据，按实际返回与调用规则以人民币透明计费。
+这里的 <strong>Data App</strong>，就是专门把全球地图商户卡片和门店评论区封装好的免登录取数小工具：把目标城市、行政区和行业词交给 Agent，就能拿回带地点编号、营业时间、电话和官网的结构化客户表，不用一条条点地图卡片抄录。
 
-本文先介绍 **2 款 Google、Yahoo 地图 Data App** 的能力矩阵、选用指南与 JSON 返回示例，再以东京手机配件门店为例，演示一次完整的线下渠道线索整理（获取 60 条门店记录，去重得 58 条有效线索并核查 8 个官网，总费用 **0.2480 元**），附可直接复制的提示词、原始数据样本与分析结论。
+![八爪鱼 Data Hub 中的部分 Google 与 Yahoo 地图 Data App](/assets/datahub/cases/google-yahoo-maps/01.png)
 
-![Google、Yahoo 地图相关 Data App：官方应用目录截图](/assets/datahub/cases/google-yahoo-maps/01.png)
+*图：八爪鱼 Data Hub 中的部分 Google 与 Yahoo 地图 Data App，目前已扩展至 4 款（含按地图链接采集与门店评论批量采集）*
 
-*图：八爪鱼 Data Hub 中的 Google 地图与 Yahoo 日本地图 Data App*
+## 一、能查到哪些 Google 与 Yahoo 地图门店数据
 
-## 一、地图线索数据能力速览
+目前八爪鱼 Data Hub 提供 <strong>4 款</strong>免登录海外地图门店与口碑 Data App，覆盖「Google Maps 按关键词批量拓客」「按指定地图视野链接采集」「Google Maps 门店顾客评论」以及「Yahoo! 地図日本本土商户」，支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
 
-| 关注项 | 能力说明 |
-| --- | --- |
-| **采集内容** | 谷歌地图商家线索（名称、类别、地址、电话、官网、评分、营业时间、经纬度）、雅虎日本地图地点信息 |
-| **支持站点/范围** | Google Maps 全球公开商家、Yahoo! 地図日本本地商家 |
-| **可用应用** | 2 款官方 Data App（分别覆盖全球通用地图线索与日本本土地图检索） |
-| **批量能力** | 均支持按翻页次数与最多采集数量批量返回商家列表，多区域/多关键词由 Agent 分次调用并按地点编号去重 |
-| **接入方式** | 豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw、MCP、API、网页端 |
-| **本篇实测规模** | 60 条 Google 地图门店记录（按地点编号去重后 58 条，核查 8 个官网其中 7 个可读） |
-| **本篇实测费用** | 0.2480 元（Google 0.2430 元 + Yahoo 探索 0.0050 元） |
+### 4 款 Data App 概览
 
-### 2 款 Data App 能力矩阵
+<div className="dh-article-table">
 
-| 场景分类 | Data App 名称 | 适用站点/范围 | 输入对象与单次上限 | 核心返回字段 |
+| 能力分类 | Data App 名称 | 适用范围 | 输入对象与单次上限 | 核心返回字段 |
 | --- | --- | --- | --- | --- |
-| **全球地图线索** | [谷歌地图线索采集（按关键词）](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads-keyword) | Google Maps 全球 | 搜索关键词（如 `千代田区 スマホアクセサリー 店`）+ 翻页数 + 最多条数 | 商家名称、细分类别、地址、电话、官网、评分、经纬度 |
-| **日本本土线索** | [雅虎日本地图采集](https://www.bazhuayu.com/apps/SpiderByte/yahoo-japan-map) | Yahoo! 地図（日本） | 关键词或地图页面链接 + 最大页数 + 最多条数 | 地点名称、类型、地址、电话号码、官方网站、评分 |
+| 按词拓客 | [谷歌地图线索采集（按关键词）](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads-keyword) | Google Maps 全球公开商家 | 行政区 + 行业词（如 `千代田区 スマホアクセサリー 店`）+ 翻页与条数 | 商家名、细分类目、地址、城市、电话、官网、评分、评论数、营业状态与每日营业时间（28 字段） |
+| 按链拓客 | [谷歌地图商家线索采集](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads) | Google Maps 指定搜索页 | 已在网页端圈好商圈视野的 Google Maps 搜索链接 | 商家名、类目、地址、电话、官网、评分与营业时间 |
+| 门店口碑 | [谷歌地图 Google Maps 评论批量采集](https://www.bazhuayu.com/apps/biyu/google-maps-reviews) | Google Maps 全球门店评价 | 多个门店链接或地点编号清单 | 顾客星级、评论正文、发布时间、作者与商家回复 |
+| 日本本土 | [雅虎日本地图采集](https://www.bazhuayu.com/apps/SpiderByte/yahoo-japan-map) | Yahoo! 地図日本本地商家 | 关键词或雅虎地图页链接 + 页数与条数上限 | 地点名、类型、地址、电话号码、官方网站、评分 |
 
-## 二、Data App 选用指南
+</div>
 
-把要开拓的国家城市、目标品类和渠道类型告诉 Agent，它会自动匹配最合适的地图线索方案：
+## 二、适用业务场景与 Data App 组合
 
-1. **跨区域批量建档与官网提取**：优先使用 **谷歌地图线索采集（按关键词）**，按“行政区 + 行业/品类词”分批检索，不仅能稳定拿到电话和详细地址，还能直接提取商家官网与经纬度，方便按地点编号自动去重。
-2. **日本本土长尾商户补充**：针对日本市场，可搭配 **雅虎日本地图采集** 传入本地关键词或 Yahoo! 地図搜索页链接作为补充来源。Agent 会在汇总时自动校对真实行政区归属，把跨区命中的门店单独标记。
+外贸 BD、跨境品牌线下拓店和出海选址团队，可以把这 4 款 Data App 按「扫名单 → 核官网 → 查口碑」串联使用：
 
-<Accordion title={"查看谷歌地图线索采集（按关键词）JSON 返回示例"}>
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>海外商圈线下渠道拓客与分销商建库</strong> | [谷歌地图线索采集（按关键词）](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads-keyword) + [雅虎日本地图采集](https://www.bazhuayu.com/apps/SpiderByte/yahoo-japan-map) | 按行政区批量拉出门店地址、电话、官网与类目，按地点编号去重后区分零售门店、连锁大店和维修服务店（深入拆解可看 [Google 与 Yahoo 双地图批量拓客实战](/zh/insights/japan-store-prospecting)） |
+| <strong>精准圈定特定商圈视野导出客户表</strong> | [谷歌地图商家线索采集](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads) | 先在地图上缩放到指定街区再复制链接传入，避免拉回周边跨区无关门店 |
+| <strong>用顾客评论筛选高客流优质合作门店</strong> | [谷歌地图线索采集（按关键词）](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads-keyword) + [谷歌地图 Google Maps 评论批量采集](https://www.bazhuayu.com/apps/biyu/google-maps-reviews) | 拿到候选分销商列表后批量查近期顾客评论，评估门店真实客流、在售品类与服务口碑 |
+| <strong>顺藤摸瓜核查门店官网与商务入口</strong> | [谷歌地图线索采集（按关键词）](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads-keyword) + [网页转 Markdown](https://www.bazhuayu.com/apps/data_hunter/web-to-markdown) | 拿到 `website` 字段后直接批量读取官网正文，快速区分独立买手店、中古回收店和需走总部采购的连锁量贩店 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>用地点编号去重，并核对实际行政区</strong>：分区搜索相邻商圈（如东京千代田、新宿、涩谷）时，Google 地图常会带出少量跨区门店；让 AI Agent 按唯一地点编号去重，并依据 `city` / `address` 把跨区门店单独标出。
+- <strong>区分独立门店电话与连锁总部采购路径</strong>：像 Yodobashi 这类大型连锁家电量贩店，地图上的电话是门店前台，适合先通过 `website` 找总部商务准入入口；独立手机配件店和中古店则可直接作为一线分销线索跟进。
+- <strong>日本本土词组合更易命中</strong>：搜日本市场时优先用「行政区 + 日文品类词」（如 `新宿区 スマホアクセサリー 店`），覆盖度高于纯英文词；Yahoo 日本地图受本地分词影响若无返回不收数据费，适合做定向补充。
+
+## 三、Google 与 Yahoo 地图实测样例：门店地址、电话与评分返回
+
+为了验证海外商圈线索建库的完整度，我们以 <strong>东京千代田、新宿、涩谷三区手机配件门店</strong> 为例，分区检索 Google 地图并做 Yahoo 日本地图补充探索。Google 地图共返回 <strong>60 条</strong>门店记录（按地点编号去重得 <strong>58 条</strong>，其中目标三区 57 条 + 跨区文京区 1 条，57+1 = 58），Yahoo 5 次探索未返回有效记录，总费用 <strong>0.248 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | :---: | :---: | :---: |
+| [谷歌地图线索采集（按关键词）](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads-keyword) | 千代田、新宿、涩谷 3 区各最多 25 条 | 60 条（去重 58 家：57 目标区 + 1 跨区） | 约 17.4–18.9 分钟/区 | 0.243 元 |
+| [雅虎日本地图采集](https://www.bazhuayu.com/apps/SpiderByte/yahoo-japan-map) | 三区及放宽词 5 次探索 | 0 条 | 约 0.7–4.6 分钟/次 | 0.005 元 |
+| <strong>合计</strong> | <strong>2 款 Data App</strong> | <strong>60 条</strong> | — | <strong>0.248 元</strong> |
+
+</div>
+
+### Google 地图东京门店多形态样例（60 条中节选 4 条）
+
+下表覆盖品牌自营店、大型连锁量贩店、秋叶原高分中古/配件专卖店与涉谷人气专柜四类典型渠道，字段严格取自原始返回：
+
+<div className="dh-article-table">
+
+| 门店名称 (`title`) | 所在区 (`city`) | 电话 (`phone`) | 评分 / 评论数 | 渠道类型 | 官网 (`website`) |
+| --- | :---: | --- | :---: | --- | --- |
+| `モバデコ秋葉原本店` | Chiyoda City | `+81 3-6823-1152` | 4.9 / 491 | 独立设备与配件零售 | [mobadeco.co.jp](https://www.mobadeco.co.jp/) |
+| `Yodobashi Camera Cell Phone Accessories Pavilion` | Shinjuku City | `+81 3-3346-1010` | 3.6 / 191 | 大型连锁家电量贩 | [yodobashi.com](http://www.yodobashi.com/ec/store/0011/index.html) |
+| `CASETiFY STUDiO Shibuya PARCO` | Shibuya | 未公开 | 4.4 / 387 | 品牌直营旗舰店 | [casetify.com](https://www.casetify.com/) |
+| `Top1 Sasazuka` | Shibuya | `+81 3-5990-6648` | 4.9 / 391 | 社区高分通讯门店 | [d-pops.co.jp](https://d-pops.co.jp/shop/top1-sasaduka) |
+
+</div>
+
+*其余核心字段说明：Google 地图线索完整返回 28 个字段，另含 `category_listing`、`category_detail`、`address`、`state`、`country`、`current_status` 及周一至周日每日营业时间字段。*
+
+<Accordion title={"查看原始 JSON 返回示例（谷歌地图线索采集）"}>
 
 
 ```json
 {
-  "商家名称": "モバデコ秋葉原本店",
-  "细分类别": "Cell phone store",
-  "地址": "Japan, 〒101-0021 Tokyo, Chiyoda City, Sotokanda, 1 Chome−11−9 SRビル",
-  "电话": "+81 3-6823-1152",
-  "官网": "https://www.mobadeco.co.jp/",
-  "评分": 4.9
+  "title": "モバデコ秋葉原本店",
+  "category_detail": "Cell phone store",
+  "address": "Japan, 〒101-0021 Tokyo, Chiyoda City, Sotokanda, 1 Chome−11−9 SRビル",
+  "city": "Chiyoda City",
+  "phone": "+81 3-6823-1152",
+  "website": "https://www.mobadeco.co.jp/",
+  "rating": 4.9,
+  "review_count": 491
 }
 ```
 
 
 </Accordion>
 
-## 三、实战演示：线下渠道线索整理
+## 四、地图门店数据接入与收费常见问题
 
-本节以**东京手机配件门店**为例。本实战由 **Codex** 于 2026-12-08 执行完成，以手机配件品牌探索东京千代田、新宿与涩谷三大核心商圈线下渠道为例。
+**1. 调用海外地图门店 Data App 费用怎么算？**
 
-### 东京门店检索与线索分类
+按调用次数与实际返回商家条数透明计费。本次拉取东京三区 60 条含地址、电话、官网和营业时间的 Google 地图商家线索，加上 Yahoo 探索调用，总费用仅 <strong>0.248 元</strong>。
 
-**需求：** 手机配件品牌准备开拓东京线下渠道，需要摸清千代田、新宿、涩谷有哪些相关门店，按地点编号去重并核查官网业务，区分设备零售、维修贴膜、品牌直营与连锁门店，交付渠道人员联系前需要核实的合作问题清单。
+**2. 为什么 Google 地图单区检索耗时要十几分钟？怎么提速？**
 
-**可复用的提示词：**
+Google 地图线索需要逐家打开商家卡片抓取电话、官网与 7 天营业时间。如果要扫多个商圈，让 AI Agent 把不同行政区拆成多路并行提交，总等待时间就是单区耗时，不用串行干等。
+
+**3. 需要申请 Google Maps Platform API Key 或绑海外信用卡吗？**
+
+不需要。4 款 Data App 均免登录调用，不用申请官方地图开发者额度，直接按人民币按量结算。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查目标商圈门店线索
+
+- <strong>直达官方 Data App</strong>：[谷歌地图线索采集（按关键词）](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads-keyword) · [谷歌地图商家线索采集](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads) · [谷歌地图评论批量采集](https://www.bazhuayu.com/apps/biyu/google-maps-reviews) · [雅虎日本地图采集](https://www.bazhuayu.com/apps/SpiderByte/yahoo-japan-map)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标国家和行业词即可试查：
 
 <div className="agent-prompt">
 
 ```text
-用 Google 地图和 Yahoo 日本地图检索东京千代田、新宿、涩谷的手机配件及相关门店，每区最多 25 条。保留名称、地址、电话、官网和地点编号，区分实际所在区域与命中关键词，标记同点疑似重复及品牌自营门店。选最多 8 个官网核查业务，交付线索分类和下一步核实事项。
+请并行调用八爪鱼 Data Hub 的谷歌地图线索采集（按关键词）Data App：
+1. 分别搜索东京千代田区与新宿区的「スマホアクセサリー 店」，每区取 20 家门店；
+2. 按地址去重，标记实际所在行政区，将门店分为「独立零售店」「连锁量贩店」「品牌直营店」「维修贴膜店」四类；
+3. 导出含店名、地址、电话、官网、评分与评论数的 BD 拓展优先级清单。
 ```
 
 </div>
 
-
-**取数与费用：** Codex 分区调用地图 Data App，Google 共返回 60 条（去重后 58 条，57 条位于目标三区、1 条位于文京区单列），并核查 8 个官网（7 个成功读取）；Yahoo 5 次查询未返回记录，全部调用累计费用 **0.2480 元**。
-
-| 调用 Data App | 操作说明 | 实际返回 | 最终费用 | 单次耗时 |
-| --- | --- | --- | --- | --- |
-| [谷歌地图线索采集（按关键词）](https://www.bazhuayu.com/apps/WW_Yang/google-maps-leads-keyword) | 千代田、新宿、涩谷各检索一次，每区最多 25 条 | 60 条 | 0.2430 元 | 约 17.4—18.9 分钟 |
-| [雅虎日本地图采集](https://www.bazhuayu.com/apps/SpiderByte/yahoo-japan-map) | 三区及放宽词探索（5 次调用，未返回有效记录） | 0 条 | 0.0050 元 | 约 0.7—4.6 分钟 |
-
-**Google Maps 门店线索原始数据样本（前 4 条，共返回 60 条）：**
-
-| 标题 (`title`) | 门店类目 (`category_listing`) | 地址 (`address`) | 城市 (`city`) | 联系电话 (`phone`) | 官网 (`website`) | 评分 (`rating`) | 评论数 (`review_count`) | 营业状态 (`current_status`) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CASETiFY STUDiO 新宿マルイ店 | 携帯電話用アクセサリ販売店 | Japan, 〒160-0022 Tokyo, Shinjuku City, Shin… | Shinjuku City | null | https://www.casetify.com/ | 3.9 | 180 | Open · Closes 8PM |
-| Yodobashi Camera Cell Phone Accessories Pavilion | 家電量販店 | Japan, 〒160-0023 Tokyo, Shinjuku City, Nish… | Shinjuku City | +81 3-3346-1010 | http://www.yodobashi.com/ec/store/0011/inde… | 3.6 | 191 | Open · Closes 10PM |
-| Ciara ルミネエスト新宿店 | 携帯電話用アクセサリ販売店 | 3 Chome-38-1 Shinjuku, Shinjuku City, Tokyo… | Shinjuku City | +81 3-3355-0070 | https://ciara-store.com/ | 2.4 | 17 | Open · Closes 9PM |
-| au Style SHINJUKU | 携帯電話用アクセサリ販売店 | Hulic Shinjuku Bldg., 3 Chome-25-1 Shinjuku… | Shinjuku City | +81 800-300-0081 | https://www.au.com/storelocator/detail/?sho… | 4.1 | 1194 | Open · Closes 8PM |
-
-*注：本表展示 9 个关键原始字段；该 Data App 完整返回共 28 个字段，另含 细分类目 (`category_detail`)、州/省 (`state`)、国家 (`country`)、周一营业 (`open_time_monday`)、周二营业 (`open_time_tuesday`)、周三营业 (`open_time_wednesday`)、周四营业 (`open_time_thursday`)、周五营业 (`open_time_friday`)、周六营业 (`open_time_saturday`)、周日营业 (`open_time_sunday`) 等核心返回字段。*
-
-![日本门店核查表：展示6条线索的官网发现、处理方向和待核事项](/assets/datahub/cases/google-yahoo-maps/02.png)
-
-*图：东京手机配件门店官网核查与待核事项表*
-
-**分析结论与渠道开发顺序：** Codex 将 58 条去重门店按业务属性分类，并结合官网核查结果明确了渠道联系的先后顺序：
-
-| 门店业务类型 | 渠道定位 | 下一步联系与核实重点 |
-| --- | --- | --- |
-| **设备与配件零售门店** | 优先接洽的潜在分销渠道 | 确认当前在售配件品类、货架需求与采购对接窗口 |
-| **维修、贴膜与镀膜门店** | 服务型合作备选 | 结合官网服务范围，评估配件搭配销售或增值合作可行性 |
-| **连锁门店与品牌自营店** | 总部路径与市场参照 | 连锁店先寻找总部采购入口；品牌自营店仅作竞品与陈列参照 |
-
-![Google、Yahoo 地图分析图：按业务类型安排后续核实](/assets/datahub/cases/google-yahoo-maps/03.svg)
-
-*图：按门店业务类型划分的日本线下渠道开发顺序*
-
-## 四、常见问题
-
-**1. 哪些 AI Agent 可以调用这些地图 Data App？**
-
-八爪鱼 Data Hub 支持 **豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw** 等主流 AI Agent，也支持通过 MCP、API 或网页端直接调用。
-
-**2. 调用地图线索 Data App 如何计费？**
-
-按调用次数与实际返回商家条数透明计费。本次获取 60 条 Google 地图商家详细资料（含地址、电话、官网与经纬度），合计费用仅 **0.2480 元**。
-
-**3. 为什么不自己写脚本获取地图商家数据，而要用 Data Hub？**
-
-地图页面包含大量异步加载的商家详情卡片，且不同国家地区的地址、电话与营业时间格式不统一。Data Hub 将其封装为标准线索 Data App，Agent 可直接拿到干净的结构化字段并顺藤摸瓜核查官网业务。
-
-**4. 多区域搜索时出现同一家门店被重复命中怎么办？**
-
-`谷歌地图线索采集（按关键词）` 会返回稳定的地点编号，Agent 在汇总时会自动按地点编号去重，并对照实际地址里的行政区名称，将跨区命中的门店单独标记，避免销售团队重复跟进。
-
-## 五、开始使用
-
-- **网页端直接体验**：点击上方能力矩阵中的任意 Data App 名称，即可在八爪鱼 Data Hub 网页端查看完整字段说明并在线试用。
-- **接入 AI Agent**：打开你常用的 WorkBuddy、Codex、Cursor 或 Claude Code，参考 [Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权连接，复制上文提示词即可开始海外线下渠道线索挖掘。
-- **延伸阅读（相关平台能力）**：跨平台调研可同步查看 [Google Hotels 酒店价格数据能力](/zh/datahub/cases/travel/google-hotels)、[Zillow 房源数据能力](/zh/datahub/cases/real-estate/zillow)、[LinkedIn & Indeed 招聘数据能力](/zh/datahub/cases/recruiting/linkedin-indeed)。
-
-## 相关推荐
-
-- 场景实战 · [如何用 AI Agent 交叉 Google 与 Yahoo 地图批量拓客建库？564 条门店实测](/zh/insights/japan-store-prospecting)
-
-- [为 AI Agent 接入 LinkedIn、Indeed 招聘岗位数据](/zh/datahub/cases/recruiting/linkedin-indeed)
-
-- [为 AI Agent 接入 Zillow 房源列表与详情数据](/zh/datahub/cases/real-estate/zillow)
-
-- [商家拓客 · Data Hub 实战案例目录](/zh/datahub/cases/lead-generation)
+- <strong>结果核对小提示</strong>：拿到 `website` 列表后，可以把优先拓展的 10–20 家门店官网一次性送进 [网页转 Markdown](/zh/datahub/cases/public-opinion/news)，让 Agent 自动核实主营品类和商务邮箱。
+- <strong>深入分析与关联平台</strong>：
+  - 完整双地图线下拓客建库方法，见 [Google 和 Yahoo 地图怎么合并拓客？用 AI Agent 搭建去重门店库](/zh/insights/japan-store-prospecting)
+  - 延伸查看其他本地商家与海外商业平台：[百度地图与 Yelp 本地商家能力](/zh/datahub/cases/baidu-maps-yelp) · [Google Hotels 酒店报价能力](/zh/datahub/cases/travel/google-hotels) · [Zillow 房源数据能力](/zh/datahub/cases/real-estate/zillow)

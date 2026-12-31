@@ -1,0 +1,166 @@
+---
+title: "Google Flights 与 Booking 怎么比价？用 AI Agent 交叉对比机票与酒店口碑"
+sidebarTitle: "海外机票比价与双平台酒店口碑"
+og:description: "用 AI Agent 接入八爪鱼 Data Hub 并行调用 Google Flights、Booking 与 TripAdvisor 3 款 Data App，仅花 4.806 元对比 6 航线 639 班次与亚洲 4 城 150 家酒店。"
+keywords: ["Google Flights 机票比价", "Booking 酒店比价", "TripAdvisor 酒店口碑交叉", "海外出境机酒对比", "商旅动态比价", "AI Agent 机酒对标", "八爪鱼 Data Hub"]
+---
+
+用 AI Agent 对比 Google Flights 机票与 Booking 酒店口碑，按四步推进：先确定待比价的多条航线窗口与目的地酒店范围，再统一货币单位、直飞与中转条件及双平台评分基准，接着测算各航线票价水位并交叉核对 Booking 与 TripAdvisor（猫途鹰）酒店口碑落差，最后输出高性价比航线组合与避坑酒店清单。
+
+在这套流程里，<strong>Agent</strong> 负责七路并行调度、统一币种与评分标尺、识别直飞倒挂窗口并做酒店同名交叉。到了取数环节，让 Agent 接入 <strong>AI 原生数据平台八爪鱼 Data Hub</strong>，由 3 款现成的海外酒旅 <strong>Data App</strong>（即用型数据工具）免手工切换日期和站点拉回班次、房价与口碑。最后，差旅或出行团队只需按清单锁票订房。
+
+下面我们用 <strong>Codex</strong> 接入 Data Hub 实测了亚太 6 条出境航线 18 个窗口的 <strong>639 个班次</strong>与亚洲 4 城 <strong>150 家</strong>酒店数据（7 组并行仅等 <strong>2.16 分钟</strong>，数据费 <strong>4.806 元</strong>），发现上海飞曼谷（¥562）与上海飞首尔（¥819）在 +45 天均出现<strong>直飞比中转更便宜</strong>的倒挂窗口，且首尔酒店中位仅 <strong>\$82</strong>、均分高达 <strong>8.86</strong>。
+
+## 一、确定待比价航线窗口与目的地酒店范围
+
+做跨城海外差旅或出境自由行预算规划，第一步不能只查一个日期和一座城市。不同提前预订天数对机票价格影响极大，而且机票便宜的城市未必住宿便宜，必须把<strong>“多航线 × 多提前窗口”</strong>与<strong>“同日期多城酒店”</strong>放到同一张对标表里。
+
+手工在三个网站切 18 次航线日期、再切 4 座城市抄录实时房价和猫途鹰评分，通常要耗掉 1–2 天。让 AI Agent 并行调用 3 款海外酒旅 Data App，2 分钟即可拿齐全部原始底表：
+- [Google Flights](https://www.bazhuayu.com/apps/Mrbaibai/google-flights)：2 组并行查询 `PVG-NRT`、`PEK-HND`、`PVG-SIN`、`PEK-SIN`、`PVG-ICN`、`PVG-BKK` 6 条航线在 <strong>+20 / +45 / +90 天</strong>（`2027-01-20`、`02-14`、`03-31`）共 <strong>639 个</strong>经济舱实时班次；
+- [Booking Hotels Search](https://www.bazhuayu.com/apps/biyu/booking-hotels-search)：4 组并行查询东京、新加坡、首尔、曼谷（`2027-02-15` 至 `02-18`）共 <strong>108 家</strong>实时酒店报价；
+- [TripAdvisor Hotels Search](https://www.bazhuayu.com/apps/biyu/tripadvisor-hotels-search)：拉取 <strong>42 家</strong>热门目的地酒店口碑卡片用于跨平台核验。
+
+## 二、统一货币单位、直飞中转条件与房型评分基准
+
+多平台拉回数据后，第二步必须先把单位、条件和有效数据层对齐，否则跨城算出来的价格和评分会严重失真：
+1. <strong>统一货币与计价基准</strong>：机票统一按人民币（CNY）单程经济舱对比，同时把“直飞最低价”和“含中转最低价”分列，避免把耗时十几小时的廉价中转和直飞混为一谈；酒店统一按美元（USD）同入住窗口对比，并看清各城 25%/50%/75% 价格分位（防止曼谷 \$1,164 顶奢酒店拉偏均值）；
+2. <strong>对齐双平台评分与数据层</strong>：Booking 为 10 分制、TripAdvisor 为 5 分制；本次 Booking 108 家酒店 <strong>100%</strong> 返回有效价格与评分，而 TripAdvisor 返回的 42 家中有 <strong>9 家</strong>属于含完整 5 分制评分、评论数与价位的富数据层（`json_ld`），其余 33 家为列表卡片层（评分留空），交叉统计时需单取富数据层避免空值干扰。
+
+`Booking Hotels Search` 返回的实时美元报价、10 分制评分与酒店链接样例如下（108 家中节选 4 家）：
+
+<div className="dh-article-table">
+
+| 城市 | 酒店名称（点击核对原页） | 10 分制评分 | 房型与价位定位 |
+| :---: | :--- | :---: | :--- |
+| 首尔 | [Olimstay Jamsil](https://www.booking.com/hotel/kr/olimstay.html) | <strong>9.6</strong> | 超高性价比（\$35 档），四城口碑尖子 |
+| 东京 | [Tokyo Prince Hotel](https://www.booking.com/hotel/jp/tokyo-prince.html) | 8.5 | 东京核心区老牌标杆，评价基数庞大 |
+| 曼谷 | [SKYVIEW Hotel Bangkok - Sukhumvit](https://www.booking.com/hotel/th/skyview.html) | 8.9 | 素坤逸核心商圈高分精品酒店 |
+| 新加坡 | [Dusit Thani Laguna Singapore](https://www.booking.com/hotel/sg/dusit-thani-laguna-singapor) | 8.8 | \$138 档高性价比国际品牌度假酒店 |
+
+</div>
+
+## 三、测算跨航线机票价差并交叉核对双平台酒店差评
+
+条件对齐后，第三步把 <strong>6 航线 × 3 窗口（639 班次）</strong> 与 <strong>亚洲 4 城 108 家酒店</strong> 并排测算，高性价比组合与价格陷阱一目了然：
+
+### 1. 六条出境航线三窗口最低价与直飞对比
+
+<div className="dh-article-table">
+
+| 航线 | +20 天（`01-20`）最低 / 直飞 | +45 天（`02-14`）最低 / 直飞 | +90 天（`03-31`）最低 / 直飞 | 购票窗口判断 |
+| :--- | :---: | :---: | :---: | :--- |
+| <strong>`PVG-BKK`</strong>（上海-曼谷） | <strong>¥762</strong> / <strong>¥762 直飞</strong>（8 班） | <strong>¥562</strong> / <strong>¥562 直飞</strong>（6 班） | ¥859 / ¥962 直飞（5 班） | <strong>全场最低</strong>，+45 天直飞反比中转省 ¥297 |
+| <strong>`PVG-ICN`</strong>（上海-首尔） | ¥897 / ¥1,526 直飞（3 班） | <strong>¥819</strong> / <strong>¥819 直飞</strong>（12 班） | ¥907 / ¥1,026 直飞（3 班） | +45 天直飞暴增至 12 班，低于常规价（¥1,198） |
+| <strong>`PVG-SIN`</strong>（上海-新加坡） | <strong>¥888</strong> / ¥1,250 直飞 | ¥897 / ¥1,350 直飞 | <strong>¥950</strong> / <strong>¥950 直飞</strong> | +90 天直飞（¥950）反比中转（¥1,397）便宜 ¥447 |
+| <strong>`PEK-SIN`</strong>（北京-新加坡） | <strong>¥888</strong> / ¥1,940 直飞 | ¥1,478 / ¥2,590 直飞 | <strong>¥888</strong> / ¥1,540 直飞 | 直飞溢价 ¥652–¥1,112，中转性价比更突出 |
+| <strong>`PVG-NRT`</strong>（上海-东京成田） | <strong>¥1,202</strong> / <strong>¥1,202 直飞</strong> | ¥1,698 / ¥1,864 直飞 | ¥1,710 / <strong>¥2,934 直飞</strong> | 3 月底樱花季直飞溢价达常规价（¥979）的 3 倍 |
+| <strong>`PEK-HND`</strong>（北京-东京羽田） | ¥1,808 / <strong>¥4,487 直飞</strong> | <strong>¥1,713</strong> / ¥2,734 直飞 | ¥1,728 / ¥3,237 直飞 | 全场直飞最贵，+45 天快转（仅 4.92 小时）最划算 |
+
+</div>
+
+### 2. 亚洲四城 Booking 房价分位与猫途鹰口碑交叉
+
+<div className="dh-article-table">
+
+| 目的地城市 | 实采数 | 最低 / 中位 / 最高价（USD） | 10 分制均分（评论中位） | 8.5+ 分高性价比推荐 |
+| :--- | :---: | :---: | :---: | :--- |
+| <strong>首尔（Seoul）</strong> | 28 家 | \$35 / <strong>\$82</strong> / \$480 | <strong>8.86</strong>（160 条） | `Olimstay Jamsil`（\$35，9.6 分）；`Sonoće Hostel Seoul`（\$49，8.7 分） |
+| <strong>东京（Tokyo）</strong> | 24 家 | \$32 / <strong>\$116</strong> / \$221 | 8.52（<strong>2,896 条</strong>） | `Best Western Fino Akasaka`（\$66，8.5 分）；`Tokyo Bay Shiomi Prince`（\$113，9.2 分） |
+| <strong>曼谷（Bangkok）</strong> | 27 家 | <strong>\$25</strong> / <strong>\$195</strong> / <strong>\$1,164</strong> | 8.75（1,393 条） | `TARA Bangkok Riverside`（\$38，8.7 分）；`ASAI Bangkok Chinatown`（\$58，8.9 分） |
+| <strong>新加坡（Singapore）</strong> | 29 家 | \$49 / <strong>\$199</strong> / \$922 | 8.64（2,244 条） | `KēSa House Chinatown`（\$102，8.6 分）；`Dusit Thani Laguna`（\$138，8.8 分） |
+
+</div>
+
+将新加坡 Booking 29 家与 TripAdvisor 42 家同名交叉后，口碑真伪立刻验证：<strong>Marina Bay Sands</strong> 双平台一致领跑（Booking 9.6/10 · 13,893 条 vs TripAdvisor 4.8/5 · 2,851 条）；而平价大体量酒店 [Hotel Boss](https://www.tripadvisor.com/HotelHighlight-g294265-d9587422-) 在 Booking 仅 <strong>7.5/10</strong>（大幅低于新加坡 8.64 均值）、在 TripAdvisor 为 <strong>4.0/5</strong>，只适合短时过渡、高要求商旅需避开；相反，TripAdvisor 里的 `The Clan Hotel Singapore`（4.8/5 · 3,359 条）口碑追平金沙但价位低一档，是值得重点回查的隐藏高分标的。
+
+## 四、输出高性价比航线组合与避坑酒店候选清单
+
+最后一步，把 789 条跨站比价汇总成行政差旅与出行决策可直接执行的<strong>机酒组合清单</strong>：
+
+<div className="dh-article-table">
+
+| 决策场景 | 推荐组合与量化依据 | 预订前必须回查的避坑项 |
+| :--- | :--- | :--- |
+| <strong>亚太综合性价比首选</strong> | <strong>上海 ↔ 首尔（+45 天）</strong>：直飞仅 <strong>¥819</strong>（12 班可选）+ 首尔酒店中位 <strong>\$82</strong>、均分 8.86 四城第一 | 核对低价精品房的房型面积、退改规则与是否含早 |
+| <strong>低预算直飞 + 精选酒店</strong> | <strong>上海 ↔ 曼谷（+45 天）</strong>：直飞低至 <strong>¥562</strong> + 避开顶奢中位，改订 <strong>\$38–\$58</strong> 8.7+ 分千评精品酒店 | Booking 默认综合排序易推高价奢华酒店，订房务必按 `评分 ≥ 8.5` + 价格升序二次筛选 |
+| <strong>高溢价航线控费</strong> | <strong>北京 ↔ 东京羽田 / 上海 ↔ 东京樱花季</strong>：避开 ¥2,934–¥4,487 高价直飞，优先改选 5 小时内快转或提前避峰 | 核对中转航班行李直挂政策与转机签证要求 |
+| <strong>跨平台防口碑落差</strong> | 以双平台交叉验证为准：优先锁定双高分标的（如 `The Clan Hotel`），警惕 Booking 低于 8.0 的平价大盘酒店 | 回看最新低星评论确认隔音、翻新年代与退房附加税费 |
+
+</div>
+
+## 五、查询范围、耗时和费用
+
+针对 6 条国际航线 18 个窗口与亚洲 4 城酒店双平台比价，手工逐页抄价与接入八爪鱼 Data Hub 的对比如下：
+
+<div className="dh-article-table">
+
+| 对比维度 | 手工切换网站与日期抄价 | AI Agent 接入八爪鱼 Data Hub |
+| :--- | :--- | :--- |
+| <strong>跨平台完整度</strong> | 需手工切 18 次航线日期与 4 座城市，跨平台同名酒店难对齐 | 一次拿齐 639 个实时班次、108 家 Booking 报价与 42 家猫途鹰口碑卡片 |
+| <strong>执行耗时</strong> | 人工整理通常需 1–2 个工作日，次日调价即失效 | 7 组并行提交，实际等待仅 <strong>2.16 分钟</strong> |
+| <strong>费用与复用</strong> | 难以按周定时复测多航线票价水位 | 789 条跨站比价底表总费仅 <strong>4.806 元</strong> |
+
+</div>
+
+本次测试调用的 3 款 Data App 与费用明细如下（2026 年 12 月 31 日实测结算，不含大模型费用）：
+
+<div className="dh-article-table">
+
+| 使用的 Data App | 查询范围与次数 | 实际返回 | 单次耗时（分钟） | 接口费用 |
+| :--- | :--- | :---: | :---: | :---: |
+| [Google Flights](https://www.bazhuayu.com/apps/Mrbaibai/google-flights) | 6 航线 × 3 窗口单程经济舱（CNY，2 组并行） | 639 条 | 1.45 | 2.556 元 |
+| [Booking Hotels Search](https://www.bazhuayu.com/apps/biyu/booking-hotels-search) | 东京/新加坡/首尔/曼谷同窗口报价（USD，4 组并行） | 108 条 | 2.16 | 1.620 元 |
+| [TripAdvisor Hotels Search](https://www.bazhuayu.com/apps/biyu/tripadvisor-hotels-search) | 目的地热门酒店 5 分制口碑与评论基数（1 次） | 42 条 | 1.07 | 0.630 元 |
+| <strong>合计</strong> | <strong>7 组并行调用</strong> | <strong>789 条</strong> | <strong>实际等待 2.16 分钟</strong> | <strong>4.806 元</strong> |
+
+</div>
+
+如果想查看这 3 款海外酒旅 Data App 的完整字段、参数说明和更多用法，可以继续阅读对应的应用介绍：[Google Flights / Booking / TripAdvisor 海外酒旅场景指南](/zh/datahub/cases/global-travel)。
+
+## 六、可复制的对标指令与定期更新
+
+### 可直接复制的对标指令
+
+把下面指令里的 `<占位项>` 替换成你的出发机场、目标城市、出发窗口和预算上限，发给已接入八爪鱼 Data Hub 的 AI Agent 即可一键比价：
+
+<div className="agent-prompt">
+
+```text
+请并行调用八爪鱼 Data Hub 的「Google Flights」「Booking Hotels Search」「TripAdvisor Hotels Search」3 款 Data App，帮我做一次海外多城机酒动态比价与口碑交叉（总数据预算控制在 <如 6 元> 以内）。
+比价范围：
+- 待比价航线：<填写 3–6 条航线代码，如 PVG-NRT, PEK-HND, PVG-SIN, PVG-ICN, PVG-BKK>
+- 提前出发窗口：<如 +20 / +45 / +90 天三个日期，CNY 计价>
+- 酒店目的地与入住日期：<填写 2–4 座城市及统一入住/退房日期，USD 计价>
+
+请按四步执行：
+1. 调用「Google Flights」拉取全部航线 × 窗口班次，分列直飞最低价、中转最低价与常规价水位，标出直飞倒挂与溢价高峰窗口；
+2. 并行调用「Booking Hotels Search」拉取各城实时房价与 10 分制评分，计算各城 P25/中位/P75 价带，筛出评分 ≥ 8.5 且性价比较高的前 2 名；
+3. 调用「TripAdvisor Hotels Search」（优先取含完整评分的富数据层）与 Booking 名单同名交叉，标出双高分标杆与口碑偏低需避坑酒店；
+4. 输出「航线多窗口票价表」「四城酒店价带表」和「高性价比机酒组合与避坑清单」（附原链接）。
+
+请附上本次实际调用次数、耗时与接口费用。
+```
+
+</div>
+
+### 定期更新建议
+
+建议企业行政差旅与自由行团队在重点出行前 <strong>90 天、45 天、20 天</strong>各复用一次该指令，重点盯 `price_level == "low"` 的低位放票窗口与目标城市酒店价格分位变动，单次全量巡价不到 <strong>5 元</strong>。
+
+## 七、常见问题
+
+**Q1：如果我只坐直飞航班，怎么避免 Google Flights 返回太多中转结果？**
+
+`Google Flights` 原生支持开启 `direct_only: true` 过滤参数，直接屏蔽中转班次；开启后不仅结果更聚焦，还能进一步压缩返回条数和费用。
+
+**Q2：为什么曼谷的 Booking 酒店中位价（\$195）看起来几乎跟新加坡（\$199）一样贵？**
+
+Booking 默认综合排序在曼谷首屏推送了大量湄南河与素坤逸顶奢五星酒店（最高达 \$1,164），把中位数整体抬高了。选房时加设价格升序与 `min_rating ≥ 8.5` 过滤，就能迅速找到 \$38–\$58、拥有上千条好评的高性价比精品酒店。
+
+**Q3：TripAdvisor 返回结果里为什么有一部分酒店没有显示 5 分制评分？**
+
+TripAdvisor 页面同时包含富数据层（带完整 5 分制评分、评论数与价位档）和基础卡片层（部分仅展示名称与链接）。交叉统计时让 Agent 先过滤有评分记录再算均分，就不会被空值拉偏。
+
+**Q4：除了 Codex，其他 AI Agent 也能用这套方法吗？**
+
+可以。八爪鱼 Data Hub 并非 Codex 专属，<strong>豆包工作、千问办公、WorkBuddy</strong> 可通过内置连接器直接接入，<strong>Claude Code、Cursor、Kimi Work、OpenClaw</strong> 等支持 MCP 的 AI Agent 也可按同样方式配置调用，直接复用上面的 Data App 组合与对标指令（配置步骤见 [八爪鱼 Data Hub 官方接入教程](/zh/datahub/quick-start/agent-connection/general)）。

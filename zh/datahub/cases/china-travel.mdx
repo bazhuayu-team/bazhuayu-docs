@@ -1,0 +1,169 @@
+---
+title: "携程、同程与马蜂窝国内酒旅数据：AI Agent 接入指南"
+sidebarTitle: "携程 & 马蜂窝"
+og:description: "八爪鱼 Data Hub 提供 14 款国内酒旅 Data App，支持 AI Agent 批量获取携程酒店口碑与双语点评、马蜂窝当地游套餐价格销量与同程景区评论，附 47 条成都四川实测样例（0.571 元）。"
+keywords: ["携程爬虫", "携程酒店评论导出", "Trip.com 双语评论抓取", "马蜂窝旅游数据采集", "国内酒旅口碑监测", "AI Agent 携程接口", "八爪鱼 Data Hub"]
+---
+
+国内酒店运营、目的地地接社或文旅产品经理需要同时看清商圈酒店的四维分项评分、国内外住客真实点评，以及马蜂窝当地游套餐的售价、已售与住宿配置，可以直接让 AI Agent 调用 <strong>八爪鱼 Data Hub</strong> 里的 <strong>14 款</strong>现成 <strong>国内酒旅 Data App</strong>。
+
+这里的 <strong>Data App</strong>，就是把携程、同程和马蜂窝的公开酒店列表、多语种住客评论和当地游套餐封装好的取数小工具：不用在多个 OTA 平台来回切换复制，把城市商圈词、酒店 ID 或目的地交给 Agent，一分钟左右就能把酒店分项口碑、中英文点评和当地游定价带整理成结构化表格。
+
+![八爪鱼 Data Hub 中搜索「携程」的 Data App 列表](/assets/datahub/cases/china-travel/01.png)
+
+*图：八爪鱼 Data Hub 中与「携程」相关的 Data App（搜索「马蜂窝」「同程」可找到对应 Data App）*
+
+## 一、能查到哪些携程、同程与马蜂窝酒旅数据
+
+目前八爪鱼 Data Hub 提供 <strong>14 款</strong>国内酒旅 Data App（携程 6 款 + 同程 4 款 + 马蜂窝 4 款），核心酒店列表、住客点评与马蜂窝当地游均支持免登录调用，按实际返回条数透明计费（无结果或失败不收费），支持豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw 等主流 AI Agent 通过 MCP、API 或网页端直接调用。
+
+### 6 组核心 Data App 概览（共 14 款可选）
+
+<div className="dh-article-table">
+
+| 平台 | Data App 名称 | 适用场景 | 输入对象与单次上限 | 核心返回字段 |
+| --- | --- | --- | --- | --- |
+| 携程 | [携程酒店关键词搜索列表采集](https://www.bazhuayu.com/apps/sablequin/ctrip-hotel-search) | 按城市+商圈词扫盘酒店供给与四维分项口碑 | 城市列表、入住/退房日、关键词、页数 | 酒店名、`hotelId`、详情链接、四维分项评分（环境/卫生/服务/设施）、评论数、特色标签、地址 |
+| 携程 | [携程 / Trip.com 酒店评论采集](https://www.bazhuayu.com/apps/Mrbaibai/ctrip-hotel-reviews) | 深挖酒店中英文住客真实反馈与分项打分 | 携程/Trip.com 链接或纯数字 `hotelId`、条数上限、日期截断 | 评论 ID、语种、综合与四维子分、评论正文、出行类型、房型、入住日期 |
+| 携程 | [携程景点列表采集](https://www.bazhuayu.com/apps/bazhuayu_Beth/ctrip-sights) / [携程景点评论采集](https://www.bazhuayu.com/apps/SpiderByte/ctrip-sight-comments) | 热门景区供给清单与游客点评情绪分析 | 景点页链接与页数 | 景点名、评分、评论正文与发布时间 |
+| 马蜂窝 | [马蜂窝-当地游景点采集](https://www.bazhuayu.com/apps/slzc81gz/mafengwo-localdeals-app) | 地接/跟团游竞品套餐定价、销量与车酒配置对标 | 目的地关键词列表、翻页次数（每页 20 款） | 标题、起价、价格区间、店铺、已售、促销卖点、优惠券、可订明日、套餐类型、车型、酒店钻级 |
+| 马蜂窝 | [马蜂窝-国内外景点点评](https://www.bazhuayu.com/apps/海色心情/mafengwo-poi-reviews-265) | 国内外景区游客文字点评挖掘 | 景点链接列表 | 点评正文、星级、作者与发布时间 |
+| 同程 | [同程-景点评论采集](https://www.bazhuayu.com/apps/SpiderByte/ly-sight-comments) / [同程旅行-景点详情及评论采集](https://www.bazhuayu.com/apps/SpiderByte/tongcheng-scenery-reviews) | 景区基础详情与游客口碑补充采样 | 同程景区详情页链接 | 景区基础信息与游客点评正文 |
+
+</div>
+
+## 二、适用业务场景与 Data App 组合
+
+国内酒旅调研通常要打通「商圈酒店供给 → 单店住客点评 → 目的地当地游玩法」三环，用下面几套组合可以让 Agent 一次串完：
+
+<div className="dh-article-table">
+
+| 你想解决的业务问题 | 推荐组合的 Data App | 核心看什么 |
+| --- | --- | --- |
+| <strong>热门商圈精品酒店对标与中外客口碑诊断</strong> | [携程酒店关键词搜索列表采集](https://www.bazhuayu.com/apps/sablequin/ctrip-hotel-search) → [携程 / Trip.com 酒店评论采集](https://www.bazhuayu.com/apps/Mrbaibai/ctrip-hotel-reviews) | 先拿商圈酒店四维分项分与 `hotelId`，再串联拉取中英文双语评论，定位位置、卫生、服务和外宾接待痛点 |
+| <strong>目的地一日游 / 跟团游选品与定价带测算</strong> | [马蜂窝-当地游景点采集](https://www.bazhuayu.com/apps/slzc81gz/mafengwo-localdeals-app) | 批量看清竞品套餐起价、价格区间、已售、是否支持明日可订、优惠券配置、车型和住宿星级 |
+| <strong>文旅景区游客满意度与差评归因监控</strong> | [携程景点评论采集](https://www.bazhuayu.com/apps/SpiderByte/ctrip-sight-comments) + [马蜂窝-国内外景点点评](https://www.bazhuayu.com/apps/海色心情/mafengwo-poi-reviews-265) + [同程-景点评论采集](https://www.bazhuayu.com/apps/SpiderByte/ly-sight-comments) | 跨三家 OTA 交叉提取同一景区或周边景点的游客吐槽，覆盖排队、接驳、讲解和二次消费问题 |
+| <strong>「酒店 + 当地游」目的地打包产品设计</strong> | [携程酒店关键词搜索](https://www.bazhuayu.com/apps/sablequin/ctrip-hotel-search) + [携程 / Trip.com 酒店评论](https://www.bazhuayu.com/apps/Mrbaibai/ctrip-hotel-reviews) + [马蜂窝当地游景点采集](https://www.bazhuayu.com/apps/slzc81gz/mafengwo-localdeals-app) | 对照高分精品酒店客群特征（亲子/朋友/外宾）和热门当地游成交价格带，设计联动套餐 |
+
+</div>
+
+**使用前的实用提醒：**
+
+- <strong>匿名查携程列表房价可能显示 `?`</strong>：免登录调用 `携程酒店关键词搜索列表采集` 时，部分日期的实时价格会以占位符 `?` 显示，但 `hotelId`、评论数、标签和环境/卫生/服务/设施四维子分完整返回；做精准房价监测建议搭配 Booking / Google Hotels 或传入登录态，做口碑调研直接用 `hotelId` 串 `携程 / Trip.com 酒店评论采集` 效果最好。
+- <strong>善用 `携程 / Trip.com 酒店评论采集` 的双语优势</strong>：免登录即可一次拉出包含中文住客和外籍住客（`en`）在内的点评及四维子分，非常适合一线旅游城市的涉外精品酒店做体验诊断。
+- <strong>定向查同程景区口碑直接传详情页链接</strong>：查询同程景区评论时，直接传入具体景区详情页 URL 给 `同程-景点评论采集` 命中率更高（空结果不计费）。
+
+## 三、携程、同程与马蜂窝实测样例：酒店报价与游记点评返回
+
+为了验证「商圈酒店扫盘 + 双语住客评论 + 当地游套餐定价」的联动效果，我们以 <strong>成都宽窄巷子商圈酒店 12 家</strong> 为起点，串联排首位的精品酒店（ID `15813136`）拉取 <strong>15 条最新住客评论</strong>，并并行拉取 <strong>马蜂窝四川当地游 20 款产品</strong>。三路联动共取得 <strong>47 条</strong>有效记录，实际等待约 <strong>1.05 分钟</strong>，总费用 <strong>0.571 元</strong>。
+
+### 调用概况与费用
+
+<div className="dh-article-table">
+
+| 平台 | 调用 Data App | 测试输入 | 实际返回 | 耗时 | 费用 |
+| --- | --- | --- | :---: | :---: | :---: |
+| 携程酒店 | [携程酒店关键词搜索列表采集](https://www.bazhuayu.com/apps/sablequin/ctrip-hotel-search) | `成都` / `宽窄巷子` / `2027-01-24~25` | 12 家酒店 | 约 0.42 分钟 | 0.120 元 |
+| 携程评论 | [携程 / Trip.com 酒店评论采集](https://www.bazhuayu.com/apps/Mrbaibai/ctrip-hotel-reviews) | 酒店 ID `15813136`，最新 15 条 | 15 条（英文 10 + 中文 5） | 约 0.07 分钟 | 0.250 元 |
+| 马蜂窝 | [马蜂窝-当地游景点采集](https://www.bazhuayu.com/apps/slzc81gz/mafengwo-localdeals-app) | 关键词 `四川`，1 页 | 20 款当地游套餐 | 约 0.31 分钟 | 0.201 元 |
+| <strong>合计</strong> | <strong>3 款 Data App 联动</strong> | <strong>酒店扫盘 + 双语点评 + 当地游</strong> | <strong>47 条记录</strong> | <strong>实际等待约 1.05 分钟</strong> | <strong>0.571 元</strong> |
+
+</div>
+
+### 携程成都宽窄巷子酒店返回样例（12 家中节选 3 家）
+
+<div className="dh-article-table">
+
+| 酒店名称 (`title`) | 综合与口碑评价 | 评论数 (`comment_count`) | 特色标签 (`tags`) |
+| --- | :---: | :---: | --- |
+| 成都鹪鹩人文精品酒店(宽窄巷子店) | 4.7 · 超棒（环境 4.7 / 卫生 4.8 / 服务 4.7 / 设施 4.7） | 205 | 巴蜀风情、管家服务、套房、地暖、茶室 |
+| 成都三水之家民宿 | 4.1 | 9 | 套房、可做饭、免费洗衣、行李寄存 |
+| 传家合院·度假民宿(宽窄巷子店) | 4.8 · 超棒 | 213 | 古典庭院、管家服务、戴森吹风机、下午茶 |
+
+</div>
+
+### 携程 / Trip.com 双语住客评论返回样例（15 条中节选 4 条）
+
+<div className="dh-article-table">
+
+| 语种 (`language`) | 总分 / 位置 / 卫生 | 出行类型 (`travel_type`) | 评论原文节选 (`content`) |
+| :---: | :---: | :---: | --- |
+| `en` | 5.0 / 5.0 / 5.0 | Traveling with friends | The location is very strategic, it’s right at a tourist spot. Very convenient for public transport. |
+| `en` | 4.0 / 4.0 / 4.0 | Traveling with friends | The room is spacious, nice, clean and the staff are helpful. The only shortfall will be taxi access. |
+| `zh` | 5.0 / 5.0 / 5.0 | Family | 設施：很好，設計合理，隔音效果好；每天有新鮮水果，管家服務很周到 |
+| `zh` | 5.0 / 5.0 / 5.0 | — | 這邊八間客房，鬧中帶靜，樓下寬窄巷子商業街，地鐵口就在巷子口附近、特別方便 |
+
+</div>
+
+*15 条最新评论平均分 <strong>4.61 / 5</strong>，其中 <strong>10 条英文点评、5 条中文点评</strong>，每条完整返回 26 个字段（含 `rating_location`、`rating_amenities`、`rating_service`、`rating_cleanliness`、`room_name` 等）。*
+
+### 马蜂窝四川当地游套餐返回样例（20 款中节选 3 款）
+
+<div className="dh-article-table">
+
+| 套餐标题 (`title`) | 起价 (`price`) | 已售 (`sold`) | 店铺 (`shop`) | 明日可订 |
+| --- | :---: | :---: | :---: | :---: |
+| 【大咖说】·解密三星堆·广汉三星堆博物馆半日游（15/20 尊享 vip 团） | 176 元 | 7000+ | 大咖说 | 可订明日 |
+| 【毕棚沟 3 日游】达古冰川+四姑娘山+九寨沟+古尔沟成都出发 | 698 元 | 500+ | 嗨皮旅行 | 可订明日 |
+| 【真纯玩】四姑娘山一日游·双桥沟/长坪沟/天天发团 | 168 元 | 2000+ | 中国国际旅行 | 可订明日 |
+
+</div>
+
+*20 款当地游售价覆盖 <strong>68–2,458 元</strong>，中位起价 <strong>530 元</strong>，其中 <strong>11/20 款（55%）</strong> 标注优惠券，并完整返回 13 个字段（含 `price_range`、`package_types`、`transport_types`、`hotel_standard`）。*
+
+<Accordion title={"查看原始 JSON 返回示例（携程 / Trip.com 酒店评论）"}>
+
+
+```json
+{
+  "review_id": "2215093328",
+  "hotel_id": "15813136",
+  "language": "en",
+  "rating": 5.0,
+  "rating_location": 5.0,
+  "rating_amenities": 5.0,
+  "rating_cleanliness": 5.0,
+  "content": "The location is very strategic, it's right at a tourist spot..."
+}
+```
+
+
+</Accordion>
+
+## 四、国内酒旅数据接入与收费常见问题
+
+**1. 调用携程、同程与马蜂窝 Data App 如何计费？**
+
+按实际成功返回的数据条数透明计费：携程酒店搜索 <strong>0.01 元/家</strong>，携程/Trip.com 评论 <strong>0.10 元/次 + 0.01 元/条</strong>，马蜂窝当地游 <strong>0.001 元/次 + 0.01 元/条</strong>。本次三端共取回 47 条记录合计 <strong>0.571 元</strong>，无结果或失败不计费。
+
+**2. 携程酒店评论怎么查到既含国内住客又含外宾的点评？**
+
+传入携程或 Trip.com 的酒店链接或纯数字 `hotelId` 给 `携程 / Trip.com 酒店评论采集` 即可，免登录就能返回带 `language` 标识和中英文原文的住客点评与四维子分，方便酒店排查国内外客群的体验差异。
+
+**3. 为什么免登录查携程酒店列表时价格会显示问号？**
+
+匿名访问携程酒店列表页时，平台会隐藏部分日期的实时成交价，但酒店列表、四维分项评分、评论量、特色标签和 `hotelId` 均可正常获取；需要精确房价对标时可搭配 Booking / Google Hotels 或使用带登录态的方案。
+
+**4. 支持哪些 AI Agent 接入？**
+
+支持 <strong>豆包工作、千问办公、WorkBuddy、Kimi Work、Claude Code、Codex、Cursor、OpenClaw</strong> 等主流 AI Agent，也可通过 MCP、API 或网页端直接运行。
+
+## 五、接入 AI Agent，试查国内酒店报价与游记口碑
+
+- <strong>直达官方 Data App</strong>：[携程酒店关键词搜索](https://www.bazhuayu.com/apps/sablequin/ctrip-hotel-search) · [携程 / Trip.com 酒店评论](https://www.bazhuayu.com/apps/Mrbaibai/ctrip-hotel-reviews) · [马蜂窝当地游景点采集](https://www.bazhuayu.com/apps/slzc81gz/mafengwo-localdeals-app) · [马蜂窝国内外景点点评](https://www.bazhuayu.com/apps/海色心情/mafengwo-poi-reviews-265) · [同程景点评论采集](https://www.bazhuayu.com/apps/SpiderByte/ly-sight-comments)
+- <strong>接入 AI Agent</strong>：参考 [Data Hub 通用接入教程](/zh/datahub/quick-start/agent-connection/general) 完成授权后，复制下面指令替换成你的目标城市和商圈词即可试查：
+
+<div className="agent-prompt">
+
+```text
+请调用八爪鱼 Data Hub 的携程酒店关键词搜索、携程 / Trip.com 酒店评论与马蜂窝当地游景点采集 Data App：
+1. 查成都「宽窄巷子」商圈前 12 家酒店的四维分项评分与 hotelId；
+2. 抽取排名靠前的 1 家精品酒店 hotelId，拉取最新 15 条住客评论并统计中英文占比与高频优缺点；
+3. 并行查「四川」马蜂窝当地游第 1 页 20 款产品，汇总售价区间、销量排行与优惠券配置。
+```
+
+</div>
+
+- <strong>结果核对小提示</strong>：如果要做三亚、杭州、云南等热门旅游城市的跨端定价监测，建议把马蜂窝当地游的 `package_types` 与 `hotel_standard` 字段一并导出，能直接看清竞品纯玩团与经济团的成本结构差异。
+- <strong>配套实践洞察</strong>：[携程与同程酒店对比：用 AI Agent 结合马蜂窝拆解口碑与当地游价盘](/zh/insights/china-travel)
+- <strong>延伸查看其他酒旅与口碑平台接入</strong>：[Google Hotels 酒店报价能力](/zh/datahub/cases/travel/google-hotels) · [Google & Yahoo 地图门店能力](/zh/datahub/cases/lead-generation/google-yahoo-maps) · [知乎内容与讨论能力](/zh/datahub/cases/social-media/zhihu)
